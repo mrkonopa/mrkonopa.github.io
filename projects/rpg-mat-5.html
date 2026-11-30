@@ -1758,9 +1758,10 @@ function trRender(){
  if(t.svg){prob.innerHTML=`<div class="prob-svg">${t.svg}</div><div class="prob-txt"></div>`;prob.querySelector('.prob-txt').textContent=zapis(t.text);}
  else prob.textContent=zapis(t.text);
  prob.classList.remove('pop');void prob.offsetWidth;prob.classList.add('pop');
+ // Skryté pole odpovědi se po každé odpovědi vypíná (trSubmit) a trAnswerYN ho kontroluje — bez zapnutí u ANO/NE zůstala tlačítka mrtvá (tests/rpg-train-yn.test.cjs).
  if(t.mc||isYN(t)){
   document.getElementById('tr-input-row').style.display='none';
-  if(isYN(t)){document.getElementById('tr-yn-row').style.display='flex';document.querySelectorAll('#tr-yn-row button').forEach(b=>b.disabled=false);document.getElementById('tr-mc').style.display='none';}
+  if(isYN(t)){document.getElementById('tr-yn-row').style.display='flex';document.querySelectorAll('#tr-yn-row button').forEach(b=>b.disabled=false);{const _a=document.getElementById('tr-ans');_a.value='';_a.disabled=false;}document.getElementById('tr-mc').style.display='none';}
   else{document.getElementById('tr-yn-row').style.display='none';trRenderMC(t);}
  }else{
   document.getElementById('tr-input-row').style.display='flex';document.getElementById('tr-yn-row').style.display='none';document.getElementById('tr-mc').style.display='none';

@@ -141,6 +141,7 @@
     "travels-klavesnice.test.cjs": 20,
     "travels-nahledy.test.cjs": 160,
     "rpg-klavesnice-ios.test.cjs": 165,
+    "rpg-train-yn.test.cjs": 23,
     "unikovky.test.cjs": 23
   }
 }
