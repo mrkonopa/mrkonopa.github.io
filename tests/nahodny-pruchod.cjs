@@ -34,6 +34,43 @@ const ROZMERY = {
 };
 const T0 = new Date('2026-05-15T10:00:00');
 
+/* ── model klávesnice iPadOS (cfg.ios) ─────────────────────────────────────────────────────
+   Skutečná klávesnice iPadu stránku NEZMENŠÍ (innerHeight zůstává), jen leží přes spodek obrazovky a zmenší
+   `visualViewport.height`; přišpendlený spodek (position:fixed, sticky lišta) tak zůstane POD ní. Dřívější model
+   („klávesnice“ = menší okno) tohle neumí. Model: klávesnice se otevře při fokusu na textové pole a zavře se, když
+   pole zmizí/odpojí se, nebo ho kód blur() či přesune fokus na jiný prvek (focus()); klepnutí na tlačítko pole fokus NEODEBERE (Safari tlačítkům fokus nedává).
+   Dvě pravidla pro VYPNUTÉ pole (neumím je z cloudu změřit, proto obě):  'zavre' = vypnuté pole klávesnici zavře,
+   'zustane' = klávesnice zůstane, dokud ji nezavře blur() nebo jiný fokus. S rozšířením: s otevřenou klávesnicí jde ROLOVAT dokument o její výšku navíc (iOS přidá k posouvané ploše dolní okraj), pevné prvky ne.
+   Výška: window.__kbPref. */
+const KLAV_SKRIPT = zivot => `(function(){
+  const ZIVOT = ${JSON.stringify(zivot)}, S = { owner: null }, L = []; let last = 0;
+  const jeEditor = e => !!e && ((e.tagName === 'INPUT' && !/^(button|checkbox|radio|submit|range|file|color)$/.test(e.type)) || e.tagName === 'TEXTAREA');
+  const kbNow = () => { const o = S.owner; if (!o || !o.isConnected || !o.getClientRects().length) return 0; if (ZIVOT === 'zavre' && o.disabled) return 0; return window.__kbPref || 330; };
+  const tick = () => { const k = kbNow(); if (k !== last) { last = k; if (document.documentElement) document.documentElement.style.paddingBottom = k ? k + 'px' : ''; for (const f of L.slice()) { try { f({ type: 'resize' }); } catch (e) {} } } };
+  const vv = { scale: 1, offsetTop: 0, offsetLeft: 0, pageTop: 0, pageLeft: 0,
+    get width() { return innerWidth; }, get height() { return innerHeight - kbNow(); },
+    addEventListener(t, f) { if (t === 'resize') L.push(f); }, removeEventListener(t, f) { const i = L.indexOf(f); if (i >= 0) L.splice(i, 1); } };
+  Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+  window.__kbNow = kbNow; window.__kbHide = () => { const o = S.owner; S.owner = null; try { o && o.blur(); } catch (e) {} tick(); };
+  document.addEventListener('focusin', e => { if (jeEditor(e.target)) { S.owner = e.target; tick(); } else if (S.owner) { S.owner = null; tick(); } }, true);   // fokus na tlačítko přes kód (ne klepnutím, to fokus nepřenáší) klávesnici zavře
+  const b0 = HTMLElement.prototype.blur;
+  HTMLElement.prototype.blur = function () { if (this === S.owner) { S.owner = null; setTimeout(tick, 0); } return b0.apply(this, arguments); };
+  document.addEventListener('mousedown', e => { const t = e.target; if (t && t.closest && t.closest('button,[role=button],.mc-btn,a')) e.preventDefault(); }, true);
+  setInterval(tick, 50);
+})();`;
+
+/* Náhodný iPad: modely iPadů (CSS px), na výšku i na šířku, odečtená lišta Safari a někdy Split View / Slide Over. */
+const IPADY = [[744, 1133, 'mini'], [768, 1024, '9,7"'], [810, 1080, '10,2"'], [820, 1180, 'Air'], [834, 1112, '10,5"'], [834, 1194, 'Pro 11"'], [1024, 1366, 'Pro 12,9"']];
+function nahodnyIpad(seed) {
+  const R = rng(seed * 104729 + 17), pick = a => a[Math.floor(R() * a.length)];
+  const [sv, vv, jm] = pick(IPADY); const naSirku = R() < 0.55; let w = naSirku ? vv : sv, h = naSirku ? sv : vv;
+  const lista = pick([0, 0, 24, 50, 70, 94, 120]); h -= lista;
+  let rez = '';
+  if (R() < 0.25) { const sw = pick([320, 375, 438, 507, 678]); if (sw < w) { w = sw; rez = ' Split ' + sw; } }
+  const kb = naSirku ? pick([380, 398, 420]) : pick([300, 313, 340, 372]);
+  return [jm + (naSirku ? ' na šířku' : ' na výšku') + ' ' + w + '×' + h + rez, w, h, kb];
+}
+
 // ── ve stránce: popis ovladače a stav boje ──
 const VE_STRANCE = `(function () {
   const cs = el => getComputedStyle(el);
@@ -42,7 +79,8 @@ const VE_STRANCE = `(function () {
     const c = cs(el);
     const mer = () => {
       const r = el.getBoundingClientRect();
-      const inView = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+      const kb = typeof window.__kbNow === 'function' ? window.__kbNow() : 0;
+      const inView = r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight - kb + 1;
       const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
       const e = document.elementFromPoint(x, y), hit = !!e && (e === el || el.contains(e));
       let cover = null;
@@ -53,12 +91,18 @@ const VE_STRANCE = `(function () {
     const vis = c.display !== 'none' && c.visibility !== 'hidden' && m.r.width >= 4 && m.r.height >= 4 && parseFloat(c.opacity) > 0.3;
     let rolovalo = false;
     // dítě si ovladač dorolovalo (mimo okno nebo pod přišpendlenou lištou). Zakrytí něčím pevným (toast, překryv) rolování nevyřeší a zůstane nálezem — proto se jen u lišty
-    if (vis && rolovat && !el.disabled && (!m.inView || (!m.hit && /bt-akce/.test(m.cover || '')))) { el.scrollIntoView({ block: 'center', inline: 'nearest' }); m = mer(); rolovalo = true; }
-    return { vis, en: !el.disabled, hit: vis && m.hit, cover: vis && !m.hit ? m.cover : null, inView: m.inView, rolovalo, x: m.r.left + m.r.width / 2, y: m.r.top + m.r.height / 2, t: (el.textContent || '').trim().slice(0, 16) };
+    if (vis && rolovat && !el.disabled && (!m.inView || (!m.hit && /bt-akce/.test(m.cover || '')))) {
+      el.scrollIntoView({ block: 'center', inline: 'nearest' }); m = mer(); rolovalo = true;
+      // model klávesnice: dítě sloupec dorolovalo tak, aby ovladač ležel nad klávesnicí (přišpendlená lišta tím z místa nepohne)
+      const kb2 = typeof window.__kbNow === 'function' ? window.__kbNow() : 0;
+      for (let q = el.parentElement, n = 0; kb2 && !m.inView && q && n < 6; q = q.parentElement, n++) { const sc = getComputedStyle(q); if (/(auto|scroll)/.test(sc.overflowY) && q.scrollHeight > q.clientHeight) { q.scrollTop += Math.ceil(m.r.bottom - (innerHeight - kb2) + 8); m = mer(); } }
+      if (kb2 && !m.inView) { window.scrollBy(0, Math.ceil(m.r.bottom - (innerHeight - kb2) + 8)); m = mer(); }
+    }
+    return { vis, en: !el.disabled, hit: vis && m.hit, vid: m.inView, cover: vis && !m.hit ? m.cover : null, inView: m.inView, rolovalo, x: m.r.left + m.r.width / 2, y: m.r.top + m.r.height / 2, t: (el.textContent || '').trim().slice(0, 16) };
   }
   window.__fz = function (rolovat) {
     const scr = document.querySelector('.screen.active');
-    const o = { scr: scr && scr.id, vw: innerWidth, vh: innerHeight };
+    const o = { scr: scr && scr.id, vw: innerWidth, vh: innerHeight, kb: typeof window.__kbNow === 'function' ? window.__kbNow() : 0 };
     if (!scr || scr.id !== 's-battle') { o.timer = typeof BT !== 'undefined' && !!BT.timer; return o; }
     const $ = id => document.getElementById(id);
     o.fail = $('fail-overlay').classList.contains('show');
@@ -81,19 +125,21 @@ const VE_STRANCE = `(function () {
 const mulberry = s => `(function(){let a=${s}>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();`;
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-const pouz = c => !!(c && c.vis && c.en && c.hit);
+const pouz = c => !!(c && c.vis && c.en && c.hit && (!KLAV_MODEL || c.vid));
+let KLAV_MODEL = false;   // zapíná spust() podle cfg.ios; bez modelu se chování nemění
 // bez geometrie (brána): ovladač stačí vidět a mít povolený — zakrytí a poloha závisí na verzi prohlížeče
 const pouzLogika = c => !!(c && c.vis && c.en);
 function posudek(o, geometrie) {
+  const enterJde = KLAV_MODEL && o.mode === 'text' && o.ans && o.ans.en;   // dítě mačká Enter na klávesnici (iOS při fokusu posune pohled k poli)
   const P = geometrie ? pouz : pouzLogika;
   const p = [];
   if (o.scr !== 's-battle' && o.timer) p.push('časomíra běží mimo boj (' + o.scr + ')');
   if (o.scr !== 's-battle' || o.fail || o.modal) return p;
-  const utokPouz = o.mode === 'text' && P(o.utok) && o.ans && o.ans.en;
+  const utokPouz = o.mode === 'text' && (P(o.utok) || enterJde) && o.ans && o.ans.en;
   const dalePouz = P(o.dale);
   const ostatni = o.yn.some(P) || o.mc.some(P) || o.minis.some(P);
   if (!(utokPouz || dalePouz || ostatni)) {
-    const proc = o.mode === 'text' && !o.dale.vis ? (!o.utok.vis ? 'ÚTOK skrytý' : !o.utok.en ? 'ÚTOK vypnutý' : !o.utok.hit ? 'ÚTOK zakrytý' : 'pole vypnuté') : (o.dale.vis && !o.dale.en ? 'DÁLE vypnuté' : o.dale.vis && !o.dale.hit ? 'DÁLE zakryté' : '');
+    const proc = o.mode === 'text' && !o.dale.vis ? (!o.utok.vis ? 'ÚTOK skrytý' : !o.utok.en ? 'ÚTOK vypnutý' : !o.utok.hit ? 'ÚTOK zakrytý' : o.utok.vid === false ? 'ÚTOK pod klávesnicí' : 'pole vypnuté') : (o.dale.vis && !o.dale.en ? 'DÁLE vypnuté' : o.dale.vis && !o.dale.hit ? 'DÁLE zakryté' : o.dale.vis && o.dale.vid === false ? 'DÁLE pod klávesnicí' : '');
     p.push('SLEPÁ ULIČKA (' + o.mode + (proc ? ', ' + proc : '') + ')');
   }
   if (o.mode === 'text' && !o.dale.vis && !o.boss) {
@@ -105,20 +151,28 @@ function posudek(o, geometrie) {
   return p;
 }
 
-async function jedenBeh(b, base, g, [jmR, w, h], seed, stat, nalezy, cfg) {
+async function jedenBeh(b, base, g, [jmR, w, h, kbPref], seed, stat, nalezy, cfg) {
   const R = rng(seed * 7919 + g);
   const log = [];
   const errs = [];
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, reducedMotion: cfg.anim ? 'no-preference' : 'reduce' });
-  await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(base) && !/rpg-sprite/.test(u) ? r.continue() : r.abort(); });
+  await ctx.route('**/*', async r => {
+    const u = r.request().url(); if (!u.startsWith(base) || /rpg-sprite/.test(u)) return r.abort();
+    // cfg.prepis = { 'rpg-shared.js': text => upravenýText } — SABOTÁŽ zdroje za běhu bez zásahu do souborů (test ověří, že měřidlo vadu pozná)
+    if (cfg.prepis) { const nazev = u.split('?')[0].split('/').pop(); let f = null; for (const [k, fn] of Object.entries(cfg.prepis)) if (k === nazev) f = fn; if (f) { const odp = await r.fetch(); return r.fulfill({ response: odp, body: f(await odp.text()) }); } }
+    return r.continue();
+  });
   await ctx.addInitScript(mulberry(seed * 31 + g)); await ctx.addInitScript(VE_STRANCE);
+  if (cfg.ios) { await ctx.addInitScript('window.__kbPref=' + (kbPref || 330) + ';'); await ctx.addInitScript(KLAV_SKRIPT(cfg.ios)); }
   await ctx.addInitScript('window.__TW_TESTNOW="2026-05-15T10:00:00";');
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errs.push(e.message.split('\n')[0]));
   pg.on('dialog', d => d.accept().catch(() => {}));
   const hlas = (kde, p, o, extra) => nalezy.push({ hra: g, rozmer: jmR, seed, kde, problemy: p, stav: o, kroky: log.slice(-14), ...extra });
-  const klik = async c => { if (c && c.vis && c.x >= 0 && c.y >= 0 && c.x < 5000) { await pg.touchscreen.tap(Math.min(c.x, (await pg.evaluate(() => innerWidth)) - 1), c.y); return true; } return false; };
+  const klik = async c => { if (KLAV_MODEL && c && c.vid === false) return false; if (c && c.vis && c.x >= 0 && c.y >= 0 && c.x < 5000) { await pg.touchscreen.tap(Math.min(c.x, (await pg.evaluate(() => innerWidth)) - 1), c.y); return true; } return false; };
   const tik = ms => pg.clock.runFor(ms);
+  // odeslání textové odpovědi: bez modelu klávesnice ťuk na ÚTOK jako dřív; s modelem se po zaostření pole (klávesnice vyjela) ÚTOK přeměří a leží-li pod ní, dítě mačká Enter
+  const odesli = async o => { if (!KLAV_MODEL) { await klik(o.utok); return; } const o2 = await pg.evaluate(() => window.__fz(true)); if (pouz(o2.utok)) await klik(o2.utok); else await pg.keyboard.press('Enter'); };
   try {
     await pg.clock.install({ time: T0 });
     await pg.goto(base + '/projects/rpg-mat-' + g + '.html', { waitUntil: 'load' });
@@ -137,7 +191,7 @@ async function jedenBeh(b, base, g, [jmR, w, h], seed, stat, nalezy, cfg) {
     const akce = {
       async spravne() {
         const o = await pg.evaluate(() => window.__fz(true)); if (o.scr !== 's-battle') return 'mimo boj';
-        if (o.mode === 'text') { if (!pouz(o.utok) || !o.ans.en) return 'správně: ÚTOK nedostupný'; await pg.fill('#bt-ans', await pg.evaluate(() => String(BT.curTask.ans))); await klik(o.utok); return 'správně (text)'; }
+        if (o.mode === 'text') { if (KLAV_MODEL ? (!o.utok.vis || !o.ans.en) : (!pouz(o.utok) || !o.ans.en)) return 'správně: ÚTOK nedostupný'; await pg.fill('#bt-ans', await pg.evaluate(() => String(BT.curTask.ans))); await odesli(o); return 'správně (text)'; }
         if (o.mode === 'yn') { const ans = await pg.evaluate(() => String(BT.curTask.ans)); const i = ans === 'ANO' ? 0 : 1; if (!pouz(o.yn[i])) return 'ANO/NE nedostupné'; await klik(o.yn[i]); return 'správně (ANO/NE)'; }
         if (o.mode === 'mc') { const i = await pg.evaluate(() => [...document.querySelectorAll('#mc-grid .mc-btn')].findIndex(b => !b.disabled && checkAns((b.dataset.v != null ? b.dataset.v : b.textContent.replace(/^[A-D]/, '')), BT.curTask.ans))); if (i < 0 || !pouz(o.mc[i])) return 'správná volba nedostupná'; await klik(o.mc[i]); return 'správně (volba)'; }
         if (o.mode === 'mini') { await pg.evaluate(() => {
@@ -148,7 +202,7 @@ async function jedenBeh(b, base, g, [jmR, w, h], seed, stat, nalezy, cfg) {
       },
       async spatne() {
         const o = await pg.evaluate(() => window.__fz(true)); if (o.scr !== 's-battle') return 'mimo boj';
-        if (o.mode === 'text') { if (!pouz(o.utok) || !o.ans.en) return 'špatně: ÚTOK nedostupný'; await pg.fill('#bt-ans', '-123456'); await klik(o.utok); return 'špatně (text)'; }
+        if (o.mode === 'text') { if (KLAV_MODEL ? (!o.utok.vis || !o.ans.en) : (!pouz(o.utok) || !o.ans.en)) return 'špatně: ÚTOK nedostupný'; await pg.fill('#bt-ans', '-123456'); await odesli(o); return 'špatně (text)'; }
         if (o.mode === 'yn') { const ans = await pg.evaluate(() => String(BT.curTask.ans)); const i = ans === 'ANO' ? 1 : 0; if (!pouz(o.yn[i])) return 'ANO/NE nedostupné'; await klik(o.yn[i]); return 'špatně (ANO/NE)'; }
         if (o.mode === 'mc') { const i = await pg.evaluate(() => [...document.querySelectorAll('#mc-grid .mc-btn')].findIndex(b => !b.disabled && !checkAns((b.dataset.v != null ? b.dataset.v : b.textContent.replace(/^[A-D]/, '')), BT.curTask.ans))); if (i < 0 || !pouz(o.mc[i])) return 'špatná volba nedostupná'; await klik(o.mc[i]); return 'špatně (volba)'; }
         if (o.mode === 'mini') { await pg.evaluate(() => { const c = [...document.querySelectorAll('#bt-prob .tto-chip:not(.done)')]; if (c.length > 1) c[c.length - 1].click(); else { const q = document.querySelector('#bt-prob .ttm-q:not(.done)'), a = [...document.querySelectorAll('#bt-prob .ttm-a:not(.done)')].find(x => q && x.textContent !== q.dataset.a); if (q && a) { q.click(); a.click(); } } }); return 'špatně (minihra)'; }
@@ -162,7 +216,7 @@ async function jedenBeh(b, base, g, [jmR, w, h], seed, stat, nalezy, cfg) {
       async cekej() { const ms = [500, 3000, 12000, 25000, 45000, 70000][Math.floor(R() * 6)]; await tik(ms); return 'čekání ' + ms / 1000 + ' s'; },
       async predmet() { const t = await pg.evaluate(r => { if (!BT.items) return null; const T = typeof ITEM_TYPES !== 'undefined' ? ITEM_TYPES : ['hp', 'freeze', 'skip']; const typ = T[Math.floor(r * T.length)]; BT.items.push(typ); renderItems(); useItem(typ); return typ; }, R()); return 'předmět ' + t; },
       async otoc() { const v = pg.viewportSize(); await pg.setViewportSize({ width: v.height, height: v.width }); return 'otočení ' + v.height + '×' + v.width; },
-      async klavesnice() { const v = pg.viewportSize(); const mala = v.height < 520; await pg.setViewportSize({ width: v.width, height: mala ? Math.round(v.height * 2.2) : Math.round(v.height * 0.45) }); return mala ? 'klávesnice pryč' : 'klávesnice nahoře'; },
+      async klavesnice() { if (cfg.ios) { const o = await pg.evaluate(() => ({ k: window.__kbNow(), t: !!document.querySelector('#bt-ans') && getComputedStyle(document.getElementById('bt-input-row')).display !== 'none' && !document.getElementById('bt-ans').disabled })); if (o.k) { await pg.evaluate(() => window.__kbHide()); return 'klávesnice zavřena'; } if (o.t) { await pg.evaluate(() => document.getElementById('bt-ans').focus({ preventScroll: true })); return 'klávesnice otevřena'; } return 'klávesnice: není co'; } const v = pg.viewportSize(); const mala = v.height < 520; await pg.setViewportSize({ width: v.width, height: mala ? Math.round(v.height * 2.2) : Math.round(v.height * 0.45) }); return mala ? 'klávesnice pryč' : 'klávesnice nahoře'; },
       async znovu() { await pg.evaluate(() => { try { exitBattle(); } catch (e) {} }); await tik(300); log.push('  → ' + await spust(R() < 0.5)); return 'odchod z boje a návrat'; },
       async rolovat() { await pg.evaluate(r => { const k = document.querySelector('#s-battle .bt-col-task'); const d = Math.round((r - 0.5) * 500); if (k && k.scrollHeight > k.clientHeight && getComputedStyle(k).overflowY !== 'visible') k.scrollTop += d; else scrollBy(0, d); }, R()); return 'rolování'; },
     };
@@ -225,13 +279,14 @@ async function spust(opt) {
   const b = await chromium.launch({ executablePath: EXEC });
   const nalezy = [], radky = [], zaHru = {};
   try {
+    KLAV_MODEL = !!cfg.ios;
     for (const g of cfg.hry) for (const kr of cfg.rozmery) {
-      const roz = ROZMERY[kr];
+      const roz = ROZMERY[kr] || null;
       const stat = { kroku: 0, usazenych: 0, nutnoRolovat: 0, nalezu: 0, chyb: 0, akce: {} };
-      for (let s = cfg.seedy[0]; s <= cfg.seedy[1]; s++) await jedenBeh(b, base, g, roz, s, stat, nalezy, cfg);
+      for (let s = cfg.seedy[0]; s <= cfg.seedy[1]; s++) { stat.instanci = (stat.instanci || 0) + 1; await jedenBeh(b, base, g, roz || nahodnyIpad(s), s, stat, nalezy, cfg); }
       const z = zaHru[g] = zaHru[g] || { kroku: 0, usazenych: 0, akce: {} };
       z.kroku += stat.kroku; z.usazenych += stat.usazenych; for (const [k, v] of Object.entries(stat.akce)) z.akce[k] = (z.akce[k] || 0) + v;
-      const r = `g${g} ${roz[0].padEnd(15)} kroků ${String(stat.kroku).padStart(5)}  usazených ${String(stat.usazenych).padStart(4)}  nutno rolovat ${String(stat.nutnoRolovat).padStart(3)}  NÁLEZŮ ${stat.nalezu}${stat.chyb ? '  (harness chyb ' + stat.chyb + ')' : ''}`;
+      const r = `g${g} ${(roz ? roz[0] : 'náhodný iPad').padEnd(15)} instancí ${String(stat.instanci).padStart(4)}  kroků ${String(stat.kroku).padStart(5)}  usazených ${String(stat.usazenych).padStart(4)}  nutno rolovat ${String(stat.nutnoRolovat).padStart(3)}  NÁLEZŮ ${stat.nalezu}${stat.chyb ? '  (harness chyb ' + stat.chyb + ')' : ''}`;
       if (cfg.tiskni) console.log(r); radky.push(r);
     }
   } finally { await b.close(); srv.close(); }
@@ -239,4 +294,4 @@ async function spust(opt) {
   fs.writeFileSync(path.join(cfg.out, 'souhrn.txt'), radky.join('\n') + '\n');
   return { nalezy, radky, zaHru, out: cfg.out };
 }
-module.exports = { spust, ROZMERY };
+module.exports = { spust, ROZMERY, nahodnyIpad };

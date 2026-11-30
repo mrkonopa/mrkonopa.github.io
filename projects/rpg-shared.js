@@ -727,6 +727,11 @@ function ukazDale(daleId,radekId){
   row.insertBefore(n,a.nextSibling);a.style.display='none';n._puvodni=a;
   n.classList.remove('sm');n.style.whiteSpace='nowrap';
   n.disabled=true;clearTimeout(n._t);n._t=setTimeout(()=>{n.disabled=false;},400);
+  /* Klávesnice iPadu: ťuknutí na ÚTOK poli fokus neodebere (Safari tlačítkům fokus nedává) a vypnuté pole ho nemusí pustit,
+     takže klávesnice zůstane přes spodek obrazovky — a DÁLE, které se právě ukázalo v tomhle řádku, leží pod ní („po správné
+     odpovědi tlačítko dál zmizelo“). Pole proto fokus pustí výslovně; další úloha ho vezme zpátky (renderTask volá fokus
+     synchronně z ťuknutí na DÁLE, takže se klávesnice znovu otevře). Hlídá tests/rpg-klavesnice-ios.test.cjs. */
+  /*KLAV-BLUR*/{const _i=row.querySelector('input,textarea');if(_i&&typeof _i.blur==='function')_i.blur();}
  }
  n.style.display='inline-block';
  if(vRadku){row.scrollIntoView({block:'nearest'});nadListu(row);if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>nadListu(row));}

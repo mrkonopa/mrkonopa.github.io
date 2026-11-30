@@ -2665,7 +2665,7 @@ function useItem(type){
  S.done[`${BT.mid}-${BT.idx}`]=true;saveS();
  fb.textContent='💨 ÚKOL PŘESKOČEN!';fb.className='feedback ok';
  checkMissionComplete();
- setTimeout(()=>nextTask(),700);
+ {const _b=BT._bid,_i=BT.idx;setTimeout(()=>{if(BT._bid!==_b||BT.idx!==_i||!document.querySelector('#s-battle.active'))return;nextTask();},700);}   // zámek jako u poCase: dítě mezitím mohlo ťuknout na DÁLE nebo odejít z boje
  }
 }
 
@@ -3452,7 +3452,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261117"></script>
 <script defer src="./rpg-battle-7.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261117"></script>
+<script defer src="./rpg-shared.js?v=20261129"></script>
 <script defer src="./rpg-2stupen.js"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261108"></script>
