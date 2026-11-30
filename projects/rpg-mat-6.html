@@ -3395,6 +3395,12 @@ document.addEventListener('keydown',e=>{
   else if(!TR.m||!TR.m.mc)trSubmit();
  }
  if(active.id==='s-learn'){launchLearnBattle();}
+ if(active.id==='s-tower'){   // Enter ve Věži: odeslat odpověď, po chybě DÁLE (jako v 9. ročníku; bez toho na iPadu s klávesnicí nešlo pokračovat)
+ if(document.getElementById('tw-play').style.display==='none')return;
+ const nxt=document.getElementById('tw-next-btn');
+ if(nxt.style.display!=='none'){if(!nxt.disabled)twNext();}
+ else if(!TW.m||!TW.m.mc)twSubmit();
+ }
 });
 
 // ══════════════════════════════════════════
