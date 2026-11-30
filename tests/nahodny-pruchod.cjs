@@ -294,4 +294,4 @@ async function spust(opt) {
   fs.writeFileSync(path.join(cfg.out, 'souhrn.txt'), radky.join('\n') + '\n');
   return { nalezy, radky, zaHru, out: cfg.out };
 }
-module.exports = { spust, ROZMERY, nahodnyIpad };
+module.exports = { spust, ROZMERY, nahodnyIpad, KLAV_SKRIPT, mulberry };
