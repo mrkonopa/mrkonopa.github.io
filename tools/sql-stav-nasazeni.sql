@@ -87,4 +87,15 @@ union all select 'fáze 31 · žebříček Věže ukazuje vzhled spolužáků (t
                      where n.nspname = 'public' and p.proname = 'tower_board' limit 1), false)
        and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
                      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                     where n.nspname = 'public' and p.proname = 'tower_board' limit 1), true);
+                     where n.nspname = 'public' and p.proname = 'tower_board' limit 1), true)
+union all select 'fáze 32 · výměna týmů v čekárně (battle_swap_request, battle_swap_accept, battle_players.swap_req)',
+       exists(select 1 from information_schema.columns where table_schema = 'public' and table_name = 'battle_players' and column_name = 'swap_req')
+       and exists(select 1 from f where proname = 'battle_swap_accept' and def like '%for update%' and def like '%swap_req%')
+       and exists(select 1 from f where proname = 'battle_state' and def like '%swap_req%')
+       and exists(select 1 from pg_trigger where tgname = 'battle_clear_swap' and not tgisinternal)
+       and coalesce((select has_function_privilege('authenticated', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = 'battle_swap_accept' limit 1), false)
+       and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = 'battle_swap_accept' limit 1), true);

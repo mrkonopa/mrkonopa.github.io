@@ -872,6 +872,24 @@ window.RPGCloud = (function () {
       if (error) throw error; return data;
     } catch (e) { console.warn('[RPGCloud] rematchBattle:', e); return null; }
   }
+  /* Fáze 32: výměna týmů v čekárně. Hráč pošle přání (swapRequest) a přehodí se teprve, až ho přijme hráč z druhého týmu
+     (swapAccept) — oba si vymění tým. Vrací true / false (přání už neplatí, jiný tým, souboj běží); null = server fázi nemá. */
+  async function battleSwapRequest(battleId, want) {
+    if (!client || !user) return null;
+    try {
+      const { data, error } = await client.rpc('battle_swap_request', { p_battle: battleId, p_want: !!want });
+      if (error) { if (error.code === 'PGRST202' || /Could not find the function/i.test(error.message || '')) return null; throw error; }
+      return data === true;
+    } catch (e) { console.warn('[RPGCloud] battleSwapRequest:', e); return false; }
+  }
+  async function battleSwapAccept(battleId, withUid) {
+    if (!client || !user) return null;
+    try {
+      const { data, error } = await client.rpc('battle_swap_accept', { p_battle: battleId, p_with: withUid });
+      if (error) { if (error.code === 'PGRST202' || /Could not find the function/i.test(error.message || '')) return null; throw error; }
+      return data === true;
+    } catch (e) { console.warn('[RPGCloud] battleSwapAccept:', e); return false; }
+  }
   async function joinBattle(code, name) {
     if (!client || !user) return { error: 'Nejsi přihlášen.' };
     try {
@@ -1831,6 +1849,8 @@ window.RPGCloud = (function () {
            inviteBattleEmail, myBattleInvites, pollBattle,
            // Fáze 14 — týmový režim + odveta
            rematchBattle,
+           // Fáze 32 — výměna týmů v čekárně
+           battleSwapRequest, battleSwapAccept,
            // Fáze 13 — trvalá historie soubojů
            recordBattleResult, battleStatsAll, battleStatsMe,
            // Fáze 30 — odměny za živý souboj počítá server
