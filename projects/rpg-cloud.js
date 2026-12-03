@@ -1299,6 +1299,9 @@ window.RPGCloud = (function () {
     b.textContent = text;
     document.body.appendChild(b);
     document.body.style.paddingTop = '38px';
+    /* přišpendlené celoobrazovkové rozvržení boje (#s-battle, position:fixed) body nepatří padding — řídí se touhle proměnnou (3. 12. 2026:
+       banner zakrýval tlačítko ÚTĚK na tabletu na šířku) */
+    document.documentElement.style.setProperty('--predn', '38px');
   }
 
   /* plovoucí widget „Vzkazy" — poznámky učitele pro přihlášeného žáka.

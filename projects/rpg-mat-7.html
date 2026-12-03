@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="./rpg-siroke.css?v=20261106">
+<link rel="stylesheet" href="./rpg-siroke.css?v=20261203">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -504,7 +504,7 @@ html[data-theme="violet"]{--gold:#b06cff;--panel:#100a20;--panel2:#18103a;--blue
     .active je nutné: id přebije .screen{display:none}, takže bez něj byl boj
     vidět přes VŠECHNY obrazovky a na tabletu na šířku zakryl i tlačítko startu
     (od 9. 9. do 6. 10. 2026, hlídá tablet-landscape). */
- #s-battle.screen.active{position:fixed;inset:0;overflow:hidden;display:flex;justify-content:center;padding:10px 12px}
+ #s-battle.screen.active{position:fixed;inset:var(--predn,0px) 0 0 0;overflow:hidden;display:flex;justify-content:center;padding:10px 12px}
  #s-battle .wrap{max-width:1180px;height:100%;display:flex;flex-direction:column;min-height:0}
  #s-battle .bt-cols{flex:1;min-height:0}
  #s-battle .bt-col-task{min-height:0;align-self:stretch}
@@ -2665,7 +2665,7 @@ function useItem(type){
  S.done[`${BT.mid}-${BT.idx}`]=true;saveS();
  fb.textContent='💨 ÚKOL PŘESKOČEN!';fb.className='feedback ok';
  checkMissionComplete();
- setTimeout(()=>nextTask(),700);
+ {const _b=BT._bid,_i=BT.idx;setTimeout(()=>{if(BT._bid!==_b||BT.idx!==_i||!document.querySelector('#s-battle.active'))return;nextTask();},700);}   // zámek jako u poCase: dítě mezitím mohlo ťuknout na DÁLE nebo odejít z boje
  }
 }
 
@@ -3418,6 +3418,12 @@ document.addEventListener('keydown',e=>{
   else if(!TR.m||!TR.m.mc)trSubmit();
  }
  if(active.id==='s-learn'){launchLearnBattle();}
+ if(active.id==='s-tower'){   // Enter ve Věži: odeslat odpověď, po chybě DÁLE (jako v 9. ročníku; bez toho na iPadu s klávesnicí nešlo pokračovat)
+ if(document.getElementById('tw-play').style.display==='none')return;
+ const nxt=document.getElementById('tw-next-btn');
+ if(nxt.style.display!=='none'){if(!nxt.disabled)twNext();}
+ else if(!TW.m||!TW.m.mc)twSubmit();
+ }
 });
 
 // ══════════════════════════════════════════
@@ -3449,10 +3455,10 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-temata.js?v=20261031"></script>
 <script defer src="./rpg-mazlicci.js?v=20261101"></script>
 <script defer src="vendor/supabase-js-2.118.0.js"></script>
-<script defer src="./rpg-cloud.js?v=20261117"></script>
+<script defer src="./rpg-cloud.js?v=20261203"></script>
 <script defer src="./rpg-battle-7.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261117"></script>
+<script defer src="./rpg-shared.js?v=20261129"></script>
 <script defer src="./rpg-2stupen.js"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261108"></script>

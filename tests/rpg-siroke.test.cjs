@@ -227,7 +227,7 @@ async function hlavni() {
   await sabotaz('bez hranice šířky', { [CSS]: s => s.replace('(min-width:900px) and (orientation:landscape)', '(orientation:landscape)') }, [3], null, /stejný jako bez rozšíření/, true);
   await sabotaz('bez orientace', { [CSS]: s => s.replace('(min-width:900px) and (orientation:landscape)', '(min-width:900px)') }, [3], null, /tablet na výšku/, true);
   await sabotaz('úzký obsah', { [CSS]: s => s.replace('max-width:1240px', 'max-width:680px') }, [9], [[1180, 820]], /široká|≥ 80 %/);
-  await sabotaz('levá mřížka bez rozpětí řádků', { [CSS]: s => s.replace('grid-row:3/10', 'grid-row:3') }, [9], [[1024, 768]], /bez děr/);
+  await sabotaz('levá mřížka bez rozpětí řádků', { [CSS]: s => s.replace('grid-row:4/11', 'grid-row:4') }, [9], [[1024, 768]], /bez děr/);
   await sabotaz('karta oblasti ve sloupci misí', { [CSS]: s => s.replace('#s-area #area-head{grid-column:1', '#s-area #area-head{grid-column:2') }, [3], [[1180, 820]], /karta vlevo/);
   await sabotaz('hra bez odkazu na styl', { 'rpg-mat-6.html': s => s.replace(/<link rel="stylesheet" href="\.\/rpg-siroke\.css[^>]*>/, '') }, [6], [[1180, 820]], /široká|≥ 80 %/);
 

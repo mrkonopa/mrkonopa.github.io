@@ -88,6 +88,14 @@ function zZdroje(html) {
   ok(!/<div class="cover[^"]*"[^>]*background-image/.test(idx), 'rozcestník: titulní fotka není CSS pozadí (pozadí se líně nenačítá)');
   const bezSouboru = kryty.filter(u => !fs.existsSync(path.join(ROOT, 'travels', decodeURIComponent(u))));
   ok(bezSouboru.length === 0, 'rozcestník: soubory náhledů existují', bezSouboru.join(', '));
+  /* videa: cizí přehrávač (youtube-nocookie) se nesmí načítat při otevření zápisku. Itálie ho dlouho měla bez loading="lazy"
+     (zbylé dva ano) — naměřeno mereni-stranek.cjs: při otevření jediná cizí žádost na webu právě tam. Zdrojová kontrola:
+     každý <iframe> má loading="lazy" a referrerpolicy; pokrytí: aspoň tři videa (Ukrajina, ČR–BH, Itálie). */
+  const iframy = [];
+  for (const z of ZAPISKY) for (const m of fs.readFileSync(path.join(ROOT, 'travels', z + '.html'), 'utf8').matchAll(/<iframe\b[^>]*>/g)) iframy.push([z, m[0]]);
+  const vadneIframy = pole => pole.filter(([, t]) => !/\bloading="lazy"/.test(t) || !/\breferrerpolicy="/.test(t)).map(([z]) => z);
+  ok(iframy.length >= 3 && vadneIframy(iframy).length === 0, 'videa: všech ' + iframy.length + ' <iframe> má loading="lazy" a referrerpolicy', vadneIframy(iframy).join(', '));
+  ok(vadneIframy(iframy.map(([z, t]) => [z, t.replace(/\sloading="lazy"/, '')])).length === iframy.length, 'zdrojová kontrola videí pozná iframe bez loading="lazy"');
   const browser = await chromium.launch({ headless: true, executablePath: EXEC });
   async function otevri(base, z, sit4g) {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

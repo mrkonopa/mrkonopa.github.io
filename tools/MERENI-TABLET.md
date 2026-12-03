@@ -134,3 +134,26 @@ okna, výšku klávesnice a prvek, který leží v jeho středu.
 Ověřeno v Chromiu na 1080 × 810: zdravý stav 0 potíží; tři sabotáže (překryv přes
 DÁLE, DÁLE mimo obrazovku, DÁLE natrvalo vypnuté) všechny zachyceny. První verze
 sondy zamrzla stránku (pozorovatel reagoval na vlastní zápis do panelu).
+
+---
+
+# Měření fotek na cestách (`tools/mereni-fotek.js`)
+
+Třetí měření pro skutečný tablet: které provedení fotek si Safari z `srcset` vybralo (náhled 640,
+náhled 960, plná fotka). Skript nic na stránce nemění, jen čte `performance.getEntriesByType('resource')`
+a ukáže panel; zavře se klepnutím.
+
+Záložka (stejný postup jako MĚŘENÍ výše):
+
+```
+javascript:(function(){var s=document.createElement('script');s.src='/tools/mereni-fotek.js';document.body.appendChild(s)})()
+```
+
+Otevři stránku cesty, **projeď ji dolů** (líně načítané fotky se stahují až při rolování) a klepni
+na záložku.
+
+- **Počty kusů věř**, říkají, kterého kandidáta prohlížeč vybral. Očekávání jsou v testu
+  `tests/travels-nahledy.test.cjs`, ne tady, protože se mění s každou novou fotkou nebo dalším náhledem.
+- **MB v Safari nevěř:** `transferSize` vracel u stažených náhledů 0 (příčinu neznám). Skutečné objemy
+  měří stejný test v Chromiu s emulovaným telefonem, iPadem a počítačem (`NAHLEDY_VYPIS=1`).
+- Paměť záznamů má strop 250; u delších stránek chybí nejstarší záznamy a čísla jsou nižší.
