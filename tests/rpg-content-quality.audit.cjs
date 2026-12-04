@@ -224,13 +224,14 @@ function loadGrade(g) {
 
 /* ── běh ──────────────────────────────────────────────────────────── */
 console.log('\n── Audit kvality zadání (3.–9. ročník) ──\n');
-const found = { pctTich: [], zap16: [], zavorka: [], rovnost: [], objekt: [], frac: [], decl: [], hintEmpty: [], hintDup: [], nan: [], typo: [], float: [], dotText: [], dotHint: [], periodic: [], hintMath: [], geoInv: [], geoNezn: [], geoFwd: [], pct: [], ctverec: [], troj: [], jednotka: [], shoda: [] };
+const found = { pctCele: [], pctTich: [], zap16: [], zavorka: [], rovnost: [], objekt: [], frac: [], decl: [], hintEmpty: [], hintDup: [], nan: [], typo: [], float: [], dotText: [], dotHint: [], periodic: [], hintMath: [], geoInv: [], geoNezn: [], geoFwd: [], pct: [], ctverec: [], troj: [], jednotka: [], shoda: [] };
 let jednotkaDop = 0;   // kolik úloh se „celkem“ a součinem se posoudilo (pojistka proti planému běhu)
 let hintDop = 0;   // kolik nápověd se podařilo dopočítat (pojistka proti planému běhu)
 let geoDop = 0;    // kolik inverzních geometrických úloh se dopočítalo
 let geoFwdDop = 0, geoFwdNezn = 0;   // dopředná geometrie: dopočítané / neznámý tvar
 let pctDop = 0, pctNezn = 0;         // procenta/převody/průměr
 let pctTichDop = 0;                  // procentové úlohy posouzené na TICHÉ zaokrouhlení
+let pctCeleDop = 0;                  // úlohy „kolika procenty je A z B“ / „o kolik procent“ posouzené na pokyn k zaokrouhlení
 let generated = 0;
 let trojDop = 0;      // kolik trojúhelníků ze tří stran se posoudilo
 let rovnostiDop = 0;   // kolik rovností v nápovědách se vyhodnotilo
@@ -315,7 +316,7 @@ for (const g of GRADES) {
              vzor „na \d+" chytal i „na 1" — první verze měřidla se tak spletla). */
         (function(){
           if(!/%/.test(text))return;
-          const txt=text.replace(/ /g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
+          const txt=text.replace(/\u00A0/g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
           if(/zaokrouhl|celé|celých|≈|desetin/i.test(txt))return;
           const cil=parseFloat(String(t&&t.ans).replace(',','.'));
           if(!isFinite(cil))return;
@@ -332,6 +333,29 @@ for (const g of GRADES) {
             }
           }
           if(zaokr!==null&&!presne)push('pctTich',where,'„'+txt.replace(/\n/g,' ').slice(0,70)+'" vychází přesně '+(+zaokr.toFixed(4))+', ale ans je '+t.ans+' a zadání nemá pokyn k zaokrouhlení');
+        })();
+        /* ── „(celé číslo)“ NENÍ pokyn k zaokrouhlení (4. 12. 2026) ──────
+             V 8. ročníku, mise 1-3 „Procenta“ (nejhorší mise v datech: 9,75 chyby
+             na splněný úkol, 10 ze 24 hráčů se záznamem zaseknutých bez jediného
+             splněného úkolu), končily tři šablony „Kolika procenty je A z B?“ a
+             „O kolik procent klesla cena?“ textem „(celé číslo)“. Změřeno z bank:
+             výsledek NENÍ celé číslo u 63–84 % losů, u 34–38 % losů je ořez dolů
+             jiný než zaokrouhlení (žák, který desetinná místa odřízne, dostane
+             „špatně“) a u 4–6 % je výsledek přesně ,5. Slova „celé číslo“ říkají,
+             jak má odpověď VYPADAT, ne že se má zaokrouhlovat — čtvrtá šablona téže
+             mise („zaokrouhli na celá %“) to říkala správně. Pravidlo pětice výše
+             (pctTich) slovo „celé“ jako pokyn PŘIJÍMÁ, proto tu stojí samostatně:
+             u těchto tří tvarů, kde výsledek není celé číslo, MUSÍ zadání obsahovat
+             „zaokrouhl“. */
+        (function(){
+          const tx=text.replace(/\u00A0/g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
+          let ex=null,m;
+          if((m=tx.match(/Kolika procenty je (\d+(?:\.\d+)?) z (\d+(?:\.\d+)?)\?/)))ex=m[1]/m[2]*100;
+          else if((m=tx.match(/z (\d+(?:\.\d+)?) Kč na (\d+(?:\.\d+)?) Kč\.\s*O kolik procent/)))ex=(m[1]-m[2])/m[1]*100;
+          else if((m=tx.match(/z (\d+(?:\.\d+)?) Kč o (\d+(?:\.\d+)?) Kč\.\s*O kolik procent/)))ex=m[2]/m[1]*100;
+          if(ex===null||!isFinite(ex))return;
+          pctCeleDop++;
+          if(Math.abs(ex-Math.round(ex))>0.0051&&!/zaokrouhl/i.test(tx))push('pctCele',where,'„'+tx.replace(/\n/g,' ').slice(0,80)+'" vychází přesně '+(+ex.toFixed(3))+', ale zadání neříká „zaokrouhli“');
         })();
         /* ── Dopředná geometrie: ze zadaných rozměrů dopočítat veličinu ──
              Sourozenec pravidla o inverzní geometrii. Tam se ptáme na
@@ -647,9 +671,12 @@ report('hintMath', 'poslední nápověda se dopočítá na uvedenou odpověď');
 report('geoInv', 'inverzní geometrie: rozměr se dopočítá ze zadané veličiny');
 report('geoFwd', 'dopředná geometrie: veličina se dopočítá ze zadaných rozměrů');
 report('pct', 'procenta, převody jednotek a průměr se dopočítají');
+report('pctCele', 'procenta „kolika procenty je A z B“ / „o kolik procent“: výsledek, který není celé číslo, má v zadání pokyn „zaokrouhli“ (samotné „(celé číslo)“ nestačí)');
 report('pctTich', 'procenta: odpověď není tiše zaokrouhlená (zadání bez pokynu k zaokrouhlení má přesný výsledek)');
 /* Naměřeno 28. 10. 2026: 23 660 úloh při ITER 260, dva běhy po sobě PŘESNĚ stejně (nic se nelosuje) — těsná podlaha: přírůstek projde, pokles ne.
    Pokud pravidlo posuzuje míň, přeformulovalo se zadání (pokyn k zaokrouhlení) nebo některá banka vypadla z načtení. */
+/* Naměřeno 4. 12. 2026: 4 šablony × ITER 260 = 1 040 úloh (počet je přesný, nic se nelosuje) — pojistka proti přeformulování zadání, po kterém by se pravidlo přestalo vztahovat na cokoli. */
+ok('procenta: pokyn k zaokrouhlení se posuzoval u ' + pctCeleDop + ' úloh', pctCeleDop >= 1000, 'posouzeno jen ' + pctCeleDop + ' (čekáno ≥ 1 000)');
 ok('procenta: tiché zaokrouhlení se vůbec posuzovalo (' + pctTichDop + ' úloh)', pctTichDop >= 23600, 'posouzeno jen ' + pctTichDop + ' (čekáno ≥ 23 600)');
 report('ctverec', 'žádný „obdélník" nemá obě strany stejné');
 report('jednotka', '„celkem“ u násobení: zadání říká, že číslo platí pro každý kus („každý“, „po“)');

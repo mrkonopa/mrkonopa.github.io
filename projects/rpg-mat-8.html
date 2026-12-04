@@ -1131,7 +1131,7 @@ const AREAS = [
  text:`Kolik je ${p} % z čísla ${z}?`,ans:String(ans),
  hints:[`${p} % znamená ${p}/100, tedy ${p} setin celku.`,`Spočítej ${z} × ${p} a vyděl 100.`],skill:'anal'};})(),
  (()=>{const c=ri(4,20)*10,v=ri(1,c/10)*10;const ans=Math.round(v/c*100);return{
- text:`Kolika procenty je ${v} z ${c}?\n(celé číslo)`,ans:String(ans),
+ text:`Kolika procenty je ${v} z ${c}?\n(zaokrouhli na celá %)`,ans:String(ans),
  hints:[`Procento = část : celek × 100.`,`Spočítej ${v} : ${c} × 100.`],skill:'anal'};})(),
  (()=>{const p=ri(1,4)*10,z=ri(10,40)*10;const sleva=Math.round(z*p/100),ans=z-sleva;return{
  text:`Zboží stojí ${z} Kč a je zlevněno o ${p} %.\nKolik stojí teď?`,ans:String(ans),
