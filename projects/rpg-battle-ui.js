@@ -105,6 +105,14 @@
       '.rpgb-ply{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;' +
       'background:rgba(255,255,255,.04);margin:4px 0;font-size:14px}' +
       '.rpgb-ply.me{border:1px solid var(--gold,#19e6e6);background:rgba(25,230,230,.12)}' +
+      '.rpgb-ply.sw{flex-wrap:wrap}' +
+      '.rpgb-swap{flex:1 1 100%;padding:7px 8px;border-radius:7px;border:1px solid var(--line,#2a3450);background:rgba(255,255,255,.06);' +
+      'color:var(--text,#e8eaf6);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center}' +
+      '.rpgb-swap:hover{background:var(--blue,#5dc8f0);color:#06121a}' +
+      '.rpgb-swap.go{border-color:var(--gold,#19e6e6);color:var(--gold,#19e6e6)}.rpgb-swap.go:hover{background:var(--gold,#19e6e6);color:#06121a}' +
+      '.rpgb-swapst{flex:1 1 100%;font-size:12px;color:var(--muted,#9aa6c8)}' +
+      '.rpgb-swapmsg{min-height:18px;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--gold,#19e6e6);text-align:center}' +
+      '@media (pointer:coarse){.rpgb-swap{min-height:44px}}' +
       '.rpgb-q{font-size:20px;font-weight:700;line-height:1.4;text-align:center;margin:8px 0 16px;color:#fff}' +
       '.rpgb-ch{display:block;width:100%;padding:14px;margin:8px 0;border-radius:10px;cursor:pointer;' +
       'font-family:inherit;font-weight:700;font-size:17px;border:2px solid var(--line,#2a3450);' +
@@ -447,7 +455,16 @@
   function renderLobby(st) {
     var players = st.players || [];
     // Klíč = seznam jmen; změna = přibyl/odebral hráč → plný re-render
-    var pKey = players.map(function (p) { return p.user_id; }).sort().join(',');
+    var meP = players.filter(function (p) { return p.user_id === st.me; })[0];
+    // tým se změnil bez mého přičinění (někdo přijal moje přání) → řekni to, ať hráči nezmizí řádek bez vysvětlení
+    if (B.teamMode && meP) {
+      if (B.myTeam != null && B.myTeam !== meP.team) swapMsg('Výměna proběhla — jsi teď ' + (meP.team === 0 ? '🔵 v modrém' : '🔴 v červeném') + ' týmu.');
+      B.myTeam = meP.team;
+    }
+    var cl = cloud();
+    var swapOn = !!B.teamMode && !!meP && !!cl && typeof cl.battleSwapRequest === 'function' && typeof cl.battleSwapAccept === 'function' &&
+      players.some(function (p) { return typeof p.swap_req !== 'undefined'; });   // server fáze 32 posílá swap_req, starý ne
+    var pKey = players.map(function (p) { return p.user_id + ':' + p.team + ':' + (p.swap_req ? 1 : 0); }).sort().join(',') + '|' + (swapOn ? 1 : 0);
     if (B.lastLobbyKey === pKey && document.getElementById('rpgb-plycount')) {
       // pouze aktualizuj počet a stav tlačítka, bez DOM bourání
       var cnt = document.getElementById('rpgb-plycount');
@@ -465,11 +482,18 @@
       var col = function (arr, color, name) {
         return '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;color:' + color + ';margin-bottom:4px">' + name + ' (' + arr.length + ')</div>' +
           arr.map(function (p) {
-            return '<div class="rpgb-ply' + (p.user_id === st.me ? ' me' : '') + '" data-uid="' + esc(p.user_id) + '" style="border-left:3px solid ' + color + '"><span class="rpgb-nm">' + esc(p.display_name) + (p.user_id === st.me ? ' (ty)' : '') + '</span></div>';
+            var mine = p.user_id === st.me, extra = '';
+            if (swapOn && p.swap_req) {
+              if (mine) extra = '<span class="rpgb-swapst">⏳ Čekáš, až se s tebou někdo vymění.</span><button class="rpgb-swap" onclick="RPGBattle._swapAsk(false)">✕ Zrušit přání</button>';
+              else if (meP.team !== p.team) extra = '<button class="rpgb-swap go" data-with="' + esc(p.user_id) + '" onclick="RPGBattle._swapOk(this.getAttribute(\'data-with\'))">↔ Vyměnit se</button>';
+              else extra = '<span class="rpgb-swapst">↔ chce na druhou stranu</span>';
+            } else if (swapOn && mine) extra = '<button class="rpgb-swap" onclick="RPGBattle._swapAsk(true)">↔ Chci na druhou stranu</button>';
+            return '<div class="rpgb-ply' + (mine ? ' me' : '') + (extra ? ' sw' : '') + '" data-uid="' + esc(p.user_id) + '" style="border-left:3px solid ' + color + '"><span class="rpgb-nm">' + esc(p.display_name) + (mine ? ' (ty)' : '') + '</span>' + extra + '</div>';
           }).join('') + '</div>';
       };
       plyHtml = '<div class="rpgb-row"><span>HRÁČI</span><span id="rpgb-plycount">' + players.length + '</span></div>' +
-        '<div style="display:flex;gap:10px">' + col(t0, '#3b82f6', '🔵 Modří') + col(t1, '#e8475f', '🔴 Červení') + '</div>';
+        '<div style="display:flex;gap:10px">' + col(t0, '#3b82f6', '🔵 Modří') + col(t1, '#e8475f', '🔴 Červení') + '</div>' +
+        (swapOn ? '<div id="rpgb-swapmsg" class="rpgb-swapmsg" role="status" aria-live="polite">' + esc(B.swapMsg || '') + '</div>' : '');
     } else {
       plyHtml = '<div class="rpgb-row"><span>HRÁČI</span><span id="rpgb-plycount">' + players.length + '</span></div>' +
         players.map(function (p) {
@@ -478,7 +502,8 @@
     }
     var inner = '<div class="rpgb-h">⏳ Čekárna</div>' +
       '<div class="rpgb-sub">' + (B.role === 'host' ? 'Nadiktuj kód spolužákům. Až se sejdou, spusť.' : 'Čekej, až host spustí souboj.') +
-      (B.teamMode ? ' <b style="color:var(--gold,#19e6e6)">Týmový režim</b> — nováčci se přidají do menšího týmu.' : '') + '</div>' +
+      (B.teamMode ? ' <b style="color:var(--gold,#19e6e6)">Týmový režim</b> — nováčci se přidají do menšího týmu.' +
+        (swapOn ? ' Na druhou stranu se dostaneš, až se s tebou někdo z druhého týmu vymění.' : '') : '') + '</div>' +
       '<div class="rpgb-code">' + esc(B.code) + '</div>' + plyHtml;
     if (B.role === 'host') {
       inner += '<button id="rpgb-startbtn" class="rpgb-btn go" style="margin-top:16px"' + (players.length < 1 ? ' disabled' : '') +
@@ -782,6 +807,42 @@
     c.setBattleStatus(id, 'finished').then(function () { activeUI(); });
   }
 
+  // ════════════ VÝMĚNA TÝMŮ V ČEKÁRNĚ (fáze 32) ════════════
+  // Nikdo nepřejde k druhému týmu sám: hráč pošle přání a přehodí se, až na ně klikne někdo z druhého týmu.
+  function swapMsg(txt) {
+    if (!B) return;
+    B.swapMsg = txt;
+    var e = document.getElementById('rpgb-swapmsg'); if (e) e.textContent = txt;
+    setTimeout(function () {
+      if (!B || B.swapMsg !== txt) return;
+      B.swapMsg = ''; var e2 = document.getElementById('rpgb-swapmsg'); if (e2) e2.textContent = '';
+    }, 6000);
+  }
+  function swapRefresh(bid) {
+    var c = cloud(); if (!c || !c.battleState) return;
+    c.battleState(bid).then(function (st) { if (B && B.id === bid && st) onState(st); }).catch(function () {});
+  }
+  function swapAsk(want) {
+    var c = cloud(); if (!c || !c.battleSwapRequest || !B || B.swapBusy) return;
+    var bid = B.id; B.swapBusy = true;
+    c.battleSwapRequest(bid, !!want).then(function (r) {
+      if (!B || B.id !== bid) return;
+      B.swapBusy = false;
+      if (r === false) swapMsg('Přání se nepodařilo odeslat — souboj už asi začal.');
+      swapRefresh(bid);
+    }).catch(function () { if (B && B.id === bid) B.swapBusy = false; });
+  }
+  function swapOk(uid) {
+    var c = cloud(); if (!c || !c.battleSwapAccept || !B || B.swapBusy || !uid) return;
+    var bid = B.id; B.swapBusy = true;
+    c.battleSwapAccept(bid, uid).then(function (r) {
+      if (!B || B.id !== bid) return;
+      B.swapBusy = false;
+      if (r === false) swapMsg('Tohle přání už neplatí — někdo byl rychlejší, nebo si to spolužák rozmyslel.');
+      swapRefresh(bid);
+    }).catch(function () { if (B && B.id === bid) B.swapBusy = false; });
+  }
+
   // ════════════ ODVETA (host) ════════════
   function rematch() {
     var c = cloud(); if (!c || !B || !c.rematchBattle) return;
@@ -813,6 +874,7 @@
     _joinUI: joinUI, _join: joinRoom, _start: startBattle,
     _pick: pick, _next: nextQuestion, _leave: leave,
     _active: activeUI, _kill: kill, _rematch: rematch,
-    _joinCode: joinCode, _invite: invite, _invDraft: invDraft
+    _joinCode: joinCode, _invite: invite, _invDraft: invDraft,
+    _swapAsk: swapAsk, _swapOk: swapOk
   };
 })();
