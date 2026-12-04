@@ -316,7 +316,7 @@ for (const g of GRADES) {
              vzor „na \d+" chytal i „na 1" — první verze měřidla se tak spletla). */
         (function(){
           if(!/%/.test(text))return;
-          const txt=text.replace(/ /g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
+          const txt=text.replace(/\u00A0/g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
           if(/zaokrouhl|celé|celých|≈|desetin/i.test(txt))return;
           const cil=parseFloat(String(t&&t.ans).replace(',','.'));
           if(!isFinite(cil))return;
@@ -348,7 +348,7 @@ for (const g of GRADES) {
              u těchto tří tvarů, kde výsledek není celé číslo, MUSÍ zadání obsahovat
              „zaokrouhl“. */
         (function(){
-          const tx=text.replace(/ /g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
+          const tx=text.replace(/\u00A0/g,' ').replace(/(\d) (\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2');
           let ex=null,m;
           if((m=tx.match(/Kolika procenty je (\d+(?:\.\d+)?) z (\d+(?:\.\d+)?)\?/)))ex=m[1]/m[2]*100;
           else if((m=tx.match(/z (\d+(?:\.\d+)?) Kč na (\d+(?:\.\d+)?) Kč\.\s*O kolik procent/)))ex=(m[1]-m[2])/m[1]*100;
