@@ -9,6 +9,7 @@
   'use strict';
   const MISE = /^[0-9]-[0-9]$/;
   const HUB = 'rpg-matematika.html';
+  const TEORIE = 'teorie.html'; // stránka s přehledem všech témat — cíl „← ZPĚT“, když výklad nikdo nezprostředkoval
   const st = { mid: null, projektor: false };
 
   /* Ploché pořadí misí ročníku z AREAS (globální const hry — na window není, čte se přes typeof). */
@@ -37,7 +38,7 @@
   function jeStejnyPuvod(u) { try { return !!u && new URL(u).origin === location.origin; } catch (e) { return false; } }
   function zpet() {
     if (jeStejnyPuvod(document.referrer) && history.length > 1) { history.back(); return; }
-    location.href = HUB;
+    location.href = TEORIE;
   }
   function adresa(mid) {
     const p = new URLSearchParams(location.search);
@@ -87,5 +88,30 @@
     if (!MISE.test(String(mid)) || (p.length && !p.some(x => x.id === mid))) mid = p.length ? p[0].id : mid;
     otevriMisi(mid);
   }
-  root.RPGTeorie = { otevri, otevriMisi, poradi, _zpet: zpet };
+  /* ── Teorie uvnitř hry (mimo režim jen-teorie) ── */
+  /* Z procvičování: výklad k právě trénované misi; ZPĚT vrací na rozpracované procvičování. */
+  function zTreninku() {
+    const mid = (typeof TR !== 'undefined' && TR && TR.mid) ? TR.mid : null;
+    if (mid && typeof root.startLearn === 'function') root.startLearn(mid, 'trenink');
+  }
+  /* „← ZPĚT“ z výkladu uvnitř hry: podle toho, odkud se do něj přišlo (startLearn(mid, od) → LEARN_OD). */
+  function zpetZVykladu() {
+    const od = (typeof LEARN_OD !== 'undefined') ? LEARN_OD : 'area';
+    if (od === 'trenink' && typeof root.go === 'function') {
+      root.go('train'); // go('train') vykreslí výběr témat a procvičování schová
+      const vyb = document.getElementById('train-picker'), hra = document.getElementById('train-play');
+      if (vyb && hra && typeof TR !== 'undefined' && TR && TR.mid) { vyb.style.display = 'none'; hra.style.display = 'block'; } // stav i úloha zůstaly v DOM
+      return;
+    }
+    if (od === 'vyber' && typeof root.go === 'function') { root.go('train'); return; } // výběr témat tréninku
+    if (typeof root.go === 'function') root.go('area');
+  }
+  // Z procvičování se TRÉNOVAT v nabídce výkladu nehodí (vedlo by na výběr témat a ukončilo by procvičování)
+  (function () {
+    const s = document.createElement('style'); s.id = 'rt-css-base';
+    s.textContent = '#s-learn[data-od="trenink"] [onclick="go(\'train\')"]{display:none}' +
+      '@media(pointer:coarse){#train-play .btn.sm{min-height:44px}}'; // hlavička procvičování: Teorie i Konec na dotyk
+    document.head.appendChild(s);
+  })();
+  root.RPGTeorie = { otevri, otevriMisi, poradi, zTreninku, zpetZVykladu, _zpet: zpet };
 })(typeof window !== 'undefined' ? window : globalThis);

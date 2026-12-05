@@ -45,6 +45,7 @@ const STRANKY = [
   s('papir', 'Papír', '/projects/papir.html'),
 
   s('hub', 'RPG hub', '/projects/rpg-matematika.html'),
+  s('teorie', 'Teorie (přehled témat)', '/projects/teorie.html'),
   ...[3, 4, 5, 6, 7, 8, 9].map(g => s('g' + g, 'RPG mat ' + g, '/projects/rpg-mat-' + g + '.html')),
   s('ucitel', 'RPG učitel', '/projects/rpg-ucitel.html'),
 

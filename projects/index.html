@@ -160,7 +160,7 @@
       .grid > .card > .project { grid-row: 1; }
       .grid > .card > .en { grid-row: 2; align-self: start; }
     }
-    .grid-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-compact { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
     .grid-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .card {
@@ -244,6 +244,7 @@
     .filter-tag.active { background: var(--accent); border-color: var(--accent); color: var(--bg); border-style: solid; }
 
     @media (max-width: 900px) {
+      .grid-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
@@ -317,6 +318,17 @@
                 <span class="pmeta"><span class="chip">3.–9. třída</span><span class="chip">hra</span><span class="go" aria-hidden="true">otevřít →</span></span>
               </a>
               <details class="en"><summary>English</summary><p lang="en">Seven pixel-art math RPGs for grades 3–9: battles with problems, practice, a live class battle and the Tower of Legends (grades 6–9).</p></details>
+            </div>
+
+            <div class="card hero" data-rocnik="3 4 5 6 7 8 9" data-typ="vizualizace">
+              <a class="project" href="./teorie.html">
+                <span class="perm" aria-hidden="true">-rw-r--r--</span>
+                <span class="ptitle">Teorie z matematiky</span>
+                <span class="pfile">teorie.html</span>
+                <span class="pdesc">Výklad, videa a animace ke všem tématům 3.–9. ročníku. Bez přihlášení a bez hry.</span>
+                <span class="pmeta"><span class="chip">3.–9. třída</span><span class="chip">výklad</span><span class="go" aria-hidden="true">otevřít →</span></span>
+              </a>
+              <details class="en"><summary>English</summary><p lang="en">Explanations, videos and animations for every math topic in grades 3–9. No login, no game.</p></details>
             </div>
 
           </div>

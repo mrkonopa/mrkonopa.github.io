@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teorie z matematiky · 3.–9. ročník · ZŠ Husova</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://mrkonopa.github.io/projects/teorie.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vojtěch Konopa">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://mrkonopa.github.io/projects/teorie.html">
+<meta property="og:title" content="Teorie z matematiky · 3.–9. ročník · ZŠ Husova">
+<meta property="og:description" content="Výklad, videa a animace ke všem tématům matematiky pro 3.–9. ročník. Otevře se bez přihlášení a bez hry, nic se neukládá.">
+<meta property="og:image" content="https://mrkonopa.github.io/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Výklad, videa a animace ke všem tématům matematiky pro 3.–9. ročník. Otevře se bez přihlášení a bez hry, nic se neukládá.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#0a0d16;--panel:#131826;--panel2:#1b2233;--line:#283150;
+ --text:#e8eaf6;--muted:#a3b0c4;--gold:#f4d03f;--blue:#7cc4f0;
+ --g3:#6fc24a;--g4:#4ab0e0;--g5:#e0584a;--g6:#5dc8f0;--g7:#f2c14e;--g8:#b39ddb;--g9:#19e6e6;
+ --read:'Lexend','Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+ --px:'Roboto Mono','VT323',monospace;
+ color-scheme:dark;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:var(--read);font-size:16px;line-height:1.5;min-height:100vh;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:48px}
+a{color:inherit}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--gold);color:#0a0d16;padding:10px 14px;border-radius:4px;z-index:5;font-weight:600}
+.skip:focus{left:16px}
+.lista{max-width:1100px;margin:0 auto;padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.lista a{font-family:var(--px);font-weight:700;font-size:13px;letter-spacing:.5px;text-decoration:none;color:var(--gold);border:2px solid var(--gold);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.lista a:hover{background:var(--gold);color:#0a0d16}
+main{max-width:1100px;margin:0 auto;padding-top:26px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin-top:10px;max-width:62ch;color:var(--muted)}
+.ovladani{margin-top:22px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.rocniky{display:flex;flex-wrap:wrap;gap:8px}
+.rocniky button{font-family:var(--read);font-size:15px;font-weight:600;min-height:44px;min-width:56px;padding:8px 14px;border:2px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;border-radius:6px;display:inline-flex;align-items:center;gap:7px}
+.rocniky button:hover{border-color:var(--akc)}
+.rocniky button[aria-pressed="true"]{background:var(--akc);border-color:var(--akc);color:#0a0d16}
+.hledej{display:flex;flex-direction:column;gap:6px;flex:1 1 260px;min-width:0;max-width:420px;font-size:13px;color:var(--muted)}
+.hledej input{font-family:var(--read);font-size:16px;min-height:44px;padding:8px 12px;border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;width:100%;min-width:0}
+.hledej input::placeholder{color:#7f8da3}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stav{margin-top:16px;color:var(--muted);font-size:14px;min-height:1.5em}
+#vypis{margin-top:8px}
+.oblasti{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
+.oblast{background:var(--panel);border:2px solid var(--line);border-top:4px solid var(--akc);border-radius:6px;padding:14px 14px 8px;min-width:0}
+.oblast h2{font-family:var(--px);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;overflow-wrap:anywhere}
+.skup{margin-top:26px;font-size:18px;font-weight:700}
+.skup small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
+.temata{list-style:none;display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.tema{display:block;min-height:56px;padding:10px 12px;background:var(--panel2);border:2px solid var(--line);border-radius:6px;text-decoration:none;min-width:0}
+.tema:hover{border-color:var(--akc);background:#202a40}
+.tema .nm{display:block;font-weight:600;overflow-wrap:anywhere}
+.tema .pod{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.znacky{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.zn{font-size:12px;line-height:1;padding:4px 8px;border-radius:999px;border:1px solid #3a4a6b;color:#cfe0f6;background:#17203a}
+.zn.nova{border-color:#4aa57a;color:#c7f5df;background:#12302a}
+noscript p{margin-top:20px;color:var(--gold)}
+@media(max-width:480px){.lista a{padding:10px 12px}.rocniky button{flex:1 1 56px;justify-content:center}}
+</style>
+</head>
+<body>
+<a class="skip" href="#vypis">Přeskočit na seznam témat</a>
+<div class="lista">
+ <a href="./">← Projekty</a>
+ <a href="rpg-matematika.html">🎮 RPG hra</a>
+</div>
+<main>
+ <h1>📖 Teorie z matematiky</h1>
+ <p class="lead">Výklad, videa a animace ke všem tématům 3.–9. ročníku. Otevře se bez přihlášení a bez hry, nic se neukládá.</p>
+ <div class="ovladani">
+  <div class="rocniky" id="rocniky" role="group" aria-label="Ročník"></div>
+  <label class="hledej"><span>Hledat téma ve všech ročnících</span><input type="search" id="hledej" placeholder="např. procenta, Pythagoras" autocomplete="off" spellcheck="false"></label>
+ </div>
+ <p class="stav" id="stav" role="status"></p>
+ <div id="vypis"></div>
+ <noscript><p>Seznam témat potřebuje JavaScript.</p></noscript>
+</main>
+<script src="rpg-teorie-rejstrik.js"></script>
+<script>
+(function () {
+  'use strict';
+  const R = window.RPG_TEORIE_REJSTRIK || {};
+  // Barva a znak ročníku (stejné jako v rozcestníku RPG her)
+  const HRY = { 3: ['🌳', '--g3'], 4: ['🏴‍☠️', '--g4'], 5: ['🐉', '--g5'], 6: ['🚀', '--g6'], 7: ['⛏️', '--g7'], 8: ['🎓', '--g8'], 9: ['💻', '--g9'] };
+  const KLIC = 'RPG_TEORIE_ROCNIK';
+  const el = (tag, attr, rodic, text) => {
+    const e = document.createElement(tag);
+    Object.keys(attr || {}).forEach(k => e.setAttribute(k, attr[k]));
+    if (text != null) e.textContent = text;
+    if (rodic) rodic.appendChild(e);
+    return e;
+  };
+  const bezDiakritiky = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const ulozene = () => { try { return localStorage.getItem(KLIC); } catch (e) { return null; } };
+  const uloz = g => { try { localStorage.setItem(KLIC, String(g)); } catch (e) {} };
+  const jeRocnik = g => Object.prototype.hasOwnProperty.call(R, String(g));
+  function zacatek() {
+    const h = location.hash.replace('#', '');
+    if (jeRocnik(h)) return h;
+    const u = ulozene();
+    return jeRocnik(u) ? u : '8';
+  }
+  let rocnik = zacatek();
+
+  const tl = document.getElementById('rocniky'), vyp = document.getElementById('vypis'), stav = document.getElementById('stav'), hled = document.getElementById('hledej');
+
+  function akcent(g) { document.documentElement.style.setProperty('--akc', 'var(' + HRY[g][1] + ')'); }
+  function odkaz(g, m) { return R[g].hra + '?teorie=' + encodeURIComponent(m.id); }
+  function tema(rodic, g, m) {
+    const li = el('li', {}, rodic);
+    const a = el('a', { class: 'tema', href: odkaz(g, m), 'data-mise': m.id, 'data-rocnik': g }, li);
+    el('span', { class: 'nm' }, a, m.nazev);
+    if (m.pod) el('span', { class: 'pod' }, a, m.pod);
+    const z = el('span', { class: 'znacky' }, a);
+    if (m.inter) el('span', { class: 'zn nova', title: 'Interaktivní kresba: táhneš bodem a vidíš, co se stane' }, z, 'interaktivní');
+    if (m.anim) el('span', { class: 'zn nova', title: 'Animace přímo na stránce' }, z, 'animace');
+    if (m.video) el('span', { class: 'zn', title: 'Video (YouTube)' }, z, 'video');
+    return a;
+  }
+  function vykresliRocnik() {
+    while (vyp.firstChild) vyp.removeChild(vyp.firstChild);
+    const x = R[rocnik]; if (!x) return;
+    akcent(rocnik);
+    const mriz = el('div', { class: 'oblasti' }, vyp);
+    let n = 0;
+    x.oblasti.forEach(o => {
+      const s = el('section', { class: 'oblast', 'aria-label': o.nazev }, mriz);
+      el('h2', {}, s, o.nazev);
+      const ul = el('ul', { class: 'temata' }, s);
+      o.mise.forEach(m => { tema(ul, rocnik, m); n++; });
+    });
+    stav.textContent = rocnik + '. ročník · ' + x.svet + ' · ' + n + ' ' + (n === 1 ? 'téma' : n >= 2 && n <= 4 ? 'témata' : 'témat');
+  }
+  function vykresliHledani(dotaz) {
+    while (vyp.firstChild) vyp.removeChild(vyp.firstChild);
+    const q = bezDiakritiky(dotaz).trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    Object.keys(R).forEach(g => {
+      const nalezy = [];
+      R[g].oblasti.forEach(o => o.mise.forEach(m => {
+        const hay = bezDiakritiky(m.nazev + ' ' + (m.pod || '') + ' ' + o.nazev);
+        if (q.every(t => hay.includes(t))) nalezy.push(m);
+      }));
+      if (!nalezy.length) return;
+      document.documentElement.style.setProperty('--akc', 'var(' + HRY[g][1] + ')');
+      const h = el('h2', { class: 'skup' }, vyp, g + '. ročník');
+      el('small', {}, h, R[g].svet);
+      const ul = el('ul', { class: 'temata', style: '--akc:var(' + HRY[g][1] + ');margin-top:10px' }, vyp);
+      nalezy.forEach(m => { tema(ul, g, m); n++; });
+    });
+    stav.textContent = n ? 'Nalezeno ' + n + ' ' + (n === 1 ? 'téma' : n >= 2 && n <= 4 ? 'témata' : 'témat') + '.' : 'Nic nenalezeno. Zkus kratší slovo.';
+  }
+  function tlacitka() {
+    while (tl.firstChild) tl.removeChild(tl.firstChild);
+    Object.keys(R).forEach(g => {
+      const b = el('button', { type: 'button', 'data-rocnik': g, 'aria-pressed': String(g === rocnik), style: '--akc:var(' + HRY[g][1] + ')' }, tl);
+      el('span', { 'aria-hidden': 'true' }, b, HRY[g][0]);
+      el('span', {}, b, g + '.');
+      b.setAttribute('aria-label', g + '. ročník, ' + R[g].svet);
+      b.addEventListener('click', () => { rocnik = g; uloz(g); hled.value = ''; try { history.replaceState(null, '', '#' + g); } catch (e) {} obnov(); });
+    });
+  }
+  function obnov() {
+    tl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-rocnik') === rocnik)));
+    if (hled.value.trim()) vykresliHledani(hled.value); else vykresliRocnik();
+  }
+  hled.addEventListener('input', obnov);
+  window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (jeRocnik(h)) { rocnik = h; hled.value = ''; obnov(); } });
+  tlacitka();
+  obnov();
+})();
+</script>
+</body>
+</html>

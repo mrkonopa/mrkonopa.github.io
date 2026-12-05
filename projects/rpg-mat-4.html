@@ -493,7 +493,7 @@ html[data-theme="violet"]{--gold:#b06cff;--panel:#100a20;--panel2:#18103a;--blue
  <div class="panel" style="padding:10px 14px;margin-bottom:12px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
   <div style="font-family:var(--px);font-weight:700;font-size:13px;color:var(--gold)" id="tr-title">TÉMA</div>
-  <button class="btn sm r" onclick="trEnd()">✕ KONEC</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="tr-teorie" onclick="window.RPGTeorie&&RPGTeorie.zTreninku()">📖 TEORIE</button><button class="btn sm r" onclick="trEnd()">✕ KONEC</button></div>
  </div>
  <div style="display:flex;gap:18px;margin-top:8px;font-family:var(--px);font-size:12px;color:var(--muted)">
   <span>✓ Správně <b style="color:var(--green)" id="tr-correct">0</b></span>
@@ -537,7 +537,7 @@ html[data-theme="violet"]{--gold:#b06cff;--panel:#100a20;--panel2:#18103a;--blue
 <div id="s-learn" class="screen">
 <div class="wrap">
  <div class="topnav">
- <button class="btn sm" id="learn-back-btn" onclick="go('area')">← ZPĚT</button>
+ <button class="btn sm" id="learn-back-btn" onclick="(window.RPGTeorie?RPGTeorie.zpetZVykladu():go('area'))">← ZPĚT</button>
  <span style="font-family:var(--px);font-weight:700;font-size:14px;color:var(--blue)">📖 TEORIE</span>
  <span style="min-width:60px"></span>
  </div>
@@ -1082,8 +1082,8 @@ function openArea(aid){
 }
 
 // TEORIE
-let LEARN_MID=null;
-function startLearn(mid){LEARN_MID=mid;const ar=AREAS.find(a=>a.missions.some(m=>m.id===mid));const m=ar?ar.missions.find(x=>x.id===mid):null;renderLearn(mid,m);go('learn');}
+let LEARN_MID=null;let LEARN_OD='area';
+function startLearn(mid,od){LEARN_OD=od||'area';document.getElementById('s-learn').setAttribute('data-od',LEARN_OD);LEARN_MID=mid;const ar=AREAS.find(a=>a.missions.some(m=>m.id===mid));const m=ar?ar.missions.find(x=>x.id===mid):null;renderLearn(mid,m);go('learn');}
 function launchLearnBattle(){if(!LEARN_MID)return;const ar=AREAS.find(a=>a.missions.some(m=>m.id===LEARN_MID));if(ar)launchBattle(ar.id,LEARN_MID);}
 function renderLearn(mid,m){
  const L=window.RPG_LEARN_4&&window.RPG_LEARN_4[mid];
@@ -1671,7 +1671,7 @@ function renderTrainPicker(){
   ar.missions.forEach(m=>{
    const ms=masteryOf(m.id);const it=document.createElement('div');it.className='train-item'+(ms.mastered?' mastered':'');
    const hasLearn=window.RPG_LEARN_4&&window.RPG_LEARN_4[m.id];
-   const rv=reviveState(m.id);const starTxt=ms.mastered&&rv.stars>0?' <span style="color:#ffd06a">'+'⭐'.repeat(rv.stars)+'</span>':'';const dueChip=rv.due?' <span style="color:#ffd06a;font-size:12px">🔁 k oživení</span>':'';const gapTxt=!ms.mastered?`${ms.score|0}/${MASTERY_GOAL}`:(rv.stars>=3?'⭐⭐⭐ navždy tvoje':(rv.due?'dnes k oživení!':'další hvězda za '+Math.max(1,rv.nextGap-rv.daysSince)+' '+(Math.max(1,rv.nextGap-rv.daysSince)===1?'den':(Math.max(1,rv.nextGap-rv.daysSince)<=4?'dny':'dní'))));it.innerHTML=`<div class="t-nm">${ms.mastered?'🏅':''}${starTxt}${dueChip} ${m.name}</div><div class="t-prog" style="font-size:12px;color:var(--muted)">${gapTxt}</div>${hasLearn?`<button class="learn-btn" onclick="startLearn('${m.id}');event.stopPropagation()">📖</button>`:''}`;
+   const rv=reviveState(m.id);const starTxt=ms.mastered&&rv.stars>0?' <span style="color:#ffd06a">'+'⭐'.repeat(rv.stars)+'</span>':'';const dueChip=rv.due?' <span style="color:#ffd06a;font-size:12px">🔁 k oživení</span>':'';const gapTxt=!ms.mastered?`${ms.score|0}/${MASTERY_GOAL}`:(rv.stars>=3?'⭐⭐⭐ navždy tvoje':(rv.due?'dnes k oživení!':'další hvězda za '+Math.max(1,rv.nextGap-rv.daysSince)+' '+(Math.max(1,rv.nextGap-rv.daysSince)===1?'den':(Math.max(1,rv.nextGap-rv.daysSince)<=4?'dny':'dní'))));it.innerHTML=`<div class="t-nm">${ms.mastered?'🏅':''}${starTxt}${dueChip} ${m.name}</div><div class="t-prog" style="font-size:12px;color:var(--muted)">${gapTxt}</div>${hasLearn?`<button class="learn-btn" onclick="startLearn('${m.id}','vyber');event.stopPropagation()">📖</button>`:''}`;
    it.onclick=()=>startTrain(m.id);grp.appendChild(it);
   });
  });
@@ -2026,7 +2026,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-tasks-4.js"></script>
 <script defer src="./rpg-learn-svg.js"></script>
 <script defer src="./rpg-learn-4.js"></script>
-<script defer src="./rpg-teorie.js?v=20261206"></script>
+<script defer src="./rpg-teorie.js?v=20261207"></script>
 <script defer src="./rpg-wallet.js?v=20261107"></script>
 <script defer src="./rpg-kosmetika.js?v=20261101"></script>
 <script defer src="./rpg-vitezstvi.js?v=20261030"></script>
