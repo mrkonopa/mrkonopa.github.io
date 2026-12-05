@@ -61,6 +61,11 @@ function novyServer(rezim) {
     if (!me || !he || me === he || !S.teamMode || S.status !== 'lobby' || he.swap_req !== true || me.team == null || he.team == null || me.team === he.team) return false;
     const t = me.team; me.team = he.team; he.team = t; me.swap_req = false; he.swap_req = false; return true;
   };
+  /* zábrana souběhu: dokud nedorazí `n` volání přijetí, žádné se nevyřídí (server pak vyřídí první a druhé zamítne,
+     jako zámek řádků ve fázi 32). Bez ní první přijetí okamžitě změní stav, druhá stránka při dalším dotazu (150 ms)
+     překreslí čekárnu a tlačítko, na které Playwright právě klikal, zmizí → „detached“ a 30 s timeout na pomalém CI. */
+  S.drz = n => { S.zabrana = { n, c: 0, brana: null }; S.zabrana.p = new Promise(r => { S.zabrana.brana = r; }); };
+  S.cekej = async () => { const z = S.zabrana; if (!z) return; if (++z.c >= z.n) z.brana(); await Promise.race([z.p, sleep(6000)]); };
   S.tymy = () => S.players.filter(p => p.team === 0).length + '/' + S.players.filter(p => p.team === 1).length;
   S.tym = u => S.players.find(p => p.user_id === u).team;
   return S;
@@ -101,7 +106,7 @@ async function otevri(browser, base, srv, me, rezim, telefon) {
   page.on('pageerror', e => chyby.push(String(e.message).slice(0, 140)));
   await page.exposeFunction('__stav', uid => srv.stav(uid));
   await page.exposeFunction('__zadost', (uid, w) => srv.zadost(uid, w));
-  await page.exposeFunction('__prijeti', (uid, w) => srv.prijeti(uid, w));
+  await page.exposeFunction('__prijeti', async (uid, w) => { await srv.cekej(); return srv.prijeti(uid, w); });
   await page.setContent(harness(base, me, rezim), { waitUntil: 'load' });
   await page.waitForFunction(() => typeof window.RPGBattle !== 'undefined', null, { timeout: 8000 });
   await page.evaluate(() => { RPGBattle.open({ game: 'RPG_MAT_9', name: 'Hráč', autoAction: 'join' }); RPGBattle._joinCode('WXYZ'); });
@@ -165,9 +170,10 @@ async function scenarHlavni(browser, base) {
 
   // 5) souběh: Cyril (modrý) chce přejít; Boris (teď modrý) je jeho tým, přijímat mohou jen červení: Anna a Dana — kliknou současně
   await pc.page.click('.rpgb-swap');
+  srv.drz(2);                                  // obě přijetí musí dorazit na server dřív, než se jedno vyřídí
   await pockej(pd.page, c => !!document.querySelector('#rpgb-ovl .rpgb-swap.go[data-with="' + c + '"]'), C);
   await pockej(pa.page, c => !!document.querySelector('#rpgb-ovl .rpgb-swap.go[data-with="' + c + '"]'), C);
-  await Promise.all([pa.page.click('.rpgb-swap.go'), pd.page.click('.rpgb-swap.go')]);
+  await Promise.all([pa.page.click('.rpgb-swap.go'), sleep(500).then(() => pd.page.click('.rpgb-swap.go'))]);   // pomalejší z dvojice: horší pořadí vynucené vždy
   await sleep(600);
   const acc = srv.volani.filter(v => v[0] === 'acc' && v[2] === C);
   ok(T + 'souběh: oba kliknutí došla na server, přijetí je ale jen jedno (počty 2/2, Cyril červený)', acc.length === 2 && srv.tymy() === '2/2' && srv.tym(C) === 1, JSON.stringify(acc) + ' ' + srv.tymy());
