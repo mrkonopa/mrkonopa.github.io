@@ -30,7 +30,7 @@ ok('všech sedm her nese tutéž verzi (' + [...jedinecne].join(', ') + ')', jed
    (peněženka i v hubu) a každý odkaz nese verzi. Bez ní by po nasazení mohla deset minut běžet nová stránka se starým modulem
    (např. nová hra, která hlásí mazlíčka v aréně, se starou peněženkou, jež sponku v boji neschová). */
 console.log('\n── Verze modulů kosmetiky ──\n');
-const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js'];
+const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js'];
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const mod of MODULY) {
   const v = {};
