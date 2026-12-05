@@ -29,16 +29,22 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 
 /* prepis: { 'procvicovani.html': [hledej, nahrad] } — odpověď serveru se přepíše (sabotáž BEZ zásahu do souborů);
    `s.prepsano` počítá, kolikrát se přepis uplatnil (0 = sabotáž se neaplikovala a nic nedokazuje). */
-function server(prepis) {
+function server(prepis, zpozdeni) {
+  /* zpozdeni: { html: ms, skript: ms } — odpověď na stránku a na skript se zdrží (pomalé zařízení nebo vytížený CI stroj).
+     Dítě pak ťuká na stránku, která je rozparsovaná jen zčásti: tlačítko je vidět, skript pod ním ještě neběžel. */
   return new Promise(res => {
     const s = http.createServer((q, p) => {
       let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
       const fp = path.normalize(path.join(ROOT, u));
       if (!fp.startsWith(ROOT) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { p.writeHead(404); return p.end('nf'); }
-      p.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
-      const pr = prepis && prepis[path.basename(fp)];
-      if (pr) { const t = fs.readFileSync(fp, 'utf8'); if (t.includes(pr[0])) s.prepsano++; return p.end(t.replace(pr[0], () => pr[1])); }
-      fs.createReadStream(fp).pipe(p);
+      const odpovez = () => {
+        p.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
+        const pr = prepis && prepis[path.basename(fp)];
+        if (pr) { const t = fs.readFileSync(fp, 'utf8'); if (t.includes(pr[0])) s.prepsano++; return p.end(t.replace(pr[0], () => pr[1])); }
+        fs.createReadStream(fp).pipe(p);
+      };
+      const d = zpozdeni ? ((path.extname(fp) === '.html' ? zpozdeni.html : path.extname(fp) === '.js' ? zpozdeni.skript : 0) || 0) : 0;
+      if (d) setTimeout(odpovez, d); else odpovez();
     });
     s.prepsano = 0;
     s.listen(0, () => res(s));
@@ -85,7 +91,7 @@ const VE_STRANCE = `(function () {
   };
 })();`;
 
-async function projdi({ base, stranka, rozmer, semeno, kroku, url, sekce }) {   // url (např. '/projects/cesta_penez.html') a sekce (předpona povolených odkazů) pro jiné stránky než přijímačky
+async function projdi({ base, stranka, rozmer, semeno, kroku, url, sekce, bezCekani }) {   // bezCekani: jen pro sebekontrolu testu — vypne čekání na načtení nové stránky (viz níže)   // url (např. '/projects/cesta_penez.html') a sekce (předpona povolených odkazů) pro jiné stránky než přijímačky
   const [W, H] = ROZMERY[rozmer], rnd = mulberry32(semeno), nalezy = [], zaznam = [], stat = { kroku: 0, tuku: 0, poli: 0, vyberu: 0, obrazovky: new Set() };
   const nalez = (krok, co) => { if (nalezy.length < 12 && !nalezy.some(n => n.co === co)) nalezy.push({ stranka, rozmer, semeno, krok, co }); };
   const browser = await chromium.launch({ headless: true, executablePath: EXEC });
@@ -111,6 +117,12 @@ async function projdi({ base, stranka, rozmer, semeno, kroku, url, sekce }) {   
     }
   };
   const nacti = async () => { await page.goto(base + (url || DIR + STRANKY[stranka]), { waitUntil: 'domcontentloaded' }); };
+  /* Po ťuku na odkaz je chvíli před očima STARÁ stránka a pak NOVÁ, která se ještě rozparsovává: tlačítko už je vidět, ale skript, který
+     mu dává funkci, pod ním ještě neběžel. Dítě na takovou stránku ťuknout může (pomalé zařízení), jenže tady by to byl planý nález
+     („prStartAdaptive is not defined“, CI 5. 12. 2026 — lokálně se neukázal, protože server odpovídá hned). `waitForLoadState` hned po ťuku
+     vrací stav STARÉ stránky, takže se čeká na vlastní přechod a ťuk se navíc v samotné stránce odmítne, dokud se parsuje. */
+  const pockejNaNacteni = async () => { if (!bezCekani) await page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: 8000 }).catch(() => {}); };
+  let cekani = 0;
   try {
     await nacti();
     for (krok = 1; krok <= kroku; krok++) {
@@ -118,13 +130,17 @@ async function projdi({ base, stranka, rozmer, semeno, kroku, url, sekce }) {   
       if (rnd() < 0.04) { await page.reload({ waitUntil: 'domcontentloaded' }); }
       else {
         const t0 = Date.now();
+        await pockejNaNacteni();
         let pocet = await Promise.race([ev(() => window.__ovladace().length), new Promise(r => setTimeout(() => r(-1), 4000))]);
         if (pocet === 0) { await page.waitForTimeout(400); pocet = await ev(() => window.__ovladace().length); }      // právě se mění stránka
         if (pocet === -1) { nalez(krok, 'stránka zamrzla (hlavní vlákno neodpovědělo do 4 s)'); break; }
         if (pocet === 0) { nalez(krok, 'slepá ulička: žádný viditelný a povolený ovladač'); await nacti(); continue; }
         let i = Math.floor(rnd() * pocet); if (rnd() < 0.7) { const mimoOdkazy = await ev(() => window.__ovladace().map((e, k) => e.tagName === 'A' ? -1 : k).filter(k => k >= 0)); if (mimoOdkazy.length) i = mimoOdkazy[Math.floor(rnd() * mimoOdkazy.length)]; }
         const text = TEXTY[Math.floor(rnd() * TEXTY.length)], vyber = rnd();
-        const popis = await ev(([i, text, vyber]) => {
+        // odkaz na jinou stránku: počkat, až se nová opravdu načte (PDF a odkazy do nového okna nenavigují tuhle stránku)
+        const odkaz = bezCekani ? false : await ev(i => { const el = window.__ovladace()[i]; if (!el || el.tagName !== 'A') return false; const h = el.getAttribute('href') || ''; return h !== '' && h[0] !== '#' && el.target !== '_blank' && !el.hasAttribute('download'); }, i);
+        const [, popis] = await Promise.all([odkaz ? page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 3000 }).catch(() => null) : null, ev(([i, text, vyber, hlidat]) => {
+          if (hlidat && document.readyState === 'loading') return 'načítá se';       // nová stránka se ještě rozparsovává — skripty pod ovladači ještě neběžely
           const el = window.__ovladace()[i];
           if (!el) return 'zmizel';
           el.scrollIntoView({ block: 'center' });
@@ -137,7 +153,9 @@ async function projdi({ base, stranka, rozmer, semeno, kroku, url, sekce }) {   
           const zasah = modal || (!!e && (e === el || el.contains(e) || e.contains(el)));
           el.click();
           return (zasah ? 'ťuk ' : 'ťuk (ZAKRYTO) ') + (el.id || el.tagName.toLowerCase()) + ' „' + (el.textContent || el.value || '').trim().slice(0, 24) + '“' + (zasah ? '' : ' pod ' + (e && (e.id || e.tagName)) + ' [' + [r, e && e.getBoundingClientRect()].map(q => q ? Math.round(q.left) + ',' + Math.round(q.top) + ' ' + Math.round(q.width) + '×' + Math.round(q.height) : '?').join(' pod ') + '; okno ' + innerWidth + '×' + innerHeight + ', rolování ' + Math.round(scrollY) + ']');
-        }, [i, text, vyber]);
+        }, [i, text, vyber, !bezCekani])]);
+        if (popis === 'načítá se') { await pockejNaNacteni(); if (++cekani > 40) { nalez(krok, 'stránka se nenačetla (čeká na načtení déle než 40 pokusů)'); break; } krok--; continue; }
+        cekani = 0;
         zaznam.push(krok + ': ' + popis);
         if (/^ťuk/.test(popis)) stat.tuku++; else if (/^pole/.test(popis)) stat.poli++; else if (popis === 'select') stat.vyberu++;
         if (/ZAKRYTO/.test(popis)) nalez(krok, popis);

@@ -12,9 +12,11 @@ const { chromium } = require('playwright');
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log('  ❌ ' + m); } };
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.mp4': 'video/mp4', '.webmanifest': 'application/json' };
+// cíl odkazu na „odkazující“ stránce nastavuje test (CIL_ZDROJE), z adresy požadavku se do HTML nevkládá nic (CodeQL: reflected XSS)
+let CIL_ZDROJE = '/';
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
-  if (u === '/__zdroj.html') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta charset=utf-8><title>zdroj</title><a id="j" href="' + (new URL(q.url, 'http://x').searchParams.get('cil') || '/') + '">jdi</a>'); }
+  if (u === '/__zdroj.html') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta charset=utf-8><title>zdroj</title><a id="j" href="' + CIL_ZDROJE + '">jdi</a>'); }
   const fp = path.normalize(path.join(R, u));
   if (!fp.startsWith(R) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { r.writeHead(404); return r.end('nf'); }
   r.writeHead(200, { 'content-type': mime[path.extname(fp)] || 'application/octet-stream' });
@@ -83,13 +85,13 @@ const srv = http.createServer((q, r) => {
     // — zpět: bez odkazujícího místa → hub; s odkazem → tam, odkud přišel —
     await pg.goto(base + hra + '?teorie=2-1'); await cekej();
     await pg.click('#learn-back-btn'); await pg.waitForTimeout(600);
-    t(/rpg-matematika\.html$/.test(new URL(pg.url()).pathname), `g${g}: ZPĚT bez odkazujícího místa vede na ${new URL(pg.url()).pathname}, čekán hub`);
-    await pg.goto(base + '/__zdroj.html?cil=' + encodeURIComponent(hra + '?teorie=2-1')); await pg.click('#j'); await cekej();
+    t(/teorie\.html$/.test(new URL(pg.url()).pathname), `g${g}: ZPĚT bez odkazujícího místa vede na ${new URL(pg.url()).pathname}, čekána stránka Teorie`);
+    CIL_ZDROJE = hra + '?teorie=2-1'; await pg.goto(base + '/__zdroj.html'); await pg.click('#j'); await cekej();
     await pg.click('#teorie-nav [data-rt="dalsi"]'); await pg.waitForTimeout(250); // pohyb po misích nesmí zaplnit historii
     await pg.click('#learn-back-btn'); await pg.waitForTimeout(600);
     t(new URL(pg.url()).pathname === '/__zdroj.html', `g${g}: ZPĚT z odkazu vede na ${new URL(pg.url()).pathname}, čekán zdroj`);
     // — starý odkaz z přijímaček —
-    await pg.goto(base + '/__zdroj.html?cil=' + encodeURIComponent(hra + '?preview=1&learn=2-1')); await pg.click('#j'); await cekej();
+    CIL_ZDROJE = hra + '?preview=1&amp;learn=2-1'; await pg.goto(base + '/__zdroj.html'); await pg.click('#j'); await cekej();
     s = await stav();
     t(s.aktivni[0] === 's-learn' && s.dalsi && !!s.hra, `g${g}: starý odkaz ?preview=1&learn= nedostal nové ovládání (${JSON.stringify(s.aktivni)})`);
     await pg.click('#learn-back-btn'); await pg.waitForTimeout(600);
