@@ -280,6 +280,17 @@ body::before{
 .gp-gach-fold summary:hover{color:var(--gold)}
 .gp-gach-hint{font-size:12px;color:var(--muted);font-weight:400;letter-spacing:0}
 .gp-gach-fold #gp-gach{margin-top:10px}
+/* sbalený profil: rozbalovátko pod souhrnem a obchodem */
+.gp-more{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.gp-more>summary{font-family:var(--px);font-size:12px;color:var(--muted);letter-spacing:1px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;padding:4px 0;user-select:none}
+.gp-more>summary::-webkit-details-marker{display:none}
+.gp-more>summary::before{content:'▸';transition:transform .15s}
+.gp-more[open]>summary::before{transform:rotate(90deg)}
+.gp-more>summary:hover{color:var(--gold)}
+.gp-more>summary:focus-visible{outline:2px solid var(--accent-ui);outline-offset:2px;border-radius:3px}
+.gp-del{color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+.gp-del:hover,.gp-del:focus-visible{color:#ff6b6b}
+@media(pointer:coarse){.gp-more>summary{min-height:44px}.gp-del{min-height:44px;display:inline-flex;align-items:center}}
 .ach-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .ach-grid .ab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:#3a4560}
 .ach-grid .ab.on{color:var(--gold);border-color:var(--gold);box-shadow:0 0 8px #f4d03f55}
@@ -379,7 +390,6 @@ body::before{
   <a href="./">← zpět na projekty</a>
   <span style="display:flex;gap:10px">
    <a id="teacher-link" href="rpg-ucitel.html" style="display:none;color:var(--accent-ui);border-color:var(--accent-ui)">🎓 učitelská konzole</a>
-   <a href="#" onclick="resetAll();return false;">🗑 vymazat vše z tohoto zařízení</a>
   </span>
  </div>
 
@@ -420,26 +430,35 @@ body::before{
     <div class="s" id="tot-tower-wrap" style="display:none"><div class="v" id="tot-tower">0</div><div class="l">PATRO VĚŽE</div></div>
    </div>
   </div>
-  <div class="gp-rowb">
-   <div class="gp-ats" id="gp-attrs"></div>
-   <div class="gp-badges">
-    <div class="row" id="gp-ach"></div>
-    <span class="cnt" id="gp-ach-cnt"></span>
-   </div>
-  </div>
   <div style="display:none"><span id="started">0</span><span id="games-total">7</span></div>
-  <details class="gp-gach-fold">
-   <summary>🏆 ŽIVOTNÍ ÚSPĚCHY <span class="gp-gach-hint">(napříč všemi ročníky — klikni pro zobrazení)</span></summary>
-   <div id="gp-gach"></div>
-  </details>
   <div class="gp-actions">
    <button class="gp-btn" id="gp-shop-btn" onclick="toggleShop()">🛍️ SDÍLENÝ OBCHOD</button>
-   <button class="gp-btn" id="gp-rename-btn" onclick="startHeroRename()">✏️ PŘEJMENOVAT HRDINU</button>
-   <label class="gp-vfx" title="Vypne blikání, otřesy a částice ve všech 4 hrách">
-    <input type="checkbox" id="gp-vfx" onchange="toggleGlobalVfx(this.checked)">
-    Vypnout vizuální efekty (všechny hry)
-   </label>
   </div>
+  <!-- Sbalený profil (Vojtův návrh 5. 12. 2026): nahoře zůstane postava, souhrn a obchod, hry jsou pod tím
+       hned na první obrazovce; atributy, odznaky, úspěchy a nastavení jsou za rozbalením. „Vymazat vše“
+       už není v horní liště vedle „zpět“, ale tady jako nenápadný odkaz (dál se ptá přes confirm). -->
+  <details class="gp-more" id="gp-more">
+   <summary>atributy, odznaky a nastavení</summary>
+   <div class="gp-rowb">
+    <div class="gp-ats" id="gp-attrs"></div>
+    <div class="gp-badges">
+     <div class="row" id="gp-ach"></div>
+     <span class="cnt" id="gp-ach-cnt"></span>
+    </div>
+   </div>
+   <details class="gp-gach-fold">
+    <summary>🏆 ŽIVOTNÍ ÚSPĚCHY <span class="gp-gach-hint">(napříč všemi ročníky — klikni pro zobrazení)</span></summary>
+    <div id="gp-gach"></div>
+   </details>
+   <div class="gp-actions">
+    <button class="gp-btn" id="gp-rename-btn" onclick="startHeroRename()">✏️ PŘEJMENOVAT HRDINU</button>
+    <label class="gp-vfx" title="Vypne blikání, otřesy a částice ve všech 4 hrách">
+     <input type="checkbox" id="gp-vfx" onchange="toggleGlobalVfx(this.checked)">
+     Vypnout vizuální efekty (všechny hry)
+    </label>
+    <a class="gp-del" href="#" onclick="resetAll();return false;">🗑 vymazat postavy z tohoto zařízení</a>
+   </div>
+  </details>
 
  <!-- ══ SDÍLENÝ OBCHOD ══
       Podle návrhu se rozbaluje UVNITŘ profilového panelu, ne jako
