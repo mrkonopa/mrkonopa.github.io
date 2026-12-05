@@ -115,6 +115,9 @@
     }
 
     .line { white-space: pre-wrap; word-wrap: break-word; }
+    /* řádek s promptem: mezera na konci zalomeného řádku se u pre-wrap „věšela“ za okraj a rámeček
+       příkazu byl o její šířku širší než řádek (layout-overflow, závislé na šířce okna) */
+    .line.pl { white-space: normal; }
     .prompt { color: var(--accent); }
     .prompt .user { color: var(--accent); }
     .prompt .at   { color: var(--fg-dim); }
@@ -276,19 +279,19 @@
 
       <div class="screen">
         <div class="block">
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cat README</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cat README</span></div>
           <p class="out">Hry a nástroje pro výuku matematiky, které jsem postavil. Klikni na kteroukoli kartu a otevře se.</p>
           <p class="out dim" lang="en">Math games and tools I've built for teaching. Click any card to open it.</p>
         </div>
 
         <div class="block">
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">grep --rocnik <span id="f-r" class="accent">*</span> --typ <span id="f-t" class="accent">*</span></span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">grep --rocnik <span id="f-r" class="accent">*</span> --typ <span id="f-t" class="accent">*</span></span></div>
           <div class="filter-row" id="filter-rocnik" role="group" aria-label="Filtr podle ročníku"><span class="filter-label">ročník</span></div>
           <div class="filter-row" id="filter-typ" role="group" aria-label="Filtr podle typu"><span class="filter-label">typ</span></div>
         </div>
 
         <div class="block">
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la</span></div>
 
           <!-- data-rocnik = ročníky, pro které projekt je (mezery); „*“ = ročník není uveden, projekt sedí do každého filtru.
                data-typ = hra | unikovka | procvicovani | vizualizace -->
@@ -320,7 +323,7 @@
         </div>
 
         <div class="block" data-blok>
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la unikovky/</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la unikovky/</span></div>
 
           <div class="grid grid-compact" data-skupina>
 
@@ -416,7 +419,7 @@
         </div>
 
         <div class="block" data-blok>
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la dalsi/</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">ls -la dalsi/</span></div>
 
           <div class="grid grid-more" data-skupina>
 
@@ -482,11 +485,11 @@
         <p class="out dim" id="nic" hidden>Žádný projekt neodpovídá filtru — zkus u některého řádku vybrat „vše“.</p>
 
         <div class="block">
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cat LEGAL</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cat LEGAL</span></div>
           <p class="out"><a href="soukromi.html">→ zásady ochrany osobních údajů</a> · <a href="podminky.html">podmínky použití</a></p>
         </div>
         <div class="block">
-          <div class="line"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cd ..</span></div>
+          <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cd ..</span></div>
           <p class="out"><a href="../">→ zpět na ~/</a><span class="caret"></span></p>
         </div>
       </div>
