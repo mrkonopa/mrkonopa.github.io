@@ -73,6 +73,7 @@ const t = (c, m) => { if (c) ok++; else { bad++; console.log('  ❌ ' + m); } };
       });
       if (soubor) {
         t(s.maD, `[${dev}] ${mid}: animace chybí`);
+        if (!s.maD) continue; // bez prvku nemá smysl ťukat dál (a test nesmí spadnout výjimkou)
         t(s.src === 'animace/' + soubor, `[${dev}] ${mid}: src ${s.src}`);
         t(s.sumFont >= 12, `[${dev}] ${mid}: písmo tlačítka ${s.sumFont} px`);
         t(!mob || s.sumH >= 40, `[${dev}] ${mid}: výška tlačítka ${s.sumH} px`);
