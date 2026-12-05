@@ -178,6 +178,10 @@ body::before{
 .learn-example .ex-s b{color:var(--green)}
 .learn-video{display:inline-flex;align-items:center;gap:8px;font-family:var(--px);font-weight:700;font-size:13px;padding:10px 16px;border:2px solid var(--red);color:var(--red);text-decoration:none;margin-top:6px;cursor:pointer;background:none;letter-spacing:.5px}
 .learn-video:hover{background:var(--red);color:#fff}
+.learn-anim{margin-top:16px}
+.learn-anim summary{list-style:none}
+.learn-anim summary::-webkit-details-marker{display:none}
+.learn-anim video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin-top:10px;background:#000;border:2px solid var(--red)}
 .learn-intro{font-family:var(--read);font-size:15.5px;color:var(--muted);line-height:1.6;padding:11px 15px;background:#1a1540;border:2px dashed #4a3f8a;margin-bottom:18px}
 .learn-btn{background:none;border:2px solid var(--blue);color:var(--blue);font-family:var(--px);font-size:12px;font-weight:700;padding:4px 8px;cursor:pointer;margin-left:6px;flex-shrink:0}
 .learn-btn:hover{background:var(--blue);color:#06101e}
@@ -2194,8 +2198,11 @@ function renderLearn(mid,m){
   html+='</div></div>';
  });
  if(L.mistakes&&L.mistakes.length){html+='<div class="learn-mistakes"><h3>⚠️ Časté chyby</h3>';L.mistakes.forEach(mi=>{html+=`<div class="mi"><div class="mi-w">✗ ${esc2(mi.wrong)}</div><div class="mi-r">✓ ${esc2(mi.right)}</div>`+(mi.why?`<div class="mi-why">${esc2(mi.why)}</div>`:'')+'</div>';});html+='</div>';}
+ if(L.animace){
+  html+=`<details class="learn-anim"><summary class="learn-video">▶ ANIMACE: ${esc2(L.animace.title)}</summary><video controls preload="none" playsinline src="${esc2(L.animace.src)}" aria-label="${esc2(L.animace.title)}"></video></details>`;
+ }
  if(L.video){
-  html+=`<div style="margin-top:16px"><a class="learn-video" href="https://www.youtube.com/watch?v=${L.video.id}" target="_blank" rel="noopener">▶ VIDEO: ${esc2(L.video.title)}</a></div>`;
+  html+=`<div style="margin-top:16px"><a class="learn-video"href="https://www.youtube.com/watch?v=${L.video.id}" target="_blank" rel="noopener">▶ VIDEO: ${esc2(L.video.title)}</a></div>`;
  }
  el.innerHTML=html;
  document.getElementById('learn-battle-btn').onclick=launchLearnBattle;
