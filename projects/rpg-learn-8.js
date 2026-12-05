@@ -258,6 +258,7 @@ window.RPG_LEARN_8 = {
   { q: 'Obdélník 6 × 8 cm. Jak dlouhá je úhlopříčka?',
     s: ['Úhlopříčka je přepona: u² = 6² + 8² = 36 + 64 = 100', 'u = √100 = <b>10 cm</b>'] },
  ],
+ interaktivni: 'pythagoras',
  video: { id: 'ssvz3u8imgk', title: 'Pythagorova věta' },
  animace: { src: 'animace/pythagorova-veta.mp4', title: 'Pythagorova věta — důkaz a příklad 3–4–5' },
 },
@@ -781,6 +782,7 @@ window.RPG_LEARN_8 = {
   { q: 'Přepona pravoúhlého trojúhelníku je 10 cm. Jaký poloměr má Thaletova kružnice?',
     s: ['Thaletova kružnice má průměr roven přeponě = 10 cm', 'r = 10 : 2 = <b>5 cm</b>'] },
  ],
+ interaktivni: 'thales',
  video: { id: '1rYON5bw8_w', title: 'Množiny bodů dané vlastnosti 2 — Thaletova kružnice' },
  animace: { src: 'animace/thaletova-kruznice.mp4', title: 'Thaletova věta a Thaletova kružnice' }
 },

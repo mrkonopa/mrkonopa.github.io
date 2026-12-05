@@ -179,6 +179,7 @@ body::before{
 .learn-video{display:inline-flex;align-items:center;gap:8px;font-family:var(--px);font-weight:700;font-size:13px;padding:10px 16px;border:2px solid var(--red);color:var(--red);text-decoration:none;margin-top:6px;cursor:pointer;background:none;letter-spacing:.5px}
 .learn-video:hover{background:var(--red);color:#fff}
 .learn-anim{margin-top:16px}
+#learn-int-slot,#learn-anim-slot{column-span:all} /* široké rozvržení dělí teorii do 2 sloupců (rpg-siroke.css); interaktivní kresba a video musí přes oba */
 .learn-anim summary{list-style:none}
 .learn-anim summary::-webkit-details-marker{display:none}
 .learn-anim video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin-top:10px;background:#000;border:2px solid var(--red)}
@@ -2198,12 +2199,15 @@ function renderLearn(mid,m){
   html+='</div></div>';
  });
  if(L.mistakes&&L.mistakes.length){html+='<div class="learn-mistakes"><h3>⚠️ Časté chyby</h3>';L.mistakes.forEach(mi=>{html+=`<div class="mi"><div class="mi-w">✗ ${esc2(mi.wrong)}</div><div class="mi-r">✓ ${esc2(mi.right)}</div>`+(mi.why?`<div class="mi-why">${esc2(mi.why)}</div>`:'')+'</div>';});html+='</div>';}
+ if(L.interaktivni)html+='<div id="learn-int-slot"></div>';
  if(L.animace)html+='<div id="learn-anim-slot"></div>';
  if(L.video){
   html+=`<div style="margin-top:16px"><a class="learn-video"href="https://www.youtube.com/watch?v=${L.video.id}" target="_blank" rel="noopener">▶ VIDEO: ${esc2(L.video.title)}</a></div>`;
  }
  el.innerHTML=html;
  /* Animace se staví přes DOM (ne řetězcem do atributů): atributy src a aria-label nesou text z modulu teorie. */
+ const slotI=document.getElementById('learn-int-slot');
+ if(slotI&&L.interaktivni&&window.RPGAnimace)RPGAnimace.mount(L.interaktivni,slotI);
  const slot=document.getElementById('learn-anim-slot');
  if(slot&&L.animace){
   const dt=document.createElement('details');dt.className='learn-anim';
@@ -3610,6 +3614,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-sprites-8.js"></script>
 <script defer src="./rpg-tasks-8.js"></script>
 <script defer src="./rpg-learn-8.js"></script>
+<script defer src="./rpg-animace.js?v=20261205"></script>
 <script defer src="./rpg-wallet.js?v=20261107"></script>
 <script defer src="./rpg-kosmetika.js?v=20261101"></script>
 <script defer src="./rpg-vitezstvi.js?v=20261030"></script>
