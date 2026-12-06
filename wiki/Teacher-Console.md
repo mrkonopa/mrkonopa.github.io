@@ -31,7 +31,7 @@ Učitele přidává superadmin v záložce **SPRÁVA UČITELŮ**.
 | VYSVĚTLENÍ | učitel | jak žáci popsali svůj postup |
 | ZPĚTNÁ VAZBA | učitel | nápady a hlášení od žáků |
 | NÁHLED HER | učitel | hra nanečisto (`?preview=1`, nic se neukládá) |
-| 📖 TEORIE | učitel | výklad, videa a animace ke všem tématům 3.–9. ročníku k promítání při hodině: ročník a téma, ← → mění téma, **F** celá obrazovka, „Nové okno“ na druhou obrazovku, odkaz pro žáky; bez herního postupu, nic se neukládá |
+| 📖 TEORIE | učitel | výklad, videa a animace ke všem tématům 3.–9. ročníku k promítání při hodině: ročník a téma, ← → mění téma, **F** celá obrazovka, „Nové okno“ na druhou obrazovku, odkaz pro žáky; bez herního postupu, nic se neukládá; **hledání v celé teorii** je nahoře nad záložkami (klávesy `/` nebo Ctrl+K) a vybrané téma otevře k promítání, „🧒 Ukázat dětem“ promítne stránku Teorie, kde žáci najdou vše sami |
 | SPRÁVA UČITELŮ | jen superadmin | přidání a odebrání učitelů |
 | 📜 AKTIVITA | jen superadmin | záznam zásahů učitelů do postav žáků |
 

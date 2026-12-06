@@ -40,6 +40,34 @@ body{background:var(--bg);color:var(--text);font-family:var(--px);min-height:100
 #t-teorie #th-tema{flex:1 1 260px;min-width:0;min-height:44px}
 #t-teorie #th-odkaz{flex:1 1 280px;min-width:0;min-height:44px}
 /* na telefonu je .controls sloupec: flex-basis by se stala VÝŠKOU (260 px vysoký výběr) — proto flex:none */
+/* horní lišta s hledáním v teorii (rpg-teorie-lista.js): výsledky se kreslí modulem rpg-teorie-hledani.js, třídy th-* */
+.th-bar{position:relative;display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+.th-bar-lbl{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.th-bar-ovl{position:relative;display:flex;gap:8px;flex-wrap:wrap}
+#th-hledej{flex:1 1 320px;min-width:0;min-height:44px;font-family:inherit;font-size:14px;padding:8px 12px;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:6px}
+#th-hledej:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+#th-hledej::placeholder{color:#8d9bb5}
+#th-deti{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.th-stav{font-size:12px;color:var(--muted);min-height:1.4em}
+#th-vysl{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--panel2);border:2px solid var(--accent);border-radius:8px;padding:8px;max-height:min(70vh,640px);overflow:auto;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#th-vysl ul{list-style:none;display:grid;gap:6px}
+#th-vysl .th-v{display:block;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--g,var(--accent));border-radius:6px;color:var(--text);text-decoration:none;min-width:0}
+#th-vysl .th-v[data-g="3"]{--g:#6fc24a}#th-vysl .th-v[data-g="4"]{--g:#4ab0e0}#th-vysl .th-v[data-g="5"]{--g:#e0584a}#th-vysl .th-v[data-g="6"]{--g:#5dc8f0}
+#th-vysl .th-v[data-g="7"]{--g:#f2c14e}#th-vysl .th-v[data-g="8"]{--g:#b39ddb}#th-vysl .th-v[data-g="9"]{--g:#19e6e6}
+#th-vysl .th-v:hover{background:#202a40;border-color:var(--g)}
+#th-vysl .th-v:focus-visible,.th-patka:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+#th-vysl .th-hlava{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#th-vysl .th-rok{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--g,var(--accent));color:#0a0d16;white-space:nowrap}
+#th-vysl .th-nm{font-weight:700;overflow-wrap:anywhere;min-width:0}
+#th-vysl .th-ob,#th-vysl .th-pod{display:block;margin-top:2px;font-size:12px;color:#a3b0c4;overflow-wrap:anywhere}
+#th-vysl .th-u{display:flex;align-items:baseline;gap:8px;margin-top:6px;font-size:13px;min-width:0}
+#th-vysl .th-pole{flex:none;font-size:12px;color:var(--accent);border:1px solid #2a4a6b;border-radius:4px;padding:1px 6px;white-space:nowrap}
+#th-vysl .th-txt{min-width:0;overflow-wrap:anywhere;color:#d3dbea}
+#th-vysl .th-zn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#th-vysl .th-zna{font-size:12px;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid #3a4a6b;color:#cfe0f6;background:#17203a}
+#th-vysl mark{background:rgba(244,208,63,.25);color:#fff;border-bottom:2px solid var(--gold);border-radius:2px;padding:0 1px}
+.th-patka{display:flex;align-items:center;justify-content:center;margin-top:8px;padding:10px 12px;min-height:44px;color:var(--accent);border:1px dashed var(--line);border-radius:6px;text-decoration:none;font-size:13px;text-align:center}
+.th-patka:hover{border-color:var(--accent)}
 @media(max-width:640px){#t-teorie #th-tema,#t-teorie #th-odkaz{flex:none}#t-teorie #th-rocniky{flex:none;width:100%}#t-teorie #th-rocniky .mini{width:auto;min-width:40px;flex:1 1 40px}}
 /* tabs */
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:6px 0 18px;flex-wrap:wrap}
@@ -405,6 +433,15 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   </div>
  </div>
 </div>
+  <div class="th-bar" id="th-bar" role="search">
+   <label class="th-bar-lbl" for="th-hledej">📖 Hledat v teorii — v jakékoli záložce; vybrané téma se otevře k promítání</label>
+   <div class="th-bar-ovl">
+    <input id="th-hledej" type="search" placeholder="zlomky, Pythagoras, objem válce…   ( / nebo Ctrl+K )" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button class="mini" id="th-deti" type="button" title="Promítne stránku Teorie, kde děti najdou všechno (s hledáním z této lišty)">🧒 Ukázat dětem</button>
+    <div id="th-vysl" hidden></div>
+   </div>
+   <div class="th-stav" id="th-stav" role="status"></div>
+  </div>
   <div class="tabs">
    <button class="tab on" data-tab="overview">PŘEHLED ŽÁKŮ</button>
    <button class="tab" data-tab="classes">TŘÍDY</button>
@@ -2533,7 +2570,12 @@ const NAPOVEDA = [
    'Vybereš ročník a téma, teorie se otevře ve velkém písmu pro projektor. Nic se neukládá a nikomu to nezmění postup.</p>'+
    '<p><b>← →</b> přepíná téma, <b>F</b> (nebo tlačítko) dá celou obrazovku, <b>↗ Nové okno</b> otevře teorii zvlášť (třeba na druhé obrazovce). '+
    '<b>Odkaz pro žáky</b> vede na stejné téma bez zvětšení — pošli ho třeba do Teams.</p>'+
-   '<p>Značka <b>🧪</b> u tématu = interaktivní kresba (táhneš bodem), <b>🎞</b> = animace. Video z YouTube se otevře v novém panelu.</p>' },
+   '<p>Značka <b>🧪</b> u tématu = interaktivní kresba (táhneš bodem), <b>🎞</b> = animace. Video z YouTube se otevře v novém panelu.</p>'+
+   '<p><b>Hledání v celé teorii</b> je nahoře nad záložkami, takže funguje v kterékoli z nich. Napiš slovo (s diakritikou i bez; „zlomku“ najde i „zlomek“): '+
+   'hledá se ve výkladu, vzorcích, příkladech, nadpisech i názvech videí a vybrané téma se rovnou otevře k promítání. '+
+   '<b>/</b> nebo <b>Ctrl+K</b> zaostří hledání, <b>Enter</b> otevře první výsledek, <b>↓ ↑</b> chodí po výsledcích, <b>Esc</b> zavře seznam.</p>'+
+   '<p><b>🧒 Ukázat dětem</b> promítne stránku Teorie, kde si žáci najdou vše sami (s hledáním, které máš právě napsané). '+
+   'Promítnutá stránka napíše svou adresu; žáci ji najdou i v rozcestníku RPG her.</p>' },
 
  { id:'teachers', nadpis:'Správa učitelů', kdo:'JEN superadmin', text:
    '<p>Kolega se přidává <b>školním e-mailem</b>; roli dostane při svém prvním přihlášení přes Google.</p>'+
@@ -2998,7 +3040,9 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="./rpg-cloud.js"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
-<script src="./rpg-teorie-konzole.js?v=20261207"></script>
+<script src="./rpg-teorie-konzole.js?v=20261210"></script>
+<script src="./rpg-teorie-hledani.js?v=20261210"></script>
+<script src="./rpg-teorie-lista.js?v=20261210"></script>
 <script src="./rpg-infocentrum.js?v=20261113"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>

@@ -9,7 +9,7 @@
    rejstřík a index, kde je správná odpověď daná předem): pořadí podle váhy pole, fráze, všechna slova dotazu, částečná shoda,
    filtr ročníku, blízkost ročníku, limit. (6) Úryvky: zvýraznění je v mezích, seřazené, sedí na slova dotazu a úryvek je doslovná
    část textu z indexu. (7) Odolnost: klávesnicové nesmysly (závorky, lomítka, „__proto__“, 10 000 znaků, emoji…) nic nerozbijí,
-   z dotazu se neskládá regulární výraz. (8) Vykreslení jen přes textNode a mark, líné načtení indexu. (9) Dvanáct sabotáží modulu:
+   z dotazu se neskládá regulární výraz. (8) Vykreslení jen přes textNode a mark, líné načtení indexu. (9) Šestnáct sabotáží modulu (dvanáct hledání, čtyři vykreslení):
    každá musí shodit právě tu kontrolu, která na ni míří (sabotáž, která se neaplikovala, test shodí sama). */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -317,24 +317,52 @@ function zModulu(src) {
   return m.exports;
 }
 function falesnyDOM() {
-  const uzel = tag => ({ nodeType: 1, tagName: tag, childNodes: [], get firstChild() { return this.childNodes[0] || null; }, appendChild(c) { this.childNodes.push(c); return c; },
+  const uzel = tag => ({ nodeType: 1, tagName: tag, className: '', attrs: {}, childNodes: [], get firstChild() { return this.childNodes[0] || null; }, appendChild(c) { this.childNodes.push(c); return c; },
+    setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
     removeChild(c) { this.childNodes.splice(this.childNodes.indexOf(c), 1); return c; }, set textContent(v) { this.childNodes = [{ nodeType: 3, data: String(v) }]; },
     get textContent() { return this.childNodes.map(c => (c.nodeType === 3 ? c.data : c.textContent)).join(''); } });
   const doc = { createElement: tag => (tag === 'script' ? { tagName: 'script' } : uzel(tag)), createTextNode: s => ({ nodeType: 3, data: String(s) }), head: { appended: [], appendChild(s) { this.appended.push(s); return s; } } };
   return { doc, uzel };
 }
-{
+const proch = (e, f) => { f(e); (e.childNodes || []).forEach(x => { if (x.nodeType === 1) proch(x, f); }); };
+function provedDOM(M) {
+  const f = []; let n = 0;
+  const c = (cond, name) => { n++; if (!cond) f.push(name); };
   const { doc, uzel } = falesnyDOM();
   globalThis.document = doc;
-  const el = uzel('div'), text = '<img src=x onerror=alert(1)> úhel a úhly & <b>tučně</b>';
-  el.appendChild(doc.createTextNode('stará'));
-  HM.zvyrazni(el, text, [[26, 30], [33, 37], [10, 11], [5, 2]]);        // poslední dva rozsahy jsou chybné (zpět, před předchozím) a nesmí vadit
-  t(el.childNodes.filter(c => c.nodeType === 1).every(c => c.tagName === 'mark') && el.textContent === text, 'zvyrazni: jen textNode a mark, text se zachová doslova (i když je v něm „HTML“)');
-  t(el.childNodes.filter(c => c.nodeType === 1).map(c => c.textContent).slice(0, 2).join('|') === text.slice(26, 30) + '|' + text.slice(33, 37), 'zvyrazni: mark nese přesně zvýrazněné úseky');
-  t(!el.childNodes.some(c => c.nodeType === 3 && c.data === 'stará'), 'zvyrazni: starý obsah pryč');
-  HM.zvyrazni(el, 'bez rozsahů', null);
-  t(el.textContent === 'bez rozsahů' && el.childNodes.length === 1, 'zvyrazni: bez rozsahů prostý text');
-  delete globalThis.document;
+  try {
+    const el = uzel('div'), text = '<img src=x onerror=alert(1)> úhel a úhly & <b>tučně</b>';
+    el.appendChild(doc.createTextNode('stará'));
+    M.zvyrazni(el, text, [[26, 30], [33, 37], [10, 11], [5, 2]]);        // poslední dva rozsahy jsou chybné (zpět, před předchozím) a nesmí vadit
+    c(el.childNodes.filter(x => x.nodeType === 1).every(x => x.tagName === 'mark') && el.textContent === text, 'zvyrazni: jen textNode a mark, text se zachová doslova (i když je v něm „HTML“)');
+    c(el.childNodes.filter(x => x.nodeType === 1).map(x => x.textContent).slice(0, 2).join('|') === text.slice(26, 30) + '|' + text.slice(33, 37), 'zvyrazni: mark nese přesně zvýrazněné úseky');
+    c(!el.childNodes.some(x => x.nodeType === 3 && x.data === 'stará'), 'zvyrazni: starý obsah pryč');
+    M.zvyrazni(el, 'bez rozsahů', null);
+    c(el.textContent === 'bez rozsahů' && el.childNodes.length === 1, 'zvyrazni: bez rozsahů prostý text');
+
+    const h = M.vytvor(R); h.nastavIndex(I);
+    const v = h.hledej('pythagorova veta').vysledky[0], u = v.uryvek;
+    const a = M.vysledekEl(v, 'rpg-mat-8.html?teorie=2-2&projektor=1');
+    const tagy = new Set(), marks = []; proch(a, e => { tagy.add(e.tagName); if (e.tagName === 'mark') marks.push(e); });
+    const cls = (e, k) => e.childNodes.find(x => x.className === k);
+    c(a.tagName === 'a' && a.className === 'th-v' && a.getAttribute('href') === 'rpg-mat-8.html?teorie=2-2&projektor=1' && a.getAttribute('data-klic') === v.klic && a.getAttribute('data-g') === v.g, 'vysledekEl: odkaz s adresou, klíčem a ročníkem');
+    const hl0 = cls(a, 'th-hlava');
+    c(hl0 && cls(hl0, 'th-rok').textContent === v.g + '. ročník' && cls(hl0, 'th-nm').textContent === v.nazev && cls(a, 'th-ob').textContent === v.oblast, 'vysledekEl: text: ročník, název a oblast se zobrazí doslova');
+    c(!!u && cls(cls(a, 'th-u'), 'th-pole').textContent === u.popis && cls(cls(a, 'th-u'), 'th-txt').textContent === u.t, 'vysledekEl: text: úryvek s popiskem pole');
+    c([...tagy].every(x => ['a', 'span', 'mark'].includes(x)) && marks.length === v.nazevZ.length + v.oblastZ.length + v.podZ.length + u.z.length && marks.length >= 3, 'vysledekEl: jen a, span a mark; zvýraznění je tolik, kolik rozsahů');
+    const zlo = M.vysledekEl({ klic: 'x', g: '8', nazev: '<img src=x onerror=alert(1)>', nazevZ: [[0, 4]], oblast: '<b>o</b>', oblastZ: [], pod: '', podZ: [], uryvek: { popis: 'Výklad', t: '<svg onload=1>', z: [] }, video: true, anim: false, inter: false }, 'javascript:alert(1)');
+    const tagy2 = new Set(); proch(zlo, e => tagy2.add(e.tagName));
+    c([...tagy2].every(x => ['a', 'span', 'mark'].includes(x)) && zlo.textContent.includes('<img src=x onerror=alert(1)>') && zlo.textContent.includes('<svg onload=1>') && zlo.textContent.includes('video'), 'vysledekEl: text: „HTML“ z dat se zobrazí jako text');
+    c(zlo.getAttribute('href') === '#', 'odkaz: javascript: se změní na „#“');
+    c(['//cizi.example/x', 'https://cizi.example/', 'data:text/html,x', 'a b', '', 'x"y'].every(x => M.vysledekEl({ klic: 'x', g: '8', nazev: 'a', nazevZ: [], oblast: 'b', oblastZ: [] }, x).getAttribute('href') === '#'), 'odkaz: cizí a podivné adresy se změní na „#“');
+    c(M.vysledekEl({ klic: 'x', g: '3', nazev: 'a', nazevZ: [], oblast: 'b', oblastZ: [] }, 'rpg-mat-3.html?teorie=1-1').getAttribute('href') === 'rpg-mat-3.html?teorie=1-1', 'odkaz: obyčejný relativní odkaz projde');
+  } finally { delete globalThis.document; }
+  return { f, n };
+}
+{
+  const r = provedDOM(HM);
+  ok += r.n - r.f.length;
+  r.f.forEach(m => { bad++; console.log('  ❌ ' + m); });
 }
 function nacist(scenar) {
   return new Promise(hotovo => {
@@ -391,6 +419,20 @@ SABOTAZE.forEach(([jmeno, stare, nove, cil]) => {
   if (pocet !== 1) { t(false, `sabotáž „${jmeno}“: vzor se v modulu nenašel právě jednou (${pocet}×) — sabotáž se neaplikovala`); return; }
   let chyceno = [];
   try { chyceno = proved(zModulu(SRC.replace(stare, () => nove))).f; } catch (e) { chyceno = ['výjimka: ' + e.message]; }
+  t(chyceno.some(m => m.includes(cil)), `sabotáž „${jmeno}“ nechytila kontrola „${cil}“ (chyceno: ${chyceno.slice(0, 4).join(' | ') || 'nic'})`);
+});
+
+const SABOTAZE_DOM = [
+  ['text se vkládá jako HTML (vysledekEl)', 'if (text != null) e.textContent = text;', 'if (text != null) e.innerHTML = text;', 'text:'],
+  ['text se vkládá jako HTML (zvyrazni)', "m.textContent = text.slice(r[0], r[1]);", "m.innerHTML = text.slice(r[0], r[1]);", 'zvyrazni'],
+  ['odkaz bez kontroly', "a.setAttribute('href', RE_ODKAZ.test(String(href)) ? String(href) : '#');", "a.setAttribute('href', String(href));", 'odkaz:'],
+  ['zvýraznění se nevykreslí', 'zvyrazni(mk(\'span\', \'th-nm\', hlava), v.nazev, v.nazevZ);', 'mk(\'span\', \'th-nm\', hlava, v.nazev);', 'vysledekEl: jen a, span a mark']
+];
+SABOTAZE_DOM.forEach(([jmeno, stare, nove, cil]) => {
+  const pocet = SRC.split(stare).length - 1;
+  if (pocet !== 1) { t(false, `sabotáž „${jmeno}“: vzor se v modulu nenašel právě jednou (${pocet}×) — sabotáž se neaplikovala`); return; }
+  let chyceno = [];
+  try { chyceno = provedDOM(zModulu(SRC.replace(stare, () => nove))).f; } catch (e) { chyceno = ['výjimka: ' + e.message]; }
   t(chyceno.some(m => m.includes(cil)), `sabotáž „${jmeno}“ nechytila kontrola „${cil}“ (chyceno: ${chyceno.slice(0, 4).join(' | ') || 'nic'})`);
 });
 

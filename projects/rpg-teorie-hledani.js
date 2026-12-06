@@ -1,7 +1,7 @@
 /* rpg-teorie-hledani.js — hledání v teorii: jedno jádro pro stránku Teorie (teorie.html) i učitelskou konzoli.
    Vstup: rejstřík témat (RPG_TEORIE_REJSTRIK) a volitelně fulltextový index (RPG_TEORIE_INDEX, generují je oba nástrojem
    tools/teorie-rejstrik.cjs). Bez indexu se hledá jen v názvech, oblastech a podtitulech (index se načítá až při hledání).
-   Výstup je ČISTÁ DATA (text + rozsahy zvýraznění); vykreslení dělá volající přes textContent (zvyrazni), nikdy innerHTML.
+   Výstup je ČISTÁ DATA (text + rozsahy zvýraznění); vykreslení (zvyrazni, vysledekEl) jde jen přes textNode a textContent, nikdy innerHTML.
    Jak se hledá: dotaz se zbaví diakritiky a velikosti písmen, rozdělí na slova a téma musí obsahovat KAŽDÉ slovo (v jakémkoli
    poli). Slovo se hledá od začátku slova v textu; ohýbání zachytí kmen (zlomky → zlomku), střídání „e“ (úhel ↔ úhlu, válec ↔ válce)
    a vnitřek slova (úhelník → trojúhelník). Pole mají váhy (název 100 … časté chyby 3). Žádný regulární výraz se neskládá
@@ -233,6 +233,24 @@
     });
     if (p < text.length) el.appendChild(document.createTextNode(text.slice(p)));
   }
+  /* Jeden výsledek jako odkaz — společné pro stránku Teorie i konzoli. Styl (třídy th-*) dodává stránka, nic z dat se nevkládá jako HTML.
+     Odkaz smí být jen relativní adresa, která nezačíná lomítkem (rpg-mat-8.html?teorie=2-2); cokoli jiného (javascript:, //cizí.web) se změní na „#“. */
+  const RE_ODKAZ = /^[A-Za-z0-9_.-][A-Za-z0-9_.\-/]*(\?[A-Za-z0-9_=&%.\-]*)?$/;
+  function vysledekEl(v, href) {
+    const mk = (tag, cls, rodic, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (rodic) rodic.appendChild(e); return e; };
+    const a = mk('a', 'th-v');
+    a.setAttribute('href', RE_ODKAZ.test(String(href)) ? String(href) : '#');
+    a.setAttribute('data-klic', v.klic); a.setAttribute('data-g', v.g);
+    const hlava = mk('span', 'th-hlava', a);
+    mk('span', 'th-rok', hlava, v.g + '. ročník');
+    zvyrazni(mk('span', 'th-nm', hlava), v.nazev, v.nazevZ);
+    zvyrazni(mk('span', 'th-ob', a), v.oblast, v.oblastZ);
+    if (v.pod) zvyrazni(mk('span', 'th-pod', a), v.pod, v.podZ);
+    if (v.uryvek) { const u = mk('span', 'th-u', a); mk('span', 'th-pole', u, v.uryvek.popis); zvyrazni(mk('span', 'th-txt', u), v.uryvek.t, v.uryvek.z); }
+    const zn = [v.inter && 'interaktivní', v.anim && 'animace', v.video && 'video'].filter(Boolean);
+    if (zn.length) { const z = mk('span', 'th-zn', a); zn.forEach(x => mk('span', 'th-zna', z, x)); }
+    return a;
+  }
   /* Index se načítá až při hledání (≈ 250 kB, ≈ 85 kB po zabalení); stejný skript se nikdy nenačte dvakrát. */
   let slib = null;
   function nactiIndex(src) {
@@ -247,6 +265,6 @@
     });
     return slib;
   }
-  root.RPGTeorieHledani = { vytvor, normuj, tokeny, varianty, pripravToken, zvyrazni, nactiIndex };
+  root.RPGTeorieHledani = { vytvor, normuj, tokeny, varianty, pripravToken, zvyrazni, vysledekEl, nactiIndex };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RPGTeorieHledani;
 })(typeof window !== 'undefined' ? window : globalThis);
