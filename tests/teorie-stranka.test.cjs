@@ -37,7 +37,7 @@ const pocet = g => REJ[g].oblasti.reduce((n, o) => n + o.mise.length, 0);
 const ZARIZENI = [['počítač 1440', 1440, 900, 0], ['tablet 820', 820, 1180, 1], ['telefon 360', 360, 740, 1]];
 const url = '/projects/teorie.html';
 
-async function zarizeni(br, base, [dev, w, h, mob]) {
+async function zarizeni(br, base, [dev, w, h, mob], jen) {   // jen: 'stare' = bez hledání v celé teorii, 'hledani' = jen ono (rychlejší sabotáže); bez ní všechno
   const ctx = await br.newContext({ viewport: { width: w, height: h }, isMobile: !!mob, hasTouch: !!mob });
   await ctx.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
   const pg = await ctx.newPage();
@@ -51,8 +51,10 @@ async function zarizeni(br, base, [dev, w, h, mob]) {
     stav: document.getElementById('stav').textContent, hash: location.hash,
     sw: document.documentElement.scrollWidth, iw: window.innerWidth
   }));
+  let s;
+  if (jen !== 'hledani') {
   await pg.goto(base + url + '#8'); await pg.waitForTimeout(300);
-  let s = await stav();
+  s = await stav();
   t(s.zmacknuty.length === 1 && s.zmacknuty[0] === '8', `[${dev}] #8: zmáčknutý ročník ${JSON.stringify(s.zmacknuty)}`);
   t(s.odkazy.length === pocet(8) && s.oblasti === REJ[8].oblasti.length, `[${dev}] 8. ročník: ${s.odkazy.length} témat v ${s.oblasti} oblastech, rejstřík ${pocet(8)} v ${REJ[8].oblasti.length}`);
   t(s.odkazy.length > 0 && s.odkazy[0].h === 'rpg-mat-8.html?teorie=1-1', `[${dev}] první odkaz ${s.odkazy.length ? s.odkazy[0].h : 'žádný'}`);
@@ -76,6 +78,8 @@ async function zarizeni(br, base, [dev, w, h, mob]) {
   // ── zapamatovaný ročník (bez hashe) ──
   await pg.goto(base + url); await pg.waitForTimeout(250); s = await stav();
   t(s.zmacknuty.join() === '9', `[${dev}] po návratu bez #: ročník ${s.zmacknuty} (poslední zvolený 9)`);
+  }
+  if (jen !== 'stare') {
   // ── hledání v celé teorii (fulltext, modul rpg-teorie-hledani.js) ──
   const hv = () => pg.evaluate(() => ({
     hrefy: [...document.querySelectorAll('#vypis a.th-v')].map(a => a.getAttribute('href')),
@@ -161,6 +165,8 @@ async function zarizeni(br, base, [dev, w, h, mob]) {
   await pg.click('#learn-back-btn').catch(() => t(false, `[${dev}] tlačítko ZPĚT ve výkladu není k dispozici`)); await pockej(); await pg.waitForTimeout(500); hh = await hv();
   t(hh.url === 'teorie.html?hledej=Pythagor' && hh.vstup === 'Pythagor' && hh.hrefy[0] === prvni, `[${dev}] ZPĚT z výkladu vrátil na ${hh.url} (vstup „${hh.vstup}“, výsledků ${hh.hrefy.length})`);
   await pg.goto(base + url + '#8'); await pg.waitForTimeout(250);
+  }
+  if (jen !== 'hledani') {
   // ── dotykové plochy ──
   if (mob) {
     const mal = await pg.evaluate(() => [...document.querySelectorAll('#rocniky button, #vypis a.tema, #hledej, .lista a')].filter(e => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height < 44).map(e => (e.textContent || e.id).trim().slice(0, 24)));
@@ -175,6 +181,7 @@ async function zarizeni(br, base, [dev, w, h, mob]) {
   // ZPĚT z výkladu vede na stránku Teorie (přišli jsme z ní)
   await pg.click('#learn-back-btn').catch(() => t(false, `[${dev}] tlačítko ZPĚT ve výkladu není k dispozici`)); await pg.waitForTimeout(500);
   t(new URL(pg.url()).pathname.endsWith('/projects/teorie.html'), `[${dev}] ZPĚT z výkladu vede na ${new URL(pg.url()).pathname}`);
+  }
   t(chyby.length === 0, `[${dev}] JS chyby: ${chyby.slice(0, 3).join(' | ')}`);
   await ctx.close();
 }
@@ -188,28 +195,28 @@ async function zarizeni(br, base, [dev, w, h, mob]) {
   /* Sabotáže: odpověď serveru se přepíše (soubory se nemění); jedno zařízení stačí, každá musí shodit aspoň jednu kontrolu.
      Zařízení: 0 počítač (nepřidává šířku okna jako mobil — přetečení se měří proti 1440), 1 tablet (dotyk), 2 telefon. */
   const SAB = [
-    ['hledání rozlišuje diakritiku', 'rpg-teorie-hledani.js', ["const b = c.normalize('NFD').charAt(0).toLowerCase();", 'const b = c.toLowerCase();'], 0],
-    ['odkaz z výsledku hledání má jiný parametr', 'teorie.html', ["v.hra + '?teorie=' + encodeURIComponent(v.id) + (projektor", "v.hra + '?tema=' + encodeURIComponent(v.id) + (projektor"], 0],
-    ['index se stahuje už při otevření stránky', 'teorie.html', ['if (dotaz.trim()) pripravIndex();\n  obnov();', 'pripravIndex();\n  obnov();'], 0],
-    ['adresa se při hledání nemění', 'teorie.html', ["history.replaceState(history.state, '', location.pathname +", 'void (location.pathname +'], 0],
-    ['Enter neotevře první výsledek', 'teorie.html', ["location.href = a.getAttribute('href');", 'void 0;'], 0],
-    ['filtr ročníku nefiltruje', 'teorie.html', ['const seznam = filtr ? r.vysledky.filter(v => v.g === filtr) : r.vysledky;', 'const seznam = r.vysledky;'], 0],
-    ['„Zobrazit dalších“ nepřidá nic', 'teorie.html', ['limit += 40; vykresliHledani();', 'limit += 0; vykresliHledani();'], 0],
-    ['projektorový režim se nezapne', 'teorie.html', ["classList.add('projektor')", "classList.add('x')"], 0],
-    ['odkaz má jiný parametr než ?teorie=', 'teorie.html', ["R[g].hra + '?teorie='", "R[g].hra + '?tema='"], 0],
-    ['zapamatovaný ročník se neobnoví', 'teorie.html', ["return jeRocnik(u) ? u : '8';", "return '8';"], 0],
-    ['ročník 5 chybí v nabídce', 'teorie.html', ["Object.keys(R).forEach(g => {\n      const b = el(", "Object.keys(R).filter(g => g !== '5').forEach(g => {\n      const b = el("], 0],
-    ['v ročníku se vynechá první téma každé oblasti', 'teorie.html', ['o.mise.forEach(m => { tema(ul, rocnik, m); n++; });', 'o.mise.slice(1).forEach(m => { tema(ul, rocnik, m); n++; });'], 0],
-    ['značka „interaktivní“ se nezobrazí', 'teorie.html', ['if (m.inter) el(', 'if (false && m.inter) el('], 0],
-    ['ročníková tlačítka bez minimální výšky (dotyk)', 'teorie.html', ['font-weight:600;min-height:44px;min-width:56px;', 'font-weight:600;min-width:56px;'], 1],
-    ['stránka přetéká do šířky', 'teorie.html', ['</main>', '<div style="width:2400px;height:4px"></div></main>'], 0],
-    ['ZPĚT z výkladu nevede na stránku Teorie', 'rpg-teorie.js', ['{ history.back(); return; }', "{ location.href = 'rpg-matematika.html'; return; }"], 0]
+    ['hledání rozlišuje diakritiku', 'rpg-teorie-hledani.js', ["const b = c.normalize('NFD').charAt(0).toLowerCase();", 'const b = c.toLowerCase();'], 0, 'hledani'],
+    ['odkaz z výsledku hledání má jiný parametr', 'teorie.html', ["v.hra + '?teorie=' + encodeURIComponent(v.id) + (projektor", "v.hra + '?tema=' + encodeURIComponent(v.id) + (projektor"], 0, 'hledani'],
+    ['index se stahuje už při otevření stránky', 'teorie.html', ['if (dotaz.trim()) pripravIndex();\n  obnov();', 'pripravIndex();\n  obnov();'], 0, 'hledani'],
+    ['adresa se při hledání nemění', 'teorie.html', ["history.replaceState(history.state, '', location.pathname +", 'void (location.pathname +'], 0, 'hledani'],
+    ['Enter neotevře první výsledek', 'teorie.html', ["location.href = a.getAttribute('href');", 'void 0;'], 0, 'hledani'],
+    ['filtr ročníku nefiltruje', 'teorie.html', ['const seznam = filtr ? r.vysledky.filter(v => v.g === filtr) : r.vysledky;', 'const seznam = r.vysledky;'], 0, 'hledani'],
+    ['„Zobrazit dalších“ nepřidá nic', 'teorie.html', ['limit += 40; vykresliHledani();', 'limit += 0; vykresliHledani();'], 0, 'hledani'],
+    ['projektorový režim se nezapne', 'teorie.html', ["classList.add('projektor')", "classList.add('x')"], 0, 'hledani'],
+    ['odkaz má jiný parametr než ?teorie=', 'teorie.html', ["R[g].hra + '?teorie='", "R[g].hra + '?tema='"], 0, 'stare'],
+    ['zapamatovaný ročník se neobnoví', 'teorie.html', ["return jeRocnik(u) ? u : '8';", "return '8';"], 0, 'stare'],
+    ['ročník 5 chybí v nabídce', 'teorie.html', ["Object.keys(R).forEach(g => {\n      const b = el(", "Object.keys(R).filter(g => g !== '5').forEach(g => {\n      const b = el("], 0, 'stare'],
+    ['v ročníku se vynechá první téma každé oblasti', 'teorie.html', ['o.mise.forEach(m => { tema(ul, rocnik, m); n++; });', 'o.mise.slice(1).forEach(m => { tema(ul, rocnik, m); n++; });'], 0, 'stare'],
+    ['značka „interaktivní“ se nezobrazí', 'teorie.html', ['if (m.inter) el(', 'if (false && m.inter) el('], 0, 'stare'],
+    ['ročníková tlačítka bez minimální výšky (dotyk)', 'teorie.html', ['font-weight:600;min-height:44px;min-width:56px;', 'font-weight:600;min-width:56px;'], 1, 'stare'],
+    ['stránka přetéká do šířky', 'teorie.html', ['</main>', '<div style="width:2400px;height:4px"></div></main>'], 0, 'stare'],
+    ['ZPĚT z výkladu nevede na stránku Teorie', 'rpg-teorie.js', ['{ history.back(); return; }', "{ location.href = 'rpg-matematika.html'; return; }"], 0, 'stare']
   ];
-  for (const [popis, soubor, prepis, zar] of (process.env.TEORIE_BEZ_SAB ? [] : SAB)) {                // TEORIE_BEZ_SAB=1: bez sabotáží (ladění)
+  for (const [popis, soubor, prepis, zar, tok] of (process.env.TEORIE_BEZ_SAB ? [] : SAB)) {                // TEORIE_BEZ_SAB=1: bez sabotáží (ladění)
     const s = await server({ [soubor]: prepis }), b = 'http://127.0.0.1:' + s.address().port;
     const ok0 = ok, bad0 = bad; let vyjimka = '';
     ticho = true;
-    try { await zarizeni(br, b, ZARIZENI[zar]); } catch (e) { vyjimka = String(e.message).slice(0, 60); }
+    try { await zarizeni(br, b, ZARIZENI[zar], tok); } catch (e) { vyjimka = String(e.message).slice(0, 60); }
     ticho = false;
     const zachyceno = bad - bad0 + (vyjimka ? 1 : 0);
     ok = ok0; bad = bad0;                                              // kontroly sabotovaného běhu nepatří do výsledku testu
