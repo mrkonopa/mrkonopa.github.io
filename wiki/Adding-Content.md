@@ -22,6 +22,12 @@ V zadání desetinná čárka, u diskrétních jednotek zaokrouhlení nahoru, n�
   piš jako `&lt;`) a `formulas` s `examples` projdou escapováním (tam patří holé `<`).
   2. stupeň vykresluje surově i kroky příkladů.
 
+- **Animace** (zatím jen 8. ročník): `animace: { src, title }` = soubor `.mp4` v `projects/animace/` (bez zvuku, ~0,5 MB),
+  `interaktivni: '<název>'` = vlastní kresba v `projects/rpg-animace.js` (táhneš bodem). Nic z cizí domény.
+- **Seznam témat pro stránku Teorie a učitelskou konzoli je generovaný.** Po změně teorie, názvu mise nebo příznaku
+  (video, animace, interaktivní kresba) pusť `node tools/teorie-rejstrik.cjs` (zapíše `projects/rpg-teorie-rejstrik.js`),
+  jinak spadne `rpg-teorie-rejstrik`.
+
 Že každé video pořád existuje, ověřuje každou středu `.github/workflows/videa.yml`.
 
 ## Živý souboj — `projects/rpg-battle-N.js`

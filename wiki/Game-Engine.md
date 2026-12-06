@@ -24,6 +24,10 @@ Kde přesně co je, najdeš ve zdrojáku podle názvu funkce. Proč je to tak, j
 | `rpg-hero-portraits.js` | portréty na kartách hubu (kopie arénových mřížek, hlídá test) |
 | `rpg-icons.js` | pixelové ikony rozhraní |
 | `rpg-learn-svg.js` | obrázky do teorie 1. stupně (`window.RPGDia`) |
+| `rpg-teorie.js` | teorie mimo herní postup: odkaz `?teorie=<mise>`, projektor `&projektor=1`, návrat z tréninku |
+| `rpg-teorie-rejstrik.js` | generovaný seznam všech témat teorie (`tools/teorie-rejstrik.cjs`) |
+| `rpg-teorie-konzole.js` | záložka TEORIE v učitelské konzoli (rám s teorií, klávesy, odkaz pro žáky) |
+| `rpg-animace.js` | vlastní interaktivní kresby v teorii (Pythagoras, Thales) |
 | `rpg-svg-9.js` | kresby 9. ročníku, sdílené s přijímačkami |
 | `rpg-tasktypes.js` | další typy úloh do tréninku (spojovačka, řazení) |
 | `rpg-wallet.js` | peněženka a kosmetika sdílená všemi hrami a hubem |

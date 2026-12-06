@@ -18,10 +18,10 @@ konzole jako stránka k promítání při hodině (text, animace, videa). „Jdi
 
 ## Etapy (každá = vlastní commit, testy, sabotáže; odškrtávat)
 - [x] **E1 Režim jen-teorie** (hotovo 5. 12. 2026, `projects/rpg-teorie.js`, test `rpg-teorie-rezim`, `tests/KONTROLY.md` #157) `?teorie=<mise>` (starý `?learn=` + `preview=1` zůstává funkční): bez bannerů, „← ZPĚT“ vrací tam, odkud žák přišel (jinak do hubu), „◀ předchozí / další ▶“ po misích ročníku, bez tlačítek boje a tréninku (jen „Do hry“), neplatná mise nespadne. Všech 7 her.
-- [ ] **E2 Projektorový režim** `&projektor=1`: větší písmo, bez okrajů, klávesy ← → F, celá obrazovka.
+- [x] **E2 Projektorový režim** `&projektor=1`: větší písmo, bez okrajů, klávesy ← → F, celá obrazovka. (hotovo 6. 12. 2026, `rpg-teorie-projektor`, `tests/KONTROLY.md` #162)
 - [x] **E3 Trénink → teorie**: tlačítko „📖 Teorie“ v procvičování i ve výběru témat, návrat zpět do tréninku (ne na mapu). Všech 7 her. (hotovo 5. 12. 2026, `rpg-teorie-trenink`, `tests/KONTROLY.md` #158; ZPĚT vrací na rozpracované procvičování)
 - [x] **E4 Rejstřík teorie** (generovaný z `AREAS` + `rpg-learn-N.js`, test hlídá aktuálnost) a stránka `projects/teorie.html`: ročník → oblast → mise, odznaky 🎬 video / 🧪 animace; odkaz z hubu a z rozcestníku projektů. (hotovo 5. 12. 2026, `rpg-teorie-rejstrik` + `teorie-stranka`, `tests/KONTROLY.md` #159)
-- [ ] **E5 Učitelská konzole**: záložka „📖 TEORIE“ (stejný rejstřík) s promítáním přes E2.
+- [x] **E5 Učitelská konzole**: záložka „📖 TEORIE“ (stejný rejstřík) s promítáním přes E2. (hotovo 6. 12. 2026, `rpg-ucitel-teorie`, `tests/KONTROLY.md` #163)
 - [ ] **E6 Přijímačky**: stávající odkazy na nový režim; změřit, kolik odkazů je na obrazovce.
 - [ ] **E7 Dokumentace** (`CLAUDE.md`, `tests/KONTROLY.md`), kontrola celé brány na CI.
 

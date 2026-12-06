@@ -31,7 +31,14 @@
       '#teorie-nav .btn{flex:1 1 210px;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}',
       '#teorie-nav .btn[aria-disabled="true"]{opacity:.35;pointer-events:none}',
       '#teorie-nav .rt-hra{flex-basis:100%}',
-      'html.jen-teorie .rt-skryt{display:none!important}'
+      'html.jen-teorie .rt-skryt{display:none!important}',
+      // hra pod teorií běží (startGame), ale nic z ní nesmí „vyskakovat“: denní série dává plovoucí „+5 kr“ (6.–9. ročník), odznaky toast
+      'html.jen-teorie .float-txt,html.jen-teorie .ach-toast{display:none!important}',
+      // projektorový režim: celé písmo se zvětší podle šířky okna (zoom = --rt-zoom, počítá ho JS), bez odkazu do hry
+      'html.projektor #s-learn .wrap{zoom:var(--rt-zoom,1.4);max-width:none}',
+      'html.projektor #teorie-nav .rt-hra{display:none}',
+      '#teorie-napoveda{display:none;margin-top:14px;font-size:12px;color:var(--muted,#8896a6);text-align:center}',
+      'html.projektor #teorie-napoveda{display:block}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -72,18 +79,60 @@
     const bd = tl(nav, dl ? dl.name + ' ▶' : 'poslední téma ▶', { 'data-rt': 'dalsi', 'aria-disabled': dl ? 'false' : 'true', title: dl ? dl.name : '' }, dl ? jdi(dl) : null);
     if (!pr) bp.setAttribute('tabindex', '-1'); if (!dl) bd.setAttribute('tabindex', '-1');
     tl(nav, '🎮 Do hry', { href: souborHry(), 'data-rt': 'hra', class: 'btn sm rt-hra' });
+    let nap = document.getElementById('teorie-napoveda');
+    if (!nap) { nap = document.createElement('p'); nap.id = 'teorie-napoveda'; nav.parentElement.insertBefore(nap, nav.nextSibling); }
+    nap.textContent = '← → předchozí a další téma · F celá obrazovka';
+    // v projektoru je animace hned rozbalená (přehrát ji ale musí učitel, prohlížeč automatické spuštění nepouští)
+    if (st.projektor) document.querySelectorAll('#learn-content .learn-anim').forEach(d => { d.open = true; });
+  }
+  /* ── Projektorový režim (&projektor=1): velké písmo, klávesy ← → (téma) a F (celá obrazovka) ── */
+  function zoomProjektoru() {
+    const z = Math.max(1.4, Math.min(2.2, root.innerWidth / 1000));   // 1920 px → 1,92; menší okno nejméně 1,4 (nejmenší text výkladu 13 px → ≥ 18 px)
+    document.documentElement.style.setProperty('--rt-zoom', z.toFixed(2));
+  }
+  function celaObrazovka() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } catch (e) {}
+  }
+  function jdiRel(d) {
+    const p = poradi(), i = p.findIndex(x => x.id === st.mid), j = i + d;
+    if (i >= 0 && j >= 0 && j < p.length) { otevriMisi(p[j].id); root.scrollTo(0, 0); }
+  }
+  function klavesy(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const c = e.target, tag = c && c.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'VIDEO') return; // šipky patří ovládání videa a polím
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); jdiRel(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); jdiRel(-1); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); celaObrazovka(); }
+  }
+  function zapniProjektor() {
+    document.documentElement.classList.add('projektor');
+    zoomProjektoru();
+    root.addEventListener('resize', zoomProjektoru);
+    document.addEventListener('keydown', klavesy);
+  }
+  /* Je-li stránka v rámu učitelské konzole (rpg-teorie-konzole.js), dá jí vědět, které téma se právě ukazuje: učitel ho může změnit
+     uvnitř rámu (klávesy, tlačítka předchozí / další) a výběr v konzoli se musí držet s tím. Mise se jmenují stejně v každém
+     ročníku, proto zpráva nese i hru — opožděná zpráva staré hry po přepnutí ročníku se přeskočí. */
+  function oznam(mid) {
+    try { if (root.parent && root.parent !== root) root.parent.postMessage({ rpgTeorie: 1, mid: mid, hra: souborHry() }, location.origin); } catch (e) {}
   }
   function otevriMisi(mid) {
     st.mid = mid;
     if (typeof root.startLearn === 'function') root.startLearn(mid);
     uprav(mid);
     try { history.replaceState(history.state, '', adresa(mid)); } catch (e) {}
+    oznam(mid);
   }
   /* Vstup z rpg-cloud.js. Neplatná nebo neexistující mise → první téma ročníku (nikdy prázdná obrazovka). */
   function otevri(mid, opt) {
     css();
     st.projektor = !!(opt && opt.projektor);
     document.documentElement.classList.add('jen-teorie');
+    if (st.projektor) zapniProjektor();
     const p = poradi();
     if (!MISE.test(String(mid)) || (p.length && !p.some(x => x.id === mid))) mid = p.length ? p[0].id : mid;
     otevriMisi(mid);
