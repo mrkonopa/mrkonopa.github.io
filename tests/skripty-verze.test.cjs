@@ -55,5 +55,24 @@ console.log('\n── Teorie v učitelské konzoli ──\n');
   const rj = html.indexOf('src="./rpg-teorie-rejstrik.js"'), km = html.indexOf('src="./rpg-teorie-konzole.js');
   ok('konzole: rejstřík témat je načtený před modulem záložky', rj > 0 && km > rj);
 }
+/* Hledání v teorii (H1–H4): stránka Teorie a horní lišta v konzoli sdílejí jádro hledání a index, lišta volá modul záložky
+   (otevri, ukazStranku). Všechno je jedna rodina se SPOLEČNOU verzí — po nasazení může deset minut běžet nová stránka se starým
+   modulem (nebo naopak) a volání, které stará strana nezná, by tiše nic neudělalo. */
+console.log('\n── Hledání v teorii (stránka Teorie a lišta v konzoli) ──\n');
+{
+  const kz = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-ucitel.html'), 'utf8'), tp = fs.readFileSync(path.join(ROOT, 'projects', 'teorie.html'), 'utf8');
+  const li = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-teorie-lista.js'), 'utf8');
+  const nacti = (html, mod, pred) => { const m = [...html.matchAll(new RegExp('<script[^>]*\\bsrc="' + pred + esc(mod) + '(\\?v=([A-Za-z0-9._-]+))?"', 'g'))]; return { n: m.length, v: m[0] && m[0][2], i: html.indexOf('src="' + pred.split('\\').join('') + mod) }; };
+  const a = nacti(kz, 'rpg-teorie-konzole.js', '\\./'), b = nacti(kz, 'rpg-teorie-hledani.js', '\\./'), c = nacti(kz, 'rpg-teorie-lista.js', '\\./'), d = nacti(tp, 'rpg-teorie-hledani.js', '');
+  ok('hledání v teorii: každý modul je načtený právě jednou a nese verzi', [a, b, c, d].every(x => x.n === 1 && !!x.v), JSON.stringify([a.n, b.n, c.n, d.n]));
+  const ix = [li, tp].map(x => (/rpg-teorie-index\.js\?v=([A-Za-z0-9._-]+)/.exec(x) || [])[1]);
+  ok('hledání v teorii: index se stahuje s verzí (lišta i stránka)', ix.every(Boolean), JSON.stringify(ix));
+  const jed = new Set([a.v, b.v, c.v, d.v, ...ix]);
+  ok(`hledání v teorii: všude tatáž verze (${[...jed].join(', ')})`, jed.size === 1);
+  const rj = kz.indexOf('src="./rpg-teorie-rejstrik.js"');
+  ok('konzole: pořadí rejstřík → záložka → hledání → lišta', rj > 0 && rj < a.i && a.i < b.i && b.i < c.i, JSON.stringify([rj, a.i, b.i, c.i]));
+  const rt = tp.indexOf('src="rpg-teorie-rejstrik.js"'), ht = tp.indexOf('src="rpg-teorie-hledani.js');
+  ok('stránka Teorie: rejstřík je před modulem hledání', rt > 0 && ht > rt);
+}
 console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);
 process.exit(fail ? 1 : 0);

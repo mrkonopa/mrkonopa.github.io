@@ -25,6 +25,14 @@ konzole jako stránka k promítání při hodině (text, animace, videa). „Jdi
 - [x] **E6 Přijímačky**: stávající odkazy na nový režim (`?teorie=`), v novém panelu (rozbor testu nesmí po návratu zmizet), „← ZPĚT“ panel zavře; v procvičování jen po chybě (a opraven odkaz, který se nikdy neukázal), statistiky u úrovně 0. Změřeno: rozbor 1 viditelný odkaz na 1 chybnou úlohu. (hotovo 6. 12. 2026, `prijimacky-teorie-odkazy`, `tests/KONTROLY.md` #164)
 - [x] **E7 Dokumentace** (`CLAUDE.md`, `tests/KONTROLY.md` #157–#165), kontrola celé brány na CI. (hotovo 6. 12. 2026: Node brána 98/98 za 907 s lokálně, na CI běh 47667858520 všech 7 jobů zelených, CodeQL čistý; obnoveny časy dílů)
 
+## Hledání v celé teorii (zadání Vojty 6. 12. 2026: „topový search bar pro učitele, který mi dovolí v jakékoliv hodině projít veškerou teorii a ukázat dětem stránku, kde najdou vše“)
+Rozhodnutí (moje, lze změnit): hledá se ve VŠEM textu teorie (ne jen v názvech), index se stahuje až při hledání, jádro je jedno pro stránku i konzoli, žádný regulární výraz z dotazu, žádné vkládání HTML. Sloučit se smí průběžně (squash, jeden PR).
+- [x] **H1 Index a jádro hledání** (generovaný `rpg-teorie-index.js`, `rpg-teorie-hledani.js`, test `teorie-hledani`, `tests/KONTROLY.md` #166)
+- [x] **H2 Stránka Teorie s fulltextem** (`?hledej=`, `?rocnik=`, projektor, filtr s počty, „Zkus hledat“; `teorie-stranka`, #167)
+- [x] **H3 Lišta v učitelské konzoli** (nad záložkami, `/` a Ctrl+K, výběr otevře téma v záložce Teorie; `rpg-ucitel-hledani`, #168)
+- [x] **H4 „Ukázat dětem“** (promítne `teorie.html` s hledáním, stránka v projektoru napíše svou adresu, odkaz pro žáky; stejný test)
+- [x] **H5 Dokumentace** (`CLAUDE.md`, `tests/KONTROLY.md` D52 + #166–#168, nápověda a wiki konzole), brána na CI
+
 ## Poznámky pro navázání po přerušení
 - Nic z toho se nemíchá s PR #364 (animace); vývoj jede na větvi `claude/a11y-audit-ci-local-diff-iuckn0` a po sloučení #364 se větev restartuje nad `main`.
 - Před každou etapou projít `tests/KONTROLY.md` (sloupec „teorie“) a po ní pustit `rpg-learn`, `rpg-teorie-chyby`, `rpg-teorie-jednotky`, `rpg-siroke-obrazovky`, `rpg-pismo`.
