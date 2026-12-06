@@ -52,8 +52,10 @@
      od „kolik je 3/8 z 240" na lomené výrazy 9. ročníku by ho jen zmátlo.
      Mise vybrané MĚŘENÍM (četnost klíčových slov v rpg-learn-6/7/8/9.js), ne odhadem;
      počet shod je uveden u každé. Video je to, které k misi patří v rpg-learn.
-     Odkaz vede přes ?preview=1, takže hra běží v izolovaném úložišti a žákovi
-     NEPŘEPÍŠE uložený postup.
+     Odkaz vede do režimu jen-teorie (?teorie=<mise>, rpg-teorie.js): hra běží v izolovaném
+     úložišti a žákovi NEPŘEPÍŠE uložený postup. Otevírá se v NOVÉM panelu (vykladAtributy),
+     protože rozbor testu i rozepsané procvičování žijí jen v paměti stránky — po návratu
+     zpět by bez uložené stránky (bfcache) zmizely (naměřeno, tests/KONTROLY.md #164).
      POZOR: `video` je KOPIE id z rpg-learn-N.js (přijímačkové stránky ty moduly
      nenačítají — jsou to ~240 KB navíc jen kvůli jednomu odkazu). Kopie se může
      rozejít s originálem a nikde by to nespadlo, proto ji znak po znaku hlídá
@@ -102,8 +104,13 @@
     return vykladProSlot(Number(r && r.no) - 1);
   }
   function vykladProOkruh(id) { return VYKLAD[id] ? Object.assign({ okruh: id }, VYKLAD[id]) : null; }
-  // Adresa výkladu ve hře. ?preview=1 → izolované úložiště (žákův postup zůstane netknutý).
-  function vykladUrl(v) { return '../rpg-mat-' + v.hra + '.html?preview=1&learn=' + encodeURIComponent(v.mise); }
+  // Adresa výkladu ve hře: režim jen-teorie ?teorie=<mise> (izolované úložiště, žákův postup zůstane netknutý).
+  function vykladUrl(v) { return '../rpg-mat-' + v.hra + '.html?teorie=' + encodeURIComponent(v.mise); }
+  // Atributy odkazu na výklad na JEDNOM místě (test, procvičování, diagnostika, statistiky): nový panel a noopener.
+  // `esc` dodá volající (PZ.esc) — tenhle soubor se načítá i bez jádra přijímaček (Node test).
+  function vykladAtributy(v, esc) {
+    return 'href="' + esc(vykladUrl(v)) + '" target="_blank" rel="noopener" title="Výklad se otevře v novém panelu"';
+  }
   function videoUrl(v) { return v.video ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.video) : null; }
 
   // Převod testové úlohy (z RPG_CERMAT_9.genSlot) na JEDNU procvičovací položku.
@@ -225,5 +232,5 @@
     return out;
   }
 
-  window.PZ_TOPICS = { list: TOPICS, item: practiceItem, topicsForSlot, topicsForTask, vykladProSlot, vykladProUlohu, vykladProOkruh, vykladTitul: VYKLAD_TITUL, vykladUrl, videoUrl, bodyVTestu, konstrukcePozice: KONSTRUKCE_POZICE };
+  window.PZ_TOPICS = { list: TOPICS, item: practiceItem, topicsForSlot, topicsForTask, vykladProSlot, vykladProUlohu, vykladProOkruh, vykladTitul: VYKLAD_TITUL, vykladUrl, vykladAtributy, videoUrl, bodyVTestu, konstrukcePozice: KONSTRUKCE_POZICE };
 })();

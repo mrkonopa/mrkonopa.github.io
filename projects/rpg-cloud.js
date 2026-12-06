@@ -1574,7 +1574,9 @@ window.RPGCloud = (function () {
 
   function attachGame(saveKey, onLoaded) {
     const params  = new URLSearchParams(location.search);
-    const preview = params.get('preview') === '1';
+    // ?teorie=<mise> je režim jen-teorie (rpg-teorie.js): vždy izolované úložiště, žákův postup se nedotkne
+    const teorieMod = params.has('teorie');
+    const preview = params.get('preview') === '1' || teorieMod;
     const suId    = params.get('su');
 
     if (preview || suId) { previewActive = true; sandboxStorage(saveKey); }
@@ -1596,17 +1598,35 @@ window.RPGCloud = (function () {
         else window.addEventListener('load', jump);
         return;
       }
+      // ── Režim jen-teorie: ?teorie=<mise> (hub, trénink, konzole, přijímačky) ──
+      // Neplatná hodnota nespadne: rpg-teorie.js otevře první téma ročníku.
+      if (teorieMod) {
+        const mid = params.get('teorie') || '';
+        const otevriT = () => {
+          if (typeof window.startGame !== 'function' || typeof window.startLearn !== 'function') return;
+          const ni = document.getElementById('ni');
+          if (ni && !ni.value) ni.value = 'VÝKLAD';
+          try {
+            window.startGame();
+            if (window.RPGTeorie) window.RPGTeorie.otevri(/^[0-9]-[0-9]$/.test(mid) ? mid : '', { projektor: params.get('projektor') === '1' });
+            else if (/^[0-9]-[0-9]$/.test(mid)) window.startLearn(mid);
+          } catch (e) { console.warn('teorie se nepodařilo otevřít', e); }
+        };
+        if (document.readyState === 'complete') otevriT();
+        else window.addEventListener('load', otevriT);
+        return;
+      }
       // ── Přímý vstup do VÝKLADU (odkaz z přijímaček) ──
       // Jede přes preview, takže localStorage je izolovaný a žákův postup zůstane netknutý.
       // Tvar mise se ověřuje: hodnota jde z adresního řádku, tedy zvenčí.
       const learnMid = params.get('learn');
       if (preview && learnMid && /^[0-9]-[0-9]$/.test(learnMid)) {
-        previewBanner('📖 VÝKLAD K TÉMATU — otevřeno z přijímaček, do hry se nic neukládá.', '#39ff9e');
+        if (!window.RPGTeorie) previewBanner('📖 VÝKLAD K TÉMATU — otevřeno z přijímaček, do hry se nic neukládá.', '#39ff9e');
         const otevri = () => {
           if (typeof window.startGame !== 'function' || typeof window.startLearn !== 'function') return;
           const ni = document.getElementById('ni');
           if (ni && !ni.value) ni.value = 'VÝKLAD';
-          try { window.startGame(); window.startLearn(learnMid); } catch (e) { console.warn('výklad se nepodařilo otevřít', e); }
+          try { window.startGame(); if (window.RPGTeorie) window.RPGTeorie.otevri(learnMid, {}); else window.startLearn(learnMid); } catch (e) { console.warn('výklad se nepodařilo otevřít', e); }
         };
         if (document.readyState === 'complete') otevri();
         else window.addEventListener('load', otevri);

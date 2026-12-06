@@ -400,7 +400,7 @@ function showResults(score, review, auto){
     if(window.PZ_TOPICS && PZ_TOPICS.vykladProSlot){
       const v=PZ_TOPICS.vykladProUlohu?PZ_TOPICS.vykladProUlohu(r):PZ_TOPICS.vykladProSlot(r.no-1);
       if(v){ const vid=PZ_TOPICS.videoUrl(v);
-        odkazyHtml='<div class="cm-review-links">Nejde ti to? <a href="'+PZ.esc(PZ_TOPICS.vykladUrl(v))+'">📖 '+PZ.esc(v.nazev)+'</a>'+
+        odkazyHtml='<div class="cm-review-links">Nejde ti to? <a '+PZ_TOPICS.vykladAtributy(v,PZ.esc)+'>📖 '+PZ.esc(v.nazev)+'</a>'+
           (vid?' <a href="'+PZ.esc(vid)+'" target="_blank" rel="noopener">▶ video</a>':'')+'</div>'; }
     }
     let headHtml='';

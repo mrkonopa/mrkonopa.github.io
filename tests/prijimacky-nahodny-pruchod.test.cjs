@@ -40,6 +40,20 @@ const ok = (c, m, d) => { if (c) { pass++; console.log('  ✅ ' + m); } else { f
   ok(kroku >= 12 * KROKU * 0.95 && tuku >= 400 && poli >= 50 && vyberu >= 5, 'průchod opravdu jedná: ' + kroku + ' kroků, ' + tuku + '× ťuk, ' + poli + '× psaní do pole, ' + vyberu + '× výběr z nabídky (podlaha 1140 / 400 / 50 / 5)');
   srv.close();
 
+  /* Pomalé zařízení / vytížený CI stroj (pád CI 5. 12. 2026: „prStartAdaptive is not defined“ hned po ťuku na odkaz, lokálně nikdy):
+     nová stránka se po ťuku rozparsovává postupně, tlačítko je vidět dřív než skript pod ním. Server proto zdrží stránky (+400 ms)
+     a skripty (+600 ms) a průchod to musí zvládnout. Sabotáž „bez čekání na načtení nové stránky“ musí NAOPAK nález vyrobit —
+     bez ní by zelený běh nad pomalým serverem nedokazoval nic (naměřeno: 6 ze 6 průchodů bez čekání nález má, 6 ze 6 s čekáním ne). */
+  {
+    const s = await server(null, { html: 400, skript: 600 }), b = 'http://127.0.0.1:' + s.address().port;
+    let n = [], bez = [];
+    for (const rozmer of ['tel', 'tab']) n = n.concat(await projdi({ base: b, stranka: 'procvicovani', rozmer, semeno: SEMENO, kroku: 60 }));
+    ok(n.length === 0, 'pomalý server (stránka +400 ms, skripty +600 ms): průchod procvičováním bez nálezu', n.map(x => 'krok ' + x.krok + ': ' + x.co).join(' | '));
+    for (const rozmer of ['tel', 'tab']) { bez = bez.concat(await projdi({ base: b, stranka: 'procvicovani', rozmer, semeno: SEMENO, kroku: 60, bezCekani: true })); if (bez.length) break; }
+    ok(bez.some(x => /slepá ulička|is not defined/.test(x.co)), 'sabotáž „bez čekání na načtení nové stránky“ je chycena (' + (bez[0] ? bez[0].co.slice(0, 70) : 'nic') + ')', 'bez čekání prošel i nad pomalým serverem — oprava nic nedokazuje');
+    s.close();
+  }
+
   /* sabotáže: přepis odpovědi serveru; musí je najít, a musí se přepis opravdu uplatnit */
   const SAB = [
     ['nápověda 2 vypíše „undefined“', 'procvicovani', 'procvicovani.html', ["PZ.esc(PR.hints[i]||'')", "PZ.esc(i===1?String(PR.hints[7]):(PR.hints[i]||''))"], 1, /undefined/],

@@ -279,9 +279,10 @@ function grade(correct, given, cast){
   fb.style.display='block';
   if(PR.item.sol){ const sol=document.getElementById('pr-sol');
     let odk='';
-    if(window.PZ_TOPICS && PZ_TOPICS.vykladProOkruh){ const v=PZ_TOPICS.vykladProOkruh(PR.topic);
+    // Odkaz na výklad jen po chybě (po správné odpovědi by „Nejde ti to?“ jen zahlcovalo). Okruh se hledá podle ID — PR.topic je OBJEKT.
+    if(!correct && window.PZ_TOPICS && PZ_TOPICS.vykladProOkruh){ const v=PZ_TOPICS.vykladProOkruh(PR.topic.id);
       if(v){ const vid=PZ_TOPICS.videoUrl(v);
-        odk='<div class="cm-review-links">Nejde ti to? <a href="'+PZ.esc(PZ_TOPICS.vykladUrl(v))+'">📖 '+PZ.esc(v.nazev)+'</a>'+
+        odk='<div class="cm-review-links">Nejde ti to? <a '+PZ_TOPICS.vykladAtributy(v,PZ.esc)+'>📖 '+PZ.esc(v.nazev)+'</a>'+
           (vid?' <a href="'+PZ.esc(vid)+'" target="_blank" rel="noopener">▶ video</a>':'')+'</div>'; } }
     sol.innerHTML='<span class="lbl">VYŘEŠENÝ POSTUP</span>'+'<ol class="cm-review-steps">'+PZ.solSteps(PR.item.sol).map(x=>'<li>'+PZ.esc(x)+'</li>').join('')+'</ol>'+odk; sol.style.display='block'; }
   const nb=document.getElementById('pr-next'); nb.style.display='inline-flex'; setTimeout(()=>PZ.ukaz(fb,nb),30);

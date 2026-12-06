@@ -499,6 +499,11 @@ body::before{
   <a class="btn" href="prijimacky-matematika/" style="display:inline-block;flex:none;min-height:44px;line-height:20px;box-sizing:border-box;background:var(--accent-ui);border-color:var(--accent-ui);color:var(--accent-ink)">PŘIJÍMAČKY Z MATEMATIKY →</a>
  </div>
 
+ <div class="note" id="hub-teorie">
+  <div style="margin-bottom:10px"><span class="tag">TEORIE</span> <b>Nevíš, jak na to?</b> Výklad, videa a animace ke všem tématům 3.–9. ročníku najdeš bez hry a bez přihlášení.</div>
+  <a class="btn" href="teorie.html" style="display:inline-block;flex:none;min-height:44px;line-height:20px;box-sizing:border-box;background:var(--accent-ui);border-color:var(--accent-ui);color:var(--accent-ink)">TEORIE Z MATEMATIKY →</a>
+ </div>
+
  <div id="hub-battle" style="display:none;margin-top:20px">
   <div style="background:linear-gradient(135deg,var(--accent-bg),#081418);border:1px solid var(--accent-ui);border-radius:var(--r-lg);padding:18px;position:relative;overflow:hidden">
    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent-ui),#5dc8f0)"></div>
@@ -906,7 +911,7 @@ applyHubMotionPref();
 setTimeout(maybeShowEditBtn,200);
 </script>
 <script src="vendor/supabase-js-2.118.0.js"></script>
-<script src="./rpg-cloud.js?v=20261204"></script>
+<script src="./rpg-cloud.js?v=20261206"></script>
 <script>
 function refreshLeaderboards(){
   if(!window.RPGCloud||!RPGCloud.renderLeaderboardInto)return;

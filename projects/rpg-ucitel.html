@@ -31,6 +31,16 @@ body{background:var(--bg);color:var(--text);font-family:var(--px);min-height:100
  border:2px solid var(--accent);background:var(--accent);color:#06101e}
 .bigbtn:hover{filter:brightness(1.1)}
 .hidden{display:none!important}
+#th-okno-wrap{margin-top:6px;border:2px solid var(--line);background:#0a0d16;height:min(78vh,1000px);min-height:420px}
+#th-okno-wrap:fullscreen{height:100vh;border:0;margin:0}
+#th-okno-wrap iframe{width:100%;height:100%;border:0;display:block;background:#0a0d16}
+#th-rocniky .mini[aria-pressed="true"]{background:var(--accent);color:#0a0d16;border-color:var(--accent)}
+#t-teorie .mini{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#t-teorie #th-rocniky .mini{min-width:48px}
+#t-teorie #th-tema{flex:1 1 260px;min-width:0;min-height:44px}
+#t-teorie #th-odkaz{flex:1 1 280px;min-width:0;min-height:44px}
+/* na telefonu je .controls sloupec: flex-basis by se stala VÝŠKOU (260 px vysoký výběr) — proto flex:none */
+@media(max-width:640px){#t-teorie #th-tema,#t-teorie #th-odkaz{flex:none}#t-teorie #th-rocniky{flex:none;width:100%}#t-teorie #th-rocniky .mini{width:auto;min-width:40px;flex:1 1 40px}}
 /* tabs */
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:6px 0 18px;flex-wrap:wrap}
 .tab{font-family:inherit;font-size:13px;font-weight:700;letter-spacing:1px;padding:10px 16px;background:none;border:none;
@@ -407,6 +417,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
    <button class="tab" data-tab="battles">⚔️ SOUBOJE</button>
    <button class="tab" data-tab="feedback">ZPĚTNÁ VAZBA</button>
    <button class="tab" data-tab="preview">NÁHLED HER</button>
+   <button class="tab" data-tab="teorie">📖 TEORIE</button>
    <button class="tab hidden" id="tab-teachers" data-tab="teachers">SPRÁVA UČITELŮ</button>
    <button class="tab hidden" id="tab-audit" data-tab="audit">📜 AKTIVITA</button>
   </div>
@@ -502,6 +513,30 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   <div id="t-preview" class="hidden">
    <div class="info-box">Spusť libovolnou hru v <b>náhledovém režimu</b> — hraješ nanečisto, nic se neukládá. Ideální pro ukázku ve třídě nebo kontrolu úkolů.</div>
    <div id="preview-cards" class="stats" style="flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- TEORIE — výklad, videa a animace k promítání při hodině (E5 plánu docs/plan-teorie.md) -->
+  <div id="t-teorie" class="hidden">
+   <div class="info-box">Vyber ročník a téma a <b>promítni výklad s animacemi a videi</b> rovnou odsud. Teorie se otevře bez herního postupu — nic se neukládá.
+    <b>← →</b> mění téma, <b>F</b> dá celou obrazovku. Odkaz bez projektorového zvětšení si můžeš poslat žákům.<button class="help-chip" type="button" onclick="otevriNapovedu('teorie')" aria-label="Nápověda: Teorie">?</button></div>
+   <div class="controls">
+    <div id="th-rocniky" role="group" aria-label="Ročník" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <select id="th-tema" aria-label="Téma teorie"></select>
+   </div>
+   <div class="controls">
+    <button class="mini" id="th-pred" type="button">◀ Předchozí</button>
+    <button class="mini" id="th-dalsi" type="button">Další ▶</button>
+    <button class="mini" id="th-cela" type="button">⛶ Celá obrazovka</button>
+    <a class="mini" id="th-nove" href="#" target="_blank" rel="noopener" style="text-decoration:none">↗ Nové okno</a>
+    <span id="th-nazev" style="font-size:12px;color:var(--muted)"></span>
+   </div>
+   <div class="controls">
+    <label for="th-odkaz" style="font-size:12px;color:var(--muted)">Odkaz pro žáky</label>
+    <input id="th-odkaz" type="text" readonly onfocus="this.select()">
+    <button class="mini" id="th-kopirovat" type="button">🔗 Kopírovat</button>
+    <span id="th-zprava" role="status" style="font-size:12px;color:var(--green)"></span>
+   </div>
+   <div id="th-okno-wrap"><iframe id="th-iframe" title="Teorie k promítání" allow="fullscreen" referrerpolicy="same-origin"></iframe></div>
   </div>
 
   <!-- DIAGNOSTIKA -->
@@ -2493,6 +2528,13 @@ const NAPOVEDA = [
    '<p>Spustí hru <b>nanečisto</b> — nic se neukládá, nic žákovi nezkazíš. Hodí se na ukázku ve třídě '+
    'nebo když si chceš projít úlohu, na kterou se tě někdo ptal.</p>' },
 
+ { id:'teorie', nadpis:'Teorie k promítání', kdo:'učitel i superadmin', text:
+   '<p>Výklad, videa a animace ke <b>všem tématům 3.–9. ročníku</b> — stejné, jaké mají žáci ve hře, jen odsud a bez herního postupu. '+
+   'Vybereš ročník a téma, teorie se otevře ve velkém písmu pro projektor. Nic se neukládá a nikomu to nezmění postup.</p>'+
+   '<p><b>← →</b> přepíná téma, <b>F</b> (nebo tlačítko) dá celou obrazovku, <b>↗ Nové okno</b> otevře teorii zvlášť (třeba na druhé obrazovce). '+
+   '<b>Odkaz pro žáky</b> vede na stejné téma bez zvětšení — pošli ho třeba do Teams.</p>'+
+   '<p>Značka <b>🧪</b> u tématu = interaktivní kresba (táhneš bodem), <b>🎞</b> = animace. Video z YouTube se otevře v novém panelu.</p>' },
+
  { id:'teachers', nadpis:'Správa učitelů', kdo:'JEN superadmin', text:
    '<p>Kolega se přidává <b>školním e-mailem</b>; roli dostane při svém prvním přihlášení přes Google.</p>'+
    '<p><b>Učitel</b> vidí přehled, třídy, diagnostiku, náhledy a export. <b>Superadmin</b> navíc upravuje a maže '+
@@ -2917,6 +2959,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
  if(tab!=='infocentrum'){infoStop();icUprava(false);}
  document.getElementById('t-assignments').classList.toggle('hidden',tab!=='assignments');
  document.getElementById('t-preview').classList.toggle('hidden',tab!=='preview');
+ document.getElementById('t-teorie').classList.toggle('hidden',tab!=='teorie');
+ if(tab==='teorie'&&window.RPGTeorieKonzole)RPGTeorieKonzole.init();
  document.getElementById('t-diag').classList.toggle('hidden',tab!=='diag');
  document.getElementById('t-prijimacky').classList.toggle('hidden',tab!=='prijimacky');
  document.getElementById('t-leaderboard').classList.toggle('hidden',tab!=='leaderboard');
@@ -2953,6 +2997,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="./rpg-cloud.js"></script>
+<script src="./rpg-teorie-rejstrik.js"></script>
+<script src="./rpg-teorie-konzole.js?v=20261207"></script>
 <script src="./rpg-infocentrum.js?v=20261113"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>

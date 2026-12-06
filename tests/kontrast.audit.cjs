@@ -44,7 +44,11 @@ const PODLAHA_TEXTU = 1800;   // naměřeno 2 564
 /* Vnitřní obrazovky (boj, trénink, teorie, profil, obchod, věž, běžící test,
    rozbor, konec diagnostiky…) — dřív se neměřily vůbec a průchod 5. 10. 2026
    na nich našel 24 skupin textu pod prahem (nejhorší 2,79 : 1). */
-const PODLAHA_VNITRNI = 3000; // naměřeno 4 100 textů na 69 obrazovkách
+/* Naměřeno 5. 12. 2026 (7 běhů): 2 996–3 209 textů na 69 obrazovkách, v průměru ~3 085 (původně při zavedení 4 100). Počet KOLÍSÁ o ±100–200
+   mezi běhy, protože se losují úlohy testu nanečisto (běžící test 199–228 textů, rozbor 348–381) a procvičování; podlaha 3 000 ležela
+   na hraně a jednou z osmi shodila bránu nad kódem, který je v pořádku (batch 2 996). Podlaha je 2 300 (~¾ minima) — rozbité měření dá
+   nulu, a že se obrazovky opravdu otevřely, hlídá zvlášť CEKANO_OBRAZOVEK. Po obrazovkách: KONTRAST_PO_OBRAZOVKACH=1. */
+const PODLAHA_VNITRNI = 2300;
 
 function serve() {
   return new Promise(res => {
@@ -94,6 +98,7 @@ const { SKEN } = require('./kontrast-mer.cjs');   // sdílené měřidlo (viz so
     const vn = await projdi(browser, base, async (page, jm) => {
       const r = await page.evaluate(SKEN);
       mereniVnitrni += r.mereno; nejiste += r.nejiste; nalezu += r.nalezy.length;
+      if (process.env.KONTRAST_PO_OBRAZOVKACH) console.log('  · ' + jm + ': ' + r.mereno + ' textů, ' + r.nejiste + ' neurčitelných');   // ladění: odkud se bere počet textů (podlaha PODLAHA_VNITRNI)
       if (r.nalezy.length) {
         console.log(`❌ ${jm}  (${r.mereno} textů) — ${r.nalezy.length} pod prahem`);
         r.nalezy.slice(0, 6).forEach(n => console.log(
