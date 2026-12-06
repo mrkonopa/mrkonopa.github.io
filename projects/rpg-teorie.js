@@ -43,8 +43,20 @@
     document.head.appendChild(s);
   }
   function jeStejnyPuvod(u) { try { return !!u && new URL(u).origin === location.origin; } catch (e) { return false; } }
+  /* Z přijímaček se teorie otevírá v NOVÉM panelu (rozbor testu a rozepsané procvičování žijí jen v paměti stránky a po návratu
+     bez uložené stránky zmizí): „← ZPĚT“ ten panel zavře a žák je zase tam, kde byl. Zavírá se JEN panel bez vlastní historie,
+     který přišel z přijímaček — kdo teorii otevřel ze záložky nebo ručně, o panel nepřijde. Když prohlížeč zavření nepovolí,
+     ukáže se aspoň přehled témat. */
+  function zPrijimacek() {
+    try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname.indexOf('/prijimacky-matematika/') >= 0; } catch (e) { return false; }
+  }
   function zpet() {
     if (jeStejnyPuvod(document.referrer) && history.length > 1) { history.back(); return; }
+    if (zPrijimacek() && history.length <= 1) {
+      try { root.close(); } catch (e) {}
+      setTimeout(() => { location.href = TEORIE; }, 300);   // zavřeno = tahle řádka už neběží
+      return;
+    }
     location.href = TEORIE;
   }
   function adresa(mid) {

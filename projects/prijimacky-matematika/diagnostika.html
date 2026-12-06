@@ -201,7 +201,7 @@ function dgEnd(){
     if(r.lv===3) return '';
     let h='<a href="procvicovani.html?okruh='+encodeURIComponent(r.t.id)+'">Procvičit →</a>';
     const v=r.lv===0&&PZ_TOPICS.vykladProOkruh?PZ_TOPICS.vykladProOkruh(r.t.id):null;
-    if(v) h='<a href="'+PZ.esc(PZ_TOPICS.vykladUrl(v))+'">📖 Výklad</a> '+h;
+    if(v) h='<a '+PZ_TOPICS.vykladAtributy(v,PZ.esc)+'>📖 Výklad</a> '+h;
     return '<span class="dg-odkazy">'+h+'</span>';   // vkládá se DO bloku názvu, pod popis
   };
   // nejslabší nahoře; při stejné úrovni to, co v testu nese víc bodů

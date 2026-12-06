@@ -37,6 +37,9 @@
   /* Na telefonu má název vlastní řádek, lišta s hodnotou jde pod něj — jinak se
      název s čipy mačkal do 46 % šířky a hodnota („−2,5 / 6 b.") se lámala. */
   @media (max-width:520px) { .st-bar-row { flex-wrap:wrap; row-gap:4px; } .st-bar-row .st-bar-name { flex:1 1 100%; } }
+  /* „Začni výkladem“ (úroveň 0 z diagnostiky) je odkaz na výklad; na dotyku 44 px plocha bez zvětšení řádku (záporný okraj) */
+  .st-vyklad { color:inherit; text-decoration:underline; }
+  @media (pointer:coarse) { .st-vyklad { display:inline-flex; align-items:center; min-height:44px; margin:-14px 0; } }
   .st-attempt { display:flex; align-items:center; gap:12px; padding:7px 0; border-top:1px solid var(--border); }
   .st-attempt:first-child { border-top:none; }
   .st-empty { color:var(--muted); font-style:italic; }
@@ -178,7 +181,10 @@ function render(){
     const pct = hasP ? Math.round(t.acc*100) : (hasT ? Math.round(t.tacc*100) : 0);
     // testová přesnost a úroveň z diagnostiky jako samostatné čipy (jiný typ důkazu než procvičování)
     const tChip = hasT ? ' <span style="font-size:.72rem;color:'+barColor(Math.round(t.tacc*100))+';font-weight:600" title="přesnost v testu nanečisto">· 📝 test '+Math.round(t.tacc*100)+' %</span>' : '';
-    const dChip = lv.has(t.id) ? ' <span style="font-size:.72rem;color:'+UROVEN_C[lv.get(t.id)]+';font-weight:600" title="úroveň z poslední diagnostiky">· 🧭 '+UROVEN_T[lv.get(t.id)]+'</span>' : '';
+    // úroveň 0 = „Začni výkladem“: text je zároveň odkaz na výklad okruhu (ostatní úrovně zůstávají prostým textem)
+    const dChip = lv.has(t.id) ? (()=>{ const u=lv.get(t.id), v=(u===0&&PZ_TOPICS.vykladProOkruh)?PZ_TOPICS.vykladProOkruh(t.id):null;
+      const lab = v ? '<a class="st-vyklad" '+PZ_TOPICS.vykladAtributy(v,PZ.esc)+'>'+UROVEN_T[u]+'</a>' : UROVEN_T[u];
+      return ' <span style="font-size:.72rem;color:'+UROVEN_C[u]+';font-weight:600" title="úroveň z poslední diagnostiky">· 🧭 '+lab+'</span>'; })() : '';
     return '<div class="st-bar-row"><span class="st-bar-name">'+PZ.esc(t.name)+
       ' <span style="font-size:.72rem;color:'+whyColor(t.why)+';font-weight:600">· '+PZ.esc(t.why)+'</span>'+tChip+dChip+'</span>'+
       '<div class="st-bar">'+(has?'<div class="st-bar-in" style="width:'+pct+'%;background:'+barColor(pct)+'"></div>':'')+'</div>'+

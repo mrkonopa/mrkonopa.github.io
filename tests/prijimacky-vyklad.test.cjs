@@ -60,20 +60,29 @@ ok(rozesle.length === 0, 'id videa se shoduje s rpg-learn' + (rozesle.length ? '
 const spatneId = vyklady.filter(x => x.v.video && !/^[A-Za-z0-9_-]{11}$/.test(x.v.video));
 ok(spatneId.length === 0, 'všechna id videí mají platný tvar' + (spatneId.length ? ' — ' + spatneId[0].v.video : ''));
 
-// ── 4) adresa výkladu jde PŘES preview, jinak by přepsala žákův postup ──
-const bezPreview = vyklady.filter(x => !/[?&]preview=1(&|$)/.test(T.vykladUrl(x.v)));
-ok(bezPreview.length === 0, 'každý odkaz na výklad jde přes ?preview=1 (izolované úložiště)' +
-  (bezPreview.length ? ' — ' + bezPreview[0].kde : ''));
+// ── 4) adresa výkladu vede do režimu jen-teorie (?teorie=<mise>): izolované úložiště, žákův postup se nepřepíše ──
+const mimoRezim = vyklady.filter(x => !/[?&]teorie=[0-9]-[0-9]$/.test(T.vykladUrl(x.v)));
+ok(mimoRezim.length === 0, 'každý odkaz na výklad jde do režimu jen-teorie (?teorie=<mise>)' +
+  (mimoRezim.length ? ' — ' + mimoRezim[0].kde + ': ' + T.vykladUrl(mimoRezim[0].v) : ''));
+// … a otevírá se v NOVÉM panelu: rozbor testu i rozepsané procvičování žijí jen v paměti stránky (KONTROLY #164)
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ok(typeof T.vykladAtributy === 'function', 'PZ_TOPICS vystavuje vykladAtributy (jediné místo, kde se skládá odkaz na výklad)');
+const atr = vyklady.map(x => T.vykladAtributy(x.v, esc));
+ok(atr.every(a => /\btarget="_blank"/.test(a) && /\brel="noopener"/.test(a)), 'odkaz na výklad se otevírá v novém panelu (target="_blank" rel="noopener")');
+ok(vyklady.every((x, i) => atr[i].indexOf('href="' + esc(T.vykladUrl(x.v)) + '"') === 0), 'atributy nesou adresu výkladu jako href');
+ok(T.vykladAtributy({ hra: 8, mise: '2-1"><b>' }, esc).indexOf('"><b>') === -1, 'adresa v atributu se escapuje (hodnota „mise“ nikdy neukončí atribut)');
 
 // ── 5) relativní cesta z /projects/prijimacky-matematika/ musí vést na ../rpg-mat-N.html ──
 const spatnaCesta = vyklady.filter(x => !/^\.\.\/rpg-mat-[6789]\.html\?/.test(T.vykladUrl(x.v)));
 ok(spatnaCesta.length === 0, 'cesta ke hře je ../rpg-mat-N.html (soubor je v podsložce projects/)' +
   (spatnaCesta.length ? ' — ' + T.vykladUrl(spatnaCesta[0].v) : ''));
 
-// ── 6) obsluha ?learn= musí v rpg-cloud.js existovat a ověřovat tvar (hodnota jde z adresy) ──
+// ── 6) obsluha ?teorie= (nový odkaz) a ?learn= (starý, v uložených stránkách) musí v rpg-cloud.js existovat a ověřovat tvar ──
 const fs = require('fs');
 const cloud = fs.readFileSync(path.join(ROOT, 'projects/rpg-cloud.js'), 'utf8');
-ok(/params\.get\('learn'\)/.test(cloud), 'rpg-cloud.js čte parametr learn');
+ok(/params\.get\('teorie'\)/.test(cloud) && /params\.has\('teorie'\)/.test(cloud), 'rpg-cloud.js obsluhuje parametr teorie (režim jen-teorie)');
+ok(/\/\^\[0-9\]-\[0-9\]\$\/\.test\(mid\)/.test(cloud), 'tvar mise z ?teorie= se ověřuje regulárním výrazem (neplatná = první téma)');
+ok(/params\.get\('learn'\)/.test(cloud), 'rpg-cloud.js dál čte starý parametr learn');
 ok(/\/\^\[0-9\]-\[0-9\]\$\/\.test\(learnMid\)/.test(cloud), 'tvar mise z adresy se ověřuje regulárním výrazem');
 ok(/if \(preview && learnMid/.test(cloud), 'výklad se otevře JEN v preview režimu (jinak by sáhl na žákův save)');
 

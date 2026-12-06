@@ -79,7 +79,7 @@ const UROVEN = v => v[0] ? (v[1] ? 3 : 2) : (v[1] ? 1 : 0);
   ok(await page.evaluate(()=>{ const row=[...document.querySelectorAll('#dg-map .dg-map-row')].find(r=>r.querySelector('.dg-dot.l3')); return row && !row.querySelector('a'); }),'zvládnuté téma nemá odkaz na procvičení');
   ok(await page.evaluate(()=>[...document.querySelectorAll('#dg-map .dg-map-row')].filter(r=>!r.querySelector('.dg-dot.l3')).every(r=>/procvicovani\.html\?okruh=/.test((r.querySelector('a[href*="procvicovani"]')||{}).getAttribute?.('href')||''))),'slabší témata prolinkují do procvičování');
   ok(await page.evaluate(()=>{ const rows=[...document.querySelectorAll('#dg-map .dg-map-row')].filter(r=>r.querySelector('.dg-dot.l0'));
-      return rows.length>0 && rows.some(r=>/rpg-mat-\d\.html\?preview=1&learn=/.test((r.querySelector('a[href*="learn="]')||{getAttribute:()=>''}).getAttribute('href'))); }),'úroveň 0 nabízí i výklad');
+      return rows.length>0 && rows.some(r=>/rpg-mat-\d\.html\?teorie=\d-\d$/.test((r.querySelector('a[href*="teorie="]')||{getAttribute:()=>''}).getAttribute('href'))); }),'úroveň 0 nabízí i výklad');
 
   // plán: pořadí podle (3 − úroveň) × body okruhu v testu
   const plan=await page.evaluate(()=>{
