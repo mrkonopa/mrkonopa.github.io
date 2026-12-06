@@ -23,7 +23,7 @@ konzole jako stránka k promítání při hodině (text, animace, videa). „Jdi
 - [x] **E4 Rejstřík teorie** (generovaný z `AREAS` + `rpg-learn-N.js`, test hlídá aktuálnost) a stránka `projects/teorie.html`: ročník → oblast → mise, odznaky 🎬 video / 🧪 animace; odkaz z hubu a z rozcestníku projektů. (hotovo 5. 12. 2026, `rpg-teorie-rejstrik` + `teorie-stranka`, `tests/KONTROLY.md` #159)
 - [x] **E5 Učitelská konzole**: záložka „📖 TEORIE“ (stejný rejstřík) s promítáním přes E2. (hotovo 6. 12. 2026, `rpg-ucitel-teorie`, `tests/KONTROLY.md` #163)
 - [x] **E6 Přijímačky**: stávající odkazy na nový režim (`?teorie=`), v novém panelu (rozbor testu nesmí po návratu zmizet), „← ZPĚT“ panel zavře; v procvičování jen po chybě (a opraven odkaz, který se nikdy neukázal), statistiky u úrovně 0. Změřeno: rozbor 1 viditelný odkaz na 1 chybnou úlohu. (hotovo 6. 12. 2026, `prijimacky-teorie-odkazy`, `tests/KONTROLY.md` #164)
-- [ ] **E7 Dokumentace** (`CLAUDE.md`, `tests/KONTROLY.md`), kontrola celé brány na CI.
+- [x] **E7 Dokumentace** (`CLAUDE.md`, `tests/KONTROLY.md` #157–#165), kontrola celé brány na CI. (hotovo 6. 12. 2026: Node brána 98/98 za 907 s lokálně, na CI běh 47667858520 všech 7 jobů zelených, CodeQL čistý; obnoveny časy dílů)
 
 ## Poznámky pro navázání po přerušení
 - Nic z toho se nemíchá s PR #364 (animace); vývoj jede na větvi `claude/a11y-audit-ci-local-diff-iuckn0` a po sloučení #364 se větev restartuje nad `main`.
