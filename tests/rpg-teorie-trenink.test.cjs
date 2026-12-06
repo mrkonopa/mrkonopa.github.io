@@ -36,7 +36,7 @@ const HRY = (process.env.HRY || '3,4,5,6,7,8,9').split(',').map(Number); // HRY=
     const klik = async sel => { const e = await pg.waitForSelector(sel, { state: 'visible', timeout: 3000 }).catch(() => null); if (!e) { t(false, `[${dev}] prvek „${sel}“ není vidět`); return false; } await e.scrollIntoViewIfNeeded(); const b = await e.boundingBox(); if (mob) await pg.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await pg.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await pg.waitForTimeout(250); return true; };
     const stav = () => pg.evaluate(() => {
       const vid = e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
-      const norm = s => (s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+      const norm = s => (s || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
       const q = id => document.getElementById(id);
       const trenovat = [...document.querySelectorAll('#s-learn button')].find(b => /go\('train'\)/.test(b.getAttribute('onclick') || ''));
       return {
@@ -80,7 +80,7 @@ const HRY = (process.env.HRY || '3,4,5,6,7,8,9').split(',').map(Number); // HRY=
       // — z procvičování do teorie —
       await klik('#tr-teorie'); s = await stav();
       t(s.aktivni.length === 1 && s.aktivni[0] === 's-learn', `[${dev}] g${g}: po „Teorie“ je aktivní ${JSON.stringify(s.aktivni)}`);
-      t(s.obsah.replace(/ /g, ' ').includes(jmeno.replace(/ /g, ' ')) && jmeno.length > 2, `[${dev}] g${g}: výklad není k trénované misi ${mid} (${jmeno})`);
+      t(s.obsah.replace(/\u00A0/g, ' ').includes(jmeno.replace(/\u00A0/g, ' ')) && jmeno.length > 2, `[${dev}] g${g}: výklad není k trénované misi ${mid} (${jmeno})`);
       t(s.od === 'trenink', `[${dev}] g${g}: data-od = ${s.od}`);
       t(!s.trenovat && s.boj, `[${dev}] g${g}: z procvičování má být skryté TRÉNOVAT (${s.trenovat}) a vidět BOJOVAT (${s.boj})`);
       // — zpět na rozpracované procvičování —

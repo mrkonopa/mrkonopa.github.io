@@ -49,7 +49,7 @@ async function beh(br, base, HRY, rychle) {
     const bt = document.getElementById('learn-battle-btn');
     return {
       aktivni: [...document.querySelectorAll('.screen.active')].map(e => e.id),
-      obsah: ((document.getElementById('learn-content') || {}).textContent || '').replace(/ /g, ' '), // pevné mezery („10 000“) by porovnání rozbily
+      obsah: ((document.getElementById('learn-content') || {}).textContent || '').replace(/\u00A0/g, ' '), // pevné mezery („10 000“) by porovnání rozbily
       boj: vid(bt), trenink: !!bt && bt.parentElement ? [...bt.parentElement.querySelectorAll('button')].some(vid) : false,
       predchozi: nav('predchozi') && { zap: nav('predchozi').getAttribute('aria-disabled') !== 'true', txt: nav('predchozi').textContent },
       dalsi: nav('dalsi') && { zap: nav('dalsi').getAttribute('aria-disabled') !== 'true', txt: nav('dalsi').textContent },

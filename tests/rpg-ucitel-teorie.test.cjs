@@ -44,7 +44,7 @@ async function beh(br, base, rychle, jen) {   // jen = 'rozvrzeni': jen rozvrže
     await p.waitForFunction(([g2, m2]) => { const f = document.getElementById('th-iframe'); try { const w = f.contentWindow; return w.location.pathname.endsWith('/rpg-mat-' + g2 + '.html') && w.document.querySelector('#s-learn.active') && w.document.getElementById('teorie-nav') && w.location.search.includes('teorie=' + m2); } catch (e) { return false; } }, [g, mid], { timeout: cas }).catch(() => {});
     await p.waitForTimeout(150);
   };
-  const stavRamce = (p) => p.evaluate(() => { const f = document.getElementById('th-iframe'); const w = f.contentWindow; return { url: w.location.pathname.split('/').pop() + w.location.search, proj: w.document.documentElement.classList.contains('projektor'), obsah: (w.document.getElementById('learn-content') || {}).textContent.replace(/ /g, ' '), znacka: w.__znacka || null }; });
+  const stavRamce = (p) => p.evaluate(() => { const f = document.getElementById('th-iframe'); const w = f.contentWindow; return { url: w.location.pathname.split('/').pop() + w.location.search, proj: w.document.documentElement.classList.contains('projektor'), obsah: (w.document.getElementById('learn-content') || {}).textContent.replace(/\u00A0/g, ' '), znacka: w.__znacka || null }; });
 
   if (jen !== 'rozvrzeni') { // ── 1) otevření záložky ──
     const { ctx, p, chyby } = await otevri();

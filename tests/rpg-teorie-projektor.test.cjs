@@ -45,7 +45,7 @@ const MER = () => {
   const m = document.querySelector('#learn-content');
   return { zoom, tridaProj: document.documentElement.classList.contains('projektor'), nejmensi: velikosti.length ? Math.min(...velikosti) : 0, n: velikosti.length,
     sw: document.documentElement.scrollWidth, iw: window.innerWidth, url: location.pathname.split('/').pop() + location.search,
-    obsah: (m ? m.textContent : '').replace(/ /g, ' '), napoveda: !!document.getElementById('teorie-napoveda') && getComputedStyle(document.getElementById('teorie-napoveda')).display !== 'none',
+    obsah: (m ? m.textContent : '').replace(/\u00A0/g, ' '), napoveda: !!document.getElementById('teorie-napoveda') && getComputedStyle(document.getElementById('teorie-napoveda')).display !== 'none',
     hra: (() => { const a = document.querySelector('#teorie-nav .rt-hra'); return !!a && getComputedStyle(a).display !== 'none'; })(),
     anim: [...document.querySelectorAll('#learn-content .learn-anim')].map(d => d.open) };
 };
