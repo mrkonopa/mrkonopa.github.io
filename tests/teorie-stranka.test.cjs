@@ -164,6 +164,9 @@ async function zarizeni(br, base, [dev, w, h, mob], jen) {   // jen: 'stare' = b
   t(pg.url().endsWith(prvni), `[${dev}] klik na výsledek otevřel ${pg.url().split('/').pop()}, čekáno ${prvni}`);
   await pg.click('#learn-back-btn').catch(() => t(false, `[${dev}] tlačítko ZPĚT ve výkladu není k dispozici`)); await pockej(); await pg.waitForTimeout(500); hh = await hv();
   t(hh.url === 'teorie.html?hledej=Pythagor' && hh.vstup === 'Pythagor' && hh.hrefy[0] === prvni, `[${dev}] ZPĚT z výkladu vrátil na ${hh.url} (vstup „${hh.vstup}“, výsledků ${hh.hrefy.length})`);
+  // Safari při „← ZPĚT“ vrací stránku z paměti (bfcache) a pole s autocomplete="off" při tom VYPRÁZDNÍ, ačkoli výsledky zůstanou (nalezeno 9. 12. 2026
+  // ve skutečném WebKitu: tools/safari-sonda.cjs co=teorie). V Chromiu se to neprojeví, takže předchozí kontrola ho nezachytí — hlídá se PŘÍČINA, ne příznak.
+  t(await pg.evaluate(() => !document.getElementById('hledej').hasAttribute('autocomplete')), `[${dev}] pole hledání nesmí mít autocomplete (Safari ho po návratu ZPĚT vyprázdní, výsledky zůstanou)`);
   await pg.goto(base + url + '#8'); await pg.waitForTimeout(250);
   }
   if (jen !== 'hledani') {
@@ -203,6 +206,7 @@ async function zarizeni(br, base, [dev, w, h, mob], jen) {   // jen: 'stare' = b
     ['filtr ročníku nefiltruje', 'teorie.html', ['const seznam = filtr ? r.vysledky.filter(v => v.g === filtr) : r.vysledky;', 'const seznam = r.vysledky;'], 0, 'hledani'],
     ['„Zobrazit dalších“ nepřidá nic', 'teorie.html', ['limit += 40; vykresliHledani();', 'limit += 0; vykresliHledani();'], 0, 'hledani'],
     ['projektorový režim se nezapne', 'teorie.html', ["classList.add('projektor')", "classList.add('x')"], 0, 'hledani'],
+    ['pole hledání má autocomplete="off" (Safari ho po návratu ZPĚT vyprázdní)', 'teorie.html', ['spellcheck="false" enterkeyhint="search">', 'spellcheck="false" autocomplete="off" enterkeyhint="search">'], 0, 'hledani'],
     ['odkaz má jiný parametr než ?teorie=', 'teorie.html', ["R[g].hra + '?teorie='", "R[g].hra + '?tema='"], 0, 'stare'],
     ['zapamatovaný ročník se neobnoví', 'teorie.html', ["return jeRocnik(u) ? u : '8';", "return '8';"], 0, 'stare'],
     ['ročník 5 chybí v nabídce', 'teorie.html', ["Object.keys(R).forEach(g => {\n      const b = el(", "Object.keys(R).filter(g => g !== '5').forEach(g => {\n      const b = el("], 0, 'stare'],

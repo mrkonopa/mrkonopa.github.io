@@ -113,7 +113,8 @@ html.projektor .kde{display:block}
  <div class="ovladani">
   <div class="rocniky" id="rocniky" role="group" aria-label="Ročník"></div>
   <div class="filtr" id="filtr" role="group" aria-label="Hledat jen v ročníku" hidden></div>
-  <label class="hledej"><span>Hledat v celé teorii</span><input type="search" id="hledej" placeholder="např. zlomky, Pythagoras, objem válce" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+  <!-- Bez autocomplete="off": Safari při „← ZPĚT“ z výkladu vrací stránku z paměti a takové pole vyprázdní, ačkoli seznam výsledků zůstane (tools/safari-sonda.cjs co=teorie, tests/KONTROLY.md #169) -->
+  <label class="hledej"><span>Hledat v celé teorii</span><input type="search" id="hledej" placeholder="např. zlomky, Pythagoras, objem válce" spellcheck="false" enterkeyhint="search"></label>
  </div>
  <p class="napoveda" id="napoveda" hidden>Enter otevře první výsledek · ↓ přejde na seznam · Esc smaže hledání</p>
  <div class="priklady" id="priklady"></div>

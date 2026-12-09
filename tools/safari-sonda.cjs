@@ -1,7 +1,7 @@
 /* Virtuální „Safari“: přijímačky v SKUTEČNÉM enginu WebKit (WebKitGTK) na velikosti iPadu.
    Playwrightův WebKit se z cloudu stáhnout nedá (403), proto se ovládá WebKitWebDriver z balíčků Ubuntu:
      apt-get install -y webkit2gtk-driver xvfb fonts-dejavu-core fonts-liberation
-   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
+   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
 
    CO TO JE: stejné jádro (WebCore + JavaScriptCore, 605.1.15) jako Safari — chytí rozdíly v JS a CSS proti
    Chromiu (nepodporovaná syntaxe, jiné rolování při zaostření pole, jiné měření rozložení).
@@ -16,6 +16,10 @@
    hra nešla spustit skoro měsíc), start → mapa → oblast → mise → boj, odpověď do pole (nebo volbou) → ÚTOK → DÁLE zasažitelné
    a skutečným kliknutím posune úlohu. Odpověď se bere z `BT.tasks[BT.idx]` (správná, aby se dalo pokračovat).
 
+   Teorie (`co=teorie`): stránka `projects/teorie.html` — hledání skutečnými klávesami (bez diakritiky, ohnutý tvar, symbol √, nic nenalezeno),
+   zvýraznění, filtr ročníku a stav v adrese (`?hledej=&rocnik=`), projektor (`zoom` s proměnnou, adresa stránky), ↓ a Esc v poli, Enter
+   i klik na výsledek otevřou výklad ve hře a „← ZPĚT“ vrátí na výsledky. Lišta hledání v učitelské konzoli se tu nezkouší (chce přihlášení).
+
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
 'use strict';
@@ -27,7 +31,7 @@ const OUT = arg('out', path.join(os.tmpdir(), 'safari-sonda'));
 fs.mkdirSync(OUT, { recursive: true });
 const VP = { 'ipad-vyska': [820, 1180], 'ipad-sirka': [1180, 820] };
 const VYBRANE = arg('vp', 'ipad-vyska,ipad-sirka').split(',').filter(v => VP[v]);
-const CO = new Set(arg('co', 'prijimacky,rpg').split(','));
+const CO = new Set(arg('co', 'prijimacky,rpg,teorie').split(','));
 const HRY = arg('hry', '3,4,5,6,7,8,9').split(',').map(Number).filter(g => g >= 3 && g <= 9);
 const MAZ = arg('mazlicek', 'ne') === 'ano';      // RPG s aktivním mazlíčkem z obchodu (každá hra jiný druh)
 const PETY = { 3: 'pet-sova', 4: 'pet-kocka', 5: 'pet-robot', 6: 'pet-drak', 7: 'pet-jednorozec', 8: 'pet-fenix', 9: 'pet-zlaty-drak' };
@@ -122,6 +126,14 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
       const prvni = await prvek(sid, '#cm-tasks input[type=text]');
       await wd('POST', `/session/${sid}/element/${prvni}/value`, { text: '42' });
       ok(await js(sid, 'return document.querySelector("#cm-tasks input[type=text]").value') === '42', 'test: do pole jde psát');
+      // Návrat tlačítkem Zpět: WebKit vrací stránku z paměti (bfcache) a pole s autocomplete="off" při tom VYPRÁZDNÍ, test ale běží dál —
+      // napsané odpovědi by zmizely z polí i z uloženého průběhu (nalezeno 9. 12. 2026; v Chromiu se to neprojeví). Odchod a návrat jde skutečnou historií.
+      await js(sid, 'window.__m=1;document.querySelectorAll("#cm-tasks input[type=text]")[3].value="17"');
+      await js(sid, 'setTimeout(function(){location.href="index.html"},50)'); await sleep(1300);
+      await js(sid, 'setTimeout(function(){history.back()},50)'); await sleep(1900);
+      const nav = await js(sid, 'const i=[...document.querySelectorAll("#cm-tasks input[type=text]")];return {m:window.__m||null,a:i[0]?i[0].value:null,b:i[3]?i[3].value:null,on:typeof CM!=="undefined"&&CM.on}');
+      ok(nav.m === 1, 'test: po Zpět se stránka vrátila z paměti (jinak se kontrola netýká toho, co má)', JSON.stringify(nav));
+      ok(nav.on && nav.a === '42' && nav.b === '17', 'test: po návratu Zpět zůstanou napsané odpovědi a test běží dál', JSON.stringify(nav));
       await snimek(sid, vp + '-test-bezi');
       const kn = await js(sid, 'return document.querySelectorAll("#cm-tasks .cm-kn").length');
       ok(kn === 2, 'test: úlohy 9 a 10 jsou rýsovací okna (' + kn + ')');
@@ -240,6 +252,99 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
           }
         } catch (e) { fail++; nalezy.push(hra + ' VÝJIMKA: ' + e.message); console.log('  ❌ ' + hra + ': výjimka: ' + e.message); }
       }
+    }
+
+    /* ══ Teorie: stránka s hledáním (teorie.html) — v SKUTEČNÉM WebKitu ══ */
+    for (const vp of (CO.has('teorie') ? VYBRANE : [])) {
+      const [w, h] = VP[vp]; console.log('\n══ Teorie · ' + vp + ' (' + w + '×' + h + ') ══');
+      const T = baseRpg + 'teorie.html';
+      const pockej = async (skript, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await js(sid, skript)) return true; await sleep(150); } return false; };
+      const VYSL = 'return document.querySelectorAll("#vypis a.th-v").length>0';
+      const vysl = () => js(sid, 'const v=[...document.querySelectorAll("#vypis a.th-v")];return {n:v.length,g:[...new Set(v.map(a=>a.getAttribute("data-g")))],href:v.map(a=>a.getAttribute("href")),marks:document.querySelectorAll("#vypis a.th-v mark").length,' +
+        'stav:document.getElementById("stav").textContent,txt:document.getElementById("vypis").textContent.slice(0,4000),pole:document.getElementById("hledej").value,url:location.search,sw:document.documentElement.scrollWidth,iw:innerWidth,err:window.__err||["sběr chyb chybí"]}');
+      const pis = async text => {
+        await js(sid, 'const i=document.getElementById("hledej");i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()');
+        await wd('POST', `/session/${sid}/element/${await prvek(sid, '#hledej')}/value`, { text });
+      };
+      const kde = () => js(sid, 'return location.pathname+location.search');
+      const VYKLAD = 'return /rpg-mat-[3-9]\\.html$/.test(location.pathname)&&/teorie=/.test(location.search)';
+      try {
+        await otevri(sid, w, h, T); await sleep(500);
+        let z = await vysl();
+        ok(z.err.length === 0, 'teorie: načte se bez chyb v konzoli', z.err.join(' | '));
+        ok(z.sw <= z.iw + 1, 'teorie: nepřetéká vodorovně', 'scrollWidth ' + z.sw + ' > ' + z.iw);
+        ok(await js(sid, 'return document.querySelectorAll("#rocniky button").length') === 7, 'teorie: ročníky 3–9 jsou tlačítka');
+        // hledání: celý text se stáhne až při psaní (líně), výsledky přijdou po stažení
+        await pis('zlomky');
+        ok(await pockej(VYSL), 'teorie: hledání „zlomky“ vrátí výsledky');
+        z = await vysl();
+        ok(/^Nalezeno /.test(z.stav), 'teorie: stav oznámí počet nálezů', z.stav);
+        ok(z.marks > 0, 'teorie: hledané slovo je zvýrazněné (' + z.marks + ' míst)');
+        ok(z.href.length > 0 && z.href.every(x => /^rpg-mat-[3-9]\.html\?teorie=[0-9]-[0-9]$/.test(x)), 'teorie: odkazy vedou jen na výklad ve hře (relativní adresa)', z.href.slice(0, 3).join(' '));
+        ok(z.err.length === 0 && z.sw <= z.iw + 1, 'teorie: po hledání žádná chyba a žádné přetečení', z.err.join(' | ') + ' · scrollWidth ' + z.sw + '/' + z.iw);
+        await snimek(sid, vp + '-teorie-hledani');
+        // pravidla hledání, která stojí na JavaScriptCore: normalizace češtiny, ohýbání, symbol bez písmen, nic nenalezeno
+        const hled = async (dotaz, cekejNaNalez) => { await pis(dotaz); if (cekejNaNalez) await pockej(VYSL, 3000); else await sleep(500); return vysl(); };
+        const bez = await hled('uhel', true);
+        ok(bez.n > 0 && /úh/i.test(bez.txt), 'teorie: „uhel“ (bez diakritiky) najde témata s „úhel“ (' + bez.n + ')');
+        const ohnuty = await hled('zlomku', true);
+        ok(ohnuty.n > 0, 'teorie: ohnutý tvar „zlomku“ najde témata (' + ohnuty.n + ')');
+        const odm = await hled('√', true);
+        ok(odm.n > 0, 'teorie: samotný symbol „√“ se hledá doslova (' + odm.n + ')');
+        const nic = await hled('xqzvw', false);
+        ok(nic.n === 0 && /Nic nenalezeno/.test(nic.stav), 'teorie: nesmyslný dotaz → „Nic nenalezeno“', nic.stav);
+        // filtr ročníku s počty, propsaný do adresy
+        await hled('zlomky', true);
+        const chip = await js(sid, 'const b=[...document.querySelectorAll("#filtr button")];const t=b.find(x=>/^5\\. ročník/.test(x.getAttribute("aria-label")||""));if(t)t.setAttribute("data-sonda","1");return {n:b.length,skryty:document.getElementById("filtr").hidden,nalezen:!!t}');
+        ok(chip.n >= 3 && !chip.skryty && chip.nalezen, 'teorie: filtr ročníku s počty je vidět (' + chip.n + ' tlačítek)', JSON.stringify(chip));
+        if (chip.nalezen) {
+          await klik(sid, '#filtr [data-sonda="1"]'); await sleep(400);
+          z = await vysl();
+          ok(z.n > 0 && z.g.length === 1 && z.g[0] === '5', 'teorie: filtr „5. ročník“ nechá jen 5. ročník (' + z.n + ' výsledků)', JSON.stringify(z.g));
+          ok(/hledej=zlomky/.test(z.url) && /rocnik=5/.test(z.url), 'teorie: hledání i filtr jsou v adrese', z.url);
+        }
+        // adresa nese stav: odkaz jde poslat
+        await otevri(sid, w, h, T + '?hledej=zlomky&rocnik=7'); await pockej(VYSL);
+        z = await vysl();
+        ok(z.pole === 'zlomky' && z.n > 0 && z.g.length === 1 && z.g[0] === '7', 'teorie: odkaz ?hledej=…&rocnik=7 obnoví hledání i filtr', JSON.stringify({ pole: z.pole, n: z.n, g: z.g }));
+        // projektor: zoom s proměnnou, adresa stránky pro děti, výsledky otevírají výklad v projektoru
+        await otevri(sid, w, h, T + '?projektor=1&hledej=zlomky'); await pockej(VYSL);
+        const pr = await js(sid, 'const k=document.getElementById("kde");return {cls:document.documentElement.classList.contains("projektor"),zoom:parseFloat(getComputedStyle(document.body).zoom),kde:getComputedStyle(k).display,adr:document.getElementById("kde-adresa").textContent,href:[...document.querySelectorAll("#vypis a.th-v")].map(a=>a.getAttribute("href")),sw:document.documentElement.scrollWidth,iw:innerWidth,err:window.__err||["sběr chyb chybí"]}');
+        ok(pr.cls && pr.zoom >= 1.39, 'teorie: projektor zvětší stránku (zoom ' + pr.zoom + ')', JSON.stringify({ cls: pr.cls, zoom: pr.zoom }));
+        ok(pr.kde !== 'none' && /teorie\.html/.test(pr.adr), 'teorie: projektor napíše adresu stránky pro děti', pr.kde + ' / ' + pr.adr);
+        ok(pr.href.length > 0 && pr.href.every(x => /&projektor=1$/.test(x)), 'teorie: výsledky v projektoru otevírají výklad v projektorovém režimu', pr.href.slice(0, 2).join(' '));
+        ok(pr.sw <= pr.iw + 1 && pr.err.length === 0, 'teorie: projektor nepřetéká a nehlásí chyby', 'scrollWidth ' + pr.sw + '/' + pr.iw + ' ' + pr.err.join(' | '));
+        await snimek(sid, vp + '-teorie-projektor');
+        // klávesy: ↓ přejde na seznam, Esc smaže hledání
+        await otevri(sid, w, h, T + '?hledej=zlomky'); await pockej(VYSL);
+        await klik(sid, '#hledej');
+        await wd('POST', `/session/${sid}/element/${await prvek(sid, '#hledej')}/value`, { text: '' }); await sleep(200);
+        ok(await js(sid, 'return document.activeElement.matches("a.th-v")'), 'teorie: ↓ v poli přejde na první výsledek');
+        await js(sid, 'document.getElementById("hledej").focus()');
+        await wd('POST', `/session/${sid}/element/${await prvek(sid, '#hledej')}/value`, { text: '' }); await sleep(300);
+        z = await vysl();
+        ok(z.pole === '' && z.n === 0, 'teorie: Esc v poli smaže hledání', JSON.stringify({ pole: z.pole, n: z.n }));
+        // Enter otevře první výsledek, ZPĚT z výkladu vrátí na výsledky
+        await otevri(sid, w, h, T + '?hledej=zlomky'); await pockej(VYSL);
+        await klik(sid, '#hledej');
+        await wd('POST', `/session/${sid}/element/${await prvek(sid, '#hledej')}/value`, { text: '' });
+        ok(await pockej(VYKLAD), 'teorie: Enter v poli otevře první výsledek (výklad ve hře)', await kde());
+        if (await js(sid, VYKLAD)) {
+          await sleep(900);
+          const vk = await js(sid, 'return {akt:[...document.querySelectorAll(".screen.active")].map(e=>e.id),txt:(document.getElementById("learn-content")||{textContent:""}).textContent.length,err:window.__err||["sběr chyb chybí"],sw:document.documentElement.scrollWidth,iw:innerWidth}');
+          ok(vk.akt.length === 1 && vk.akt[0] === 's-learn' && vk.txt > 100, 'teorie → hra: otevře se výklad (jedna obrazovka, ' + vk.txt + ' znaků)', JSON.stringify(vk.akt));
+          ok(vk.err.length === 0 && vk.sw <= vk.iw + 1, 'teorie → hra: výklad bez chyb a bez přetečení', vk.err.join(' | ') + ' · scrollWidth ' + vk.sw + '/' + vk.iw);
+          await klik(sid, '#learn-back-btn');
+          const zpet = await pockej('return /teorie\\.html$/.test(location.pathname)&&document.querySelectorAll("#vypis a.th-v").length>0', 6000);
+          ok(zpet, 'teorie: „← ZPĚT“ z výkladu vrátí na výsledky hledání', await kde());
+          const poZpet = await js(sid, 'const v=document.querySelectorAll("#vypis a.th-v");return {pole:document.getElementById("hledej").value,n:v.length,url:location.search,stav:document.getElementById("stav").textContent.slice(0,80)}');
+          ok(zpet && poZpet.pole === 'zlomky', 'teorie: po návratu je hledání zase vyplněné', JSON.stringify(poZpet));
+        }
+        // skutečné kliknutí na výsledek
+        await otevri(sid, w, h, T + '?hledej=zlomky'); await pockej(VYSL);
+        await klik(sid, '#vypis a.th-v');
+        ok(await pockej(VYKLAD), 'teorie: klik na výsledek otevře výklad ve hře', await kde());
+      } catch (e) { fail++; nalezy.push('teorie ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ teorie ' + vp + ': výjimka: ' + e.message); }
     }
   } catch (e) { fail++; nalezy.push('VÝJIMKA: ' + e.message); console.log('  ❌ výjimka: ' + e.message); }
   try { if (sid) await wd('DELETE', '/session/' + sid); } catch (e) { /* už zavřeno */ }
