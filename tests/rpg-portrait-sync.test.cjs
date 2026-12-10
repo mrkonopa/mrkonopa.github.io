@@ -99,6 +99,41 @@ for (const g of ROCNIKY) {
     'avatar není totožný s žádným ročníkem');
 }
 
+/* ── Skiny z obchodu: avatar v hubu je smí nosit STEJNÝMI barvami jako aréna ─────────────
+   Hub kreslí skin z kopie v modulu portrétů (sprity nenačítá), takže by se kopie mohla rozejít s arénou
+   i s katalogem obchodu — a koupený skin by na hlavní obrazovce vypadal jinak než ve hře, nebo vůbec. */
+{
+  const { skinyZeSpritu, skinyZObchodu } = require('./skiny-zdroj.cjs');
+  const vObchode = skinyZObchodu();
+  ok(vObchode.length === 5, `obchod prodává 5 skinů (${vObchode.length})`);
+  ok(!!P.SKINS && JSON.stringify(Object.keys(P.SKINS).sort()) === JSON.stringify(vObchode),
+    'modul portrétů zná přesně skiny, které prodává obchod', Object.keys(P.SKINS || {}).join(','));
+  let skinu = 0;
+  for (const g of ROCNIKY) {
+    const z = skinyZeSpritu(g);
+    ok(JSON.stringify(Object.keys(z).sort()) === JSON.stringify(vObchode), `g${g}: aréna má přesně skiny z obchodu`, Object.keys(z).join(','));
+    for (const k of vObchode) {
+      const a = z[k] || {}, b = (P.SKINS || {})[k] || {};
+      const rozdil = Object.keys(Object.assign({}, a, b)).filter(c => a[c] !== b[c]);
+      ok(rozdil.length === 0 && Object.keys(a).length === 5, `g${g} ${k}: barvy skinu v portrétu = aréna`, rozdil.join(','));
+      skinu++;
+    }
+  }
+  ok(skinu === ROCNIKY.length * vObchode.length, `porovnáno ${skinu} skinů`);
+  for (const klic of ['avatar'].concat(ROCNIKY.map(g => 'g' + g))) {
+    const zaklad = P.palette(klic);
+    for (const s of vObchode) {
+      const p = P.palette(klic, s), sk = P.SKINS[s];
+      ok(Object.keys(sk).every(c => p[c] === sk[c]), `${klic} + ${s}: ramp a akcent jsou ze skinu`);
+      ok(Object.keys(zaklad).filter(c => !(c in sk)).every(c => p[c] === zaklad[c]), `${klic} + ${s}: ostatní znaky beze změny`);
+      ok(P.missingChars(P.grid(klic), p).length === 0, `${klic} + ${s}: žádný znak mimo paletu`);
+    }
+    for (const zly of ['', null, undefined, 'neexistuje', '__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+      ok(JSON.stringify(P.palette(klic, zly)) === JSON.stringify(zaklad), `${klic}: neznámý skin „${String(zly)}“ paletu nemění`);
+    }
+  }
+}
+
 /* Pojistka proti planému běhu. */
 ok(znaku > ROCNIKY.length * 20 * 25, `porovnáno ${znaku} znaků mřížek`);
 

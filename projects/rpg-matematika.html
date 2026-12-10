@@ -25,7 +25,7 @@
 <script src="./rpg-wallet.js?v=20261107"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
 <script src="./rpg-kosmetika.js?v=20261101"></script>
-<script src="./rpg-hero-portraits.js"></script>
+<script src="./rpg-hero-portraits.js?v=20261210"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* ═══════════════════════════════════════════════════════════════
@@ -804,6 +804,18 @@ function applyHubMotionPref(){
 }
 
 // ── Globální profil ──
+/* Avatar v okně profilu a v hlavičce: pixelová postava ve zlatém rampu, v ZAPNUTÉM SKINU z obchodu. Skin z peněženky se dřív kreslil jen
+   ve hrách (aréna, profil hry, věž) — hlavní obrazovka měla pořád tutéž zlatou postavu. Volá se z renderGlobalProfile(), tedy po každém
+   nákupu, zapnutí i vypnutí skinu (buyItem / activateItem / deactivateItem). tests/KONTROLY.md #170 */
+function paintAvatars(){
+ if(!HAS_PORTRAIT) return;
+ let skin=null;
+ try{ if(HUB_HAS_WALLET) skin=RPGWallet.activeId('skin')||null; }catch(e){}
+ ['gp-av-cv','hd-avatar'].forEach(id=>{
+  const cv=document.getElementById(id);
+  if(cv){ try{ RPGHeroPortrait.paint(cv,RPGHeroPortrait.grid('avatar'),RPGHeroPortrait.palette('avatar',skin),{shadow:false}); }catch(e){} }
+ });
+}
 function renderGlobalProfile(){
  const gp=document.getElementById('gprofile');
  if(!gp) return;
@@ -850,10 +862,8 @@ function renderGlobalProfile(){
    `<span title="${esc(a.nm)}" style="color:${allAch[a.id]?'var(--gold)':'#39445e'}">${RPGIcons.svg(a.ic,16)}</span>`).join('');
   if(achCnt)achCnt.textContent=ziskano+'/'+ACH.length+' ODZNAKŮ';
  }
- // avatar: pixelová postava ve zlatém rampu (profil není vázaný na svět)
- const avCv=document.getElementById('gp-av-cv');
- if(avCv&&HAS_PORTRAIT){ try{ RPGHeroPortrait.paint(avCv,RPGHeroPortrait.grid('avatar'),
-   RPGHeroPortrait.palette('avatar'),{shadow:false}); }catch(e){} }
+ // avatar: pixelová postava ve zlatém rampu, v zapnutém skinu z obchodu (profil není vázaný na svět)
+ paintAvatars();
  // životní úspěchy s pokrokem
  if(RPGWallet.renderGachInto)RPGWallet.renderGachInto(document.getElementById('gp-gach'));
  // VFX přepínač
@@ -971,10 +981,7 @@ async function submitFeedback(){
 </script>
 <script>window.addEventListener('load',function(){
  try{setStupen(_stupen);}catch(e){}
- try{ if(typeof RPGHeroPortrait!=='undefined'){
-  var c=document.getElementById('hd-avatar');
-  if(c)RPGHeroPortrait.paint(c,RPGHeroPortrait.grid('avatar'),RPGHeroPortrait.palette('avatar'),{shadow:false});
- } }catch(e){}
+ try{ paintAvatars(); }catch(e){}
 });</script>
 </body>
 </html>

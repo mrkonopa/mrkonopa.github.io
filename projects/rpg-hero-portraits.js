@@ -31,6 +31,7 @@
      P.paint(canvas, P.grid('g7'), P.palette('g7'));            // hrdina
      P.paint(canvas, P.BOSS, P.palette('g7'), {silhouette:true}); // nerozehráno
      P.paint(canvas, P.grid('g9'), P.palette('g9'), {shadow:false}); // avatar
+     P.paint(canvas, P.grid('avatar'), P.palette('avatar', 'skin-red'), {shadow:false}); // avatar v zapnutém skinu z obchodu
 
    Statické. Žádná animace, žádný requestAnimationFrame — hub je rozcestník
    a musí být okamžitě čitelný i na školním Chromebooku.
@@ -395,7 +396,19 @@ window.RPGHeroPortrait = (function () {
     });
   }
 
-  function palette(key) {
+  /* Skiny z obchodu (palette swap) — kopie `HERO_SKINS` ze sprite modulů; všech sedm světů má týchž pět. Kopie je schválně (hub kvůli
+     nim nenačítá sprity) a shodu s arénou i s katalogem obchodu hlídá tests/rpg-portrait-sync.test.cjs. Přebarvují jen ramp (2, 3, 4)
+     a akcent (A, a), přesně jako v aréně; obrys, čepel, zlato a boty zůstávají, takže žádný znak nezůstane nedefinovaný. */
+  var SKINS = {
+    'skin-gold':    { 2: '#4a3a0e', 3: '#8a6a12', 4: '#caa12a', A: '#fff0b0', a: '#c9a227' },
+    'skin-red':     { 2: '#3d0d14', 3: '#7a1a26', 4: '#c23a48', A: '#ff6b6b', a: '#a02020' },
+    'skin-emerald': { 2: '#0a3323', 3: '#0f6b45', 4: '#2aa877', A: '#39ff9e', a: '#1a8a5a' },
+    'skin-ghost':   { 2: '#1d1733', 3: '#3a2d63', 4: '#6a55a8', A: '#c08aff', a: '#7a4fd0' },
+    'skin-stealth': { 2: '#14161c', 3: '#262a33', 4: '#4a515e', A: '#9fb0c8', a: '#5a6a85' }
+  };
+
+  /* `skinKey` (volitelný) = zapnutý skin z peněženky, např. 'skin-red'. Neznámý klíč (i `__proto__`) se ignoruje. */
+  function palette(key, skinKey) {
     var t = theme(key), r = t.ramp;
     /* Základ pokrývá znaky sdílené napříč ročníky i mřížku bosse, takže
        ani po výměně palety nezůstane znak nedefinovaný (= magenta). */
@@ -415,6 +428,10 @@ window.RPGHeroPortrait = (function () {
     var art = HERO_ART[key];
     if (art) { for (var ch in art.pal) out[ch] = art.pal[ch]; }
     out.O = t.rim;
+    if (skinKey && Object.prototype.hasOwnProperty.call(SKINS, skinKey)) {
+      var sk = SKINS[skinKey];
+      for (var sc in sk) out[sc] = sk[sc];
+    }
     return out;
   }
 
@@ -476,7 +493,7 @@ window.RPGHeroPortrait = (function () {
   }
 
   return {
-    BODY: BODY, HEADS: HEADS, PROPS: PROPS, BOSS: BOSS, THEMES: THEMES, HERO_ART: HERO_ART,
+    BODY: BODY, HEADS: HEADS, PROPS: PROPS, BOSS: BOSS, THEMES: THEMES, HERO_ART: HERO_ART, SKINS: SKINS,
     grid: grid, palette: palette, paint: paint, missingChars: missingChars,
     keys: function () { return Object.keys(THEMES); }
   };
