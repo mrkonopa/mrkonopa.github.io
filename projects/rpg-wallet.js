@@ -462,10 +462,13 @@ window.RPGWallet = (function () {
 @keyframes rw-shine{50%{text-shadow:0 0 12px #ffd75e,0 0 30px #ffb700cc}}
 .nm-rainbow{background:linear-gradient(90deg,#ff5c5c,#ffb84d,#ffe14d,#6be36b,#5cc9ff,#b18cff,#ff5c5c);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:rw-rainbow 4s linear infinite}
 @keyframes rw-rainbow{100%{background-position:300% 0}}
+html[data-theme="matrix"]{--gold:#39ff9e;--panel:#0a1a0f;--panel2:#0f2215;--blue:#39e6b0}
+html[data-theme="blood"]{--gold:#ff6090;--panel:#1a0808;--panel2:#220f0f;--blue:#ff3d7f}
+html[data-theme="violet"]{--gold:#b06cff;--panel:#100a20;--panel2:#18103a;--blue:#c590ff}
 html[data-theme="space"]{--gold:#8fb8ff;--panel:#070b1a;--panel2:#0b1230;--blue:#6ea8ff}
 html[data-theme="temple"]{--gold:#ffd97a;--panel:#1a140a;--panel2:#241c0e;--blue:#e0b25a}
 html[data-theme="vanoce"]{--gold:#ff6a6a;--panel:#08140c;--panel2:#0e2214;--blue:#7fdc9a}
-html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#0a2e4a;--blue:#4cc9f0}
+html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#4cc9f0}
 .victory-banner.vc-coins{text-shadow:3px 3px 0 #8a6d00,0 0 20px #ffd700,0 0 44px #ffb700}
 .victory-banner.vc-fireworks{text-shadow:3px 3px 0 #ff3d7f,0 0 16px #ffd75e,0 0 32px #5cc9ff,0 0 48px #b18cff}
 .victory-banner.vc-bomb{color:#fff6c8;text-shadow:-2px 0 #3a0d00,2px 0 #3a0d00,0 -2px #3a0d00,0 2px #3a0d00,4px 4px 0 #3a0d00,0 0 24px #ff7a00}

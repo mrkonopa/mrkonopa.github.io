@@ -22,9 +22,11 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="rpg-icons.js"></script>
 <script src="./rpg-badwords.js"></script>
-<script src="./rpg-wallet.js?v=20261107"></script>
+<script src="./rpg-wallet.js?v=20261212"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
-<script src="./rpg-kosmetika.js?v=20261212"></script>
+<script src="./rpg-kosmetika.js?v=20261213"></script>
+<script src="./rpg-temata.js?v=20261031"></script>
+<script src="./rpg-vitezstvi.js?v=20261030"></script>
 <script src="./rpg-hero-portraits.js?v=20261212"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -320,6 +322,12 @@ body::before{
 .sc button.off:hover{background:var(--gold);color:var(--accent-ink)}
 /* přístupnost: vypnout veškerý pohyb */
 .reduced-motion *,.reduced-motion *::before,.reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* nápis „VÍTĚZSTVÍ!“ z ukázky efektu v obchodě (RPGVitezstvi.ukaz): styl jako ve hrách 6.–9. ročníku, jen se na úzkém okně zmenší, aby se
+   vešel. Třídy efektů vc-coins, vc-fireworks, vc-bomb a vc-tree jsou v rpg-wallet.js, vc-cyber a vc-neon tady (jako ve hrách). */
+.victory-banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:108;font-family:var(--px);font-weight:700;font-size:min(40px,8.5vw);color:var(--gold);text-shadow:3px 3px 0 #7a5c00,0 0 22px #f4d03f;pointer-events:none;white-space:nowrap}
+@keyframes vict{0%{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}80%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+.victory-banner.vc-cyber{text-shadow:3px 3px 0 #ff3d7f,0 0 22px #ff3d7f,0 0 44px #ff3d7f}
+.victory-banner.vc-neon{text-shadow:3px 3px 0 #39ff9e,0 0 22px #39ff9e,0 0 44px #39ff9e}
 /* mobil: dotykové plochy tlačítek na ≥44px */
 /* Na dotykovém zařízení musí být cíl aspoň 44 px vysoký. Dřív pravidlo
    pokrývalo jen tlačítka; horní odkazy (31 px), přepínač efektů (18 px)
@@ -811,6 +819,23 @@ function toggleGlobalVfx(checked){
 function applyHubMotionPref(){
  const on=HUB_HAS_WALLET&&RPGWallet.getReducedMotion();
  document.documentElement.classList.toggle('reduced-motion',!!on);
+ hubTema();   // přepínač se zapisuje do peněženky DŘÍV, než se změní třída — pozadí tématu se musí přepočítat až teď
+}
+/* Téma z obchodu v hubu — stejně jako ve hrách: barvy panelů přes html[data-theme] (styly v rpg-wallet.js) a pixelové pozadí stránky
+   z rpg-temata.js. Volá se po každé změně peněženky (renderGlobalProfile) a po přepnutí snížení pohybu; stav (téma + pohyb) si pamatuje,
+   takže opakované volání nic nepřekresluje a náhled z obchodu (RPGTemata.nahled) neruší. Bez modulu zůstane jen přebarvení. */
+var _hubTema='';   // var: funkce se smí zavolat kdykoli, i před tímto řádkem (let by hodil chybu)
+function hubTema(){
+ if(!HUB_HAS_WALLET) return;
+ let key='';
+ try{ key=RPGWallet.cssFor('theme')||''; }catch(e){}
+ if(!/^[a-z]*$/.test(key)) key='';
+ const klid=document.documentElement.classList.contains('reduced-motion');
+ const stav=key+'|'+(klid?1:0);
+ if(stav===_hubTema) return;
+ _hubTema=stav;
+ document.documentElement.dataset.theme=key;
+ if(window.RPGTemata) RPGTemata.apply(key);
 }
 
 // ── Globální profil ──
@@ -889,6 +914,8 @@ function renderGlobalProfile(){
  }
  // avatar: pixelová postava ve zlatém rampu, v zapnutém skinu z obchodu (profil není vázaný na svět)
  paintAvatars();
+ // téma z obchodu: barvy panelů a pixelové pozadí stránky
+ hubTema();
  // životní úspěchy s pokrokem
  if(RPGWallet.renderGachInto)RPGWallet.renderGachInto(document.getElementById('gp-gach'));
  // VFX přepínač
