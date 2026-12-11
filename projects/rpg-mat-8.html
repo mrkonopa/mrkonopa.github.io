@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="./rpg-siroke.css?v=20261203">
+<link rel="stylesheet" href="./rpg-siroke.css?v=20261211">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -2111,6 +2111,7 @@ function renderMap(){
  if(unl)nd.onclick=()=>openArea(ar.id);
  g.appendChild(nd);
  });
+ if(typeof mapaHrdina==='function')mapaHrdina();
 }
 
 // ══════════════════════════════════════════
@@ -3620,7 +3621,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-teorie.js?v=20261209"></script>
 <script defer src="./rpg-animace.js?v=20261205"></script>
 <script defer src="./rpg-wallet.js?v=20261107"></script>
-<script defer src="./rpg-kosmetika.js?v=20261101"></script>
+<script defer src="./rpg-kosmetika.js?v=20261211"></script>
 <script defer src="./rpg-vitezstvi.js?v=20261030"></script>
 <script defer src="./rpg-temata.js?v=20261031"></script>
 <script defer src="./rpg-mazlicci.js?v=20261101"></script>
@@ -3628,7 +3629,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261206"></script>
 <script defer src="./rpg-battle-8.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261210"></script>
+<script defer src="./rpg-shared.js?v=20261211"></script>
 <script defer src="./rpg-2stupen.js"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261204"></script>

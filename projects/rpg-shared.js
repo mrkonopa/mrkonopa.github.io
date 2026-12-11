@@ -994,6 +994,61 @@ function profilZhust(){
  if(document.readyState==='complete')introHrdina();else if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('load',introHrdina);
 })();
 
+/* ═══ Hrdina na mapě (11. 12. 2026) ═══════════════════════════════════════════
+   Mapa her neměla žádného hrdinu (0 plátének, naměřeno na 9. ročníku) a na široké obrazovce zůstávala pod dlaždicemi oblastí a vpravo pod
+   tlačítky prázdná plocha. `mapaHrdina()` (volá ji na konci `renderMap()` každá hra) postaví KARTU HRDINY — podium se zapnutým skinem,
+   rámem a aurou jako v profilu (`RPGKosmetika.podium`), jméno v barvě z obchodu, titul a úroveň — a MINI HRDINU (poprsí, 18 řádků sprite
+   v měřítku 2×) do horní lišty. Která z obou podob je vidět, řeší jen CSS (`rpg-siroke.css`): karta od 900 px na šířku a od výšky
+   640 px (jinak by se tlačítka nevešla), mini hrdina od 600 px výš všude tam, kde karta není; na telefonu (< 600 px) nic — horní lišta
+   je tam už bez něj těsná (u 5. ročníku na 360 px by s ním vyrostla ze 71 na 155 px a LV/XP by se zalomilo na 19 px širokém sloupci;
+   naměřeno). Bez modulu rámů se přidá
+   jen mini hrdina, bez sprite modulu nic (mapa zůstane jako dřív). Obě části jsou čistá dekorace (duplikují jméno a úroveň z horní
+   lišty), proto `aria-hidden`. Jména a tituly jdou do stránky jen přes `textContent`. tests/KONTROLY.md D54. */
+(function(){
+ function sprite(){
+  const n=(location.pathname.match(/rpg-mat-(\d)/)||[])[1];
+  const sp=n&&window['RPGSprites'+n];
+  return sp&&typeof sp.drawHeroOn==='function'?sp:null;
+ }
+ function el(tag,cls,id){const e=document.createElement(tag);if(cls)e.className=cls;if(id)e.id=id;return e;}
+ window.mapaHrdina=function mapaHrdina(){
+  const wrap=document.querySelector('#s-map .wrap');
+  const xp=wrap&&wrap.querySelector('.map-xppanel');
+  const hrac=typeof S!=='undefined'&&S?S:null;
+  const sp=sprite(),K=window.RPGKosmetika,W=window.RPGWallet;
+  if(!xp||!hrac||!sp)return;
+  const nm=document.getElementById('map-name');
+  /* mini hrdina před jménem v horní liště (na úzké obrazovce; na široké ho schová CSS) */
+  let mini=document.getElementById('map-mini');
+  if(!mini){mini=el('canvas','map-mini','map-mini');mini.width=40;mini.height=36;mini.setAttribute('aria-hidden','true');}
+  if(nm&&nm.parentNode&&mini.parentNode!==nm.parentNode)nm.parentNode.insertBefore(mini,nm);
+  try{const x=mini.getContext('2d');x.clearRect(0,0,40,36);x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,0,2,0,false);}catch(e){}
+  if(!K||typeof K.podium!=='function')return;
+  /* karta hrdiny před panelem zkušeností (na široké obrazovce první místo pravého sloupce) */
+  let karta=document.getElementById('map-hrdina');
+  if(!karta){
+   karta=el('div','panel map-hrdina','map-hrdina');karta.setAttribute('aria-hidden','true');
+   const pod=el('div','mh-pod'),cv=el('canvas','','map-hrdina-cv');pod.appendChild(cv);
+   const txt=el('div','mh-txt');txt.append(el('div','mh-jmeno'),el('div','mh-titul'),el('div','mh-lv'));
+   karta.append(pod,txt);
+   wrap.insertBefore(karta,xp);
+  }
+  /* jméno v barvě z obchodu: třídu `nm-*` nastavuje applyCosmetics() hry na #map-name, tady se jen opíše */
+  const jm=karta.querySelector('.mh-jmeno');
+  jm.textContent=String(hrac.name||'');
+  jm.className='mh-jmeno '+(nm?[...nm.classList].filter(c=>/^nm-[a-z-]+$/.test(c)).join(' '):'');
+  /* titul z obchodu (když žádný není zapnutý, řádek se nezobrazí — nic se nevymýšlí) */
+  let titul='';
+  try{const it=W&&W.activeId&&W.itemById&&W.itemById(W.activeId('title'));if(it&&it.name)titul=String(it.name);}catch(e){}
+  const ti=karta.querySelector('.mh-titul');
+  ti.textContent=titul;ti.style.display=titul?'':'none';
+  karta.querySelector('.mh-lv').textContent='LV '+Math.max(1,Math.min(9999,Math.floor(Number(hrac.level))||1));
+  /* hrdina na podiu: skin už nastavila hra (applyCosmetics), rám a aura se berou ze zapnutého rámu */
+  let ram=null;try{ram=W&&W.activeId?W.activeId('border'):null;}catch(e){}
+  K.podium(karta.querySelector('canvas'),ram&&K.has(ram)?ram:null);
+ };
+})();
+
 /* ═══ Živý souboj: odměny ze serveru, hodnost a profil (fáze 30) ═══
    Odměnu počítá a vydává server (claim_battle_rewards): jednou za souboj, i když hráč
    zavřel stránku nebo hrál z hubu. Hra ji jen připíše své postavě. Bez nasazené fáze

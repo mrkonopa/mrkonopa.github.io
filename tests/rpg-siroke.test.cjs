@@ -77,7 +77,7 @@ const MER_MAPA = plny => {
     const wrap = document.querySelector('#s-map .wrap');
     const tlac = [...document.querySelectorAll('#s-map .map-actions .btn')];
     const uzly = [...document.querySelectorAll('#s-map .map-node')];
-    const prava = ['.map-xppanel', '.map-actions', '.map-actions-note', '#map-recommend', '#map-leaderboard', '#map-revive'].map(s => document.querySelector('#s-map ' + s)).filter(vid);
+    const prava = ['#map-hrdina', '.map-xppanel', '.map-actions', '.map-actions-note', '#map-recommend', '#map-leaderboard', '#map-revive'].map(s => document.querySelector('#s-map ' + s)).filter(vid);   // karta hrdiny je od 11. 12. 2026 první panel pravého sloupce (skrytá v nízkém okně)
     res({
       aktivni: document.querySelectorAll('.screen.active').length, aktivniId: [...document.querySelectorAll('.screen.active')].map(e => e.id).join(','),
       iw: innerWidth, ih: innerHeight, sw: document.documentElement.scrollWidth,
@@ -165,7 +165,9 @@ async function snimky(br, base, g, f) {
     await p.setViewportSize({ width: w, height: h });
     await p.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}#map-cermat,#map-streak{visibility:hidden!important}' });
     for (const co of ['mapa', 'oblast']) {
-      await p.evaluate(co => { go('map'); if (co === 'oblast') openArea(AREAS[0].id); }, co);
+      /* karta hrdiny a mini hrdina (rpg-shared.js `mapaHrdina()`, 11. 12. 2026) jsou záměrná novinka malých rozvržení a jejich polohu měří `rpg-mapa-hrdina`;
+         tady se porovnává, jestli široká šablona změnila COKOLI JINÉHO, proto se oba uzly před snímkem odstraní v obou variantách */
+      await p.evaluate(co => { go('map'); ['map-hrdina', 'map-mini'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); if (co === 'oblast') openArea(AREAS[0].id); }, co);
       await p.waitForTimeout(500);
       out[jm + ' ' + co] = await p.screenshot({ fullPage: true });
     }
@@ -227,7 +229,7 @@ async function hlavni() {
   await sabotaz('bez hranice šířky', { [CSS]: s => s.replace('(min-width:900px) and (orientation:landscape)', '(orientation:landscape)') }, [3], null, /stejný jako bez rozšíření/, true);
   await sabotaz('bez orientace', { [CSS]: s => s.replace('(min-width:900px) and (orientation:landscape)', '(min-width:900px)') }, [3], null, /tablet na výšku/, true);
   await sabotaz('úzký obsah', { [CSS]: s => s.replace('max-width:1240px', 'max-width:680px') }, [9], [[1180, 820]], /široká|≥ 80 %/);
-  await sabotaz('levá mřížka bez rozpětí řádků', { [CSS]: s => s.replace('grid-row:4/11', 'grid-row:4') }, [9], [[1024, 768]], /bez děr/);
+  await sabotaz('levá mřížka bez rozpětí řádků', { [CSS]: s => s.replace('grid-row:4/12', 'grid-row:4') }, [9], [[1024, 768]], /bez děr/);
   await sabotaz('karta oblasti ve sloupci misí', { [CSS]: s => s.replace('#s-area #area-head{grid-column:1', '#s-area #area-head{grid-column:2') }, [3], [[1180, 820]], /karta vlevo/);
   await sabotaz('hra bez odkazu na styl', { 'rpg-mat-6.html': s => s.replace(/<link rel="stylesheet" href="\.\/rpg-siroke\.css[^>]*>/, '') }, [6], [[1180, 820]], /široká|≥ 80 %/);
 

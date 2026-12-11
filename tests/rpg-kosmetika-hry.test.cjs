@@ -3,8 +3,8 @@
 
    Čistá část (`rpg-kosmetika`) ověří kresbu; tady se ověří, že se rám SKUTEČNĚ ukáže tam, kde ho dítě hledá:
      1. profil: avatar je v obalu `.kos-av` s plátnem `.kos-frame`, které má nepřehledné pixely; starý stín
-        (`av-*`) na avataru není; hrdina stojí na podiu (plátno `#pr-avatar` kreslí modul v měřítku 5× jako aréna, uvnitř
-        okraj PAD) a rám obepíná PŘESNĚ to plátno (šířka rámu = šířka plátna / 5 + 2b)
+        (`av-*`) na avataru není; hrdina stojí na podiu (plátno `#pr-avatar` kreslí modul v měřítku PODIUM_S = 4×, uvnitř
+        okraj PODIUM_PAD = 5 logických px, větší než nejsilnější záře rámu) a rám obepíná PŘESNĚ to plátno (šířka rámu = šířka plátna / 4 + 2b)
      2. pohyb: dva vzorky plátna po 480 ms se liší; s třídou `reduced-motion` jsou shodné s krokem 0
      3. výměna a vypnutí: jiný rám změní rozměr plátna, vypnutí (`RPGWallet.deactivate`) plátno vyčistí
      4. obchod: v kategorii rámů je nahoře pruh „náhled na tvém hrdinovi“, každá karta rámu má živý náhled,
@@ -47,7 +47,8 @@ const STAV = `(sel) => {
 
 /* rám kolem hrdiny v PROFILU (holé `.kos-av` v 3.–8. ročníku trefí první, skrytý obal na mapě) */
 const PROFIL_RAM = '.kos-av:has(#pr-avatar) canvas.kos-frame';
-const RK_PAD = 2; // RPGKosmetika.PAD — hlídá se i přímo níž
+const RK_PAD = 2; // RPGKosmetika.PAD (avatary mimo podium, náhledy v obchodě) — hlídá se i přímo níž
+const RK_PODIUM_S = 4, RK_PODIUM_PAD = 5; // RPGKosmetika.PODIUM_S / PODIUM_PAD od 11. 12. 2026 (dřív 5 a 2: okraj 10 px byl menší než záře rámu, Vojtova výtka)
 const stav = (page, sel) => page.evaluate('(' + STAV + ')(' + JSON.stringify(sel) + ')');
 
 /* Nejmenší odstup (px) mezi hrdinou a vnitřním okrajem rámu: rám nesmí na postavu dosedat ani ji zakrývat (Vojtova výtka 29. 10. 2026). */
@@ -65,7 +66,7 @@ const odstup = (page, hostSel, heroSel, id) => page.evaluate(([hs, hero, i]) => 
 const POLOHA = `(g) => {
   const cv = document.getElementById('pr-avatar'), sp = window['RPGSprites' + g];
   if (!cv || !sp || typeof sp.drawHeroOn !== 'function') return null;
-  const S = 5, GW = 20 * S, GH = 29 * S, W = cv.width, H = cv.height;
+  const S = window.RPGKosmetika.PODIUM_S, GW = 20 * S, GH = 29 * S, W = cv.width, H = cv.height;
   const m = document.createElement('canvas'); m.width = GW; m.height = GH;
   const mx = m.getContext('2d'); mx.imageSmoothingEnabled = false; sp.drawHeroOn(mx, 0, 0, S, 0, false);
   const md = mx.getImageData(0, 0, GW, GH).data;
@@ -128,14 +129,16 @@ async function proverStranku(br, base, g) {
     const s1 = await stav(page, PROFIL_RAM);
     c(s1 && s1.n > 100, g + '. ročník: plátno rámu je prázdné (' + JSON.stringify(s1) + ')');
     const pv = await page.evaluate(() => { const a = document.getElementById('pr-avatar'); return a ? { w: a.width, h: a.height, podium: a.dataset.podium || null } : null; });
-    c(pv && pv.podium === '1' && pv.w === (20 + 2 * RK_PAD) * 5, g + '. ročník: hrdina nestojí na podiu (' + JSON.stringify(pv) + ', čekáno plátno ' + (20 + 2 * RK_PAD) * 5 + ' px široké)');
-    c(s1 && pv && s1.w === pv.w / 5 + 2 * 5 && s1.hh === pv.h / 5 + 2 * 5, g + '. ročník: rám Kyber (' + (s1 && s1.w) + '×' + (s1 && s1.hh) + ') neobepíná plátno hrdiny (' + (pv && pv.w / 5 + 10) + '×' + (pv && pv.h / 5 + 10) + ')');
+    c(pv && pv.podium === '1' && pv.w === (20 + 2 * RK_PODIUM_PAD) * RK_PODIUM_S, g + '. ročník: hrdina nestojí na podiu (' + JSON.stringify(pv) + ', čekáno plátno ' + (20 + 2 * RK_PODIUM_PAD) * RK_PODIUM_S + ' px široké)');
+    c(s1 && pv && s1.w === pv.w / RK_PODIUM_S + 2 * 5 && s1.hh === pv.h / RK_PODIUM_S + 2 * 5, g + '. ročník: rám Kyber (' + (s1 && s1.w) + '×' + (s1 && s1.hh) + ') neobepíná plátno hrdiny (' + (pv && pv.w / RK_PODIUM_S + 10) + '×' + (pv && pv.h / RK_PODIUM_S + 10) + ')');
     c(await page.evaluate(() => RPGKosmetika.PAD) === RK_PAD, g + '. ročník: RPGKosmetika.PAD se liší od ' + RK_PAD);
+    c(await page.evaluate(() => RPGKosmetika.PODIUM_S + '/' + RPGKosmetika.PODIUM_PAD) === RK_PODIUM_S + '/' + RK_PODIUM_PAD, g + '. ročník: PODIUM_S/PODIUM_PAD se liší od ' + RK_PODIUM_S + '/' + RK_PODIUM_PAD);
+    const zaraMax = await page.evaluate(() => Math.max(...RPGKosmetika.ids().map(i => (RPGKosmetika.FRAMES[i].glow || [0, 0, 5])[2])));
     const og = await odstup(page, '.kos-av:has(#pr-avatar)', '#pr-avatar', 'border-cyan');
     c(og !== null && Math.abs(og) < 0.6, g + '. ročník: plátno hrdiny nesedí na vnitřním okraji rámu (odstup ' + og + ' px, čekáno 0)');
     const pol = await page.evaluate('(' + POLOHA + ')(' + JSON.stringify(String(g)) + ')');
     const nejm = pol && pol.levy !== undefined ? Math.min(pol.levy, pol.pravy, pol.horni, pol.dolni) : null;
-    c(nejm !== null && nejm >= 5, g + '. ročník: hrdina je od vnitřního okraje rámu ' + (nejm === null ? 'nenalezen (' + JSON.stringify(pol) + ')' : nejm + ' px (' + JSON.stringify(pol) + ')') + ' (čekáno ≥ 5, rám nesmí dosedat na postavu)');
+    c(nejm !== null && nejm >= zaraMax + 4, g + '. ročník: hrdina je od vnitřního okraje rámu ' + (nejm === null ? 'nenalezen (' + JSON.stringify(pol) + ')' : nejm + ' px (' + JSON.stringify(pol) + ')') + ' (čekáno ≥ ' + (zaraMax + 4) + ' = nejsilnější záře rámu ' + zaraMax + ' px + 4; rám nesmí dosedat na postavu ani ji zalévat září)');
     // pohyb: rám i aura za rámem
     const a1 = await stav(page, '#pr-avatar');
     await page.waitForTimeout(480);
@@ -156,7 +159,7 @@ async function proverStranku(br, base, g) {
     await page.evaluate(() => { RPGWallet.activate('border-silver'); applyCosmetics(); });
     await page.waitForTimeout(150);
     const s3 = await stav(page, PROFIL_RAM);
-    c(s3 && pv && s3.w === pv.w / 5 + 2 * 4 && s3.n > 100, g + '. ročník: po výměně na stříbrný rám je plátno ' + (s3 && s3.w) + ' px široké (čekáno ' + (pv && pv.w / 5 + 8) + ')');
+    c(s3 && pv && s3.w === pv.w / RK_PODIUM_S + 2 * 4 && s3.n > 100, g + '. ročník: po výměně na stříbrný rám je plátno ' + (s3 && s3.w) + ' px široké (čekáno ' + (pv && pv.w / RK_PODIUM_S + 8) + ')');
     await page.evaluate(() => { RPGWallet.deactivate('border'); applyCosmetics(); });
     await page.waitForTimeout(150);
     const s4 = await stav(page, PROFIL_RAM);
@@ -217,10 +220,12 @@ async function proverStranku(br, base, g) {
     ok(r.nalezy.length > 0, 'sabotáž „' + nazev + '“ je chycena (' + r.nalezy.length + ' nálezů)', '');
     s.close();
   };
-  await sab('6. ročník bez modulu', 6, 'rpg-mat-6.html', t => t.replace('<script defer src="./rpg-kosmetika.js?v=20261101"></script>\n', ''));
+  await sab('6. ročník bez modulu', 6, 'rpg-mat-6.html', t => t.replace(/<script defer src="\.\/rpg-kosmetika\.js\?v=[0-9a-z]+"><\/script>\n/, ''));
   await sab('7. ročník bez vnitřního okraje kolem hrdiny', 7, 'rpg-kosmetika.js', t => t.replace('const PAD = 2;', 'const PAD = 0;'));
   await sab('5. ročník bez podia (hrdina se kreslí jako dřív)', 5, 'rpg-mat-5.html', t => t.split('RPGKosmetika.podium&&RPGKosmetika.podium(').join('false&&RPGKosmetika.podium('));
-  await sab('8. ročník s hrdinou přilepeným k rámu', 8, 'rpg-kosmetika.js', t => t.replace('const hx = PAD * S, hy = PAD * S, feet', 'const hx = 0, hy = 0, feet'));
+  await sab('8. ročník s hrdinou přilepeným k rámu', 8, 'rpg-kosmetika.js', t => t.replace('const hx = PODIUM_PAD * S, hy = PODIUM_PAD * S, feet', 'const hx = 0, hy = 0, feet'));
+  await sab('9. ročník s dřívějším okrajem podia (2 px: záře rámu zalévá hrdinu)', 9, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 2,'));
+  await sab('4. ročník s dřívějším měřítkem podia 5×', 4, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 5, PODIUM_PAD = 5,'));
   await sab('3. ročník bez napojení obchodu', 3, 'rpg-mat-3.html', t => t.replace('if(window.RPGKosmetika&&RPGKosmetika.shopRendered){', 'if(false){'));
   await sab('hub bez napojení avatara', 'hub', 'rpg-matematika.html', t => t.replace('if(window.RPGKosmetika&&RPGKosmetika.applyAvatar) RPGKosmetika.applyAvatar(', 'if(false) RPGKosmetika.applyAvatar('));
   await br.close();
