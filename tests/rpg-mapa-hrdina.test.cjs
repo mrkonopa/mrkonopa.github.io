@@ -10,6 +10,8 @@
      2. REPRO VOJTOVY VÝTKY (11. 12. 2026: „rámeček je tlustej a překrývá hrdinu“): pro KAŽDÝ z rámů z obchodu × každou hru se vyfotí
         hrdina s rámem a bez něj a PORUŠENÝ je každý pixel hrdiny, který rám (okraj, záře, jiskry) změnil — v nové geometrii 0 (naměřeno
         nejvýš 2 úrovně), ve staré (5×, okraj 2) 8–835 pixelů a až 189 úrovní;
+        měří se CELÁ silueta (od 12. 12. 2026 přes tests/hrdina-mer.cjs — dřívější maska z 24řádkového výřezu `drawHeroOn` nevidělo horní 4 řádky
+        hlavy, které ležely 4 px od okraje podia v záři rámu; KONTROLY D55);
      3. rozměry: žádné vodorovné přetečení, tlačítka vidět bez rolování od 640 px na výšku (naměřeno 84 kombinací), hranice 899/900 px
         a 639/640 px, tablet na výšku a nízké okno mají mini hrdinu místo karty;
      4. telefon (< 600 px): karta ani mini hrdina nejsou vidět a rozměry VŠECH prvků mapy jsou stejné jako bez nich (5. ročník na 360 px
@@ -23,6 +25,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const { skinyZeSpritu } = require('./skiny-zdroj.cjs');
 const { nactiPisma } = require('./pisma.cjs');
+const HM = require('./hrdina-mer.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const HRY = [3, 4, 5, 6, 7, 8, 9];
@@ -32,6 +35,7 @@ const SKIN = 'skin-emerald', SKIN2 = 'skin-red';
 const barvy = (g, s) => KLICE.map(k => ARENY[g][s][k]);
 const RAMY = [...fs.readFileSync(path.join(ROOT, 'projects', 'rpg-wallet.js'), 'utf8').matchAll(/id: '(border-[a-z0-9-]+)'/g)].map(m => m[1]);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const PODIUM_S = 4, PODIUM_PAD = 5;   // RPGKosmetika.PODIUM_S / PODIUM_PAD (hlídá se přímo v rpg-kosmetika-hry)
 const TOL = 5;            // o kolik úrovní (ze 255) se smí pixel hrdiny změnit vlivem rámu; naměřeno v nové geometrii nejvýš 2
 const MIN_PIXELU = 20;    // barva skinu se na plátně karty počítá za přítomnou od tohoto počtu pixelů; naměřeno 32–2 240, některé světy ne všechny klíče nepoužívají (akcent a: 0)
 const MIN_SOUCET = 1000;  // součet pixelů v barvách skinu na kartě; naměřeno nejméně 2 016 (7. ročník), mini hrdina 5. ročníku má jen poprsí
@@ -94,24 +98,6 @@ const MERENI = () => {
 /* rozměry VŠECH prvků mapy kromě karty a mini hrdiny (aby šlo ověřit, že na telefonu je mapa přesně jako bez nich) */
 const OTISK_MAPY = () => Array.from(document.querySelectorAll('#s-map .wrap, #s-map .wrap *')).filter(e => !e.closest('#map-hrdina') && e.id !== 'map-mini')
   .map(e => { const b = e.getBoundingClientRect(); return [e.tagName, e.id, Math.round(b.left * 10) / 10, Math.round(b.top * 10) / 10, Math.round(b.width * 10) / 10, Math.round(b.height * 10) / 10].join(':'); }).join('|');
-/* kolik pixelů HRDINY (neprůhledných pixelů sprite) se mezi snímkem s rámem a bez rámu liší o víc než tolerance */
-const POROVNEJ = async ([a, b, g, tol]) => {
-  const nacti = u => new Promise((hotovo, chyba) => { const i = new Image(); i.onload = () => hotovo(i); i.onerror = () => chyba(new Error('snímek se nenačetl')); i.src = u; });
-  const [A, B] = await Promise.all([nacti(a), nacti(b)]);
-  const cv = document.createElement('canvas'); cv.width = A.width; cv.height = A.height; const x = cv.getContext('2d', { willReadFrequently: true });
-  x.drawImage(A, 0, 0); const da = x.getImageData(0, 0, cv.width, cv.height).data; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(B, 0, 0); const db = x.getImageData(0, 0, cv.width, cv.height).data;
-  const S = RPGKosmetika.PODIUM_S, sp = window['RPGSprites' + g];
-  const m = document.createElement('canvas'); m.width = A.width; m.height = A.height; const mx = m.getContext('2d', { willReadFrequently: true }); mx.imageSmoothingEnabled = false; sp.drawHeroOn(mx, 0, 0, S, 0, false);
-  const dm = mx.getImageData(0, 0, m.width, m.height).data;
-  let zmenene = 0, nejvic = 0, hrdina = 0;
-  for (let i = 0; i < da.length; i += 4) {
-    if (dm[i + 3] === 0) continue; hrdina++;
-    const d = Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2]));
-    if (d > tol) zmenene++; if (d > nejvic) nejvic = d;
-  }
-  return { zmenene, nejvic, hrdina, w: A.width, h: A.height };
-};
-
 async function otevri(br, base, g, vp, penez, opt, chyby) {
   const ctx = await br.newContext(Object.assign({ viewport: vp }, opt || {}));
   await ctx.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
@@ -199,27 +185,24 @@ async function siroka(br, base, g, chyby) {
 async function zaplaveni(br, base, g, chyby) {
   const { ctx, pg } = await otevri(br, base, g, { width: 1400, height: 900 }, penezenka({ skin: SKIN, border: RAMY[0] }), { deviceScaleFactor: 1 }, chyby);
   const pre = g + '. ročník, rám × hrdina: ';
-  await pg.addStyleTag({ content: '#map-hrdina.bez-ramu canvas.kos-frame{display:none!important}' });
   await pg.evaluate(() => { document.documentElement.classList.add('reduced-motion'); applyCosmetics(); renderMap(); });   // klidný stav: žádné jiskry v pohybu
   const ids = await pg.evaluate(() => RPGKosmetika.ids());
   t(JSON.stringify(ids.slice().sort()) === JSON.stringify(RAMY.slice().sort()), pre + 'rámy v modulu (' + ids.length + ') se liší od katalogu v peněžence (' + RAMY.length + ')');
+  await HM.nainstaluj(pg);
   for (const ram of RAMY) {
-    await pg.evaluate(id => { RPGWallet.activate(id); applyCosmetics(); renderMap(); document.getElementById('map-hrdina').classList.remove('bez-ramu'); }, ram);
+    await pg.evaluate(id => { RPGWallet.activate(id); applyCosmetics(); renderMap(); }, ram);
     await pg.waitForTimeout(120);
-    const info = await pg.evaluate(() => {
-      const c = document.getElementById('map-hrdina-cv'), b = c.getBoundingClientRect(), S = RPGKosmetika.PODIUM_S, P = RPGKosmetika.PODIUM_PAD;
-      return { aktivni: RPGWallet.activeId('border'), clip: { x: Math.round(b.left + P * S), y: Math.round(b.top + P * S), width: Math.round(b.width - 2 * P * S), height: Math.round(b.height - 2 * P * S) } };
-    });
+    const aktivni = await pg.evaluate(() => RPGWallet.activeId('border'));
     const ramPix = await cti(pg, '#map-hrdina canvas.kos-frame', ['#000000']);
-    t(info.aktivni === ram && ramPix && ramPix.nepruhledne > 300, pre + ram + ' se nezapnul nebo má prázdné plátno (aktivní ' + info.aktivni + ', pixelů ' + (ramPix && ramPix.nepruhledne) + ') — kontrola by byla prázdná');
-    const a = await pg.screenshot({ clip: info.clip });
-    await pg.evaluate(() => document.getElementById('map-hrdina').classList.add('bez-ramu'));
-    const skryt = await pg.evaluate(() => getComputedStyle(document.querySelector('#map-hrdina canvas.kos-frame')).display);
-    const b = await pg.screenshot({ clip: info.clip });
-    t(skryt === 'none', pre + ram + ': rám se pro srovnání nepodařilo skrýt (' + skryt + ')');
-    const r = await pg.evaluate(POROVNEJ, ['data:image/png;base64,' + a.toString('base64'), 'data:image/png;base64,' + b.toString('base64'), g, TOL]);
-    t(r.hrdina > 2000, pre + ram + ': ve výřezu je jen ' + r.hrdina + ' pixelů hrdiny (kontrola by byla prázdná)');
-    t(r.zmenene === 0, pre + ram + ' změnil ' + r.zmenene + ' pixelů hrdiny z ' + r.hrdina + ' (nejvíc o ' + r.nejvic + ' úrovní) — rám nebo jeho záře leží přes postavu');
+    t(aktivni === ram && ramPix && ramPix.nepruhledne > 300, pre + ram + ' se nezapnul nebo má prázdné plátno (aktivní ' + aktivni + ', pixelů ' + (ramPix && ramPix.nepruhledne) + ') — kontrola by byla prázdná');
+    /* CELÁ silueta hrdiny (i hlava nad kotvou 24řádkového výřezu), nezávisle na modulu rámů: tests/hrdina-mer.cjs */
+    const r = await HM.prekryv(pg, '#map-hrdina-cv', { zdroj: 'hra', g, S: PODIUM_S }, TOL);
+    t(!r.chyba, pre + ram + ': ' + r.chyba);
+    if (r.chyba) continue;
+    t(r.pixelu > 3000, pre + ram + ': silueta má jen ' + r.pixelu + ' pixelů (kontrola by byla prázdná; naměřeno 3 872 u 3. a 5 392 u 9. ročníku)');
+    t(Math.min(...r.okraje) >= PODIUM_PAD * PODIUM_S, pre + ram + ': silueta hrdiny je od okraje plátna ' + JSON.stringify(r.okraje) + ' px (čekáno ≥ ' + PODIUM_PAD * PODIUM_S + ' na všech čtyřech stranách; hlava nesmí ležet v záři rámu)');
+    t(r.css1k1, pre + ram + ': plátno hrdiny (' + r.w + '×' + r.h + ' px) se zobrazuje v jiné velikosti než 1 : 1 — pixely by nebyly celé');
+    t(r.zmenene === 0, pre + ram + ' změnil ' + r.zmenene + ' pixelů hrdiny z ' + r.pixelu + ' (nejvíc o ' + r.nejvic + ' úrovní) — rám nebo jeho záře leží přes postavu');
   }
   await ctx.close();
 }
@@ -345,7 +328,7 @@ async function beh(br, base, casti, hry, hryRozmery) {
     await sab('karta se ukazuje i v nízkém okně', { 'rpg-siroke.css': ['@media not all and (min-width:900px) and (min-height:640px) and (orientation:landscape){#s-map .map-hrdina{display:none}}', '@media not all and (min-width:900px) and (orientation:landscape){#s-map .map-hrdina{display:none}}'] }, ['rozmery'], [], [9]);
     await sab('dřívější geometrie podia (5×, okraj 2): rám leží přes hrdinu', { 'rpg-kosmetika.js': ['const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 5, PODIUM_PAD = 2,'] }, ['zaplaveni'], [9]);
     await sab('okraj podia 3 místo 5 (záře rámu sahá k hrdinovi)', { 'rpg-kosmetika.js': ['const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 3,'] }, ['zaplaveni'], [3]);
-    await sab('mini hrdina se nekreslí', { 'rpg-shared.js': ["x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,0,2,0,false);}catch(e){}", "x.imageSmoothingEnabled=false;}catch(e){}"] }, ['uzke'], [8]);
+    await sab('mini hrdina se nekreslí', { 'rpg-shared.js': ["x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}", "x.imageSmoothingEnabled=false;}catch(e){}"] }, ['uzke'], [8]);
   }
   await br.close();
   console.log('\n' + (bad ? '❌' : '✅') + ' Hrdina na mapě: ' + ok + ' ✅, ' + bad + ' ❌');

@@ -282,6 +282,7 @@ window.RPGKosmetika = (function () {
   };
   /* Vnitřní okraj mezi rámem a hrdinou (logické px): hrdina je ořezaný na výřez avatara, takže bez něj dosedal hlavou i nohama přímo na rám. */
   const PAD = 2;
+  const GLOW_U = 4;   // měřítko rámu (CSS px na logický px), pro které platí záře z katalogu FRAMES
   const has = id => !!(id && FRAMES[id]);
   function geom(id, aw, ah) { const b = has(id) ? FRAMES[id].b : 0; return { b, W: aw + 2 * b, H: ah + 2 * b }; }
   function place(m) {
@@ -300,12 +301,21 @@ window.RPGKosmetika = (function () {
     img.data.set(renderFrame(m.id, m.W, m.H, step));
     ctx.putImageData(img, 0, 0);
     const g = glowAt(m.id, step);
-    m.cv.style.filter = 'drop-shadow(0 0 ' + g.blur.toFixed(1) + 'px ' + g.color + ')';
+    /* Záře z katalogu je v px pro rám v měřítku GLOW_U; menší rám (obchod 3×, hub 2×) ji dostane úměrně menší, jinak by u malého rámu
+       zalévala hrdinu (okraj kolem postavy se řídí tímtéž měřítkem). */
+    const k = Math.min(1, m.u / GLOW_U);
+    m.cv.style.filter = 'drop-shadow(0 0 ' + (g.blur * k).toFixed(1) + 'px ' + g.color + ')';
   }
   function curStep() { return reduced() ? 0 : Math.floor((now() - t0) / STEP_MS); }
+  /* Plátno mimo obrazovku se nekreslí: v obchodě je až 11 podií s rámy a ta pod okrajem okna nikdo nevidí (naměřeno při zpomalení CPU 4×: vytížení
+     vlákna v obchodě her 37 % → viz tests/KONTROLY.md #172). Rezerva 60 px, aby se plátno stihlo vykreslit dřív, než se při rolování ukáže. */
+  function naObrazovce(cv) {
+    const r = cv.getBoundingClientRect(), w = window.innerWidth || document.documentElement.clientWidth || 0, h = window.innerHeight || document.documentElement.clientHeight || 0;
+    return r.bottom > -60 && r.top < h + 60 && r.right > -60 && r.left < w + 60;
+  }
   function tick() {
     const step = curStep();
-    mounted.forEach(m => { if (!m.cv.isConnected) { mounted.delete(m); return; } if (m.step !== step) { m.step = step; paint(m, step); } });
+    mounted.forEach(m => { if (!m.cv.isConnected) { mounted.delete(m); return; } if (m.step !== step && naObrazovce(m.cv)) { m.step = step; paint(m, step); } });
     if (!mounted.size) { clearInterval(timer); timer = 0; }
   }
   function start() { if (!timer && !reduced()) { t0 = t0 || now(); timer = setInterval(tick, STEP_MS); } }
@@ -321,6 +331,7 @@ window.RPGKosmetika = (function () {
     mounted.add(m); paint(m, 0); start();
     return {
       set(next) { m.id = next || null; m.step = -1; paint(m, curStep()); start(); },
+      resize(u, aw, ah) { if (m.u === u && m.aw === aw && m.ah === ah) return; m.u = u; m.aw = aw; m.ah = ah; m.step = -1; paint(m, curStep()); },
       get id() { return m.id; },
       destroy() { mounted.delete(m); m.cv.remove(); },
       canvas: m.cv
@@ -349,29 +360,41 @@ window.RPGKosmetika = (function () {
       host = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('kos-av') ? el.parentNode : null;
       if (!host) {
         host = document.createElement('span'); host.className = 'kos-av';
-        el.parentNode.insertBefore(host, el); host.appendChild(el);
+        if (el.parentNode) el.parentNode.insertBefore(host, el);
+        host.appendChild(el);
       }
       host.style.cssText = 'position:relative;display:inline-block;line-height:0;flex:none;margin:' + (6 * u) + 'px;padding:' + (o.flush ? 0 : PAD * u) + 'px';
     } else if (!host.style.position) host.style.position = 'relative';
     const pad = (o.inside || o.flush) ? 0 : PAD;
     const aw = o.aw || (o.inside ? 18 : Math.round((el.clientWidth || el.width || 54) / u)) + 2 * pad;
     const ah = o.ah || (o.inside ? 24 : Math.round((el.clientHeight || el.height || 72) / u)) + 2 * pad;
-    if (host._kos) { host._kos.set(id); return host._kos; }
+    if (host._kos) { host._kos.resize(u, aw, ah); host._kos.set(id); return host._kos; }
     host._kos = mountFrame(host, id, { u, aw, ah });
     return host._kos;
   }
 
-  /* ═══ OBCHOD: živý náhled rámu na hrdinovi a „Vyzkoušet“ ═══════════════ */
-  let tryHandle = null, tryName = null;
+  /* ═══ OBCHOD: živý náhled rámu na hrdinovi a „Vyzkoušet“ ═══════════════
+     Náhledy (pruh nahoře i karty) jsou stejné podium jako profil — hrdina v celých čtvercích, okraj kolem něj, aura a rám — jen
+     v měřítku 3× (na telefonu 2×: pruh je přilepený nahoře a na úzké obrazovce by zabral příliš). Dřív to byl výřez 18 × 24 čtverců
+     s okrajem 2: hrdinovi chyběla hlava (horní 4 řádky) i hrot meče a rám mu dosedal na boty. Bez zdroje hrdiny (stránka bez sprite
+     modulu) zůstává starý náhled bez podia. */
+  let tryHandle = null, tryName = null, tryCv = null;
+  function shopS() { return (window.innerWidth || 1024) < 600 ? 2 : 3; }
+  /* starý náhled: 18 × 24 čtverců 3×, okraj PAD (jen bez zdroje hrdiny) */
+  function legacyPreview(cv, id, marginCss) {
+    cv.width = 54; cv.height = 72; cv.style.cssText = 'width:54px;height:72px;image-rendering:pixelated;display:block';
+    const av = document.createElement('span'); av.className = 'kos-av'; av.style.cssText = 'position:relative;display:inline-block;line-height:0;margin:' + marginCss + ';padding:' + (PAD * 3) + 'px';
+    av.appendChild(cv); drawHero(cv);
+    return { av, handle: mountFrame(av, id, { u: 3, aw: 18 + 2 * PAD, ah: 24 + 2 * PAD }) };
+  }
   function ensureStrip(grid) {
     let strip = document.getElementById('kos-try');
-    if (strip && strip.parentNode !== grid.parentNode) { strip.remove(); strip = null; }
+    if (strip && strip.parentNode !== grid.parentNode) { strip.remove(); strip = null; tryHandle = null; tryCv = null; }
     if (strip) return strip;
     strip = document.createElement('div');
     strip.id = 'kos-try'; strip.className = 'kos-try'; strip.hidden = true;
-    const av = document.createElement('span'); av.className = 'kos-av'; av.style.cssText = 'position:relative;display:inline-block;line-height:0;margin:18px;padding:' + (PAD * 3) + 'px';
-    const cv = document.createElement('canvas'); cv.width = 54; cv.height = 72; cv.style.cssText = 'width:54px;height:72px;image-rendering:pixelated;display:block';
-    av.appendChild(cv); strip.appendChild(av);
+    const cv = document.createElement('canvas'); tryCv = cv;
+    strip.appendChild(cv);
     const txt = document.createElement('div'); txt.className = 'kos-try-t';
     const t1 = document.createElement('b'); t1.id = 'kos-try-name'; const t2 = document.createElement('span'); t2.id = 'kos-try-hint';
     txt.append(t1, t2);
@@ -379,8 +402,11 @@ window.RPGKosmetika = (function () {
     off.addEventListener('click', () => tryOn(null));
     strip.append(txt, off);
     grid.parentNode.insertBefore(strip, grid);
-    drawHero(cv);
-    tryHandle = mountFrame(av, null, { u: 3, aw: 18 + 2 * PAD, ah: 24 + 2 * PAD });
+    tryHandle = podium(cv, null, { S: shopS() });
+    if (!tryHandle) {
+      const lp = legacyPreview(cv, null, '18px'); tryCv = null;
+      strip.insertBefore(lp.av, txt); tryHandle = lp.handle;
+    }
     return strip;
   }
   function activeBorder() { try { return (window.RPGWallet && RPGWallet.activeId && RPGWallet.activeId('border')) || null; } catch (e) { return null; } }
@@ -389,7 +415,8 @@ window.RPGKosmetika = (function () {
     tryName = id || null;
     const strip = document.getElementById('kos-try'); if (!strip || !tryHandle) return;
     const shown = id || activeBorder();
-    tryHandle.set(shown);
+    if (tryCv && tryCv.dataset.podium) tryHandle = podium(tryCv, shown, { S: shopS() }) || tryHandle;   // znovu: rám, aura i hrdina (skin) se obnoví
+    else tryHandle.set(shown);
     const n = document.getElementById('kos-try-name'), h = document.getElementById('kos-try-hint'), off = document.getElementById('kos-try-off');
     n.textContent = shown ? itemName(shown) : 'Bez rámu';
     h.textContent = id ? ' — vyzkoušeno na tvém hrdinovi, ještě to nemáš nasazené' : ' — tvůj hrdina teď';
@@ -401,10 +428,8 @@ window.RPGKosmetika = (function () {
   function decorateCard(card, item) {
     if (!item || item.cat !== 'border' || !has(item.id) || card.querySelector('.kos-av')) return;
     const ic = card.querySelector(SEL_IC); if (!ic) return;
-    const av = document.createElement('span'); av.className = 'kos-av'; av.style.cssText = 'position:relative;display:inline-block;line-height:0;margin:18px auto 14px;padding:' + (PAD * 3) + 'px';
-    const cv = document.createElement('canvas'); cv.width = 54; cv.height = 72; cv.style.cssText = 'width:54px;height:72px;image-rendering:pixelated;display:block';
-    av.appendChild(cv); drawHero(cv);
-    mountFrame(av, item.id, { u: 3, aw: 18 + 2 * PAD, ah: 24 + 2 * PAD });
+    const cv = document.createElement('canvas');
+    const av = podium(cv, item.id, { S: shopS() }) ? cv.parentNode : legacyPreview(cv, item.id, '18px auto 14px').av;
     ic.replaceWith(av);
     const m = META[item.id];
     if (m) {
@@ -501,71 +526,106 @@ window.RPGKosmetika = (function () {
   }
   try { injectCss(); } catch (e) {}
 
-  /* ═══ PROFIL A MAPA: hrdina na podiu ═══════════════════════════════════
-     Plátno `#pr-avatar` (profil) a `#map-hrdina-cv` (karta na mapě) převezme tento modul: hrdina se kreslí v celočíselném měřítku
-     (PODIUM_S), uvnitř je okraj PODIUM_PAD, za ním aura rámu (ořezaná na plátno) a kolem plátna rám v pixelech téže velikosti.
-     Bez modulu kreslí hra hrdinu 3× jako dřív. */
-  /* Hrdina na podiu: měřítko 4× (celé číslo) a vnitřní okraj PODIUM_PAD = 5 logických px (20 px). Rám má záři (drop-shadow) až 14 px
-     (Diamantová aura) a kreslí se přes hrdinu, takže při dřívějším 5× s okrajem 2 (10 px) postavu v rámu přebarvovala a tlustý rám
-     „překrýval“ hrdinu (Vojtova výtka 11. 12. 2026 u karty na mapě). Teď je okraj větší než nejsilnější záře a plátno zůstává 120 px široké. */
-  const PODIUM_S = 4, PODIUM_PAD = 5, HERO_COLS = 20, HERO_ROWS = 29;
+  /* ═══ HRDINA NA PODIU (profil, mapa, obchod, hub) ═════════════════════
+     Plátno hrdiny (`#pr-avatar` v profilu, `#map-hrdina-cv` na mapě, náhledy v obchodě, avatar v hubu) převezme tento modul: hrdina se
+     kreslí v celočíselném měřítku S, uvnitř je okraj PODIUM_PAD logických px, za ním aura rámu (ořezaná na plátno) a kolem plátna rám
+     v pixelech téže velikosti. Bez modulu kreslí hra hrdinu 3× jako dřív.
+
+     Okraj: rám má záři (drop-shadow, v katalogu až 14 px) a kreslí se přes hrdinu, takže při malém okraji postavu přebarvoval a tlustý rám
+     ji „překrýval“ (Vojtova výtka 11. 12. 2026). Okraj PODIUM_PAD = 5 logických px je větší než nejsilnější záře a záře se zmenšuje
+     s měřítkem (GLOW_U), takže poměr platí v každém měřítku (4× na mapě a v profilu, 3× v obchodě, 2× v hubu na telefonu).
+
+     Výška: `drawHeroOn` kotví sprite k CHODIDLŮM 24řádkového výřezu (`legacyRows`), jenže silueta je 28 řádků vysoká, takže horní 4 řádky
+     (hlava) vyčnívají NAD zadané y. Na plátně, které začíná v y, se uřízly (obchod, mini hrdina) a na podiu zůstala hlava 4 px od horního
+     okraje, tedy v záři rámu (naměřeno 12. 12. 2026: 12–256 pixelů hlavy přebarvených až o 55 úrovní; dřívější měření výřez 24 řádků
+     nevidělo). `heroView` proto změří skutečnou siluetu a podium ji kreslí celou s okrajem všude stejně. tests/KONTROLY.md D55. */
+  const PODIUM_S = 4, PODIUM_PAD = 5, HERO_COLS = 20;
   const podia = new Set();
-  let podiumTimer = 0;
+  let podiumTimer = 0, heroSource = null;
+  /* Zdroj hrdiny bez sprite modulu her (hub): `{rows, x0, x1, draw(ctx, x, y, S)}`; `draw` kreslí mřížku se sloupcem 0 na x a prvním
+     nakresleným řádkem na y. Hub ho nastaví z `RPGHeroPortrait.source`. */
+  function setHeroSource(src) { heroSource = src && typeof src.draw === 'function' && src.rows > 0 ? src : null; }
   function heroSprite() {
     for (let n = 3; n <= 9; n++) { const sp = window['RPGSprites' + n]; if (sp && typeof sp.drawHeroOn === 'function') return sp; }
-    return null;
+    return heroSource;
   }
-  /* poslední namalovaný řádek hrdiny v px (aby aura věděla, kde má stát na zemi) — z offscreen plátna, jednou za sprite */
-  const heroRowsCache = new WeakMap();
-  function heroRows(sp) {
-    if (heroRowsCache.has(sp)) return heroRowsCache.get(sp);
-    let rows = HERO_ROWS;
-    try {
-      const c = document.createElement('canvas'); c.width = HERO_COLS * PODIUM_S; c.height = HERO_ROWS * PODIUM_S;
-      const x = c.getContext('2d'); x.imageSmoothingEnabled = false; sp.drawHeroOn(x, 0, 0, PODIUM_S, 0, false);
-      const d = x.getImageData(0, 0, c.width, c.height).data;
-      let last = 0; for (let r = 0; r < HERO_ROWS; r++) { for (let k = 0; k < c.width; k += PODIUM_S) { if (d[((r * PODIUM_S) * c.width + k) * 4 + 3] > 0) { last = r + 1; break; } } }
-      rows = last || HERO_ROWS;
-    } catch (e) {}
-    heroRowsCache.set(sp, rows);
-    return rows;
+  /* Skutečná silueta: `up` = o kolik řádků vyčnívá nad y, `rows` = výška v řádcích, `x0`/`x1` = první a poslední sloupec. Měří se z pixelů
+     (měřítko 1) jednou za sprite; `draw(ctx, x, y, S)` pak kreslí tak, že první řádek siluety leží na y. */
+  const viewCache = new WeakMap();
+  function heroView(sp) {
+    if (!sp) return null;
+    if (viewCache.has(sp)) return viewCache.get(sp);
+    let v = null;
+    if (typeof sp.draw === 'function') {
+      v = { up: 0, rows: sp.rows, x0: sp.x0 || 0, x1: sp.x1 != null ? sp.x1 : HERO_COLS - 1, draw: (ctx, x, y, S) => sp.draw(ctx, x, y, S) };
+    } else {
+      try {
+        const AN = 24, W = HERO_COLS + 4, H = AN + 24, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; sp.drawHeroOn(x, 2, AN, 1, 0, false);
+        const d = x.getImageData(0, 0, W, H).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+        for (let r = 0; r < H; r++) for (let k = 0; k < W; k++) if (d[(r * W + k) * 4 + 3] > 0) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (r < y0) y0 = r; if (r > y1) y1 = r; }
+        if (x1 >= 0) { const up = AN - y0; v = { up, rows: y1 - y0 + 1, x0: x0 - 2, x1: x1 - 2, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false) }; }
+      } catch (e) {}
+      if (!v) v = { up: 4, rows: 28, x0: 0, x1: HERO_COLS - 1, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + 4 * S, S, 0, false) };
+    }
+    viewCache.set(sp, v);
+    return v;
+  }
+  /* Hrdina se kreslí do vlastního plátna jednou (při `podium()`) a v každém kroku se jen kopíruje — v obchodě je podií osm a kreslit
+     v každém kroku ~400 čtverečků × 8 by tablet zbytečně zatížilo. Skin se mění jen přes `applyCosmetics()`/`paintAvatars()`, které
+     `podium()` volají znovu. */
+  function podiumHero(m) {
+    if (m.bmp) return m.bmp;
+    const S = m.S, v = m.v, b = document.createElement('canvas'); b.width = HERO_COLS * S; b.height = v.rows * S;
+    const x = b.getContext('2d'); x.imageSmoothingEnabled = false;
+    try { v.draw(x, 0, 0, S); } catch (e) {}
+    return (m.bmp = b);
   }
   function podiumPaint(m, now) {
     const cv = m.cv, ctx = cv.getContext('2d'); if (!ctx) return;
-    const w = cv.width, h = cv.height, S = PODIUM_S, sp = m.sp, rows = m.rows;
+    const w = cv.width, h = cv.height, S = m.S, v = m.v;
     ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1224'); g.addColorStop(1, '#101c36'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const hx = PODIUM_PAD * S, hy = PODIUM_PAD * S, feet = hy + rows * S;
+    const hx = PODIUM_PAD * S, hy = PODIUM_PAD * S, feet = hy + v.rows * S;
     if (m.aura) {
+      /* aura dostává výšku 6/7 siluety (u 28řádkového hrdiny přesně 24 řádků jako dřív) a chodidla; hrdina je tedy v záři na stejném místě */
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
-      try { m.aura(ctx, { x: hx, y: hy, w: HERO_COLS * S, h: rows * S, feet: feet, S: S, now: now, rm: reduced() }); } catch (e) { m.aura = null; }
+      try { m.aura(ctx, { x: hx, y: hy, w: HERO_COLS * S, h: Math.round(v.rows * 6 / 7) * S, feet: feet, S: S, now: now, rm: reduced() }); } catch (e) { m.aura = null; }
       ctx.restore(); ctx.globalAlpha = 1;
     }
-    const stin = Math.round(S * 1.6);   // stín pod nohama: odsazení 1,6 a výška 0,6 logického px (při 5× dřív 8 a 3 px)
+    const stin = Math.round(S * 1.6);   // stín pod nohama: odsazení 1,6 a výška 0,6 logického px
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(hx + stin, feet, HERO_COLS * S - 2 * stin, Math.max(2, Math.round(S * 0.6)));
-    try { sp.drawHeroOn(ctx, hx, hy, S, 0, false); } catch (e) {}
+    ctx.drawImage(podiumHero(m), hx, hy);
   }
+  /* Podium se překresluje každých 40 ms (25 snímků/s); je-li jich na obrazovce víc než MNOHO (obchod: pruh a až 10 karet), každý druhý krok
+     se přeskočí (12,5 snímku/s jako u rámů) — aura se mění pomalu, a naměřené vytížení vlákna se tím zhruba půlí. */
+  const MNOHO = 3;
+  let podiumKrok = 0;
   function podiumTick() {
     const now = (window.performance && performance.now) ? performance.now() : Date.now();
+    const vidi = [];
     podia.forEach(m => {
       if (!m.cv.isConnected) { podia.delete(m); return; }
-      if (m.cv.offsetParent === null) return;   // skrytá obrazovka se nekreslí
-      podiumPaint(m, now);
+      if (m.cv.offsetParent === null || !naObrazovce(m.cv)) return;   // skrytá obrazovka a plátno mimo okno se nekreslí
+      vidi.push(m);
     });
+    if (!(vidi.length > MNOHO && (podiumKrok++ & 1))) vidi.forEach(m => podiumPaint(m, now));
     if (!podia.size) { clearInterval(podiumTimer); podiumTimer = 0; }
   }
-  function podium(cv, frameId) {
-    const sp = heroSprite();
-    if (!cv || !sp || !cv.getContext) return null;
-    const S = PODIUM_S, rows = heroRows(sp);
-    const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (rows + 2 * PODIUM_PAD) * S;
+  /* `o.S` = měřítko (výchozí PODIUM_S). Plátno je (20 + 2 okraje) × (výška siluety + 2 okraje) logických čtverců. */
+  function podium(cv, frameId, o) {
+    const sp = heroSprite(), v = heroView(sp);
+    if (!cv || !sp || !v || !cv.getContext) return null;
+    o = o || {};
+    const S = Math.max(1, Math.floor(o.S) || PODIUM_S);
+    const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (v.rows + 2 * PODIUM_PAD) * S;
     if (cv.width !== w) cv.width = w;
     if (cv.height !== h) cv.height = h;
     cv.style.cssText = 'width:' + w + 'px;height:' + h + 'px;image-rendering:pixelated;display:block';
     cv.dataset.podium = '1';
     let m = null; podia.forEach(x => { if (x.cv === cv) m = x; });
     if (!m) { m = { cv: cv }; podia.add(m); }
-    m.sp = sp; m.rows = rows; m.aura = arenaAura(frameId || null);
+    m.sp = sp; m.v = v; m.S = S; m.bmp = null; m.aura = arenaAura(frameId || null);
     const el = applyAvatar(cv, frameId || null, { u: S, flush: true });
     podiumPaint(m, 0);
     if (!podiumTimer && !reduced()) podiumTimer = setInterval(podiumTick, 40);
@@ -626,5 +686,5 @@ window.RPGKosmetika = (function () {
     };
   }
 
-  return { VERSION, STEP_MS, PAD, PODIUM_S, PODIUM_PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng };
+  return { VERSION, STEP_MS, PAD, PODIUM_S, PODIUM_PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng, setHeroSource, heroView, heroSprite, HERO_COLS };
 })();

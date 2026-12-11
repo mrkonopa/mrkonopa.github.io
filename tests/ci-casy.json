@@ -1,6 +1,6 @@
 {
   "_pozn": "Naměřené doby běhů brány na CI (s), podle nich se prohlížečové testy dělí do dílů (run-ci.cjs --shard). Běh bez záznamu se počítá jako 'vychozi'. Obnova: node tools/ci-casy.cjs <log dílu> ... (viz hlavička).",
-  "zdroj": "Tests, běh 47662771989 na větvi teorie c58b776, 6. 12. 2026 (díly 1/6–6/6); skin-hlavni-obrazovky a rpg-mapa-hrdina doplněny z lokálního měření 11. 12. 2026 (lokálně vychází shodně s CI, např. rpg-siroke 142 s oboje)",
+  "zdroj": "Tests, běh 47662771989 na větvi teorie c58b776, 6. 12. 2026 (díly 1/6–6/6); skin-hlavni-obrazovky, rpg-mapa-hrdina a rpg-hrdina-ramy doplněny z lokálního měření 11.–12. 12. 2026 (lokálně vychází shodně s CI, např. rpg-siroke 142 s oboje)",
   "vychozi": 1,
   "casy": {
     "vstudents-deep.harness.cjs": 122,
@@ -177,6 +177,7 @@
     "rpg-teorie-rezim.test.cjs": 142,
     "travels-lazy.test.cjs": 21,
     "skin-hlavni-obrazovky.test.cjs": 48,
-    "rpg-mapa-hrdina.test.cjs": 112
+    "rpg-mapa-hrdina.test.cjs": 113,
+    "rpg-hrdina-ramy.test.cjs": 104
   }
 }

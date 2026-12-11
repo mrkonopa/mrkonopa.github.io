@@ -24,8 +24,8 @@
 <script src="./rpg-badwords.js"></script>
 <script src="./rpg-wallet.js?v=20261107"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
-<script src="./rpg-kosmetika.js?v=20261211"></script>
-<script src="./rpg-hero-portraits.js?v=20261210"></script>
+<script src="./rpg-kosmetika.js?v=20261212"></script>
+<script src="./rpg-hero-portraits.js?v=20261212"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* ═══════════════════════════════════════════════════════════════
@@ -137,7 +137,7 @@ body::before{
 /* Hlavička: pixelový hrdina vedle názvu, zarovnáno vlevo jako v návrhu. */
 .head{display:flex;align-items:center;gap:16px;padding:4px 0 24px}
 .head .hd-por{flex:none;line-height:0}
-.head .hd-por canvas{width:27px;display:block;image-rendering:pixelated}
+.head .hd-por canvas{width:40px;height:58px;display:block;image-rendering:pixelated}
 .head h1{font-weight:700;font-size:26px;letter-spacing:4px;color:var(--fg-strong);line-height:1.1}
 .head .sub{font-family:var(--vt);font-size:19px;color:var(--fg-muted);letter-spacing:1px}
 @media(max-width:520px){.head h1{font-size:21px;letter-spacing:2px}}
@@ -234,6 +234,10 @@ body::before{
 .gp-av{width:52px;flex:none;background:#0d111c;border:1px solid var(--line);border-radius:var(--r-md);
  display:flex;align-items:flex-end;justify-content:center;padding:5px 0;margin:12px 14px 12px 12px}
 .gp-av canvas{width:44px;display:block;image-rendering:pixelated}
+/* hrdina na podiu (RPGKosmetika.podium): plátno si nese pozadí, okraj kolem postavy i rám, takže obal je jen prázdný nosič; kolem rámu je
+   místo (margin kos-av) pro okraj a záři, proto tu žádný další margin není */
+.gp-av.gp-av-podium{width:auto;background:none;border:0;border-radius:0;padding:0;margin:0;display:block;line-height:0}
+.gp-av.gp-av-podium canvas{width:auto}
 /* souhrn: pět čísel vedle sebe */
 .gp-sum{display:flex;gap:26px;flex-wrap:wrap}
 .gp-sum .s .v{font-weight:700;font-size:21px;line-height:1.1;color:var(--fg-strong)}
@@ -394,7 +398,7 @@ body::before{
  </div>
 
  <div class="head">
-  <div class="hd-por"><canvas id="hd-avatar" width="90" height="130" aria-hidden="true"></canvas></div>
+  <div class="hd-por"><canvas id="hd-avatar" width="40" height="58" aria-hidden="true"></canvas></div>
   <div>
    <h1>RPG MATEMATIKA</h1>
    <div class="sub">Velitelské centrum · ZŠ Husova Liberec</div>
@@ -577,6 +581,12 @@ const WORLD_FALLBACK={
 const WORLD_BG={g3:'#101f13',g4:'#0b1c32',g5:'#200e10',g6:'#151244',g7:'#1d1509',g8:'#171040',g9:'#05161c'};
 const WORLD_LINE={g3:'#2d4a2a',g4:'#204468',g5:'#4c2422',g6:'#302f74',g7:'#4d3a18',g8:'#332a66',g9:'#12454f'};
 const HAS_PORTRAIT=(typeof RPGHeroPortrait!=='undefined');
+/* Hub nenačítá sprite moduly her, takže podium (RPGKosmetika) nemá z čeho kreslit hrdinu. Zdrojem je mřížka avataru z RPGHeroPortrait
+   ve skinu z peněženky; skin se čte při každém vykreslení. Bez modulu portrétů nebo rámů zůstává avatar jako dřív. */
+function hubSkin(){ try{ return (typeof RPGWallet!=='undefined')?(RPGWallet.activeId('skin')||null):null; }catch(e){ return null; } }
+if(HAS_PORTRAIT&&window.RPGKosmetika&&typeof RPGKosmetika.setHeroSource==='function'&&typeof RPGHeroPortrait.source==='function'){
+ try{ RPGKosmetika.setHeroSource(RPGHeroPortrait.source('avatar',hubSkin)); }catch(e){}
+}
 function worldOf(pk){
  const t=HAS_PORTRAIT?RPGHeroPortrait.THEMES[pk]:null;
  const f=WORLD_FALLBACK[pk]||WORLD_FALLBACK.g9;
@@ -807,15 +817,30 @@ function applyHubMotionPref(){
 /* Avatar v okně profilu a v hlavičce: pixelová postava ve zlatém rampu, v ZAPNUTÉM SKINU z obchodu. Skin z peněženky se dřív kreslil jen
    ve hrách (aréna, profil hry, věž) — hlavní obrazovka měla pořád tutéž zlatou postavu. Volá se z renderGlobalProfile(), tedy po každém
    nákupu, zapnutí i vypnutí skinu (buyItem / activateItem / deactivateItem). tests/KONTROLY.md #170 */
+/* Okno profilu: hrdina na podiu (RPGKosmetika.podium) v měřítku 3×, na telefonu 2×, uvnitř okraj, aura a rám z obchodu. Hlavička: stejný
+   hrdina v celém měřítku 2× (dřív se plátno 90 × 130 px zmenšovalo na 27 px, tedy 0,3× — pixely nestejně velké a rozmazané).
+   Volá se z renderGlobalProfile(), tedy po každém nákupu, zapnutí i vypnutí skinu a rámu, a při změně velikosti okna. */
+function avatarS(){ return (window.innerWidth||1024)<600?2:3; }
 function paintAvatars(){
  if(!HAS_PORTRAIT) return;
- let skin=null;
- try{ if(HUB_HAS_WALLET) skin=RPGWallet.activeId('skin')||null; }catch(e){}
- ['gp-av-cv','hd-avatar'].forEach(id=>{
-  const cv=document.getElementById(id);
-  if(cv){ try{ RPGHeroPortrait.paint(cv,RPGHeroPortrait.grid('avatar'),RPGHeroPortrait.palette('avatar',skin),{shadow:false}); }catch(e){} }
- });
+ const skin=hubSkin(), P=RPGHeroPortrait;
+ const av=document.getElementById('gp-av'), cv=document.getElementById('gp-av-cv');
+ if(cv){
+  let podium=null;
+  try{
+   if(window.RPGKosmetika&&typeof RPGKosmetika.podium==='function'){
+    const border=(typeof RPGWallet!=='undefined')?(RPGWallet.activeId('border')||null):null;
+    podium=RPGKosmetika.podium(cv,border,{S:avatarS()});
+   }
+  }catch(e){}
+  if(av) av.classList.toggle('gp-av-podium',!!podium);
+  if(!podium){ try{ P.paint(cv,P.grid('avatar'),P.palette('avatar',skin),{shadow:false}); }catch(e){} }
+ }
+ const hd=document.getElementById('hd-avatar');
+ if(hd){ try{ P.paint(hd,P.grid('avatar'),P.palette('avatar',skin),{shadow:false,scale:2}); }catch(e){} }
 }
+let _avS=avatarS();
+window.addEventListener('resize',()=>{ const n=avatarS(); if(n!==_avS){ _avS=n; paintAvatars(); } });
 function renderGlobalProfile(){
  const gp=document.getElementById('gprofile');
  if(!gp) return;
@@ -827,8 +852,8 @@ function renderGlobalProfile(){
  const av=document.getElementById('gp-av');
  av.className='gp-av';
  const borderCss=RPGWallet.cssFor('border');
- if(window.RPGKosmetika&&RPGKosmetika.applyAvatar) RPGKosmetika.applyAvatar(av,RPGWallet.activeId('border'),{inside:true,u:2,aw:25,ah:37});
- else if(borderCss) av.classList.add(borderCss);
+ /* rám i hrdinu kreslí paintAvatars() přes podium; bez modulu rámů zůstává CSS rám jako dřív */
+ if(!(window.RPGKosmetika&&RPGKosmetika.podium)&&borderCss) av.classList.add(borderCss);
  // jméno + badge barva
  const nameEl=document.getElementById('gp-name');
  const firstName=GAMES.map(g=>{ const S=load(g.key); return S?S.name:null; }).find(n=>n);

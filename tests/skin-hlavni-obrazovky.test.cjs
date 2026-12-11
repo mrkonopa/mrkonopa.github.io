@@ -1,5 +1,5 @@
 /* skin-hlavni-obrazovky.test.cjs — skin hrdiny z obchodu je vidět i na HLAVNÍCH OBRAZOVKÁCH RPG, ne jen v aréně:
-   (1) hub: avatar v okně profilu (`#gp-av-cv`) a v hlavičce (`#hd-avatar`),
+   (1) hub: avatar v okně profilu (`#gp-av-cv`, hrdina na podiu 3× s pozadím a aurou) a v hlavičce (`#hd-avatar`, celé měřítko 2×),
    (2) úvodní obrazovka každé ze 7 her na širokém okně (`#s-intro .intro-hrdina`).
    PROČ. Skin se dřív kreslil jen uvnitř her po vstupu na mapu (`applyCosmetics()` → `setSkin`), kdežto hub dával do okna profilu pořád tutéž
    zlatou postavu a úvod hry kreslil hrdinu dřív, než hra skin poprvé nastavila (naměřeno: 0 pixelů v barvách skinu ve všech 7 hrách).
@@ -21,6 +21,10 @@ const IDS = skinyZObchodu();
 const NAZVY = { 'skin-gold': 'Zlatý rytíř', 'skin-red': 'Rudý bojovník', 'skin-emerald': 'Smaragdový lovec', 'skin-ghost': 'Duch neoneonu', 'skin-stealth': 'Stínový agent' };
 const KLICE = ['2', '3', '4', 'A', 'a'];
 const PLATNA = ['gp-av-cv', 'hd-avatar'];
+/* Okno profilu je podium (3× na šířce od 600 px, test běží na 1100), hlavička kreslí tutéž mřížku v celém měřítku 2×: počty pixelů v každé barvě se
+   proto liší přesně 9 : 4 (buňky × S²), otisky plátna se liší vždy (jiná velikost, pozadí, aura). Nejmenší počet pixelů jedné barvy skinu: hlavička
+   2× má 32 (akcent a), okno 72. */
+const S_OKNO = 3, S_HLAV = 2, MIN_BARVA = 25;
 const UVOD = '#s-intro .intro-hrdina';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const barvy = (g, skin) => KLICE.map(k => ARENY[g][skin][k]);
@@ -82,8 +86,10 @@ async function beh(br, base, plny, cast) {
     // ── bez skinu: výchozí zlatá postava, v barvách ŽÁDNÉHO skinu ──
     let { ctx, pg } = await hub(null);
     const zakl = await cti2(pg, IDS[0]);
-    const H0 = hashe(zakl)[0];
-    t(PLATNA.every(id => zakl[id] && zakl[id].hash === H0), 'hub, bez skinu: okno profilu i hlavička kreslí tutéž postavu');
+    const H0 = {}; PLATNA.forEach(id => { H0[id] = zakl[id] && zakl[id].hash; });   // výchozí otisk KAŽDÉHO plátna (jiná velikost i obsah)
+    const stejna = o => !!o[PLATNA[0]] && !!o[PLATNA[1]] && o[PLATNA[0]].n.every((k, i) => k * S_HLAV * S_HLAV === o[PLATNA[1]].n[i] * S_OKNO * S_OKNO);   // tytéž buňky mřížky, jen jiné měřítko
+    const vychozi = o => PLATNA.every(id => o[id] && o[id].hash === H0[id]);
+    t(PLATNA.every(id => zakl[id] && zakl[id].hash), 'hub, bez skinu: obě plátna jsou vykreslená');
     for (const s of IDS) { const o = await cti2(pg, s); t(PLATNA.every(id => o[id] && o[id].n[2] === 0), `hub, bez skinu: výchozí postava nenese barvy skinu ${s}`); }
     await ctx.close();
 
@@ -96,12 +102,12 @@ async function beh(br, base, plny, cast) {
         const r = o[id];
         t(!!r, `hub, ${s}: plátno ${id} existuje`);
         if (!r) continue;
-        t(r.n.every(k => k >= 50), `hub, ${s}: ${id} nese arénové barvy skinu (ramp 2, 3, 4, akcent A, a: ${r.n.join('/')} pixelů)`);
-        t(r.hash !== H0, `hub, ${s}: ${id} se liší od výchozí postavy`);
-        for (const [jiny, h] of videne) t(r.hash !== h, `hub, ${s}: ${id} se liší od skinu ${jiny}`);
+        t(r.n.every(k => k >= MIN_BARVA), `hub, ${s}: ${id} nese arénové barvy skinu (ramp 2, 3, 4, akcent A, a: ${r.n.join('/')} pixelů)`);
+        t(r.hash !== H0[id], `hub, ${s}: ${id} se liší od výchozí postavy`);
+        for (const [jiny, h] of videne) t(r.hash !== h[id], `hub, ${s}: ${id} se liší od skinu ${jiny}`);
       }
-      t(o[PLATNA[0]] && o[PLATNA[1]] && o[PLATNA[0]].hash === o[PLATNA[1]].hash, `hub, ${s}: okno profilu i hlavička ukazují tutéž postavu`);
-      videne.set(s, o[PLATNA[0]] && o[PLATNA[0]].hash);
+      t(stejna(o), `hub, ${s}: okno profilu (${S_OKNO}×) i hlavička (${S_HLAV}×) ukazují tutéž postavu (počty pixelů ${o[PLATNA[0]] && o[PLATNA[0]].n.join('/')} × ${o[PLATNA[1]] && o[PLATNA[1]].n.join('/')})`);
+      videne.set(s, { [PLATNA[0]]: o[PLATNA[0]] && o[PLATNA[0]].hash, [PLATNA[1]]: o[PLATNA[1]] && o[PLATNA[1]].hash });
       await ctx.close();
     }
 
@@ -115,7 +121,7 @@ async function beh(br, base, plny, cast) {
       ]) {
         ({ ctx, pg } = await hub(penez));
         const o = await cti2(pg, 'skin-red');
-        t(PLATNA.every(id => o[id] && o[id].hash === H0), `hub, ${popis}: avatar zůstane výchozí`);
+        t(vychozi(o), `hub, ${popis}: avatar zůstane výchozí`);
         await ctx.close();
       }
     }
@@ -127,16 +133,16 @@ async function beh(br, base, plny, cast) {
     await pg.click('#gp-shop-btn'); await pg.waitForTimeout(200);
     await pg.locator('.shop-tab', { hasText: 'Skin hrdiny' }).click(); await pg.waitForTimeout(200);
     const pred = await cti2(pg, 'skin-emerald');
-    t(PLATNA.every(id => pred[id] && pred[id].hash === H0), 'hub, obchod: před zapnutím skinu je avatar výchozí');
+    t(vychozi(pred), 'hub, obchod: před zapnutím skinu je avatar výchozí');
     await kartaTlacitko(NAZVY['skin-emerald']);                                   // „✓ Aktivovat“
     const em = await cti2(pg, 'skin-emerald');
-    t(PLATNA.every(id => em[id] && em[id].hash === videne.get('skin-emerald')), 'hub, obchod: „Aktivovat“ Smaragdový lovec — avatar se okamžitě přebarví (okno i hlavička)');
+    t(PLATNA.every(id => em[id] && em[id].hash === videne.get('skin-emerald')[id]), 'hub, obchod: „Aktivovat“ Smaragdový lovec — avatar se okamžitě přebarví (okno i hlavička)');
     await kartaTlacitko(NAZVY['skin-red']);                                       // přepnutí na druhý skin
     const rd = await cti2(pg, 'skin-red');
-    t(PLATNA.every(id => rd[id] && rd[id].hash === videne.get('skin-red')), 'hub, obchod: přepnutí na Rudý bojovník — avatar se přebarví');
+    t(PLATNA.every(id => rd[id] && rd[id].hash === videne.get('skin-red')[id]), 'hub, obchod: přepnutí na Rudý bojovník — avatar se přebarví');
     await kartaTlacitko(NAZVY['skin-red']);                                       // „✓ AKTIVNÍ · vypnout“
     const vyp = await cti2(pg, 'skin-red');
-    t(PLATNA.every(id => vyp[id] && vyp[id].hash === H0), 'hub, obchod: „vypnout“ — avatar je zase výchozí');
+    t(vychozi(vyp), 'hub, obchod: „vypnout“ — avatar je zase výchozí');
     await ctx.close();
   }
 
@@ -195,10 +201,10 @@ async function beh(br, base, plny, cast) {
 
   /* Sabotáže: odpověď serveru se přepíše (soubory se nemění); každá musí shodit aspoň jednu kontrolu své části. */
   const SAB = [
-    ['hub nepředá skin paletě', 'hub', 'rpg-matematika.html', ["RPGHeroPortrait.palette('avatar',skin)", "RPGHeroPortrait.palette('avatar')"]],
+    ['okno profilu v hubu nedostane skin (zdroj hrdiny pro podium bez skinu)', 'hub', 'rpg-matematika.html', ["RPGHeroPortrait.source('avatar',hubSkin)", "RPGHeroPortrait.source('avatar')"]],
     ['modul portrétů skin nepoužije', 'hub', 'rpg-hero-portraits.js', ['if (skinKey && Object.prototype.hasOwnProperty.call(SKINS, skinKey)) {', 'if (false) {']],
-    ['hlavička hubu zůstane bez skinu', 'hub', 'rpg-matematika.html', ["['gp-av-cv','hd-avatar'].forEach", "['gp-av-cv'].forEach"]],
-    ['okno profilu v hubu zůstane bez skinu', 'hub', 'rpg-matematika.html', ["['gp-av-cv','hd-avatar'].forEach", "['hd-avatar'].forEach"]],
+    ['hlavička hubu zůstane bez skinu', 'hub', 'rpg-matematika.html', ["P.palette('avatar',skin),{shadow:false,scale:2}", "P.palette('avatar'),{shadow:false,scale:2}"]],
+    ['okno profilu v hubu se nepřekreslí (podium se nezavolá)', 'hub', 'rpg-matematika.html', ["podium=RPGKosmetika.podium(cv,border,{S:avatarS()});", "podium=null;"]],
     ['profil v hubu se po změně obchodu nepřekreslí', 'hub', 'rpg-matematika.html', ['na svět)\n paintAvatars();', 'na svět)\n void 0;']],
     ['hub bere skin z jiné kategorie', 'hub', 'rpg-matematika.html', ["RPGWallet.activeId('skin')", "RPGWallet.activeId('badge')"]],
     ['barva skinu v modulu portrétů je o odstín jiná než v aréně', 'hub', 'rpg-hero-portraits.js', ["4: '#2aa877'", "4: '#2aa878'"]],

@@ -1022,7 +1022,9 @@ function profilZhust(){
   let mini=document.getElementById('map-mini');
   if(!mini){mini=el('canvas','map-mini','map-mini');mini.width=40;mini.height=36;mini.setAttribute('aria-hidden','true');}
   if(nm&&nm.parentNode&&mini.parentNode!==nm.parentNode)nm.parentNode.insertBefore(mini,nm);
-  try{const x=mini.getContext('2d');x.clearRect(0,0,40,36);x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,0,2,0,false);}catch(e){}
+  /* Poprsí = prvních 18 řádků SILUETY. `drawHeroOn` kotví sprite k chodidlům 24řádkového výřezu a silueta je o 4 řádky vyšší, takže při y = 0
+     se uřízla hlava (horní řádek plátna byl celý nakreslený); o kolik řádků vyčnívá, ví RPGKosmetika.heroView (4 pro všech sedm her). */
+  try{const x=mini.getContext('2d'),v=K&&typeof K.heroView==='function'?K.heroView(sp):null,up=v&&v.up>=0?v.up:4;x.clearRect(0,0,40,36);x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}
   if(!K||typeof K.podium!=='function')return;
   /* karta hrdiny před panelem zkušeností (na široké obrazovce první místo pravého sloupce) */
   let karta=document.getElementById('map-hrdina');
