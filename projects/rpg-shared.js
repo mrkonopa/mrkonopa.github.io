@@ -976,7 +976,11 @@ function profilZhust(){
   cv.className='intro-hrdina';cv.width=20*SC+8;cv.height=29*SC+8;cv.setAttribute('aria-hidden','true');
   const x=cv.getContext('2d');if(!x)return;
   x.imageSmoothingEnabled=false;
-  const kresli=f=>{x.clearRect(0,0,cv.width,cv.height);sp.drawHeroOn(x,4,cv.height-4-24*SC,SC,f,false);};
+  /* Zapnutý skin z obchodu: úvod se kreslí dřív, než hra poprvé zavolá applyCosmetics() (to je až při vstupu na mapu), takže hrdina
+     na úvodu měl vždy výchozí barvy. Skin si proto bere z peněženky sám a před každým snímkem (přihlášení může peněženku změnit
+     i na úvodu). Bez peněženky nebo bez setSkin se nic nemění. tests/KONTROLY.md D53. */
+  const skin=()=>{try{if(typeof sp.setSkin==='function'&&window.RPGWallet&&typeof RPGWallet.activeId==='function')sp.setSkin(RPGWallet.activeId('skin')||null);}catch(e){}};
+  const kresli=f=>{skin();x.clearRect(0,0,cv.width,cv.height);sp.drawHeroOn(x,4,cv.height-4-24*SC,SC,f,false);};
   kresli(0);blok.appendChild(cv);
   let f=0;
   const iv=setInterval(()=>{
