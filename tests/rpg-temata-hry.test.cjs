@@ -5,18 +5,20 @@
      1. zapojení: po aktivaci tématu je na stránce právě jedno plátno daného tématu, `position:fixed`, `z-index:-1`,
         `pointer-events:none`, přes celé okno, s nakreslenými pixely; v mřížce bodů přes okno nikdy není plátno;
         výchozí téma plátno nemá
-     2. ČITELNOST textu nad pozadím (hlavní důvod testu): pro každý viditelný text na obrazovkách mapa / oblast / boj / profil / obchod
+     2. ČITELNOST textu (hlavní důvod testu): pro každý viditelný text na obrazovkách mapa / oblast / boj / profil / obchod
         (tablet na šířku i telefon) se složí barva pozadí (průhledné vrstvy rodičů přes pixely pozadí tématu přes ~20 s pohybu;
-        z pozadí se bere 95. a 5. percentil jasu v obdélníku textu, takže jedna sněhová vločka text neshodí, ale světlá plocha ano)
+        z pozadí se bere 75. a 25. percentil jasu v obdélníku textu, takže jedna sněhová vločka text neshodí, ale světlá plocha ano)
         a kontrast musí zůstat ≥ 4,5 : 1 (velké písmo 3 : 1). Hlásí se jen REGRESE od tématu: text, který ve výchozím tématu
-        prošel a s tématem ne (vady z dřívějška se tu nepočítají dvakrát)
+        prošel a s tématem ne. Měří se i texty na plných panelech — jejich barvu mění přebarvení (`--panel`, `--panel2`, `--gold`,
+        `--blue` z `html[data-theme]`); do 11. 12. 2026 se přeskakovaly a Letní vlny měly v 7.–9. ročníku na 38 místech kontrast pod 4,5
+        (tlačítka ŽIVÝ SOUBOJ, VĚŽ LEGEND, NAJDI CHYBU, ÚTĚK, záložky a ceny obchodu na `--panel2: #0a2e4a`)
      3. aréna (snížený pohyb, aby byl snímek pevný): nános se v aréně opravdu kreslí (mění ≥ 0,5 % pixelů), nezakrývá svět
         (průměrná změna kanálu < 40/255, málo pixelů se změnou nad 120) a kreslí se PŘED postavami (i plně krycí nános nechá hrdinu a bosse vidět)
      4. snížený pohyb: plátno stránky se nehýbe a je rovno snímku `STILL` z modulu
      5. obchod, kategorie „Téma“: u každého tématu tlačítko „▶ NÁHLED 4 s“; po kliknutí se téma zapne a po 4 s vrátí AKTIVNÍ
         téma (i kdyby dítě mezitím jiné koupilo) — časování jen 9. ročník (9 s čekání), počet a text tlačítek ve všech sedmi
      6. bez modulu hra běží po starém (jen přebarvení), bez chyb
-   Sabotáže: hra bez zapojení, plátno nad hrou, nános bez kreslení v aréně, příliš světlé pozadí, obchod bez náhledu, náhled s pevným návratem.
+   Sabotáže: hra bez zapojení, plátno nad hrou, nános bez kreslení v aréně, příliš světlé pozadí, starý světlejší panel Letních vln, obchod bez náhledu, náhled s pevným návratem.
    Spusť: node tests/rpg-temata-hry.test.cjs
    ═════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -29,7 +31,7 @@ const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m
 
 const LAUNCH = { executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' };
 const TEMATA = ['matrix', 'blood', 'violet', 'space', 'temple', 'vanoce', 'leto'];
-const CASY = [0, 700, 1900, 3100, 4200, 5600, 7000, 8300, 9700, 12000, 15000, 21000];
+const { MER, CASY } = require('./tema-kontrast-mer.cjs');
 
 function server(prepis) {
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -46,79 +48,6 @@ function server(prepis) {
   return new Promise(res => srv.listen(0, '127.0.0.1', () => res(srv)));
 }
 
-/* ── měření ve stránce: kontrast každého textu proti pozadí tématu ── */
-const MER = ({ key, casy }) => {
-  const parse = c => { const m = /^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(c || ''); return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null; };
-  const lum = ({ r, g, b }) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const pomer = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
-  const over = (v, s) => ({ r: v.r * v.a + s.r * (1 - v.a), g: v.g * v.a + s.g * (1 - v.a), b: v.b * v.a + s.b * (1 - v.a), a: 1 });
-  const PX = innerWidth < 600 ? 4 : 6, Wl = Math.ceil(innerWidth / PX), Hl = Math.ceil(innerHeight / PX);
-  let fr = null;
-  if (key) {
-    window.__ENV = window.__ENV || {};
-    const ck = key + '@' + Wl + 'x' + Hl;
-    fr = window.__ENV[ck];
-    if (!fr) {
-      fr = [];
-      const cv = document.createElement('canvas'); cv.width = Wl; cv.height = Hl;
-      const c = cv.getContext('2d', { willReadFrequently: true });
-      for (const t of casy) { c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, Wl, Hl); RPGTemata.frame(c, key, t, Wl, Hl); fr.push(c.getImageData(0, 0, Wl, Hl).data); }
-      window.__ENV[ck] = fr;
-    }
-  }
-  const bodyBg = parse(getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 };
-  const sig = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '');
-  const out = { mereno: 0, plny: 0, nejiste: 0, mimo: 0, prvky: {} };
-  for (const el of document.querySelectorAll('body *')) {
-    const txt = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
-    if (!txt) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) continue;
-    const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
-    let pruh = 1, p = el;
-    while (p && p !== document.documentElement) { pruh *= parseFloat(getComputedStyle(p).opacity || '1'); p = p.parentElement; }
-    if (pruh < 0.15) continue;
-    if (el.closest('canvas,svg,script,style')) continue;
-    const fg0 = parse(cs.color); if (!fg0) continue;
-    const layers = []; let plny = false, obr = false; p = el;
-    while (p && p !== document.body) {
-      const c2 = getComputedStyle(p);
-      if (c2.backgroundImage !== 'none') { obr = true; break; }
-      const b = parse(c2.backgroundColor);
-      if (b && b.a > 0) { layers.push(b); if (b.a >= 0.99) { plny = true; break; } }
-      p = p.parentElement;
-    }
-    if (obr) { out.nejiste++; continue; }
-    const fs = parseFloat(cs.fontSize), velky = fs >= 24 || (fs >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
-    const slozit = pix => { let res = pix; for (let i = layers.length - 1; i >= 0; i--) res = over(layers[i], res); return fg0.a < 1 ? { fg: over(fg0, res), bg: res } : { fg: fg0, bg: res }; };
-    const kand = [];
-    if (plny || !key) kand.push({ r: bodyBg.r, g: bodyBg.g, b: bodyBg.b, a: 1 });
-    else {
-      let top = r.top, mimo = false;
-      if (r.bottom <= 0 || r.top >= innerHeight) { top = ((r.top % innerHeight) + innerHeight) % innerHeight; mimo = true; }
-      const x0 = Math.max(0, Math.floor(r.left / PX)), x1 = Math.min(Wl - 1, Math.ceil((r.left + r.width) / PX));
-      const y0 = Math.max(0, Math.floor(top / PX)), y1 = Math.min(Hl - 1, Math.ceil((top + r.height) / PX));
-      if (x1 < x0 || y1 < y0) { out.mimo++; continue; }
-      if (mimo) out.mimo++;
-      const sn = [];
-      for (const d of fr) {
-        let R = 0, G = 0, B = 0, n = 0;
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * Wl + x) * 4; R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
-        const cc = { r: R / n, g: G / n, b: B / n, a: 1 };
-        sn.push([lum(cc), cc]);
-      }
-      sn.sort((u, v) => u[0] - v[0]);
-      const hi = sn[Math.floor(0.75 * (sn.length - 1))], lo = sn[Math.floor(0.25 * (sn.length - 1))];
-      kand.push(hi[1], lo[1]);
-    }
-    let c = Infinity;
-    for (const k of kand) { const s = slozit(k); c = Math.min(c, pomer(s.fg, s.bg)); }
-    if (plny) out.plny++; else out.mereno++;
-    out.prvky[sig(el) + '|' + txt.slice(0, 24)] = { c: +c.toFixed(2), velky, plny };
-  }
-  return out;
-};
 
 const OTEVRI = {
   map: () => go('map'),
@@ -191,7 +120,6 @@ async function proverHru(br, base, g, o) {
         const m = await page.evaluate(MER, { key: k, casy: CASY });
         meren += m.mereno; mimo += m.mimo;
         for (const [kl, e] of Object.entries(m.prvky)) {
-          if (e.plny) continue;
           const prah = e.velky ? 3 : 4.5, d = m0.prvky[kl];
           if (e.c < prah && (!d || d.c >= prah)) c(false, W + ' ' + ob + ' ' + k + ': text „' + kl.split('|')[1] + '“ (' + kl.split('|')[0] + ') má kontrast ' + e.c + ' proti ' + (d ? d.c + ' ve výchozím' : 'ničemu (nový prvek)') + ' (práh ' + prah + ')');
           else kontrol++;
@@ -373,6 +301,7 @@ async function proverBezModulu(br, base, g) {
   await sab('nános v aréně se nekreslí', 5, 'rpg-sprite-core.js', t => t.replace('if (THEMEFX) {', 'if (THEMEFX && false) {'), /nic nemění/, { kdo: ['arena'], arena: { temata: ['matrix'] } });
   await sab('nános zakrývá svět', 8, 'rpg-temata.js', t => t.replace("R(c, 0, 0, W, hz, '#00ff66', 0.05); R(c, 0, hz, W, H - hz, '#00ff66', 0.09);", "R(c, 0, 0, W, hz, '#00ff66', 1); R(c, 0, hz, W, H - hz, '#00ff66', 1);"), /zakrývá|silných/, { kdo: ['arena'], arena: { temata: ['matrix'] } });
   await sab('příliš světlé pozadí Letních vln', 9, 'rpg-temata.js', t => t.replace("bands(c, W, H, '#03121c', '#04202f', 16);", "bands(c, W, H, '#a8d8ff', '#ffffff', 16);"), /kontrast/, { hra: { velikosti: [[1180, 820, ['map', 'area']]], temata: ['leto'] } });
+  await sab('Letní vlny se starým světlejším panelem', 9, 'rpg-wallet.js', t => t.replace('--panel2:#082338', '--panel2:#0a2e4a'), /kontrast/, { hra: jedna });
   await sab('obchod bez náhledu', 3, 'rpg-kosmetika.js', t => t.replace("if (cat === 'theme') {", "if (cat === 'themeX') {"), /tlačítek náhledu/, { kdo: ['obchod'] });
   await sab('náhled s pevným návratem', 9, 'rpg-kosmetika.js', t => t.replace('T.nahled(item.cssKey, aktivniTema, 4000)', 'T.nahled(item.cssKey, aktivniTema(), 4000)'), /zastaralé téma/, { kdo: ['obchod'] });
 

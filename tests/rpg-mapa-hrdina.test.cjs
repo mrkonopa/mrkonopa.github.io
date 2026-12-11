@@ -10,7 +10,7 @@
      2. REPRO VOJTOVY VÝTKY (11. 12. 2026: „rámeček je tlustej a překrývá hrdinu“): pro KAŽDÝ z rámů z obchodu × každou hru se vyfotí
         hrdina s rámem a bez něj a PORUŠENÝ je každý pixel hrdiny, který rám (okraj, záře, jiskry) změnil — v nové geometrii 0 (naměřeno
         nejvýš 2 úrovně), ve staré (5×, okraj 2) 8–835 pixelů a až 189 úrovní;
-        měří se CELÁ silueta (od 12. 12. 2026 přes tests/hrdina-mer.cjs — dřívější maska z 24řádkového výřezu `drawHeroOn` nevidělo horní 4 řádky
+        měří se CELÁ silueta (od 11. 12. 2026 přes tests/hrdina-mer.cjs — dřívější maska z 24řádkového výřezu `drawHeroOn` nevidělo horní 4 řádky
         hlavy, které ležely 4 px od okraje podia v záři rámu; KONTROLY D55);
      3. rozměry: žádné vodorovné přetečení, tlačítka vidět bez rolování od 640 px na výšku (naměřeno 84 kombinací), hranice 899/900 px
         a 639/640 px, tablet na výšku a nízké okno mají mini hrdinu místo karty;
