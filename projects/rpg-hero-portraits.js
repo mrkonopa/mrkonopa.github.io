@@ -450,12 +450,13 @@ window.RPGHeroPortrait = (function () {
     var gh = g.length;
 
     // Celočíselné měřítko — neceločíselné by pixely rozmazalo.
-    var sc = Math.max(1, Math.min(
+    // `opts.scale` (celé číslo) = pevné měřítko; plátno pak může mít přesně velikost mřížky a zobrazuje se 1 : 1 (hlavička hubu).
+    var sc = o.scale > 0 ? Math.floor(o.scale) : Math.max(1, Math.min(
       Math.floor((cv.width - 8) / gw),
       Math.floor((cv.height - 14) / gh)
     ));
     var ox = Math.round((cv.width - gw * sc) / 2);
-    var oy = Math.round(cv.height - 8 - gh * sc);
+    var oy = o.scale > 0 ? cv.height - gh * sc : Math.round(cv.height - 8 - gh * sc);
 
     if (o.shadow !== false) {
       ctx.globalAlpha = 0.4;
@@ -480,6 +481,33 @@ window.RPGHeroPortrait = (function () {
     }
   }
 
+  /* Zdroj hrdiny pro `RPGKosmetika.podium` (hub nenačítá sprite moduly her, takže podium nemá z čeho kreslit): mřížka `key` v paletě
+     se skinem, který vrací `skinGetter` (čte se při každém vykreslení, takže po koupi nebo zapnutí skinu stačí podium zavolat znovu).
+     `rows` = výška nakreslené části, `x0`/`x1` = první a poslední nakreslený sloupec; `draw` kreslí sloupec 0 na x a první nakreslený řádek na y. */
+  function source(key, skinGetter) {
+    var g = grid(key), first = -1, last = -1, x0 = 1e9, x1 = -1;
+    g.forEach(function (row, i) {
+      for (var c = 0; c < row.length; c++) if (row[c] !== '.') { if (first < 0) first = i; last = i; if (c < x0) x0 = c; if (c > x1) x1 = c; }
+    });
+    if (first < 0) return null;
+    return {
+      rows: last - first + 1, x0: x0, x1: x1,
+      draw: function (ctx, x, y, S) {
+        var skin = null; try { skin = skinGetter ? skinGetter() : null; } catch (e) {}
+        var pal = palette(key, skin);
+        for (var r = first; r <= last; r++) {
+          var row = g[r];
+          for (var c = 0; c < row.length; c++) {
+            var ch = row[c];
+            if (ch === '.') continue;
+            ctx.fillStyle = pal[ch] || '#f0f';
+            ctx.fillRect(x + c * S, y + (r - first) * S, S, S);
+          }
+        }
+      }
+    };
+  }
+
   /* Vrátí seznam znaků, které v paletě chybí. Pro test — má být prázdný. */
   function missingChars(g, pal) {
     var bad = {};
@@ -494,7 +522,7 @@ window.RPGHeroPortrait = (function () {
 
   return {
     BODY: BODY, HEADS: HEADS, PROPS: PROPS, BOSS: BOSS, THEMES: THEMES, HERO_ART: HERO_ART, SKINS: SKINS,
-    grid: grid, palette: palette, paint: paint, missingChars: missingChars,
+    grid: grid, palette: palette, paint: paint, source: source, missingChars: missingChars,
     keys: function () { return Object.keys(THEMES); }
   };
 })();

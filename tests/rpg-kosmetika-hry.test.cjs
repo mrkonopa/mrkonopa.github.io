@@ -15,6 +15,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
+const HM = require('./hrdina-mer.cjs');
 const ROOT = path.join(__dirname, '..');
 
 let pass = 0, fail = 0;
@@ -47,7 +48,7 @@ const STAV = `(sel) => {
 
 /* rám kolem hrdiny v PROFILU (holé `.kos-av` v 3.–8. ročníku trefí první, skrytý obal na mapě) */
 const PROFIL_RAM = '.kos-av:has(#pr-avatar) canvas.kos-frame';
-const RK_PAD = 2; // RPGKosmetika.PAD (avatary mimo podium, náhledy v obchodě) — hlídá se i přímo níž
+const RK_PAD = 2; // RPGKosmetika.PAD (jen starý náhled bez zdroje hrdiny) — hlídá se i přímo níž
 const RK_PODIUM_S = 4, RK_PODIUM_PAD = 5; // RPGKosmetika.PODIUM_S / PODIUM_PAD od 11. 12. 2026 (dřív 5 a 2: okraj 10 px byl menší než záře rámu, Vojtova výtka)
 const stav = (page, sel) => page.evaluate('(' + STAV + ')(' + JSON.stringify(sel) + ')');
 
@@ -60,35 +61,8 @@ const odstup = (page, hostSel, heroSel, id) => page.evaluate(([hs, hero, i]) => 
   return Math.min(A.left - (F.left + b), A.top - (F.top + b), (F.right - b) - A.right, (F.bottom - b) - A.bottom);
 }, [hostSel, heroSel, id]);
 
-/* Kde na plátně podia SKUTEČNĚ stojí hrdina: sprite se vykreslí zvlášť na průhledné plátno a jeho neprůhledné pixely se hledají na plátně profilu
-   (hrdina se kreslí poslední, takže se musí shodovat přesně). Nezávisí na tom, co modul tvrdí o své poloze.
-   Vrací odstupy MŘÍŽKY hrdiny (20 × 29 čtverců, bez prázdných spodních řádků) od okrajů plátna v px; null = nenalezen / nejednoznačný. */
-const POLOHA = `(g) => {
-  const cv = document.getElementById('pr-avatar'), sp = window['RPGSprites' + g];
-  if (!cv || !sp || typeof sp.drawHeroOn !== 'function') return null;
-  const S = window.RPGKosmetika.PODIUM_S, GW = 20 * S, GH = 29 * S, W = cv.width, H = cv.height;
-  const m = document.createElement('canvas'); m.width = GW; m.height = GH;
-  const mx = m.getContext('2d'); mx.imageSmoothingEnabled = false; sp.drawHeroOn(mx, 0, 0, S, 0, false);
-  const md = mx.getImageData(0, 0, GW, GH).data;
-  let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; const op = [];
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const i = (y * GW + x) * 4; if (md[i + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (md[i + 3] === 255) op.push(i); } }
-  if (!op.length) return null;
-  const vz = op;
-  const cd = cv.getContext('2d').getImageData(0, 0, W, H).data, shody = [];
-  for (let gx = -x0; gx <= W - x0; gx++) for (let gy = -y0; gy <= H - y0; gy++) {
-    let dobre = true;
-    for (const i of vz) {
-      const px = (i / 4) % GW + gx, py = Math.floor(i / 4 / GW) + gy;
-      if (px < 0 || py < 0 || px >= W || py >= H) { dobre = false; break; }
-      const j = (py * W + px) * 4;
-      if (cd[j] !== md[i] || cd[j + 1] !== md[i + 1] || cd[j + 2] !== md[i + 2] || cd[j + 3] !== 255) { dobre = false; break; }
-    }
-    if (dobre) shody.push([gx, gy]);
-  }
-  if (shody.length !== 1) return { nalezeno: shody.length };
-  const gx = shody[0][0], gy = shody[0][1];
-  return { levy: gx, pravy: W - (gx + GW), horni: gy, dolni: H - (gy + y1 + 1), W: W, H: H };
-}`;
+/* Kde na plátně podia SKUTEČNĚ stojí hrdina: měří `HM.najdi` (tests/hrdina-mer.cjs) nad CELOU siluetou — dřívější maska z 24řádkového výřezu
+   `drawHeroOn` nevidělo horní 4 řádky hlavy, které vyčnívají nad kotvu; hlava byla 4 px od okraje plátna v záři rámu. */
 
 async function proverStranku(br, base, g) {
   const nalezy = []; let kontrol = 0;
@@ -108,7 +82,10 @@ async function proverStranku(br, base, g) {
     c(s && s.n > 100, 'hub: avatar nemá rám (' + JSON.stringify(s) + ')');
     c(await page.evaluate(() => !document.getElementById('gp-av').className.split(/\s+/).some(x => x.startsWith('av-'))), 'hub: na avataru zůstal starý stín av-*');
     const oh = await odstup(page, '#gp-av', '#gp-av-cv', 'border-cyan');
-    c(oh !== null && oh >= 3, 'hub: hrdina je od vnitřního okraje rámu ' + oh + ' px (čekáno ≥ 3)');
+    c(oh !== null && Math.abs(oh) < 0.6, 'hub: plátno hrdiny (podium) nesedí na vnitřním okraji rámu (odstup ' + oh + ' px, čekáno 0)');
+    await HM.nainstaluj(page);
+    const hm = await HM.najdi(page, '#gp-av-cv', { zdroj: 'hub', S: 3, skin: null });
+    c(hm.nalezeno === 1 && Math.min(...hm.okraje) >= RK_PODIUM_PAD * 3, 'hub: silueta hrdiny je od okraje plátna ' + JSON.stringify(hm.okraje || hm) + ' px (čekáno ≥ ' + RK_PODIUM_PAD * 3 + ' na všech čtyřech stranách)');
     await page.evaluate(() => { toggleShop(); setShopCat('border', document.querySelector('.shop-tab')); });
     await page.waitForTimeout(400);
     const info = await page.evaluate(() => ({
@@ -136,9 +113,11 @@ async function proverStranku(br, base, g) {
     const zaraMax = await page.evaluate(() => Math.max(...RPGKosmetika.ids().map(i => (RPGKosmetika.FRAMES[i].glow || [0, 0, 5])[2])));
     const og = await odstup(page, '.kos-av:has(#pr-avatar)', '#pr-avatar', 'border-cyan');
     c(og !== null && Math.abs(og) < 0.6, g + '. ročník: plátno hrdiny nesedí na vnitřním okraji rámu (odstup ' + og + ' px, čekáno 0)');
-    const pol = await page.evaluate('(' + POLOHA + ')(' + JSON.stringify(String(g)) + ')');
-    const nejm = pol && pol.levy !== undefined ? Math.min(pol.levy, pol.pravy, pol.horni, pol.dolni) : null;
-    c(nejm !== null && nejm >= zaraMax + 4, g + '. ročník: hrdina je od vnitřního okraje rámu ' + (nejm === null ? 'nenalezen (' + JSON.stringify(pol) + ')' : nejm + ' px (' + JSON.stringify(pol) + ')') + ' (čekáno ≥ ' + (zaraMax + 4) + ' = nejsilnější záře rámu ' + zaraMax + ' px + 4; rám nesmí dosedat na postavu ani ji zalévat září)');
+    await HM.nainstaluj(page);
+    const pol = await HM.najdi(page, '#pr-avatar', { zdroj: 'hra', g, S: RK_PODIUM_S });
+    const nejm = pol && pol.nalezeno === 1 ? Math.min(...pol.okraje) : null;
+    c(RK_PODIUM_PAD * RK_PODIUM_S >= zaraMax + 4, g + '. ročník: okraj podia ' + RK_PODIUM_PAD * RK_PODIUM_S + ' px není větší než nejsilnější záře rámu + 4 (' + (zaraMax + 4) + ')');
+    c(nejm !== null && nejm >= RK_PODIUM_PAD * RK_PODIUM_S, g + '. ročník: CELÁ silueta hrdiny (i hlava) je od okraje plátna ' + (nejm === null ? 'nenalezena (' + JSON.stringify(pol) + ')' : JSON.stringify(pol.okraje) + ' px') + ' (čekáno ≥ ' + RK_PODIUM_PAD * RK_PODIUM_S + ' na všech čtyřech stranách)');
     // pohyb: rám i aura za rámem
     const a1 = await stav(page, '#pr-avatar');
     await page.waitForTimeout(480);
@@ -176,9 +155,11 @@ async function proverStranku(br, base, g) {
                tlacitka: karty.filter(k => k.querySelector('.kos-try-btn')).length };
     });
     const os = await odstup(page, '#kos-try .kos-av', 'canvas:not(.kos-frame)', 'border-gold');
-    c(os !== null && os >= 5, g + '. ročník: v pruhu náhledu je hrdina od rámu ' + os + ' px (čekáno ≥ 5)');
+    c(os !== null && Math.abs(os) < 0.6, g + '. ročník: plátno hrdiny v pruhu náhledu (podium) nesedí na vnitřním okraji rámu (odstup ' + os + ' px, čekáno 0)');
+    const hs = await HM.najdi(page, '#kos-try canvas[data-podium]', { zdroj: 'hra', g, S: 3 });
+    c(hs.nalezeno === 1 && Math.min(...hs.okraje) >= RK_PODIUM_PAD * 3, g + '. ročník: silueta hrdiny v pruhu náhledu je od okraje plátna ' + JSON.stringify(hs.okraje || hs) + ' px (čekáno ≥ ' + RK_PODIUM_PAD * 3 + ')');
     const ok1 = await page.evaluate(() => { const grid = document.getElementById('shop-grid') || document.getElementById('shop-content'); const av = grid.children[1].querySelector('.kos-av'); const a = av.querySelector('canvas:not(.kos-frame)'); const f = av.querySelector('canvas.kos-frame'); const A = a.getBoundingClientRect(), F = f.getBoundingClientRect(); return Math.min(A.left - F.left, A.top - F.top, F.right - A.right, F.bottom - A.bottom); });
-    c(ok1 >= 17, g + '. ročník: na kartě v obchodě je hrdina od vnějšku rámu ' + ok1 + ' px (čekáno ≥ 17: vnitřní okraj 6 + nejtenčí rám 12)');
+    c(ok1 >= 12 && ok1 <= 18, g + '. ročník: na kartě v obchodě je plátno hrdiny od vnějšku rámu ' + ok1 + ' px (čekáno 12–18: podium sedí na rámu, ten má 4–6 čtverců po 3 px)');
     c(ob.pruh, g + '. ročník: v kategorii rámů chybí pruh náhledu');
     c(ob.karty >= 6 && ob.nahledy === ob.karty && ob.tlacitka === ob.karty, g + '. ročník: ' + ob.nahledy + ' náhledů a ' + ob.tlacitka + ' tlačítek pro ' + ob.karty + ' karet');
     const nazev1 = await page.evaluate(() => document.getElementById('kos-try-name').textContent);
@@ -227,7 +208,7 @@ async function proverStranku(br, base, g) {
   await sab('9. ročník s dřívějším okrajem podia (2 px: záře rámu zalévá hrdinu)', 9, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 2,'));
   await sab('4. ročník s dřívějším měřítkem podia 5×', 4, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 5, PODIUM_PAD = 5,'));
   await sab('3. ročník bez napojení obchodu', 3, 'rpg-mat-3.html', t => t.replace('if(window.RPGKosmetika&&RPGKosmetika.shopRendered){', 'if(false){'));
-  await sab('hub bez napojení avatara', 'hub', 'rpg-matematika.html', t => t.replace('if(window.RPGKosmetika&&RPGKosmetika.applyAvatar) RPGKosmetika.applyAvatar(', 'if(false) RPGKosmetika.applyAvatar('));
+  await sab('hub bez napojení avatara', 'hub', 'rpg-matematika.html', t => t.replace('podium=RPGKosmetika.podium(cv,border,{S:avatarS()});', 'podium=null;'));
   await br.close();
 
   console.log('\n' + (fail ? '❌' : '✅') + ' Rámy ve hrách: ' + pass + ' ✅, ' + fail + ' ❌');
