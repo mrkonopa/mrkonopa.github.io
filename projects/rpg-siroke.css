@@ -1,6 +1,6 @@
 /* Široká mapa a oblast v RPG hrách 3.–9. ročníku — jediné pravidlo pro všech sedm her (mapa má ve všech stejné prvky).
    Platí jen pro tablet na šířku a počítač (≥ 900 px, šířka > výška); telefon a tablet na výšku zůstávají beze změny.
-   Mapa: vlevo oblasti, vpravo zkušenosti, tlačítka, doporučení a žebříček. Oblast: vlevo karta oblasti, vpravo mise. */
+   Mapa: vlevo oblasti, vpravo karta hrdiny, zkušenosti, tlačítka, doporučení a žebříček. Oblast: vlevo karta oblasti, vpravo mise. */
 @media (min-width:900px) and (orientation:landscape){
   #s-map .wrap,#s-area .wrap{max-width:1240px;display:grid;column-gap:18px;align-items:start}
 
@@ -8,23 +8,25 @@
      vkládá ho rpg-cloud.js za horní lištu, od 10. 11. 2026) zabral řádek 2 vlevo, takže se pruh s názvem expedice (přes obě
      sloupce) nevešel vedle mřížky oblastí, spadl pod ni a celý pravý sloupec za ním — u každého PŘIHLÁŠENÉHO žáka na tabletu
      na šířku (hlášení z hodiny 3. 12. 2026). Řádky: 1 horní lišta, 2 pruh přihlášení (bez něj má výšku 0), 3 pruh expedice,
-     4–9 šest míst pravého sloupce (zkušenosti, tlačítka, poznámka, doporučení, žebříček, oživení; skrytý panel má výšku 0),
-     10 pohltí zbytek výšky levé mřížky, aby se pravé panely neroztahovaly. */
-  #s-map .wrap{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:auto auto auto repeat(6,auto) 1fr}
+     4 karta hrdiny (rpg-shared.js `mapaHrdina()`, 11. 12. 2026; bez modulu rámů tam není a má výšku 0),
+     5–10 šest míst pravého sloupce (zkušenosti, tlačítka, poznámka, doporučení, žebříček, oživení; skrytý panel má výšku 0),
+     11 pohltí zbytek výšky levé mřížky, aby se pravé panely neroztahovaly. */
+  #s-map .wrap{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:auto auto auto repeat(7,auto) 1fr}
   #s-map .wrap>.topnav{grid-column:1/-1;grid-row:1}
   #s-map #map-cloud{grid-column:1/-1;grid-row:2}
   #s-map .map-banner{grid-column:1/-1;grid-row:3}
-  #s-map #map-grid{grid-column:1;grid-row:4/11;margin:0;gap:12px;grid-template-columns:repeat(3,1fr)}
+  #s-map #map-grid{grid-column:1;grid-row:4/12;margin:0;gap:12px;grid-template-columns:repeat(3,1fr)}
   #s-map .map-node{padding:22px 8px}
-  #s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive,#s-map .map-actions,#s-map .map-actions-note{grid-column:2}
-  #s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive{margin-bottom:12px}
-  /* tlačítka (Trénink, Věž, Živý souboj…) hned pod zkušenostmi, doporučení a žebříček pod nimi */
-  #s-map .map-xppanel{grid-row:4}
-  #s-map .map-actions{margin-top:0;grid-row:5}
-  #s-map .map-actions-note{margin-bottom:12px;grid-row:6}
-  #s-map #map-recommend{grid-row:7}
-  #s-map #map-leaderboard{grid-row:8}
-  #s-map #map-revive{grid-row:9}
+  #s-map .map-hrdina,#s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive,#s-map .map-actions,#s-map .map-actions-note{grid-column:2}
+  #s-map .map-hrdina,#s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive{margin-bottom:12px}
+  /* karta hrdiny nahoře, pod ní zkušenosti, tlačítka (Trénink, Věž, Živý souboj…), doporučení a žebříček */
+  #s-map .map-hrdina{grid-row:4}
+  #s-map .map-xppanel{grid-row:5}
+  #s-map .map-actions{margin-top:0;grid-row:6}
+  #s-map .map-actions-note{margin-bottom:12px;grid-row:7}
+  #s-map #map-recommend{grid-row:8}
+  #s-map #map-leaderboard{grid-row:9}
+  #s-map #map-revive{grid-row:10}
 
   /* OBLAST */
   #s-area .wrap{grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr)}
@@ -91,3 +93,21 @@
   #s-intro .intro-title{font-size:64px}
   #s-intro .intro-hrdina{display:block;margin:28px auto 0}
 }
+
+/* HRDINA NA MAPĚ (11. 12. 2026; `mapaHrdina()` v rpg-shared.js): na široké obrazovce karta hrdiny v pravém sloupci mapy (řádek 4 výše),
+   jinde karta zmizí a v horní liště stojí mini hrdina (poprsí 40 × 36 px) — od 600 px výš, tedy na tabletu na výšku; na telefonu
+   (< 600 px) není nic, lišta je tam těsná (5. ročník na 360 px: s mini hrdinou 155 px místo 71). KARTA SE UKÁŽE JEN TAM, KAM SE S NÍ
+   VEJDOU TLAČÍTKA: od 900 px na šířku a od výšky 640 px (naměřeno 84 kombinací 7 her × 6 rozměrů × 2 stavy: tlačítka 9. ročníku
+   končí nejníž na 615 px, ostatních her na 555 px; na 900 × 600 px by 9. ročník měl tlačítka na 605 px, tedy pod okrajem). V nižším
+   okně karta zmizí a hrdinu nese mini hrdina v liště. Hrdina na podiu je 4× s okrajem 20 px, takže ho tlustý rám ani jeho záře
+   nepřekrývají (viz PODIUM_PAD v rpg-kosmetika.js). Písmo od 12 px (rpg-pismo). */
+.map-hrdina{display:flex;align-items:center;gap:20px;padding:6px 18px 6px 10px}
+.map-hrdina .mh-pod{flex:none;line-height:0}
+.map-hrdina .mh-txt{min-width:0;display:flex;flex-direction:column;gap:6px}
+.map-hrdina .mh-jmeno{font-family:var(--px);font-size:24px;line-height:1.1;color:var(--text);overflow-wrap:anywhere}
+.map-hrdina .mh-titul{font-family:var(--px);font-size:14px;color:var(--muted)}
+.map-hrdina .mh-lv{font-family:var(--px);font-size:15px;color:var(--gold)}
+.map-mini{display:block;flex:none;image-rendering:pixelated}
+@media (max-width:599px){.map-mini{display:none}}
+@media (min-width:900px) and (min-height:640px) and (orientation:landscape){.map-mini{display:none}}
+@media not all and (min-width:900px) and (min-height:640px) and (orientation:landscape){#s-map .map-hrdina{display:none}}

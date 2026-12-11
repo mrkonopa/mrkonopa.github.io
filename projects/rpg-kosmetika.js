@@ -501,10 +501,14 @@ window.RPGKosmetika = (function () {
   }
   try { injectCss(); } catch (e) {}
 
-  /* ═══ PROFIL: hrdina na podiu ═══════════════════════════════════════════
-     Plátno `#pr-avatar` převezme tento modul: hrdina se kreslí ve velikosti 5× (jako v aréně), uvnitř je okraj PAD, za ním
-     aura rámu (ořezaná na plátno) a kolem plátna rám v pixelech téže velikosti. Bez modulu kreslí hra hrdinu 3× jako dřív. */
-  const PODIUM_S = 5, HERO_COLS = 20, HERO_ROWS = 29;
+  /* ═══ PROFIL A MAPA: hrdina na podiu ═══════════════════════════════════
+     Plátno `#pr-avatar` (profil) a `#map-hrdina-cv` (karta na mapě) převezme tento modul: hrdina se kreslí v celočíselném měřítku
+     (PODIUM_S), uvnitř je okraj PODIUM_PAD, za ním aura rámu (ořezaná na plátno) a kolem plátna rám v pixelech téže velikosti.
+     Bez modulu kreslí hra hrdinu 3× jako dřív. */
+  /* Hrdina na podiu: měřítko 4× (celé číslo) a vnitřní okraj PODIUM_PAD = 5 logických px (20 px). Rám má záři (drop-shadow) až 14 px
+     (Diamantová aura) a kreslí se přes hrdinu, takže při dřívějším 5× s okrajem 2 (10 px) postavu v rámu přebarvovala a tlustý rám
+     „překrýval“ hrdinu (Vojtova výtka 11. 12. 2026 u karty na mapě). Teď je okraj větší než nejsilnější záře a plátno zůstává 120 px široké. */
+  const PODIUM_S = 4, PODIUM_PAD = 5, HERO_COLS = 20, HERO_ROWS = 29;
   const podia = new Set();
   let podiumTimer = 0;
   function heroSprite() {
@@ -531,13 +535,14 @@ window.RPGKosmetika = (function () {
     const w = cv.width, h = cv.height, S = PODIUM_S, sp = m.sp, rows = m.rows;
     ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1224'); g.addColorStop(1, '#101c36'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const hx = PAD * S, hy = PAD * S, feet = hy + rows * S;
+    const hx = PODIUM_PAD * S, hy = PODIUM_PAD * S, feet = hy + rows * S;
     if (m.aura) {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
       try { m.aura(ctx, { x: hx, y: hy, w: HERO_COLS * S, h: rows * S, feet: feet, S: S, now: now, rm: reduced() }); } catch (e) { m.aura = null; }
       ctx.restore(); ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(hx + 8, feet, HERO_COLS * S - 16, 3);
+    const stin = Math.round(S * 1.6);   // stín pod nohama: odsazení 1,6 a výška 0,6 logického px (při 5× dřív 8 a 3 px)
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(hx + stin, feet, HERO_COLS * S - 2 * stin, Math.max(2, Math.round(S * 0.6)));
     try { sp.drawHeroOn(ctx, hx, hy, S, 0, false); } catch (e) {}
   }
   function podiumTick() {
@@ -553,7 +558,7 @@ window.RPGKosmetika = (function () {
     const sp = heroSprite();
     if (!cv || !sp || !cv.getContext) return null;
     const S = PODIUM_S, rows = heroRows(sp);
-    const w = (HERO_COLS + 2 * PAD) * S, h = (rows + 2 * PAD) * S;
+    const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (rows + 2 * PODIUM_PAD) * S;
     if (cv.width !== w) cv.width = w;
     if (cv.height !== h) cv.height = h;
     cv.style.cssText = 'width:' + w + 'px;height:' + h + 'px;image-rendering:pixelated;display:block';
@@ -621,5 +626,5 @@ window.RPGKosmetika = (function () {
     };
   }
 
-  return { VERSION, STEP_MS, PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng };
+  return { VERSION, STEP_MS, PAD, PODIUM_S, PODIUM_PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng };
 })();

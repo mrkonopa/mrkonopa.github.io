@@ -179,7 +179,7 @@ async function sabotaz(br, jm, prepis, stav, w, h, kroky, rx) {
   /* ── sabotáže ── */
   // staré umísťování mapy: bez výslovných řádků (pruh přihlášení a pruh expedice automaticky, oblasti na řádcích 3–9) = přesně vada z 3. 12.
   const bezRadku = s => s.replace('#s-map #map-cloud{grid-column:1/-1;grid-row:2}', '').replace('#s-map .map-banner{grid-column:1/-1;grid-row:3}', '#s-map .map-banner{grid-column:1/-1}')
-    .replace('grid-row:4/11', 'grid-row:3/10').replace(/;?grid-row:[5-9](?=[};])/g, '').replace('#s-map .map-xppanel{grid-row:4}', '');
+    .replace('grid-row:4/12', 'grid-row:3/11').replace(/;?grid-row:(?:[5-9]|10)(?=[};])/g, '').replace('#s-map .map-hrdina{grid-row:4}', '');
   await sabotaz(br, 'mapa bez výslovných řádků (staré automatické umístění)', { 'rpg-siroke.css': bezRadku }, 'prihlaseny', 1080, 700, ['mapa'], /mapa: .*(pod pruhem expedice|nezačínají vedle|leží POD|sloupce začínají)/);
   await sabotaz(br, 'rozvržení boje ignoruje banner náhledu', { 'rpg-mat-6.html': s => s.replace('inset:var(--predn,0px) 0 0 0', 'inset:0') }, 'nahled', 1080, 700, ['boj'], /boj: .*zakrývá #preview-banner/);
   await sabotaz(br, 'banner náhledu nenastaví --predn', { 'rpg-cloud.js': s => s.replace("document.documentElement.style.setProperty('--predn', '38px');", '') }, 'nahled', 1080, 700, ['boj'], /boj: .*zakrývá #preview-banner/);
