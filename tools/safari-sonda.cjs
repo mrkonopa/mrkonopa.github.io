@@ -1,7 +1,7 @@
 /* Virtuální „Safari“: přijímačky v SKUTEČNÉM enginu WebKit (WebKitGTK) na velikosti iPadu.
    Playwrightův WebKit se z cloudu stáhnout nedá (403), proto se ovládá WebKitWebDriver z balíčků Ubuntu:
      apt-get install -y webkit2gtk-driver xvfb fonts-dejavu-core fonts-liberation
-   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
+   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
 
    CO TO JE: stejné jádro (WebCore + JavaScriptCore, 605.1.15) jako Safari — chytí rozdíly v JS a CSS proti
    Chromiu (nepodporovaná syntaxe, jiné rolování při zaostření pole, jiné měření rozložení).
@@ -20,6 +20,10 @@
    zvýraznění, filtr ročníku a stav v adrese (`?hledej=&rocnik=`), projektor (`zoom` s proměnnou, adresa stránky), ↓ a Esc v poli, Enter
    i klik na výsledek otevřou výklad ve hře a „← ZPĚT“ vrátí na výsledky. Lišta hledání v učitelské konzoli se tu nezkouší (chce přihlášení).
 
+   Hub (`co=hub`): téma a efekt vítězství z obchodu v `rpg-matematika.html` — pozadí tématu (`canvas[data-tema]`: právě jedno, fixed, z-index −1,
+   nechytá dotyk, nakreslené, `--panel` podle tématu, bez přetečení), přepnutí tématu, „▶ NÁHLED 4 s“ a „▶ UKÁZKA“ skutečným kliknutím WebDriveru
+   (plátno efektu, nápis se vejde do okna, po skončení nic nezůstane), snížený pohyb zastaví pozadí. Do 11. 12. 2026 hub téma nezapojoval.
+
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
 'use strict';
@@ -31,7 +35,7 @@ const OUT = arg('out', path.join(os.tmpdir(), 'safari-sonda'));
 fs.mkdirSync(OUT, { recursive: true });
 const VP = { 'ipad-vyska': [820, 1180], 'ipad-sirka': [1180, 820] };
 const VYBRANE = arg('vp', 'ipad-vyska,ipad-sirka').split(',').filter(v => VP[v]);
-const CO = new Set(arg('co', 'prijimacky,rpg,teorie').split(','));
+const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub').split(','));
 const HRY = arg('hry', '3,4,5,6,7,8,9').split(',').map(Number).filter(g => g >= 3 && g <= 9);
 const MAZ = arg('mazlicek', 'ne') === 'ano';      // RPG s aktivním mazlíčkem z obchodu (každá hra jiný druh)
 const PETY = { 3: 'pet-sova', 4: 'pet-kocka', 5: 'pet-robot', 6: 'pet-drak', 7: 'pet-jednorozec', 8: 'pet-fenix', 9: 'pet-zlaty-drak' };
@@ -345,6 +349,69 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         await klik(sid, '#vypis a.th-v');
         ok(await pockej(VYKLAD), 'teorie: klik na výsledek otevře výklad ve hře', await kde());
       } catch (e) { fail++; nalezy.push('teorie ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ teorie ' + vp + ': výjimka: ' + e.message); }
+    }
+
+    /* ══ Hub: téma a efekt vítězství z obchodu (rpg-matematika.html) — v SKUTEČNÉM WebKitu ══ */
+    for (const vp of (CO.has('hub') ? VYBRANE : [])) {
+      const [w, h] = VP[vp]; console.log('\n══ Hub · ' + vp + ' (' + w + '×' + h + ') ══');
+      const H = baseRpg + 'rpg-matematika.html';
+      const pockej = async (skript, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await js(sid, skript)) return true; await sleep(150); } return false; };
+      const PLATNO = 'const c=document.querySelector("canvas[data-tema]");if(!c)return {n:0,html:document.documentElement.dataset.theme||""};const cs=getComputedStyle(c),r=c.getBoundingClientRect(),d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let nenul=0,hs=0;for(let i=0;i<d.length;i+=4){if(d[i]+d[i+1]+d[i+2]>0)nenul++;}for(let i=0;i<d.length;i+=7)hs=(Math.imul(hs,31)+d[i])|0;let zasah=0;for(let x=0.03;x<1;x+=0.1)for(let y=0.04;y<1;y+=0.12){if(document.elementFromPoint(innerWidth*x,innerHeight*y)===c)zasah++}return {n:document.querySelectorAll("canvas[data-tema]").length,tema:c.dataset.tema,html:document.documentElement.dataset.theme||"",css:cs.position+"/"+cs.zIndex+"/"+cs.pointerEvents,sirka:r.width,vyska:r.height,iw:innerWidth,ih:innerHeight,kresleno:nenul/(d.length/4),zasah:zasah,hash:hs,panel:getComputedStyle(document.documentElement).getPropertyValue("--panel").trim(),sw:document.documentElement.scrollWidth,err:window.__err||["sběr chyb chybí"]}';
+      const stav = () => js(sid, PLATNO);
+      try {
+        // peněženka s aktivním tématem se nastaví na stránce hubu a stránka se otevře znovu (první vykreslení už téma nese)
+        await otevri(sid, w, h, H); await sleep(400);
+        await js(sid, 'localStorage.setItem("RPG_HUB_WALLET",JSON.stringify({v:1,credits:9000,cosmetics:{owned:["theme-default","victory-default","skin-emerald","theme-matrix","theme-space","victory-cyber","victory-fireworks"],active:{theme:"theme-space",victory:"victory-default",skin:"skin-emerald"}},settings:{},migrated:{},absorbed:{},life:{}}));localStorage.setItem("RPG_MAT_9",JSON.stringify({name:"TONDA",xp:640,level:7,attrs:{calc:40,geo:22,anal:31,craft:18},done:{},inv:[]}))');
+        await otevri(sid, w, h, H); await sleep(700);
+        let z = await stav();
+        ok(z.n === 1 && z.tema === 'space' && z.html === 'space', 'hub: aktivní téma z peněženky se při otevření zapne (jedno plátno, data-theme)', JSON.stringify([z.n, z.tema, z.html]));
+        if (z.n === 1) {
+          ok(z.css === 'fixed/-1/none', 'hub: plátno tématu je fixed, z-index −1, nechytá dotyk', z.css);
+          ok(Math.abs(z.sirka - z.iw) <= 1 && Math.abs(z.vyska - z.ih) <= 1, 'hub: plátno tématu kryje okno', z.sirka + '×' + z.vyska + ' proti ' + z.iw + '×' + z.ih);
+          ok(z.kresleno > 0.9, 'hub: plátno tématu je nakreslené', (z.kresleno * 100).toFixed(0) + ' %');
+          ok(z.zasah === 0, 'hub: plátno nechytá zásah v mřížce bodů přes okno', String(z.zasah));
+        }
+        ok(z.panel === '#070b1a', 'hub: panely mají barvu tématu (--panel)', z.panel);
+        ok(z.sw <= z.iw + 1 && z.err.length === 0, 'hub: s tématem nepřetéká a je bez chyb', 'scrollWidth ' + z.sw + '/' + z.iw + ' · ' + z.err.join(' | '));
+        await snimek(sid, 'hub-' + vp + '-space');
+        // přepnutí a návrat
+        await js(sid, 'activateItem("theme-matrix")'); await sleep(300); z = await stav();
+        ok(z.n === 1 && z.tema === 'matrix' && z.panel === '#0a1a0f', 'hub: přepnutí na Matrix změní pozadí i barvy panelů', JSON.stringify([z.n, z.tema, z.panel]));
+        await js(sid, 'activateItem("theme-default")'); await sleep(300); z = await stav();
+        ok(z.n === 0 && z.html === '', 'hub: návrat na výchozí téma plátno odstraní', JSON.stringify([z.n, z.html]));
+        // obchod: skutečné kliknutí na NÁHLED
+        await js(sid, 'toggleShop();setShopCat("theme",[...document.querySelectorAll(".shop-tab")][3])'); await sleep(400);
+        const tl = await js(sid, 'return document.querySelectorAll("#shop-grid .kos-nahled").length');
+        ok(tl >= 5, 'hub: u každého tématu s pozadím je tlačítko „▶ NÁHLED 4 s“', String(tl));
+        await klik(sid, '#shop-grid .kos-nahled'); await sleep(400); z = await stav();
+        ok(z.n === 1 && z.html === z.tema && !!z.tema, 'hub: klik na NÁHLED zapne téma', JSON.stringify([z.n, z.tema, z.html]));
+        await sleep(4300); z = await stav();
+        ok(z.n === 0 && z.html === '', 'hub: po 4 s se vrátí aktivní (výchozí) téma', JSON.stringify([z.n, z.html]));
+        // obchod: UKÁZKA efektu vítězství
+        await js(sid, 'setShopCat("victory",[...document.querySelectorAll(".shop-tab")][4])'); await sleep(400);
+        const uk = await js(sid, 'return document.querySelectorAll("#shop-grid .kos-uk").length');
+        ok(uk >= 4, 'hub: u každého efektu vítězství je tlačítko „▶ UKÁZKA“', String(uk));
+        await js(sid, 'document.querySelectorAll("#shop-grid .kos-uk")[document.querySelectorAll("#shop-grid .kos-uk").length-1].scrollIntoView({block:"center"})');
+        await js(sid, 'const b=document.querySelectorAll("#shop-grid .kos-uk");b[b.length-1].setAttribute("data-sonda","1")');   // poslední tlačítko se vybere značkou, klik je skutečný
+        await klik(sid, '#shop-grid .kos-uk[data-sonda="1"]'); await sleep(450);
+        const e = await js(sid, 'const cv=document.querySelectorAll("canvas[data-vitezstvi]"),b=document.querySelectorAll(".victory-banner");const o={cv:cv.length,nb:b.length};if(cv[0]){const cs=getComputedStyle(cv[0]);o.css=cs.position+"/"+cs.zIndex+"/"+cs.pointerEvents}if(b[0]){const cs=getComputedStyle(b[0]);o.bcss=cs.position+"/"+cs.zIndex+"/"+cs.pointerEvents;o.sirka=b[0].offsetWidth;o.iw=innerWidth}return o');
+        ok(e.cv === 1 && e.css === 'fixed/107/none', 'hub: UKÁZKA zapne plátno efektu (fixed, z-index 107, nechytá dotyk)', JSON.stringify(e));
+        ok(e.nb === 1 && e.bcss === 'fixed/108/none' && e.sirka * 1.15 <= e.iw - 8, 'hub: nápis „VÍTĚZSTVÍ!“ je fixed a vejde se do okna', JSON.stringify(e));
+        await snimek(sid, 'hub-' + vp + '-ukazka');
+        ok(await pockej('return document.querySelectorAll("canvas[data-vitezstvi],.victory-banner").length===0', 6000), 'hub: po skončení efektu nezůstane na stránce nic');
+        // snížený pohyb
+        await js(sid, 'activateItem("theme-matrix");document.getElementById("gp-more").open=true'); await sleep(400);
+        const a1 = (await stav()).hash; await sleep(600); const a2 = (await stav()).hash;
+        ok(a1 !== a2, 'hub: pozadí tématu se hýbe');
+        await klik(sid, '#gp-vfx'); await sleep(500);
+        const b1 = (await stav()).hash; await sleep(600); const b2 = (await stav()).hash;
+        ok(b1 === b2, 'hub: po zapnutí snížení pohybu se pozadí zastaví');
+        await klik(sid, '#gp-vfx'); await sleep(500);
+        const c1 = (await stav()).hash; await sleep(600); const c2 = (await stav()).hash;
+        ok(c1 !== c2, 'hub: po vypnutí snížení pohybu se pozadí zase hýbe');
+        z = await stav();
+        ok(z.err.length === 0, 'hub: celý průchod bez chyb v konzoli', z.err.join(' | '));
+      } catch (e) { fail++; nalezy.push('hub ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ hub ' + vp + ': výjimka: ' + e.message); }
     }
   } catch (e) { fail++; nalezy.push('VÝJIMKA: ' + e.message); console.log('  ❌ výjimka: ' + e.message); }
   try { if (sid) await wd('DELETE', '/session/' + sid); } catch (e) { /* už zavřeno */ }

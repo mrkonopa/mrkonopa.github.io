@@ -443,7 +443,7 @@ window.RPGKosmetika = (function () {
     tb.addEventListener('click', () => { tryOn(item.id); const s = document.getElementById('kos-try'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); });
     (card.querySelector(SEL_BTN) || card).appendChild(tb);
   }
-  /* Obchod, kategorie „Výhra efekt“: u každé karty tlačítko „▶ UKÁZKA“ (modul efektů je jen ve hrách, v hubu se tlačítko neukáže). */
+  /* Obchod, kategorie „Výhra efekt“: u každé karty tlačítko „▶ UKÁZKA“ (modul efektů je ve hrách i v hubu; bez modulu se tlačítko neukáže). */
   function decorateVictory(card, item) {
     const V = window.RPGVitezstvi;
     if (!V || !item || item.cat !== 'victory' || !V.META[item.id] || card.querySelector('.kos-uk')) return;
@@ -537,7 +537,7 @@ window.RPGKosmetika = (function () {
 
      Výška: `drawHeroOn` kotví sprite k CHODIDLŮM 24řádkového výřezu (`legacyRows`), jenže silueta je 28 řádků vysoká, takže horní 4 řádky
      (hlava) vyčnívají NAD zadané y. Na plátně, které začíná v y, se uřízly (obchod, mini hrdina) a na podiu zůstala hlava 4 px od horního
-     okraje, tedy v záři rámu (naměřeno 12. 12. 2026: 12–256 pixelů hlavy přebarvených až o 55 úrovní; dřívější měření výřez 24 řádků
+     okraje, tedy v záři rámu (naměřeno 11. 12. 2026: 12–256 pixelů hlavy přebarvených až o 55 úrovní; dřívější měření výřez 24 řádků
      nevidělo). `heroView` proto změří skutečnou siluetu a podium ji kreslí celou s okrajem všude stejně. tests/KONTROLY.md D55. */
   const PODIUM_S = 4, PODIUM_PAD = 5, HERO_COLS = 20;
   const podia = new Set();

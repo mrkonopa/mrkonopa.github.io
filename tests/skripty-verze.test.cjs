@@ -31,11 +31,12 @@ ok('všech sedm her nese tutéž verzi (' + [...jedinecne].join(', ') + ')', jed
    (např. nová hra, která hlásí mazlíčka v aréně, se starou peněženkou, jež sponku v boji neschová). */
 console.log('\n── Verze modulů kosmetiky ──\n');
 const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js'];
+const HUB_NACITA = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js'];
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const mod of MODULY) {
   const v = {};
   const stranky = [3, 4, 5, 6, 7, 8, 9].map(g => ['g' + g, `rpg-mat-${g}.html`]);
-  if (mod === 'rpg-wallet.js') stranky.push(['hub', 'rpg-matematika.html']);
+  if (HUB_NACITA.includes(mod)) stranky.push(['hub', 'rpg-matematika.html']);   // hub načítá všechny moduly kosmetiky (od 11. 12. 2026 i témata a efekty vítězství)
   for (const [jm, soubor] of stranky) {
     const html = fs.readFileSync(path.join(ROOT, 'projects', soubor), 'utf8');
     const m = [...html.matchAll(new RegExp('<script[^>]*\\bsrc="\\./' + esc(mod) + '(\\?v=([A-Za-z0-9._-]+))?"', 'g'))];
