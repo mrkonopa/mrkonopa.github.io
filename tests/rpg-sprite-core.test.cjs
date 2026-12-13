@@ -209,6 +209,38 @@ function serve() {
   ok(dh.idle0 === dh.idle1,
     `oba klidové snímky mají stejně pokreslených řádků (${dh.idle0} / ${dh.idle1}) — jinak hrdina poskakuje`);
 
+  /* ── 5b. drawHeroSkin: hrdina v CIZÍM skinu (spolužák v žebříčku) — pixely jako drawHeroOn po setSkin, skin hráče se nemění ─── */
+  const ds = await page.evaluate(g_ => {
+    const RPGSprites9 = window["RPGSprites" + g_];
+    const kresli = f => { const cv = document.createElement('canvas'); cv.width = 80; cv.height = 120; const g = cv.getContext('2d'); f(g); return g.getImageData(0, 0, 80, 120).data; };
+    const stejne = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+    const klice = [null].concat(RPGSprites9.skins());
+    const vys = { shoda: [], odlisne: 0, zlata: null, aktivniPo: [] };
+    for (const k of klice) {
+      RPGSprites9.setSkin(null);
+      const cizi = kresli(g => RPGSprites9.drawHeroSkin(g, 10, 100, 2, 0, false, k));      // hráč nemá žádný skin
+      RPGSprites9.setSkin(k);
+      const vlastni = kresli(g => RPGSprites9.drawHeroOn(g, 10, 100, 2, 0, false));         // referenční cesta: aktivní skin
+      vys.shoda.push([k, stejne(cizi, vlastni)]);
+      if (k) { const vychozi = kresli(g => { RPGSprites9.setSkin(null); RPGSprites9.drawHeroOn(g, 10, 100, 2, 0, false); }); if (!stejne(cizi, vychozi)) vys.odlisne++; }
+    }
+    // skin hráče zůstane: hráč má zlatý, kreslí se spolužák v červeném
+    RPGSprites9.setSkin('skin-gold');
+    const zlatyPred = kresli(g => RPGSprites9.drawHeroOn(g, 10, 100, 2, 0, false));
+    kresli(g => RPGSprites9.drawHeroSkin(g, 10, 100, 2, 0, false, 'skin-red'));
+    const zlatyPo = kresli(g => RPGSprites9.drawHeroOn(g, 10, 100, 2, 0, false));
+    vys.zlata = stejne(zlatyPred, zlatyPo);
+    // neznámé hodnoty = výchozí barvy, žádná výjimka
+    RPGSprites9.setSkin(null);
+    const vych = kresli(g => RPGSprites9.drawHeroOn(g, 10, 100, 2, 0, false));
+    vys.divne = ['skin-neexistuje', '__proto__', 'constructor', '', undefined, 5, {}].map(k => { try { return stejne(kresli(g => RPGSprites9.drawHeroSkin(g, 10, 100, 2, 0, false, k)), vych); } catch (e) { return 'výjimka'; } });
+    return vys;
+  }, G);
+  ok(ds.shoda.length === 6 && ds.shoda.every(([, s]) => s), 'drawHeroSkin kreslí stejné pixely jako drawHeroOn po setSkin (výchozí + 5 skinů)', JSON.stringify(ds.shoda));
+  ok(ds.odlisne === 5, `každý ze 5 skinů se od výchozích barev liší (${ds.odlisne}/5) — jinak by měřidlo spolužákova skinu nic nerozlišilo`);
+  ok(ds.zlata === true, 'kreslení spolužáka v cizím skinu nezmění skin přihlášeného hráče (aktivní skin zůstal)');
+  ok(ds.divne.every(v => v === true), 'neznámý skin, __proto__, constructor, prázdný řetězec, undefined, číslo a objekt = výchozí barvy bez výjimky', JSON.stringify(ds.divne));
+
   /* ── 6. strop částic ─────────────────────────────────────────────── */
   const fx = await page.evaluate(async g_ => {
     const RPGSprites9 = window["RPGSprites" + g_], RPGSpriteWorld9 = window["RPGSpriteWorld" + g_];
@@ -225,10 +257,10 @@ function serve() {
   const api = await page.evaluate(g_ => {
     const RPGSprites9 = window["RPGSprites" + g_], RPGSpriteWorld9 = window["RPGSpriteWorld" + g_];
     const chce = ['attach','detach','active','spawn','heroAttack','bossAttack','defeat',
-      'setProgress','setHeroHp','drawHeroOn','setSkin','skins','heroSize','fxCount','world','version'];
+      'setProgress','setHeroHp','drawHeroOn','drawHeroSkin','setSkin','skins','heroSize','fxCount','world','version'];
     return chce.filter(k => !(k in RPGSprites9) || (k !== 'version' && typeof RPGSprites9[k] !== 'function'));
   }, G);
-  ok(api.length === 0, 'veřejné API má všech 16 položek', api.join(', '));
+  ok(api.length === 0, 'veřejné API má všech 17 položek', api.join(', '));
 
   /* ── 8. reduced motion: scéna se nesmí hnout ─────────────────────── */
   /* Pozor na pořadí: předchozí kontrola vypálí 200 útoků a jejich částice

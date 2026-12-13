@@ -98,4 +98,12 @@ union all select 'fáze 32 · výměna týmů v čekárně (battle_swap_request,
                      where n.nspname = 'public' and p.proname = 'battle_swap_accept' limit 1), false)
        and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
                      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                     where n.nspname = 'public' and p.proname = 'battle_swap_accept' limit 1), true);
+                     where n.nspname = 'public' and p.proname = 'battle_swap_accept' limit 1), true)
+union all select 'fáze 33 · spolužáci uvidí i skin hrdiny (_look_z_penezenky zná kategorii skin, pomocná funkce zůstává zavřená)',
+       exists(select 1 from f where proname = '_look_z_penezenky' and def like '%''skin''%')
+       and not coalesce((select has_function_privilege('authenticated', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = '_look_z_penezenky' limit 1), true)
+       and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = '_look_z_penezenky' limit 1), true);

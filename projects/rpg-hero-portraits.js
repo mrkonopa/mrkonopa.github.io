@@ -490,21 +490,25 @@ window.RPGHeroPortrait = (function () {
       for (var c = 0; c < row.length; c++) if (row[c] !== '.') { if (first < 0) first = i; last = i; if (c < x0) x0 = c; if (c > x1) x1 = c; }
     });
     if (first < 0) return null;
+    function rows(ctx, x, y, S, pal) {
+      for (var r = first; r <= last; r++) {
+        var row = g[r];
+        for (var c = 0; c < row.length; c++) {
+          var ch = row[c];
+          if (ch === '.') continue;
+          ctx.fillStyle = pal[ch] || '#f0f';
+          ctx.fillRect(x + c * S, y + (r - first) * S, S, S);
+        }
+      }
+    }
     return {
       rows: last - first + 1, x0: x0, x1: x1,
       draw: function (ctx, x, y, S) {
         var skin = null; try { skin = skinGetter ? skinGetter() : null; } catch (e) {}
-        var pal = palette(key, skin);
-        for (var r = first; r <= last; r++) {
-          var row = g[r];
-          for (var c = 0; c < row.length; c++) {
-            var ch = row[c];
-            if (ch === '.') continue;
-            ctx.fillStyle = pal[ch] || '#f0f';
-            ctx.fillRect(x + c * S, y + (r - first) * S, S, S);
-          }
-        }
-      }
+        rows(ctx, x, y, S, palette(key, skin));
+      },
+      /* totéž v ZADANÉM skinu (spolužák v žebříčku a čekárně souboje); `null` = výchozí barvy, skin hráče se nečte */
+      drawAs: function (ctx, x, y, S, skinKey) { rows(ctx, x, y, S, palette(key, skinKey)); }
     };
   }
 

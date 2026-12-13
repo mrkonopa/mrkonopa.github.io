@@ -552,21 +552,25 @@ window.RPGKosmetika = (function () {
   /* Skutečná silueta: `up` = o kolik řádků vyčnívá nad y, `rows` = výška v řádcích, `x0`/`x1` = první a poslední sloupec. Měří se z pixelů
      (měřítko 1) jednou za sprite; `draw(ctx, x, y, S)` pak kreslí tak, že první řádek siluety leží na y. */
   const viewCache = new WeakMap();
+  /* Hrdina v CIZÍM skinu (spolužák): `drawHeroSkin` je v jádře sprite; starší jádro (nevázaný soubor v mezipaměti) ho nemá, pak `null`
+     a volající použije zálohu — nikdy se nekreslí hráčův vlastní skin místo cizího. */
+  const skinDraw = (sp, up) => typeof sp.drawHeroSkin === 'function' ? (ctx, px, py, S, skin) => sp.drawHeroSkin(ctx, px, py + up * S, S, 0, false, skin) : null;
   function heroView(sp) {
     if (!sp) return null;
     if (viewCache.has(sp)) return viewCache.get(sp);
     let v = null;
     if (typeof sp.draw === 'function') {
-      v = { up: 0, rows: sp.rows, x0: sp.x0 || 0, x1: sp.x1 != null ? sp.x1 : HERO_COLS - 1, draw: (ctx, x, y, S) => sp.draw(ctx, x, y, S) };
+      v = { up: 0, rows: sp.rows, x0: sp.x0 || 0, x1: sp.x1 != null ? sp.x1 : HERO_COLS - 1, draw: (ctx, x, y, S) => sp.draw(ctx, x, y, S),
+            drawAs: typeof sp.drawAs === 'function' ? (ctx, x, y, S, skin) => sp.drawAs(ctx, x, y, S, skin) : null };
     } else {
       try {
         const AN = 24, W = HERO_COLS + 4, H = AN + 24, c = document.createElement('canvas'); c.width = W; c.height = H;
         const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; sp.drawHeroOn(x, 2, AN, 1, 0, false);
         const d = x.getImageData(0, 0, W, H).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
         for (let r = 0; r < H; r++) for (let k = 0; k < W; k++) if (d[(r * W + k) * 4 + 3] > 0) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (r < y0) y0 = r; if (r > y1) y1 = r; }
-        if (x1 >= 0) { const up = AN - y0; v = { up, rows: y1 - y0 + 1, x0: x0 - 2, x1: x1 - 2, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false) }; }
+        if (x1 >= 0) { const up = AN - y0; v = { up, rows: y1 - y0 + 1, x0: x0 - 2, x1: x1 - 2, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false), drawAs: skinDraw(sp, up) }; }
       } catch (e) {}
-      if (!v) v = { up: 4, rows: 28, x0: 0, x1: HERO_COLS - 1, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + 4 * S, S, 0, false) };
+      if (!v) v = { up: 4, rows: 28, x0: 0, x1: HERO_COLS - 1, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + 4 * S, S, 0, false), drawAs: skinDraw(sp, 4) };
     }
     viewCache.set(sp, v);
     return v;
@@ -632,6 +636,52 @@ window.RPGKosmetika = (function () {
     return el;
   }
 
+  /* ═══ AVATAR SPOLUŽÁKA (žebříček třídy, čekárna a pořadí živého souboje, žebříček Věže) ═════════════════
+     Pixelový hrdina místo iniciály (Vojtův pokyn 12. 12. 2026): poprsí (horních ROW_BUST řádků siluety) ve skinu hráče, kolem něj volitelně
+     rám z obchodu. Vše v měřítku 1 CSS px na logický px, takže hrdina i rám mají pixely stejně velké — rám z katalogu má tloušťku 4–6 px
+     a po mřížce 32 × 32 mu uvnitř zůstane (změřeno) 20 × 20 px, přesně poprsí. Siluetu kreslí sprite STRÁNKY (ve hře jejího světa, v hubu
+     zlatý avatar), takže spolužák vypadá tak, jak se vidí hráč sám; skin je ten spolužákův (`drawAs`), skin přihlášeného hráče se nemění.
+     Vrací `<canvas>` ROW_SLOT × ROW_SLOT, nebo `null`, když stránka nemá čím hrdinu nakreslit (starší jádro sprite, hub bez zdroje) —
+     volající pak kreslí starý rámeček s iniciálou. Bitmapa se po kombinaci rám + skin pamatuje, takže 30 řádků žebříčku stojí 30 kopií. */
+  const ROW_SLOT = 32, ROW_BUST = 20;
+  const rowCache = new WeakMap();
+  function rowBitmap(sp, v, frame, skin) {
+    let m = rowCache.get(sp); if (!m) rowCache.set(sp, m = new Map());
+    const k = (frame || '') + '|' + (skin || '');
+    if (m.has(k)) return m.get(k);
+    const W = ROW_SLOT, b = document.createElement('canvas'); b.width = W; b.height = W;
+    const ctx = b.getContext('2d'); if (!ctx) return null;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, W, W);                    // tmavá dlaždice jako na podiu
+    const t = document.createElement('canvas'); t.width = HERO_COLS; t.height = v.rows;
+    const tc = t.getContext('2d'); if (!tc) return null;
+    tc.imageSmoothingEnabled = false;
+    v.drawAs(tc, 0, 0, 1, skin);                                            // celá silueta v měřítku 1 …
+    const h = Math.min(ROW_BUST, v.rows), od = Math.floor((W - HERO_COLS) / 2);
+    ctx.drawImage(t, 0, 0, HERO_COLS, h, od, od, HERO_COLS, h);              // … a z ní poprsí doprostřed
+    if (frame) {
+      const img = ctx.createImageData(W, W); img.data.set(renderFrame(frame, W, W, 0));
+      const f = document.createElement('canvas'); f.width = W; f.height = W; f.getContext('2d').putImageData(img, 0, 0);
+      ctx.drawImage(f, 0, 0);                                               // rám přes celé plátno; průhledný vnitřek hrdinu nezakryje
+    }
+    m.set(k, b);
+    return b;
+  }
+  function rowAvatar(o) {
+    try {
+      o = o || {};
+      const sp = heroSprite(), v = heroView(sp);
+      if (!sp || !v || typeof v.drawAs !== 'function') return null;
+      const frame = o.frame && has(o.frame) ? o.frame : null;
+      const skin = typeof o.skin === 'string' ? o.skin : null;
+      const b = rowBitmap(sp, v, frame, skin); if (!b) return null;
+      const cv = document.createElement('canvas'); cv.width = ROW_SLOT; cv.height = ROW_SLOT;
+      const ctx = cv.getContext('2d'); if (!ctx) return null;
+      ctx.drawImage(b, 0, 0);
+      return cv;
+    } catch (e) { return null; }
+  }
+
   /* ═══ ARÉNA: aura pod hrdinou ═══════════════════════════════════════════
      Kreslí se do plátna arény PŘED hrdinou (jádro `setAura`), takže ho nikdy nezakryje. Barva je z rámu (`glow`),
      počet světýlek z úrovně, pohyb z `fx` rámu. Bez rámu se nekreslí nic (`null`). Jméno se v aréně NEpíše —
@@ -686,5 +736,5 @@ window.RPGKosmetika = (function () {
     };
   }
 
-  return { VERSION, STEP_MS, PAD, PODIUM_S, PODIUM_PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng, setHeroSource, heroView, heroSprite, HERO_COLS };
+  return { VERSION, STEP_MS, PAD, PODIUM_S, PODIUM_PAD, FRAMES, arenaAura, podium, META, has, ids: () => Object.keys(FRAMES), renderFrame, glowAt, mountFrame, applyAvatar, drawHero, shopRendered, tryOn, rgb, hsl, rng, setHeroSource, heroView, heroSprite, HERO_COLS, rowAvatar, ROW_SLOT, ROW_BUST };
 })();

@@ -1097,12 +1097,13 @@ window.RPGCloud = (function () {
     catch (e) { return ''; }
   }
 
-  /* ── Vzhled spolužáků z obchodu (fáze 28, `look_of`) ──
-     Server vrací jen čtyři id (rámeček, barva jména, titul, mazlíček), a to už ověřená; klient je přesto
+  /* ── Vzhled spolužáků z obchodu (fáze 28 `look_of`, od fáze 33 i se skinem hrdiny) ──
+     Server vrací jen pět id (rámeček, barva jména, titul, mazlíček, skin), a to už ověřená; klient je přesto
      znovu očistí (tvar `kategorie-slug`) a přeloží přes katalog `RPGWallet` — neznámé id se zahodí, takže
      nová položka v katalogu nepotřebuje změnu SQL. Do stránky jde jen `textContent` a očištěné třídy `[a-z-]`.
-     Dokud fáze 28 v databázi není (funkce neexistuje), vrací se prázdný vzhled a žebříček vypadá jako dřív. */
-  const LOOK_KAT = ['border', 'badge', 'title', 'pet'];
+     Dokud fáze 28 v databázi není (funkce neexistuje), vrací se prázdný vzhled a žebříček vypadá jako dřív;
+     dokud není fáze 33, chybí klíč `skin` a pixelový hrdina je ve výchozích barvách světa. */
+  const LOOK_KAT = ['border', 'badge', 'title', 'pet', 'skin'];
   const lookCache = new Map();   // user_id → { t, look }
   let lookChybaDo = 0;           // po chybě (např. chybí fáze 28) se 5 min nezkouší znovu
   function lookCisty(l) {
@@ -1138,8 +1139,11 @@ window.RPGCloud = (function () {
   function lookCss() {
     if (document.getElementById('lk-css')) return;
     const st = document.createElement('style'); st.id = 'lk-css';
-    st.textContent = '.lk-av{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;flex:0 0 28px}' +
-      '.lk-av canvas{position:absolute;inset:0;width:28px;height:28px;image-rendering:pixelated;pointer-events:none}' +
+    /* avatar 32 × 32 px (pixelový hrdina v rámu, `RPGKosmetika.rowAvatar`); `.lk-ini` = záloha bez hrdiny, rámeček s iniciálou 28 × 28 px */
+    st.textContent = '.lk-av{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:0 0 32px}' +
+      '.lk-av canvas{position:absolute;inset:0;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}' +
+      '.lk-av.lk-ini{width:28px;height:28px;flex-basis:28px}' +
+      '.lk-av.lk-ini canvas{width:28px;height:28px}' +
       '.lk-av span{font-size:12px;font-weight:700;line-height:1;position:relative}' +
       '.lb-nm{min-width:4.5em}' +
       '.lk-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}' +
@@ -1148,8 +1152,10 @@ window.RPGCloud = (function () {
       '.lk-pet{flex:0 0 auto;image-rendering:pixelated;pointer-events:none}';
     document.head.appendChild(st);
   }
-  /* Přidá k řádku vzhled hráče: rámeček s iniciálou před jméno, barvu jména, titul a mazlíčka za jméno.
-     `radek` je flex řádek, `jmenoEl` v něm jeho jméno; `opt.titul === false` titul vynechá. Bez vzhledu nebo bez modulů kosmetiky nedělá nic. */
+  /* Přidá k řádku vzhled hráče: pixelového hrdinu (ve skinu hráče, v jeho rámu) před jméno, barvu jména, titul a mazlíčka za jméno.
+     `radek` je flex řádek, `jmenoEl` v něm jeho jméno; `opt.titul === false` titul vynechá. Hrdinu kreslí `RPGKosmetika.rowAvatar` siluetou
+     světa stránky; nemá-li stránka čím (starší jádro sprite v mezipaměti, hub bez zdroje hrdiny), zůstane rámeček s iniciálou jako dřív.
+     Bez vzhledu nebo bez modulů kosmetiky nedělá nic. */
   function lookDekoruj(radek, jmenoEl, look, opt) {
     try {
       const l = lookCisty(look);
@@ -1159,14 +1165,23 @@ window.RPGCloud = (function () {
       lookCss();
       const bar = polozka(l.badge, 'badge');
       if (bar && bar.cssKey) { const c = String(bar.cssKey).replace(/[^a-z-]/g, ''); if (c) jmenoEl.classList.add(c); }
-      if (l.border && typeof RPGKosmetika !== 'undefined' && RPGKosmetika.has && RPGKosmetika.has(l.border) && polozka(l.border, 'border')) {
-        const av = document.createElement('span'); av.className = 'lk-av'; av.setAttribute('aria-hidden', 'true');
-        const cv = document.createElement('canvas'); cv.width = 14; cv.height = 14;
-        const ctx = cv.getContext('2d');
-        if (ctx) { const img = ctx.createImageData(14, 14); img.data.set(RPGKosmetika.renderFrame(l.border, 14, 14, 0)); ctx.putImageData(img, 0, 0); }
-        const ini = document.createElement('span'); ini.textContent = Array.from(String(jmenoEl.textContent || '?'))[0] || '?';
-        av.appendChild(cv); av.appendChild(ini);
-        radek.insertBefore(av, jmenoEl);
+      const ram = l.border && typeof RPGKosmetika !== 'undefined' && RPGKosmetika.has && RPGKosmetika.has(l.border) && polozka(l.border, 'border') ? l.border : null;
+      const sk = polozka(l.skin, 'skin'), skin = sk && typeof sk.skinKey === 'string' ? sk.skinKey : null;
+      if (ram || skin) {
+        const hr = typeof RPGKosmetika !== 'undefined' && RPGKosmetika.rowAvatar ? RPGKosmetika.rowAvatar({ frame: ram, skin }) : null;
+        if (hr) {
+          const av = document.createElement('span'); av.className = 'lk-av lk-hero'; av.setAttribute('aria-hidden', 'true');
+          av.appendChild(hr);
+          radek.insertBefore(av, jmenoEl);
+        } else if (ram) {
+          const av = document.createElement('span'); av.className = 'lk-av lk-ini'; av.setAttribute('aria-hidden', 'true');
+          const cv = document.createElement('canvas'); cv.width = 14; cv.height = 14;
+          const ctx = cv.getContext('2d');
+          if (ctx) { const img = ctx.createImageData(14, 14); img.data.set(RPGKosmetika.renderFrame(ram, 14, 14, 0)); ctx.putImageData(img, 0, 0); }
+          const ini = document.createElement('span'); ini.textContent = Array.from(String(jmenoEl.textContent || '?'))[0] || '?';
+          av.appendChild(cv); av.appendChild(ini);
+          radek.insertBefore(av, jmenoEl);
+        }
       }
       /* titul stojí pod jménem (v řádku vedle jména by jméno zmizelo), proto jméno + titul tvoří sloupec */
       const tit = opt && opt.titul === false ? null : polozka(l.title, 'title');   // úzké řádky (živý souboj) titul nenesou
@@ -1198,11 +1213,12 @@ window.RPGCloud = (function () {
         if (jm) lookDekoruj(radek, jm, getLook(radek));
       });
       if (!koren.querySelector('.lk-av')) return;
+      const ini = koren.querySelector('.lk-av.lk-ini') ? ' lk-ini' : '';   // záloha s iniciálou je užší, prázdné místo musí mít stejnou šířku
       koren.querySelectorAll(selRadek).forEach(radek => {
         if (radek.querySelector('.lk-av')) return;
         const jm = radek.querySelector(selJmeno);
         if (!jm) return;
-        const sp = document.createElement('span'); sp.className = 'lk-av lk-prazdny'; sp.setAttribute('aria-hidden', 'true');
+        const sp = document.createElement('span'); sp.className = 'lk-av lk-prazdny' + ini; sp.setAttribute('aria-hidden', 'true');
         radek.insertBefore(sp, jm.closest('.lk-col') || jm);
       });
     } catch (e) { /* vzhled je jen ozdoba */ }

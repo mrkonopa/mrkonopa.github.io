@@ -10,6 +10,7 @@
      4. obchod: v kategorii rámů je nahoře pruh „náhled na tvém hrdinovi“, každá karta rámu má živý náhled,
         „VYZKOUŠET“ přepíše název v pruhu, „ZPĚT“ ho vrátí; v jiné kategorii pruh zmizí
      5. hub: avatar globálního profilu má rám a sdílený obchod má stejné karty
+     6. hrdina spolužáka v řádcích žebříčků (`RPGKosmetika.rowAvatar`): na skutečné stránce každé hry i hubu vrací plátno 32 × 32
    Sabotáže: stránka bez modulu; stránka bez napojení obchodu.
    Spusť: node tests/rpg-kosmetika-hry.test.cjs
    ═══════════════════════════════════════════════════════════════════════ */
@@ -53,6 +54,9 @@ const RK_PODIUM_S = 4, RK_PODIUM_PAD = 5; // RPGKosmetika.PODIUM_S / PODIUM_PAD 
 const stav = (page, sel) => page.evaluate('(' + STAV + ')(' + JSON.stringify(sel) + ')');
 
 /* Nejmenší odstup (px) mezi hrdinou a vnitřním okrajem rámu: rám nesmí na postavu dosedat ani ji zakrývat (Vojtova výtka 29. 10. 2026). */
+/* Hrdina spolužáka v řádku žebříčku a čekárny (`RPGKosmetika.rowAvatar`): na SKUTEČNÉ stránce hry i hubu musí mít stránka čím ho nakreslit
+   (sprite světa hry, v hubu zdroj z modulu portrétů nastavený při načtení) — jinak by se řádky vrátily k rámečku s iniciálou. */
+const radekAvatar = page => page.evaluate(() => { const cv = RPGKosmetika.rowAvatar({ frame: 'border-gold', skin: 'skin-red' }); return cv ? { w: cv.width, h: cv.height } : null; });
 const odstup = (page, hostSel, heroSel, id) => page.evaluate(([hs, hero, i]) => {
   const host = document.querySelector(hs); if (!host) return null;
   const a = host.querySelector(hero), f = host.querySelector('canvas.kos-frame'); if (!a || !f) return null;
@@ -95,6 +99,8 @@ async function proverStranku(br, base, g) {
     }));
     c(info.pruh, 'hub: v kategorii rámů chybí pruh náhledu');
     c(info.karty >= 6 && info.nahledy === info.karty, 'hub: ' + info.nahledy + ' náhledů pro ' + info.karty + ' karet rámů');
+    const ra = await radekAvatar(page);
+    c(ra && ra.w === 32 && ra.h === 32, 'hub: RPGKosmetika.rowAvatar nekreslí hrdinu spolužáka (' + JSON.stringify(ra) + ', čekáno plátno 32 × 32)');
   } else {
     await page.goto(base + '/projects/rpg-mat-' + g + '.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.startGame === 'function', null, { timeout: 15000 });
@@ -118,6 +124,8 @@ async function proverStranku(br, base, g) {
     const nejm = pol && pol.nalezeno === 1 ? Math.min(...pol.okraje) : null;
     c(RK_PODIUM_PAD * RK_PODIUM_S >= zaraMax + 4, g + '. ročník: okraj podia ' + RK_PODIUM_PAD * RK_PODIUM_S + ' px není větší než nejsilnější záře rámu + 4 (' + (zaraMax + 4) + ')');
     c(nejm !== null && nejm >= RK_PODIUM_PAD * RK_PODIUM_S, g + '. ročník: CELÁ silueta hrdiny (i hlava) je od okraje plátna ' + (nejm === null ? 'nenalezena (' + JSON.stringify(pol) + ')' : JSON.stringify(pol.okraje) + ' px') + ' (čekáno ≥ ' + RK_PODIUM_PAD * RK_PODIUM_S + ' na všech čtyřech stranách)');
+    const ra = await radekAvatar(page);
+    c(ra && ra.w === 32 && ra.h === 32, g + '. ročník: RPGKosmetika.rowAvatar nekreslí hrdinu spolužáka (' + JSON.stringify(ra) + ', čekáno plátno 32 × 32)');
     // pohyb: rám i aura za rámem
     const a1 = await stav(page, '#pr-avatar');
     await page.waitForTimeout(480);

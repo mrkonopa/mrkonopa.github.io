@@ -23,6 +23,7 @@
    Hub (`co=hub`): téma a efekt vítězství z obchodu v `rpg-matematika.html` — pozadí tématu (`canvas[data-tema]`: právě jedno, fixed, z-index −1,
    nechytá dotyk, nakreslené, `--panel` podle tématu, bez přetečení), přepnutí tématu, „▶ NÁHLED 4 s“ a „▶ UKÁZKA“ skutečným kliknutím WebDriveru
    (plátno efektu, nápis se vejde do okna, po skončení nic nezůstane), snížený pohyb zastaví pozadí. Do 11. 12. 2026 hub téma nezapojoval.
+   Od 13. 12. 2026 i hrdina spolužáka v řádcích žebříčků (`RPGKosmetika.rowAvatar`: plátno 32 × 32, rám a poprsí ve skinu spolužáka).
 
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
@@ -399,6 +400,9 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         ok(e.nb === 1 && e.bcss === 'fixed/108/none' && e.sirka * 1.15 <= e.iw - 8, 'hub: nápis „VÍTĚZSTVÍ!“ je fixed a vejde se do okna', JSON.stringify(e));
         await snimek(sid, 'hub-' + vp + '-ukazka');
         ok(await pockej('return document.querySelectorAll("canvas[data-vitezstvi],.victory-banner").length===0', 6000), 'hub: po skončení efektu nezůstane na stránce nic');
+        // hrdina spolužáka v řádku žebříčku a čekárny: plátno 32 × 32 (dlaždice, rám, poprsí ve skinu spolužáka); hub má zdroj hrdiny
+        const ra = await js(sid, 'const cv=RPGKosmetika.rowAvatar({frame:"border-gold",skin:"skin-red"});if(!cv)return null;const d=cv.getContext("2d").getImageData(0,0,32,32).data;let c=0,p=0;for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=(y*32+x)*4;if(d[i+3]!==255)p++;if(y>=6&&y<26&&x>=6&&x<26&&d[i]>150&&d[i+1]<110&&d[i+2]<110)c++}return {w:cv.width,h:cv.height,cervene:c,pruhledne:p}');
+        ok(ra && ra.w === 32 && ra.h === 32 && ra.cervene > 20 && ra.pruhledne === 0, 'hub: hrdina spolužáka (rowAvatar, rám + „skin-red“) je v WebKitu nakreslený (červených pixelů v poprsí > 20)', JSON.stringify(ra));
         // snížený pohyb
         await js(sid, 'activateItem("theme-matrix");document.getElementById("gp-more").open=true'); await sleep(400);
         const a1 = (await stav()).hash; await sleep(600); const a2 = (await stav()).hash;
