@@ -1,7 +1,7 @@
 /* Virtuální „Safari“: přijímačky v SKUTEČNÉM enginu WebKit (WebKitGTK) na velikosti iPadu.
    Playwrightův WebKit se z cloudu stáhnout nedá (403), proto se ovládá WebKitWebDriver z balíčků Ubuntu:
      apt-get install -y webkit2gtk-driver xvfb fonts-dejavu-core fonts-liberation
-   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
+   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub,konzole] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
 
    CO TO JE: stejné jádro (WebCore + JavaScriptCore, 605.1.15) jako Safari — chytí rozdíly v JS a CSS proti
    Chromiu (nepodporovaná syntaxe, jiné rolování při zaostření pole, jiné měření rozložení).
@@ -25,6 +25,10 @@
    (plátno efektu, nápis se vejde do okna, po skončení nic nezůstane), snížený pohyb zastaví pozadí. Do 11. 12. 2026 hub téma nezapojoval.
    Od 13. 12. 2026 i hrdina spolužáka v řádcích žebříčků (`RPGKosmetika.rowAvatar`: plátno 32 × 32, rám a poprsí ve skinu spolužáka).
 
+   Učitelská konzole (`co=konzole`): `projects/rpg-ucitel.html` s napodobeninou cloudu z `tests/ic-konzole-mock.cjs` (vkládá ji server; konzole se jinak
+   chce přihlásit) — pixelový hrdina u žáků s rámečkem nebo skinem na kartách Infocentra a v přehledu žáků (plátno 32 × 32 nakreslené, rám, červený skin,
+   ostré pixely), žák bez nich má dál iniciálu, peněženka se v konzoli nenačítá. Od 13. 12. 2026.
+
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
 'use strict';
@@ -36,13 +40,24 @@ const OUT = arg('out', path.join(os.tmpdir(), 'safari-sonda'));
 fs.mkdirSync(OUT, { recursive: true });
 const VP = { 'ipad-vyska': [820, 1180], 'ipad-sirka': [1180, 820] };
 const VYBRANE = arg('vp', 'ipad-vyska,ipad-sirka').split(',').filter(v => VP[v]);
-const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub').split(','));
+const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub,konzole').split(','));
 const HRY = arg('hry', '3,4,5,6,7,8,9').split(',').map(Number).filter(g => g >= 3 && g <= 9);
 const MAZ = arg('mazlicek', 'ne') === 'ano';      // RPG s aktivním mazlíčkem z obchodu (každá hra jiný druh)
 const PETY = { 3: 'pet-sova', 4: 'pet-kocka', 5: 'pet-robot', 6: 'pet-drak', 7: 'pet-jednorozec', 8: 'pet-fenix', 9: 'pet-zlaty-drak' };
 const PORT_WD = 4444;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* napodobenina cloudu pro učitelskou konzoli (`co=konzole`): 4 žáci 8. ročníku, tři z nich s rámečkem nebo skinem z obchodu */
+const KONZOLE_UID = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+function konzoleMock() {
+  const sy = (() => { const d = new Date(); return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; })();
+  const zaci = [['Anna Nováková', { border: 'border-gold', skin: 'skin-red' }], ['Adam Hrubý', { border: 'border-cyan' }], ['Barbora Lesná', { skin: 'skin-ghost' }], ['Čeněk Dvořák', { title: 'title-lovec' }]];
+  const S = { roles: [{ email: 'ucitel@husovaliberec.cz', role: 'teacher' }], session: { user: { id: 'u-uc', email: 'ucitel@husovaliberec.cz', user_metadata: { full_name: 'Učitel' } } },
+    classes: [{ id: 'c1', name: 'Osmá B', section: 'B', cohort_start_year: sy - 2, archived: false }], members: zaci.map((_, i) => ({ class_id: 'c1', user_id: KONZOLE_UID(i + 1) })), saves: [], vzhled: {} };
+  zaci.forEach(([jm, look], i) => { S.saves.push({ user_id: KONZOLE_UID(i + 1), game: 'RPG_MAT_8', name: 'H' + (i + 1), email: 'z' + (i + 1) + '@husovaliberec.cz', full_name: jm, updated_at: new Date().toISOString(), data: { name: 'H' + (i + 1), xp: 100, level: 3, done: {}, ach: {} } }); if (look.border || look.skin) S.vzhled[KONZOLE_UID(i + 1)] = look; });
+  return require('../tests/ic-konzole-mock.cjs').mock(S);
+}
+const KONZOLE = CO.has('konzole') ? '<script>' + konzoleMock() + '</script>' : '';
 const SBER = '<script>window.__err=[];addEventListener("error",function(e){__err.push((e.message||"")+" @"+String(e.filename||"").split("/").pop()+":"+e.lineno)});' +
   'addEventListener("unhandledrejection",function(e){__err.push("promise: "+(e.reason&&e.reason.message||e.reason))});' +
   'var _ce=console.error;console.error=function(){__err.push("console.error: "+[].slice.call(arguments).join(" ").slice(0,160));_ce.apply(console,arguments)};</script>';
@@ -57,7 +72,8 @@ function server() {
       if (f.endsWith('.html')) {
         // sběr chyb se vkládá hned za otevírací <head>; HTML se NEČISTÍ regulárním výrazem (CodeQL: neúplné čištění značek)
         const html = String(body), i = html.toLowerCase().indexOf('<head'), j = i < 0 ? -1 : html.indexOf('>', i);
-        body = j < 0 ? html : html.slice(0, j + 1) + SBER + html.slice(j + 1);
+        const extra = KONZOLE && path.basename(f) === 'rpg-ucitel.html' ? KONZOLE : '';
+        body = j < 0 ? html : html.slice(0, j + 1) + SBER + extra + html.slice(j + 1);
       }
       r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(body);
     });
@@ -416,6 +432,38 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         z = await stav();
         ok(z.err.length === 0, 'hub: celý průchod bez chyb v konzoli', z.err.join(' | '));
       } catch (e) { fail++; nalezy.push('hub ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ hub ' + vp + ': výjimka: ' + e.message); }
+    }
+
+    /* ══ Učitelská konzole: pixelový hrdina u žáků (Infocentrum, přehled žáků) — v SKUTEČNÉM WebKitu ══ */
+    for (const vp of (CO.has('konzole') ? VYBRANE : [])) {
+      const [w, h] = VP[vp]; console.log('\n══ Konzole · ' + vp + ' (' + w + '×' + h + ') ══');
+      const pockej = async (skript, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await js(sid, skript)) return true; await sleep(150); } return false; };
+      const HRDINA = 'const cv=arguments[0]?document.querySelector(arguments[0]):null;if(!cv)return null;const d=cv.getContext("2d").getImageData(0,0,32,32).data;let r=0,ram=0,pr=0;' +
+        'for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=(y*32+x)*4;if(d[i+3]!==255)pr++;if(d[i]>150&&d[i+1]<90&&d[i+2]<90&&y>=6&&y<26&&x>=6&&x<26)r++;' +
+        'if(!(y>=6&&y<26&&x>=6&&x<26)&&!(d[i]===10&&d[i+1]===18&&d[i+2]===36))ram++;}return {w:cv.width,h:cv.height,css:cv.getBoundingClientRect().width,pix:getComputedStyle(cv).imageRendering,cervene:r,ram:ram,pruhledne:pr};';
+      try {
+        await otevri(sid, w, h, baseRpg + 'rpg-ucitel.html');
+        ok(await pockej('return !document.getElementById("console").classList.contains("hidden")'), 'konzole: načte se přihlášená (napodobenina cloudu)');
+        await klik(sid, '.tab[data-tab="infocentrum"]');
+        ok(await pockej('return document.querySelectorAll("#ic-cards .ic-card").length===4'), 'konzole: Infocentrum ukáže čtyři karty žáků');
+        ok(await pockej('return document.querySelectorAll("#ic-cards .ic-av.hrdina").length===3'), 'konzole: hrdinu mají tři žáci s rámečkem nebo skinem', String(await js(sid, 'return document.querySelectorAll("#ic-cards .ic-av.hrdina").length')));
+        const sel = n => '#ic-cards [data-k="' + KONZOLE_UID(n) + '"] .ic-av canvas';
+        const a = await js(sid, HRDINA, [sel(1)]), b = await js(sid, HRDINA, [sel(2)]), c = await js(sid, HRDINA, [sel(3)]);
+        ok(a && a.w === 32 && a.h === 32 && a.css === 32 && a.pruhledne === 0, 'konzole: hrdina Anny je plátno 32 × 32 (32 px na kartě), celé neprůhledné', JSON.stringify(a));
+        ok(a && a.cervene > 20 && a.ram >= 300, 'konzole: Anna má červený skin v poprsí (> 20 pixelů) a zlatý rám kolem', JSON.stringify(a));
+        ok(b && b.ram >= 300 && c && c.ram === 0 && c.pruhledne === 0, 'konzole: Adam má rám, Barbora jen skin bez rámu', JSON.stringify([b && b.ram, c && c.ram]));
+        ok(a && /pixelated|crisp-edges|optimize-contrast/.test(a.pix), 'konzole: pixely hrdiny jsou ostré (image-rendering)', a && a.pix);
+        const k = await js(sid, 'const c=document.querySelector("#ic-cards [data-k=\\"' + KONZOLE_UID(4) + '\\"] .ic-av");return {hrdina:c.classList.contains("hrdina"),platen:c.querySelectorAll("canvas").length,ini:c.querySelector("span").hidden===false,bg:getComputedStyle(c).backgroundColor,wallet:typeof RPGWallet}');
+        ok(!k.hrdina && k.platen === 0 && k.ini && k.bg !== 'rgba(0, 0, 0, 0)', 'konzole: žák bez rámečku a skinu má dál iniciálu v barevném čtverci', JSON.stringify(k));
+        ok(k.wallet === 'undefined', 'konzole: peněženka se v konzoli nenačítá', k.wallet);
+        await snimek(sid, 'konzole-' + vp + '-infocentrum');
+        await klik(sid, '.tab[data-tab="overview"]');
+        ok(await pockej('return document.querySelectorAll("tr.user-hdr").length===4&&document.querySelectorAll("tr.user-hdr .kh-av canvas").length===3'), 'konzole: přehled žáků má hrdinu před jmény tří žáků (čtyři řádky)', await js(sid, 'return document.querySelectorAll("tr.user-hdr").length+"/"+document.querySelectorAll("tr.user-hdr .kh-av canvas").length'));
+        const t = await js(sid, 'const x=[...document.querySelectorAll("tr.user-hdr .kh-txt")].map(e=>Math.round(e.getBoundingClientRect().left));return {n:x.length,stejne:new Set(x).size===1,sw:document.documentElement.scrollWidth,iw:innerWidth,err:window.__err||[]}');
+        ok(t.n === 4 && t.stejne, 'konzole: jména v přehledu začínají pod sebou (prázdné místo u žáka bez hrdiny)', JSON.stringify(t));
+        ok(t.sw <= t.iw + 1 && t.err.length === 0, 'konzole: bez přetečení a bez chyb v konzoli', 'scrollWidth ' + t.sw + '/' + t.iw + ' · ' + t.err.join(' | '));
+        await snimek(sid, 'konzole-' + vp + '-prehled');
+      } catch (e) { fail++; nalezy.push('konzole ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ konzole ' + vp + ': výjimka: ' + e.message); }
     }
   } catch (e) { fail++; nalezy.push('VÝJIMKA: ' + e.message); console.log('  ❌ výjimka: ' + e.message); }
   try { if (sid) await wd('DELETE', '/session/' + sid); } catch (e) { /* už zavřeno */ }

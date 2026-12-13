@@ -75,5 +75,20 @@ console.log('\n── Hledání v teorii (stránka Teorie a lišta v konzoli) �
   const rt = tp.indexOf('src="rpg-teorie-rejstrik.js"'), ht = tp.indexOf('src="rpg-teorie-hledani.js');
   ok('stránka Teorie: rejstřík je před modulem hledání', rt > 0 && ht > rt);
 }
+/* Pixelový hrdina v učitelské konzoli (13. 12. 2026): konzole načítá kosmetiku a portréty STEJNÉ verze jako hub (jinak by učitel viděl hrdinu
+   z jiné verze modulu než děti) a vlastní modul `rpg-konzole-hrdina.js` až po nich. Peněženka se v konzoli NESMÍ načítat: `rpg-cloud.js`
+   by pak začal synchronizovat peněženku učitele do cloudu (hlídá i `rpg-konzole-hrdina`). */
+console.log('\n── Pixelový hrdina v učitelské konzoli ──\n');
+{
+  const kz = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-ucitel.html'), 'utf8'), hub = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-matematika.html'), 'utf8');
+  const nacti = (html, mod) => { const m = [...html.matchAll(new RegExp('<script[^>]*\\bsrc="\\./' + esc(mod) + '(\\?v=([A-Za-z0-9._-]+))?"', 'g'))]; return { n: m.length, v: m[0] && m[0][2], i: html.indexOf('src="./' + mod) }; };
+  const km = nacti(kz, 'rpg-kosmetika.js'), kp = nacti(kz, 'rpg-hero-portraits.js'), kh = nacti(kz, 'rpg-konzole-hrdina.js');
+  const hm = nacti(hub, 'rpg-kosmetika.js'), hp = nacti(hub, 'rpg-hero-portraits.js');
+  ok('konzole: rpg-kosmetika.js, rpg-hero-portraits.js a rpg-konzole-hrdina.js jsou načtené právě jednou a nesou verzi', [km, kp, kh].every(x => x.n === 1 && !!x.v), JSON.stringify([km.n, kp.n, kh.n]));
+  ok(`konzole: kosmetika má stejnou verzi jako hub (${km.v} / ${hm.v})`, !!km.v && km.v === hm.v);
+  ok(`konzole: portréty mají stejnou verzi jako hub (${kp.v} / ${hp.v})`, !!kp.v && kp.v === hp.v);
+  ok('konzole: pořadí kosmetika → portréty → modul hrdinů', km.i > 0 && km.i < kp.i && kp.i < kh.i, JSON.stringify([km.i, kp.i, kh.i]));
+  ok('konzole: peněženka se v učitelské konzoli nenačítá', !/rpg-wallet\.js/.test(kz));
+}
 console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);
 process.exit(fail ? 1 : 0);
