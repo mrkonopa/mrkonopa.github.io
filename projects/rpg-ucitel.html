@@ -291,6 +291,14 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
 .ic-av{width:44px;height:44px;border-radius:3px;display:grid;place-items:center;font-family:var(--vt);font-size:28px;color:#06101c;grid-row:1/3;position:relative}
 .ic-av i{position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;border:2px solid var(--panel2);background:var(--green)}
 .ic-card.off .ic-av i{background:#566}
+/* pixelový hrdina místo iniciály (rpg-konzole-hrdina.js): plátno 32 × 32 se zvětšuje jen celočíselně, tečka „hraje“ zůstává nad ním */
+.ic-av canvas{display:block;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+.ic-av.hrdina{background:none!important}
+@media(min-width:1700px){#ic-root.ic-proj .ic-card:has(.ic-av.hrdina){grid-template-columns:72px minmax(0,1fr)}#ic-root.ic-proj .ic-av.hrdina{width:72px;height:72px}#ic-root.ic-proj .ic-av.hrdina canvas{width:64px;height:64px}}
+.kh-row{display:flex;align-items:center;gap:8px}
+.kh-av{flex:0 0 32px;width:32px;height:32px;display:block}
+.kh-av canvas{display:block;width:32px;height:32px;image-rendering:pixelated}
+.kh-txt{min-width:0;flex:1}
 .ic-nm{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic-last{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic-gain{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:4px}
@@ -1227,7 +1235,7 @@ function renderTable(){
   const someSel=!allSel&&u.rows.some(x=>SEL.has(selKey(x.r)));
   const selAttr=allSel?' checked':someSel?' data-indeterminate="1"':'';
   // onclick obsahuje pouze číselný index ui (bezpečné, žádná uživatelská data)
-  html+='<tr class="user-hdr'+(expanded?' exp':'')+'" style="cursor:pointer" onclick="toggleUserRow('+ui+')">'+
+  html+='<tr class="user-hdr'+(expanded?' exp':'')+'" data-uid="'+esc(u.uid)+'" style="cursor:pointer" onclick="toggleUserRow('+ui+')">'+
    (admin?'<td class="c-sel" onclick="event.stopPropagation()"><input type="checkbox" class="sel-user" data-ui="'+ui+'" onclick="toggleSelUser('+ui+',this.checked)"'+selAttr+'></td>':'')+
    '<td class="c-name"><div class="nm" style="font-weight:700">'+esc(u.name||'—')+'</div><div class="em">'+esc(u.email)+'</div>'+
    ([...classesOfUser(u.uid)].map(cid=>'<span class="tag" style="background:rgba(58,110,165,.7);font-size:10px;padding:1px 5px;margin-top:2px">🏫 '+esc(classNameOf(cid))+'</span>').join(' '))+'</td>'+
@@ -1270,6 +1278,7 @@ function renderTable(){
  document.querySelectorAll('.sel-user[data-indeterminate="1"]').forEach(cb=>{cb.indeterminate=true;});
  window.__filtered=rows;
  updateBulkBar();
+ if(window.RPGKonzoleHrdina)RPGKonzoleHrdina.tabulka(document.getElementById('tbl-wrap'));   // hrdina u žáků s rámečkem nebo skinem; bez nich tabulka zůstává beze změny
 }
 
 /* ── hromadné akce (jen superadmin) ── */
@@ -2483,6 +2492,7 @@ const NAPOVEDA = [
    '<p><b>Skrýt učitele</b> — my učitelé máme vlastní testovací postavy, které nejsou žáci. Zaškrtnuté je nechává '+
    'mimo přehled. (Když ti seznam přijde krátký, zkus to odškrtnout.)</p>'+
    '<p>🟢 u data znamená, že žák hraje <b>právě teď</b> (do 3 minut), 🟡 do 20 minut.</p>'+
+   '<p>Žák, který má v obchodě <b>rámeček nebo skin</b>, má vedle jména svého pixelového hrdinu (ostatním zůstane prázdné místo, ať jména začínají pod sebou).</p>'+
    '<p>Filtrovat jde podle <b>hry</b> i podle <b>třídy</b>, hledat podle jména nebo e-mailu. '+
    '<b>Export CSV</b> stáhne přehled do tabulky.</p>'+
    '<p><b>Odměny, odemykání a mazání postav smí jen superadmin</b> — učiteli se zaškrtávátka u řádků nezobrazí.</p>'+
@@ -2521,7 +2531,8 @@ const NAPOVEDA = [
    '<p>Obrazovka pro <b>dataprojektor při hodině</b>: žáci vidí, kdo kolik splnil, kdo je v týmu a kam třída postoupila. '+
    'Vybereš třídu a hru (ročník se předvyplní podle kohorty třídy), klávesa <b>F</b> přepne na celou obrazovku.</p>'+
    '<p>Počítá se <b>jen to, co žáci splnili v této hodině</b> (od otevření záložky nebo od „↻ Nová hodina“), ne celkový stav. '+
-   'Karty jsou řazené podle úkolů a pak misí; <b>počty chyb se nikde neukazují</b>.</p>'+
+   'Karty jsou řazené podle úkolů a pak misí; <b>počty chyb se nikde neukazují</b>. '+
+   'Žák, který má v obchodě rámeček nebo skin, má na kartě místo písmene svého pixelového hrdinu.</p>'+
    '<p><b>Cíl hodiny</b> se nastavuje sám: 10 úkolů na každého hráče ve hře. Po jeho splnění třída postoupí na další stupeň a na plátně se krátce přehraje animace. '+
    '<b>Týmy</b> se ukážou, jen když běží živý souboj v týmovém režimu.</p>'+
    '<p>Data se berou z uložených postav každých ~6 s (hra je ukládá po každém úkolu), takže „právě hraje“ = uloženo za posledních 3 minuty. '+
@@ -2705,6 +2716,7 @@ async function icTik(prvni){
   const p=RPGInfo.posun(IC.cil,sum.ukoly,on);IC.cil=p.cil;
   nove.forEach(e=>IC.udal.unshift({e,t:ted}));IC.udal=IC.udal.slice(0,7);
   icKresli(hraci,sum,p,nove);
+  icHrdinove(hraci);   // bez čekání: karty jsou vidět hned, hrdina na ně přijde, až dorazí vzhled
   if(p.postoupila)icOslava(IC.cil.stupen);
   icUloz();
   if((!IC.mistId||IC.mistFaze==='finished')&&IC.tik++%3===0)await icTymy();
@@ -2747,7 +2759,19 @@ function icKresli(hraci,sum,p,nove){
   const tm=document.createElement('time');tm.textContent=icAgo(new Date(u.t).toISOString(),ted).replace('před ','');
   r.append(ic,tx,tm);f.appendChild(r);});
  icEl('ic-hod').innerHTML='hodina běží <b>'+Math.max(0,Math.round((ted-IC.start)/60000))+' min</b>';
+ icHrdinaKarty();
  icKde(hraci);icMapa();
+}
+/* Hrdinové na kartách: žák s rámečkem nebo skinem z obchodu má na kartě místo písmene svého pixelového hrdinu (silueta světa vybrané hry).
+   Vzhled čte `RPGKonzoleHrdina.nacti` (učitel smí číst všechny) a drží ho modul v paměti podle žáka: karty se kreslí hned (i po přepnutí třídy
+   nebo hry se hrdina ukáže bez čekání) a hrdina, který ještě není znám, přijde, až dorazí `look_of`. */
+function icHrdinaKarty(){
+ if(!window.RPGKonzoleHrdina)return;
+ [...icEl('ic-cards').children].forEach(el=>RPGKonzoleHrdina.karta(el.querySelector('.ic-av'),RPGKonzoleHrdina.vzhled(el.dataset.k),IC.game));
+}
+async function icHrdinove(hraci){
+ if(!window.RPGKonzoleHrdina)return;
+ try{await RPGKonzoleHrdina.nacti(hraci.map(h=>h.uid));icHrdinaKarty();}catch(e){console.warn('[infocentrum] hrdinové',e);}
 }
 function icNazvyMisi(){const o={};missionsFor(IC.game).forEach(m=>{o[m.id]=m.name;});return o;}
 function icBarva(uid){let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;return ['#19e6e6','#ff9d5c','#b48cff','#39ff9e','#ff5d7f','#f4d03f','#5aa9ff','#ff8ad8'][h%8];}
@@ -3039,6 +3063,9 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="./rpg-cloud.js"></script>
+<script src="./rpg-kosmetika.js?v=20261214"></script>
+<script src="./rpg-hero-portraits.js?v=20261214"></script>
+<script src="./rpg-konzole-hrdina.js?v=20261215"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
 <script src="./rpg-teorie-konzole.js?v=20261210"></script>
 <script src="./rpg-teorie-hledani.js?v=20261210"></script>

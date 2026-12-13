@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
 function mock(S) {
   return `(function(){
     const S=${JSON.stringify(S)};
-    const db={roles:S.roles,saves:S.saves,classes:S.classes,class_members:S.members,log:[],selze:false,bitvy:[],stavBitvy:null};
+    const db={roles:S.roles,saves:S.saves,classes:S.classes,class_members:S.members,log:[],selze:false,bitvy:[],stavBitvy:null,vzhled:JSON.parse(JSON.stringify(S.vzhled||{})),lookSelze:!!S.lookSelze,lookZpozdeni:S.lookZpozdeni||0};
     window.__db=db;
     function q(table){
       const f=[];let sel='';
@@ -38,6 +38,17 @@ function mock(S) {
     const rpc=async(name,args)=>{
       if(name==='list_active_battles')return {data:db.bitvy,error:null};
       if(name==='battle_state')return {data:(db.stavyPodleId&&args&&db.stavyPodleId[args.p_battle])||db.stavBitvy,error:null};
+      /* vzhled žáků (fáze 28 + 33): S.vzhled = { uid: {border, skin, …} }; S.lookSelze = funkce v databázi není; S.lookZpozdeni = prodleva v ms.
+         Jako server vrací nejvýš 60 id na volání a řádek jen tomu, kdo nějaký vzhled má. Každé volání se zapíše do db.lookVolani.
+         Za běhu jdou měnit __db.vzhled, __db.lookSelze a __db.lookZpozdeni; odpověď odpovídá stavu v okamžiku DOTAZU (jako u skutečného
+         serveru: pomalá odpověď na starší dotaz nenese novější data), prodleva se čte také při dotazu. */
+      if(name==='look_of'){
+        const ids=((args&&args.p_ids)||[]).slice(0,60),v=db.vzhled,selze=db.lookSelze,zpozdeni=db.lookZpozdeni;
+        (db.lookVolani=db.lookVolani||[]).push(ids.slice());
+        if(zpozdeni)await new Promise(r=>setTimeout(r,zpozdeni));
+        if(selze)return {data:null,error:{message:'function look_of does not exist'}};
+        return {data:ids.filter(id=>v[id]).map(id=>({user_id:id,look:v[id]})),error:null};
+      }
       return {data:[],error:null};
     };
     window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:S.session}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithOAuth:async()=>{},signOut:async()=>{}},from:q,rpc})};

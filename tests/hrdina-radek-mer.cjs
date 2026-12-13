@@ -5,7 +5,11 @@
    (`RPGKosmetika.rowAvatar`). Měřidlo porovnává jeho pixely s NEZÁVISLOU kresbou téhož hrdiny — ne s tím, co vrací kontrolovaný modul:
      • 'sprite:N'  hrdina hry N z arény (`RPGSpritesN.setSkin(skin)` + `drawHeroOn`) — cesta, kterou kreslí aréna a mapa
      • 'portret'   avatar z modulu portrétů (`RPGHeroPortrait.paint` s paletou skinu) — cesta hubu
+   (u portrétu jde zvolit svět: 'portret:g8' = silueta 8. ročníku, samotné 'portret' = zlatý avatar z hubu)
    a z obou bere horních 20 řádků siluety od prvního nakresleného řádku. Skin přihlášeného hráče se po kreslení vrací.
+   Avatar se v řádku hledá podle `.lk-av` (žebříčky her); čtvrtý prvek argumentu ho nahradí jiným selektorem (učitelská konzole: `.ic-av`
+   na kartě Infocentra, `.kh-av` v přehledu žáků). Sprite moduly pro 'sprite:N' smí test do stránky přidat AŽ PO nakreslení avatarů —
+   `RPGKosmetika` pak vybírá zdroj hrdiny z `RPGSpritesN` místo ze zdroje nastaveného stránkou.
 
    Funkce `HRDINA_MER` běží VE STRÁNCE (page.evaluate), proto je samostatná a nesmí sahat na nic z Node.
    Vrací { shoda, celkem, pomer, ram, pruhledne, kopie }:
@@ -17,17 +21,18 @@
 'use strict';
 
 function HRDINA_MER(arg) {
-  const radekSel = arg[0], zdroj = arg[1], skin = arg[2];
+  const radekSel = arg[0], zdroj = arg[1], skin = arg[2], avSel = arg[3] || '.lk-av';
   const r = document.querySelector(radekSel);
-  const cv = r && r.querySelector('.lk-av canvas');
+  const cv = r && r.querySelector(avSel + ' canvas');
   if (!cv || cv.width !== 32 || cv.height !== 32) return null;
   const x = cv.getContext('2d').getImageData(0, 0, 32, 32).data;
   const vlastni = (() => { try { const it = RPGWallet.itemById(RPGWallet.activeId('skin')); return it && it.skinKey ? it.skinKey : null; } catch (e) { return null; } })();
   const ref = document.createElement('canvas'); ref.width = 20; ref.height = 60;
   const rc = ref.getContext('2d'); rc.imageSmoothingEnabled = false;
-  if (zdroj === 'portret') {
+  if (String(zdroj).split(':')[0] === 'portret') {
+    const klic = String(zdroj).split(':')[1] || 'avatar';
     const P = window.RPGHeroPortrait, sub = document.createElement('canvas'); sub.width = 20; sub.height = 29;
-    P.paint(sub, P.grid('avatar'), P.palette('avatar', skin || null), { shadow: false, scale: 1 });
+    P.paint(sub, P.grid(klic), P.palette(klic, skin || null), { shadow: false, scale: 1 });
     rc.drawImage(sub, 0, 0);
   } else {
     const sp = window['RPGSprites' + String(zdroj).split(':')[1]];
