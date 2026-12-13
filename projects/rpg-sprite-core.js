@@ -109,6 +109,12 @@ window.RPGSpriteCore = (function () {
       return sk ? Object.assign({}, HS.pal, sk) : HS.pal;
     }
     function setSkin(key) { activeSkin = (HS.skins && HS.skins[key]) ? key : null; }
+    /* Paleta hrdiny v ZADANÉM skinu, bez zásahu do skinu hráče (`activeSkin`): spolužák v žebříčku nebo v čekárně souboje. Neznámý klíč
+       (i `__proto__`) a `null` dají výchozí paletu světa. */
+    function heroPalFor(key) {
+      const sk = (typeof key === 'string' && HS.skins && Object.prototype.hasOwnProperty.call(HS.skins, key)) ? HS.skins[key] : null;
+      return sk ? Object.assign({}, HS.pal, sk) : HS.pal;
+    }
     /* Aura a štítek jména z obchodu (rpg-kosmetika.js). Kreslí se PŘED hrdinou — nikdy ho nezakryje; při chybě se vypne. */
     let AURA = null;
     function setAura(fn) { AURA = (typeof fn === 'function') ? fn : null; }
@@ -740,10 +746,13 @@ window.RPGSpriteCore = (function () {
        Sprite je vyšší než dřív (29 řádků proti 24), proto se kreslí
        ukotvený k CHODIDLŮM: volající předává stejné y jako dřív a hrdina
        stojí na stejné římse. Viz README, sekce „drawHeroOn". */
-    function drawHeroOn(c2, x, y, scale, frame, flipX) {
+    function drawHeroOn(c2, x, y, scale, frame, flipX) { paintHero(c2, x, y, scale, frame, flipX, heroPal()); }
+    /* Totéž v cizím skinu (`skinKey`; `null` = výchozí barvy světa). Skin hráče se nemění. */
+    function drawHeroSkin(c2, x, y, scale, frame, flipX, skinKey) { paintHero(c2, x, y, scale, frame, flipX, heroPalFor(skinKey)); }
+    function paintHero(c2, x, y, scale, frame, flipX, pal) {
       const grid = HS.grids.idle[frame ? 1 : 0];
       const dy = (paintedRows(grid) - (HS.legacyRows || HS.rows)) * scale;
-      const pal = heroPal(), rim = LOOK.rim ? areaRim(curArea) : null;
+      const rim = LOOK.rim ? areaRim(curArea) : null;
       for (let r = 0; r < grid.length; r++) {
         const row = grid[r];
         for (let c = 0; c < row.length; c++) {
@@ -764,7 +773,7 @@ window.RPGSpriteCore = (function () {
 
     return {
       attach, detach, active, spawn, heroAttack, bossAttack, defeat,
-      setProgress, setHeroHp, drawHeroOn, setSkin, setAura, setThemeFx, setPet,
+      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, setSkin, setAura, setThemeFx, setPet,
       skins: () => Object.keys(HS.skins || {}),
       /* nové, jen ke čtení — testy a Věž legend */
       heroSize: () => ({ cols: HS.cols, rows: HS.rows, painted: HERO_PAINT, scale: HS.scale, legacyRows: HS.legacyRows || HS.rows }),

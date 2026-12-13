@@ -419,7 +419,7 @@
   }
 
   // ════════════ LOBBY ════════════
-  // Vzhled spolužáků z obchodu (fáze 28, look_of): rámeček s iniciálou, barva jména, titul a mazlíček u řádku hráče.
+  // Vzhled spolužáků z obchodu (fáze 28, look_of): pixelový hrdina v rámu (od fáze 33 ve skinu hráče), barva jména, titul a mazlíček u řádku hráče.
   // Dotaz jde na VŠECHNY hráče souboje najednou (pak z paměti na 60 s) a dekoruje se po každém překreslení řádků.
   // Cizí třída nebo chybějící fáze 28 = prázdný vzhled, řádek zůstane jako dřív. `bezTitulu` = úzké a nízké řádky.
   function ozdob(koren, st, bezTitulu) {
@@ -438,13 +438,14 @@
           var nm = r.querySelector('.rpgb-nm');
           if (nm) c.lookDekoruj(r, nm, mapa && mapa[r.getAttribute('data-uid')], bezTitulu ? { titul: false } : null);
         });
-        // má-li rámeček aspoň jeden řádek, ostatní dostanou prázdné místo stejné šířky, ať jména začínají pod sebou
+        // má-li avatar aspoň jeden řádek, ostatní dostanou prázdné místo stejné šířky, ať jména začínají pod sebou (záloha s iniciálou je užší)
         if (koren.querySelector('.lk-av')) {
+          var ini = koren.querySelector('.lk-av.lk-ini') ? ' lk-ini' : '';
           Array.prototype.forEach.call(radky, function (r) {
             if (r.querySelector('.lk-av')) return;
             var nm = r.querySelector('.rpgb-nm');
             if (!nm) return;
-            var sp = document.createElement('span'); sp.className = 'lk-av lk-prazdny'; sp.setAttribute('aria-hidden', 'true');
+            var sp = document.createElement('span'); sp.className = 'lk-av lk-prazdny' + ini; sp.setAttribute('aria-hidden', 'true');
             r.insertBefore(sp, nm.closest('.lk-col') || nm);
           });
         }

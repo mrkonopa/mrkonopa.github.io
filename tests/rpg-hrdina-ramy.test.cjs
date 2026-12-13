@@ -230,7 +230,7 @@ async function celek(br, base, casti) {
 
   /* Sabotáže: odpověď serveru se přepíše (soubory se nemění); každá musí shodit aspoň jednu kontrolu své části. [popis, části, hry, soubor, přepis] */
   const SAB = [
-    ['hlava se kreslí bez posunu o řádky nad kotvou (jako před opravou)', ['hra'], [9], 'rpg-kosmetika.js', ['draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false) };', 'draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py, S, 0, false) };']],
+    ['hlava se kreslí bez posunu o řádky nad kotvou (jako před opravou)', ['hra'], [9], 'rpg-kosmetika.js', ['draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false), drawAs:', 'draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py, S, 0, false), drawAs:']],
     ['okraj podia 2 místo 5 (záře sahá k hrdinovi)', ['hra'], [9], 'rpg-kosmetika.js', ['const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 2,']],
     ['záře se se měřítkem rámu nezmenšuje', ['zare'], [9], 'rpg-kosmetika.js', ['const k = Math.min(1, m.u / GLOW_U);', 'const k = 1;']],
     ['obchod her kreslí starý náhled (výřez 18 × 24 čtverců) místo podia', ['hra'], [3], 'rpg-kosmetika.js', ['const av = podium(cv, item.id, { S: shopS() }) ? cv.parentNode', 'const av = false ? cv.parentNode']],
