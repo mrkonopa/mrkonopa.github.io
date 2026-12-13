@@ -456,6 +456,7 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         const k = await js(sid, 'const c=document.querySelector("#ic-cards [data-k=\\"' + KONZOLE_UID(4) + '\\"] .ic-av");return {hrdina:c.classList.contains("hrdina"),platen:c.querySelectorAll("canvas").length,ini:c.querySelector("span").hidden===false,bg:getComputedStyle(c).backgroundColor,wallet:typeof RPGWallet}');
         ok(!k.hrdina && k.platen === 0 && k.ini && k.bg !== 'rgba(0, 0, 0, 0)', 'konzole: žák bez rámečku a skinu má dál iniciálu v barevném čtverci', JSON.stringify(k));
         ok(k.wallet === 'undefined', 'konzole: peněženka se v konzoli nenačítá', k.wallet);
+        await js(sid, 'document.getElementById("ic-cards").scrollIntoView({block:"center"})'); await sleep(200);
         await snimek(sid, 'konzole-' + vp + '-infocentrum');
         await klik(sid, '.tab[data-tab="overview"]');
         ok(await pockej('return document.querySelectorAll("tr.user-hdr").length===4&&document.querySelectorAll("tr.user-hdr .kh-av canvas").length===3'), 'konzole: přehled žáků má hrdinu před jmény tří žáků (čtyři řádky)', await js(sid, 'return document.querySelectorAll("tr.user-hdr").length+"/"+document.querySelectorAll("tr.user-hdr .kh-av canvas").length'));
