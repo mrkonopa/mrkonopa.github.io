@@ -114,7 +114,8 @@ async function hra(browser, base, g, zdroje, sirka, penez) {
   await ctx.route('**/*', r => {
     const u = r.request().url();
     if (!u.startsWith(base)) return r.abort();
-    if (zdroje) for (const [f, src] of Object.entries(zdroje)) if (new RegExp('/projects/' + f.replace(/\./g, '\\.') + '(\\?|$)').test(u)) return r.fulfill({ status: 200, contentType: 'text/javascript', body: src });
+    const cesta = u.split('?')[0];   // přesné porovnání cesty, žádný regulární výraz poskládaný ze jména souboru
+    if (zdroje) for (const [f, src] of Object.entries(zdroje)) if (cesta === base + '/projects/' + f) return r.fulfill({ status: 200, contentType: 'text/javascript', body: src });
     return r.continue();
   });
   if (penez) await ctx.addInitScript(w => localStorage.setItem('RPG_HUB_WALLET', JSON.stringify(w)), penez);
