@@ -232,7 +232,7 @@
         const on = pripojen(p, konec, nejnovejsi);
         const odpovedel = faze === 'active' && qi >= 0 && Number(p.last_qi) === qi;
         return {
-          jmeno: kratke(p.display_name), skore: cislo(p.score, 1e9), spravne: cislo(p.correct_count, 1e4),
+          uid: String(p.user_id || '').slice(0, 40), jmeno: kratke(p.display_name), skore: cislo(p.score, 1e9), spravne: cislo(p.correct_count, 1e4),
           stav: !on ? 'off' : faze === 'active' ? (odpovedel ? 'odp' : 'mysli') : 'ceka',
         };
       })

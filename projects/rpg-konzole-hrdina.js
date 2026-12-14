@@ -132,5 +132,37 @@ window.RPGKonzoleHrdina = (function () {
     nacti(uids, { ttl: 300000 }).then(() => { if (koren.isConnected) { try { dekorujTabulku(koren); } catch (e) { /* ozdoba */ } } });
   }
 
-  return { nacti, vzhled, avatar, karta, tabulka, podpis, svet, DAVKA };
+  /* Panel Týmy (živý souboj na tabuli): řádky `.ic-tr[data-uid]` modrého i červeného týmu. Stejné pravidlo jako v přehledu žáků: dokud nemá
+     hrdinu nikdo z řádků panelu, panel zůstává BEZ změny; jakmile ho má aspoň jeden, dostanou prázdné místo (`.ic-th`) i ostatní řádky, ať jména
+     začínají pod sebou. Řádky se každé tiknutí staví znovu (nové prvky), proto se dekoruje znovu z paměti; bitmapa hrdiny je z mezipaměti plátna. */
+  function dekorujTymy(koren, hra) {
+    if (!koren) return;
+    const radky = [...koren.querySelectorAll('.ic-tr[data-uid]')];
+    const looky = radky.map(r => vzhled(r.dataset.uid));
+    if (!looky.some(l => ram(l) || skin(l))) return;
+    radky.forEach((r, i) => {
+      let a = null; for (const c of r.children) if (c.classList.contains('ic-th')) a = c;
+      if (!a) {
+        a = document.createElement('span'); a.className = 'ic-th'; a.setAttribute('aria-hidden', 'true');
+        r.insertBefore(a, r.children[1] || null);              // za tečkou stavu, před jménem
+        r.classList.add('s-hrdina');
+      }
+      const sig = podpis(looky[i], hra);
+      if (a.dataset.hrdina === sig) return;
+      a.dataset.hrdina = sig;
+      a.replaceChildren();
+      const cv = sig ? avatar(looky[i], hra) : null;
+      if (cv) a.appendChild(cv);
+    });
+  }
+  /* Okamžitě z paměti, potom dotáhne chybějící vzhled (`lookOf` si pamatuje 60 s, takže tiknutí po 2,5 s na server nechodí) a dekoruje znovu. */
+  function tymy(koren, hra) {
+    if (!koren) return;
+    try { dekorujTymy(koren, hra); } catch (e) { /* ozdoba */ }
+    const uids = [...koren.querySelectorAll('.ic-tr[data-uid]')].map(r => r.dataset.uid);
+    if (!uids.length) return;
+    nacti(uids).then(() => { if (koren.isConnected) { try { dekorujTymy(koren, hra); } catch (e) { /* ozdoba */ } } });
+  }
+
+  return { nacti, vzhled, avatar, karta, tabulka, tymy, podpis, svet, DAVKA };
 })();

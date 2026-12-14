@@ -295,6 +295,11 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
 .ic-av canvas{display:block;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
 .ic-av.hrdina{background:none!important}
 @media(min-width:1700px){#ic-root.ic-proj .ic-card:has(.ic-av.hrdina){grid-template-columns:72px minmax(0,1fr)}#ic-root.ic-proj .ic-av.hrdina{width:72px;height:72px}#ic-root.ic-proj .ic-av.hrdina canvas{width:64px;height:64px}}
+/* hrdina v řádku panelu Týmy (živý souboj): před jménem, na projektoru ≥ 1700 px dvojnásobek */
+.ic-tr.s-hrdina{grid-template-columns:22px 32px minmax(0,1fr) auto auto;align-items:center}
+.ic-th{display:block;width:32px;height:32px}
+.ic-th canvas{display:block;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+@media(min-width:1700px){#ic-root.ic-proj .ic-tr.s-hrdina{grid-template-columns:28px 64px minmax(0,1fr) auto auto}#ic-root.ic-proj .ic-th{width:64px;height:64px}#ic-root.ic-proj .ic-th canvas{width:64px;height:64px}}
 .kh-row{display:flex;align-items:center;gap:8px}
 .kh-av{flex:0 0 32px;width:32px;height:32px;display:block}
 .kh-av canvas{display:block;width:32px;height:32px;image-rendering:pixelated}
@@ -2532,7 +2537,7 @@ const NAPOVEDA = [
    'Vybereš třídu a hru (ročník se předvyplní podle kohorty třídy), klávesa <b>F</b> přepne na celou obrazovku.</p>'+
    '<p>Počítá se <b>jen to, co žáci splnili v této hodině</b> (od otevření záložky nebo od „↻ Nová hodina“), ne celkový stav. '+
    'Karty jsou řazené podle úkolů a pak misí; <b>počty chyb se nikde neukazují</b>. '+
-   'Žák, který má v obchodě rámeček nebo skin, má na kartě místo písmene svého pixelového hrdinu.</p>'+
+   'Žák, který má v obchodě rámeček nebo skin, má na kartě místo písmene svého pixelového hrdinu (stejně v panelu Týmy při týmovém souboji).</p>'+
    '<p><b>Cíl hodiny</b> se nastavuje sám: 10 úkolů na každého hráče ve hře. Po jeho splnění třída postoupí na další stupeň a na plátně se krátce přehraje animace. '+
    '<b>Týmy</b> se ukážou, jen když běží živý souboj v týmovém režimu.</p>'+
    '<p>Data se berou z uložených postav každých ~6 s (hra je ukládá po každém úkolu), takže „právě hraje“ = uloženo za posledních 3 minuty. '+
@@ -2780,7 +2785,7 @@ function icTymRadky(el,hraci){
  if(!hraci.length){const r=document.createElement('div');r.className='ic-tr prazdno';r.textContent='—';el.appendChild(r);return;}
  const ZN={odp:'●',mysli:'○',ceka:'·',off:'–'},POP={odp:'odpověď odeslána',mysli:'přemýšlí',ceka:'',off:'odpojeno'};
  hraci.forEach(h=>{
-  const r=document.createElement('div');r.className='ic-tr '+h.stav;if(POP[h.stav])r.title=POP[h.stav];
+  const r=document.createElement('div');r.className='ic-tr '+h.stav;if(POP[h.stav])r.title=POP[h.stav];if(h.uid)r.dataset.uid=h.uid;
   const d=document.createElement('span');d.className='ic-td';d.textContent=ZN[h.stav];if(POP[h.stav]){d.setAttribute('role','img');d.setAttribute('aria-label',POP[h.stav]);}
   const j=document.createElement('span');j.className='ic-tj';j.textContent=h.jmeno;
   const sk=document.createElement('span');sk.className='ic-ts';sk.textContent=h.skore.toLocaleString('cs-CZ');
@@ -2811,6 +2816,7 @@ async function icTymy(){
   icEl('ic-t1').textContent=a;icEl('ic-t2').textContent=b;icEl('ic-t1').style.flex=Math.max(1,a);icEl('ic-t2').style.flex=Math.max(1,b);
   icTymRadky(icEl('ic-tn1'),t.modryHraci);icTymRadky(icEl('ic-tn2'),t.cervenyHraci);
   icTymHlava(icEl('ic-tp1'),t.modryHraci,t.faze);icTymHlava(icEl('ic-tp2'),t.cervenyHraci,t.faze);
+  if(window.RPGKonzoleHrdina)RPGKonzoleHrdina.tymy(sek,IC.game);   // hrdina před jménem hráče s rámečkem nebo skinem; bez nich panel zůstává beze změny
  }catch(e){sek.hidden=true;IC.mistId=null;IC.mist=null;IC.mistFaze=null;icMistnostKresli(null);console.warn('[infocentrum] týmy',e);}
  finally{IC.tymBezi=false;icNabidka();}
 }
@@ -3065,12 +3071,12 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 <script src="./rpg-cloud.js"></script>
 <script src="./rpg-kosmetika.js?v=20261214"></script>
 <script src="./rpg-hero-portraits.js?v=20261214"></script>
-<script src="./rpg-konzole-hrdina.js?v=20261215"></script>
+<script src="./rpg-konzole-hrdina.js?v=20261216"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
 <script src="./rpg-teorie-konzole.js?v=20261210"></script>
 <script src="./rpg-teorie-hledani.js?v=20261210"></script>
 <script src="./rpg-teorie-lista.js?v=20261210"></script>
-<script src="./rpg-infocentrum.js?v=20261113"></script>
+<script src="./rpg-infocentrum.js?v=20261216"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>
 </body>

@@ -129,6 +129,15 @@ function kontroly(I, prefix) {
   const moc = []; for (let i = 0; i < 100; i++) moc.push(hr(0, 'Hráč ' + i, i, 0, 0, iso(0)));
   ok(I.tymy(bitva('active', 0, moc)).modryHraci.length === 40, p + 'nejvýš 40 hráčů na tým');
   ok(I.tymy(bitva('active', 0, [hr(0, '<img src=x onerror=1> Zlý', 1, 1, 0, iso(0))])).modryHraci[0].jmeno === '<img Z.', p + 'jméno hráče prochází zkrácením (bez řídicích znaků)');
+  /* hráč nese `uid` (z `user_id` ve stavu souboje): konzole podle něj dohledá vzhled z obchodu a vykreslí hrdinu před jménem */
+  const UID = '00000000-0000-4000-8000-000000000001', sUid = hr(0, 'Anna Nováková', 9, 1, 3, iso(0));
+  sUid.user_id = UID;
+  const bezUid = hr(1, 'Adam Hrubý', 5, 1, 3, iso(0)), cizi = hr(0, 'Cizí', 1, 1, 3, iso(0)), dlouhe = hr(0, 'Dlouhý', 1, 1, 3, iso(0));
+  cizi.user_id = { a: 1 }; dlouhe.user_id = 'x'.repeat(500);
+  const tu = I.tymy(bitva('active', 3, [sUid, bezUid, cizi, dlouhe]));
+  ok(tu.modryHraci.find(h => h.jmeno === 'Anna N.').uid === UID, p + 'týmy: hráč nese uid ze stavu souboje', JSON.stringify(tu.modryHraci.map(h => h.uid)));
+  ok(tu.cervenyHraci[0].uid === '', p + 'týmy: hráč bez user_id má prázdné uid (ne „undefined“)', JSON.stringify(tu.cervenyHraci));
+  ok(tu.modryHraci.every(h => typeof h.uid === 'string' && h.uid.length <= 40), p + 'týmy: uid je vždy řetězec nejvýš 40 znaků (objekt ani dlouhý řetězec ho nerozbije)', JSON.stringify(tu.modryHraci.map(h => String(h.uid).length)));
 }
 
 /* 11 — kde žák právě je (`cur` z uložení): tvar se ověřuje znovu, hra ho píše, ale uložení patří žákovi */
