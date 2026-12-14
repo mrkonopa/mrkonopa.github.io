@@ -18,7 +18,10 @@
      6. rozměry: normální okno 32 px, projektor 1920 px dvojnásobek (64 px), projektor 1366 px a telefon 390 px 32 px, bez přetečení, ostré pixely
      7. bez modulu, bez kosmetiky nebo bez portrétů vypadá konzole jako dřív; peněženka se v konzoli nenačítá (jinak by `rpg-cloud.js`
         začal synchronizovat peněženku učitele)
-   Sabotáže (17), každá se ověřuje, že se opravdu aplikovala.
+   8. panel Týmy (živý souboj na tabuli): hrdina před jménem hráče s rámečkem nebo skinem, ostatní řádky dostanou prázdné místo (jména
+        začínají pod sebou), bez hrdinů se panel nemění, vzhled hráče mimo třídu si panel dotáhne sám, další tiknutí se neptají, silueta
+        sleduje vybranou hru, rozměry (projektor 64 px, jinak 32 px), jméno s HTML se nevykoná
+   Sabotáže (26), každá se ověřuje, že se opravdu aplikovala.
    Spusť: node tests/rpg-konzole-hrdina.test.cjs   (HRDINA_SNIMEK=složka uloží snímky z nesabotovaného běhu, HRDINA_BEZ_SABOTAZI=1 přeskočí sabotáže)
    ══════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -32,7 +35,7 @@ const SNIM = { dir: process.env.HRDINA_SNIMEK || null };
 /* Hrdina v konzoli je portrét světa (jako v hubu), ne sprite z arény: arénu doplňuje neonové světlo na obrysu (36 z ~220 pixelů poprsí).
    Naměřeno (7 světů × 5 skinů, tmp měřidlo): stejný hrdina se s arénou shoduje z 81,3–83,8 %, jiný skin nejvýš z 32 %, jiný svět nejvýš z 37 %. */
 const ARENA_MIN = 0.78;
-const PODLAHA = 137;                                             // naměřeno
+const PODLAHA = 174;                                            // naměřeno
 
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
@@ -126,6 +129,19 @@ const KARTY = p => p.evaluate(() => [...document.querySelectorAll('#ic-cards .ic
   };
 }));
 
+/* řádky panelu Týmy najednou (čte se ve stránce): hrdina, prázdné místo, rozměry, poloha vůči jménu a řádku */
+const TRADKY = p => p.evaluate(() => [...document.querySelectorAll('#ic-tymy .ic-tr')].map(r => {
+  const th = [...r.children].find(c => c.classList.contains('ic-th')) || null, tj = r.querySelector('.ic-tj'), cv = th ? th.querySelector('canvas') : null;
+  const rb = r.getBoundingClientRect(), jb = tj.getBoundingClientRect(), tb = th ? th.getBoundingClientRect() : null, cb = cv ? cv.getBoundingClientRect() : null;
+  return {
+    uid: r.dataset.uid || '', jm: tj.textContent, th: !!th, trida: r.classList.contains('s-hrdina'), platen: th ? th.querySelectorAll('canvas').length : 0,
+    sirka: cv ? cv.width : 0, aria: cv ? cv.getAttribute('aria-hidden') : (th ? th.getAttribute('aria-hidden') : null), pix: cv ? getComputedStyle(cv).imageRendering : '',
+    cssSirka: cb ? Math.round(cb.width) : 0, cssVyska: cb ? Math.round(cb.height) : 0, nasobek: cb && cv ? cb.width / cv.width : 0,
+    vRadku: !cb || (cb.left >= rb.left - 0.5 && cb.right <= rb.right + 0.5 && cb.top >= rb.top - 0.5 && cb.bottom <= rb.bottom + 0.5),
+    neprekryva: !tb || tb.right <= jb.left + 0.5, jmenoX: Math.round(jb.left - rb.left), vyska: Math.round(rb.height), prava: Math.round(rb.right),
+  };
+}));
+
 /* ── sekce ── */
 const NASTAV = {
   karty: { S: () => scenar(), tab: 'infocentrum', karet: 8 },
@@ -137,6 +153,7 @@ const NASTAV = {
   pomalu: { S: () => scenar({ zpozdeni: 2500 }), tab: 'infocentrum', karet: 8 },
   pozde: { S: () => scenar({ bezVzhledu: true }), tab: 'infocentrum', karet: 8 },
   rozmery: { S: () => scenar(), tab: 'infocentrum', karet: 8 },
+  tymy: { S: () => scenar(), tab: 'infocentrum', karet: 8 },
   tabulka: { S: () => scenar(), radku: 8 },
   tabulkaBez: { S: () => scenar({ bezVzhledu: true }), radku: 8 },
   skryta: { S: () => scenar(), radku: 8 },
@@ -361,6 +378,77 @@ const ODDILY = {
       if (SNIM.dir) await p.locator('#ic-cards').screenshot({ path: path.join(SNIM.dir, 'infocentrum-' + vp.width + (proj ? '-projektor' : '') + '.png') });
     }
   },
+  /* 8 — panel Týmy (živý souboj na tabuli): hrdina před jménem hráče s rámečkem nebo skinem */
+  async tymy(p, f, env) {
+    await cekej(p, 4);
+    const HRACI = [[1, 0, 900], [4, 0, 700], [5, 0, 300], [2, 1, 1000], [3, 1, 800], [8, 1, 100], [6, 1, 50], [20, 1, 20]];   // [žák, tým, skóre]; 20 je hráč mimo třídu
+    const JMEN = { 1: 'Anna Nováková', 4: 'Čeněk Dvořák', 5: 'Dana Pokorná', 2: 'Adam Hrubý', 3: 'Barbora Lesná', 8: 'Gita Marková', 6: '<img src=x onerror=window.__xss=1>', 20: 'Cizí Hráč' };
+    const bitva = (vyber, hra) => ({ g: hra || 'RPG_MAT_8', pl: HRACI.filter(h => !vyber || vyber.includes(h[0])).map(([c, t, s]) => ({ user_id: uid(c), team: t, display_name: JMEN[c], score: s, correct_count: 3, last_qi: 3, last_seen: new Date().toISOString() })) });
+    const nastav = b => p.evaluate(b => { __db.bitvy = [{ id: 'b1', game: b.g, status: 'active' }]; __db.stavBitvy = { battle: { team_mode: true, status: 'active', q_index: 3, game: b.g }, teams: { 0: 1900, 1: 1970 }, players: b.pl }; }, b);
+    const tikT = () => p.evaluate(() => icTymy());
+    const radekSelT = n => '#ic-tymy .ic-tr[data-uid="' + uid(n) + '"]';
+    await p.evaluate(u => { __db.vzhled[u] = { border: 'border-dragon' }; }, uid(20));          // hráč mimo třídu: zná ho jen panel Týmy
+
+    /* A) nikdo z hráčů nemá rámeček ani skin → panel zůstává beze změny */
+    await nastav(bitva([4, 5, 8]));
+    await tikT(); await p.waitForTimeout(400);
+    const a = await TRADKY(p);
+    f(a.length === 3 && a.every(x => !x.th && !x.trida && x.platen === 0), 'týmy: bez hrdinů se panel nemění (žádné prázdné místo, žádná třída, žádné plátno)', JSON.stringify(a.map(x => [x.th, x.trida, x.platen])));
+
+    /* B) celý souboj: hrdina před jménem; hráč mimo třídu (20) má vzhled jen díky vlastnímu dotazu panelu */
+    const pred = (await volani(p)).length;
+    await nastav(bitva(null));
+    await tikT();
+    const hned = await TRADKY(p);
+    f(hned.filter(x => x.platen === 1).length >= 4, 'týmy: hrdinové žáků, které zná Infocentrum, jsou v panelu hned (z paměti, bez čekání na dotaz)', String(hned.filter(x => x.platen === 1).length));
+    const dosel = await cekej(p, 5, '#ic-tymy .ic-th canvas');
+    f(dosel, 'týmy: i hráč mimo vybranou třídu dostane hrdinu — panel si jeho vzhled dotáhne vlastním dotazem', String((await TRADKY(p)).filter(x => x.platen).length));
+    const r = await TRADKY(p), pod = Object.fromEntries(r.map(x => [Number(x.uid.slice(-12)), x])), hr = r.filter(x => x.platen === 1), bez = r.filter(x => x.platen === 0);
+    f(JSON.stringify(cisla(hr.map(x => x.uid))) === JSON.stringify([1, 2, 3, 6, 20]), 'týmy: hrdinu dostanou právě hráči s rámečkem nebo skinem (1, 2, 3, 6 a 20), ne ten s titulem (4), bez vzhledu (5) ani jen s odznakem (8)', cisla(hr.map(x => x.uid)).join());
+    f(r.length === 8 && r.every(x => x.th && x.trida), 'týmy: jakmile má hrdinu aspoň jeden hráč, mají prázdné místo i ostatní řádky (osm řádků, osm míst)', JSON.stringify(r.map(x => [x.th, x.trida])));
+    f(new Set(r.map(x => x.jmenoX)).size === 1, 'týmy: jména začínají ve všech řádcích stejně daleko (jména začínají pod sebou)', JSON.stringify(r.map(x => x.jmenoX)));
+    f(hr.every(x => x.sirka === 32 && x.aria === 'true'), 'týmy: hrdina je jedno plátno 32 × 32 a pro čtečku skryté', JSON.stringify(hr.map(x => [x.sirka, x.aria])));
+    f(bez.length === 3 && bez.every(x => x.aria === 'true'), 'týmy: prázdné místo hráčů bez hrdiny je pro čtečku skryté', JSON.stringify(bez.map(x => x.aria)));
+    f(hr.every(x => x.cssSirka === 32 && x.cssVyska === 32 && Number.isInteger(x.nasobek) && x.pix === 'pixelated'), 'týmy: hrdina je v normálním okně 32 × 32 px, zvětšení je celé číslo a pixely jsou ostré', JSON.stringify(hr.map(x => [x.cssSirka, x.cssVyska, x.nasobek, x.pix])));
+    f(r.every(x => x.vRadku && x.neprekryva && x.vyska <= 56), 'týmy: hrdina je celý v řádku, nepřekrývá jméno a řádek zůstane jednořádkový', JSON.stringify(r.map(x => [x.vRadku, x.neprekryva, x.vyska])));
+    for (const n of [1, 2, 3, 6, 20]) {
+      const m = await mer(p, radekSelT(n), 'portret:g8', SKIN[n] || null, '.ic-th'), maRam = n !== 3;
+      f(m && m.celkem > 100 && m.pomer >= SHODA && m.pruhledne === 0 && (maRam ? m.ram >= 300 : m.ram === 0), `týmy: hrdina hráče ${n} se shoduje s portrétem světa g8 (pixely, rámeček ${maRam ? 'ano' : 'ne'})`, JSON.stringify(m));
+    }
+    f(pod[6] && pod[6].jm.startsWith('<img ') && await p.evaluate(() => document.querySelectorAll('#ic-tymy img').length === 0 && window.__xss === undefined), 'týmy: jméno hráče s HTML se nevykoná ani nevykreslí, je vidět jako text', pod[6] && pod[6].jm);
+
+    /* C) dotazy: jen jeden, a jen na hráče, kterého panel nezná; další tiknutí se neptají a řádky se po překreslení nezmění */
+    const vol = await p.evaluate(() => window.__db.lookVolani.map(x => x.slice())), posl = vol[vol.length - 1] || [];
+    f(vol.length === pred + 1 && posl.length === 1 && posl[0] === uid(20), 'týmy: nový vzhled si panel vyžádal jedním dotazem a jen na hráče, kterého nezná (ostatní jsou z paměti)', JSON.stringify(vol.slice(pred).map(x => x.length)));
+    for (let i = 0; i < 3; i++) await tikT();
+    const znovu = await TRADKY(p);                                                    // hned po tiknutí: bez čekání na dotaz, bez blikání
+    f(znovu.filter(x => x.platen === 1).length === 5 && znovu.every(x => x.trida), 'týmy: po překreslení řádků zůstanou hrdinové hned (bez blikání)', String(znovu.filter(x => x.platen === 1).length));
+    await p.waitForTimeout(300);
+    f((await volani(p)).length === vol.length, 'týmy: další tiknutí se na server neptají (vzhled je z paměti)', String((await volani(p)).length) + ' proti ' + vol.length);
+    if (SNIM.dir) await p.locator('#ic-tymy').screenshot({ path: path.join(SNIM.dir, 'tymy-1440.png') });
+
+    /* D) silueta sleduje vybranou hru: po přepnutí na 7. ročník a souboj tamtéž jsou hrdinové v siluetě světa g7 */
+    await prepniHru(p, 'RPG_MAT_7');
+    await nastav(bitva(null, 'RPG_MAT_7'));
+    await tikT();
+    f(await cekej(p, 5, '#ic-tymy .ic-th canvas'), 'týmy: po přepnutí hry mají hrdinu pořád pětice hráčů');
+    const g7 = await mer(p, radekSelT(1), 'portret:g7', 'skin-red', '.ic-th'), g8 = await mer(p, radekSelT(1), 'portret:g8', 'skin-red', '.ic-th');
+    f(g7 && g7.pomer >= SHODA && g8 && g8.pomer < 0.6, 'týmy: hrdina sleduje vybranou hru — po přepnutí je v siluetě světa g7 a ne g8', JSON.stringify([g7 && g7.pomer, g8 && g8.pomer]));
+
+    /* E) rozměry: projektor 1920 px dvojnásobek (64 px), projektor 1366 px a telefon 32 px, bez přetečení */
+    for (const [jm, vp, proj, cekany] of [['projektor 1920 × 1080', { width: 1920, height: 1080 }, true, 64], ['projektor 1366 × 768', { width: 1366, height: 768 }, true, 32], ['telefon 390 × 844', { width: 390, height: 844 }, false, 32]]) {
+      await p.setViewportSize(vp);
+      await p.evaluate(z => document.getElementById('ic-root').classList.toggle('ic-proj', z), proj);
+      await p.waitForTimeout(350);
+      const q = await TRADKY(p), h = q.filter(x => x.platen === 1);
+      const pres = await p.evaluate(() => { const k = document.getElementById('ic-root'); return { doc: document.documentElement.scrollWidth - innerWidth, kor: k.scrollWidth - k.clientWidth }; });
+      f(h.length === 5 && h.every(x => x.cssSirka === cekany && x.cssVyska === cekany), `týmy (${jm}): hrdina je ${cekany} × ${cekany} px`, JSON.stringify(h.map(x => [x.cssSirka, x.cssVyska])));
+      f(h.every(x => Number.isInteger(x.nasobek) && x.pix === 'pixelated'), `týmy (${jm}): zvětšení je celé číslo a pixely jsou ostré`, JSON.stringify(h.map(x => [x.nasobek, x.pix])));
+      f(q.every(x => x.vRadku && x.neprekryva && x.vyska <= cekany + 24), `týmy (${jm}): hrdina je celý v řádku, nepřekrývá jméno a řádek zůstane jednořádkový`, JSON.stringify(q.map(x => [x.vRadku, x.neprekryva, x.vyska])));
+      f(pres.doc <= 1 && pres.kor <= 1 && q.every(x => x.prava <= vp.width + 1), `týmy (${jm}): nic nepřetéká do šířky`, JSON.stringify([pres, q.map(x => x.prava)]));
+      if (SNIM.dir) await p.locator('#ic-tymy').screenshot({ path: path.join(SNIM.dir, 'tymy-' + vp.width + (proj ? '-projektor' : '') + '.png') });
+    }
+  },
   /* 7 — izolace a modul */
   async izolace(p, f) {
     await cekej(p, 4);
@@ -404,6 +492,10 @@ async function bezModulu(br, f, env) {
     await a.p.waitForTimeout(700);
     const k = await KARTY(a.p);
     f(k.length === 8 && k.every(x => !x.hrdina && x.platen === 0 && x.iniSkryta === false && x.bg !== 'rgba(0, 0, 0, 0)'), `${jm}: karty Infocentra vypadají jako dřív (iniciála, barevný čtverec, žádný hrdina)`, JSON.stringify(k.map(x => [x.hrdina, x.platen])));
+    await a.p.evaluate(pl => { __db.bitvy = [{ id: 'b1', game: 'RPG_MAT_8', status: 'active' }]; __db.stavBitvy = { battle: { team_mode: true, status: 'active', q_index: 3, game: 'RPG_MAT_8' }, teams: { 0: 10, 1: 10 }, players: pl }; }, [1, 2, 3].map((c, i) => ({ user_id: uid(c), team: i % 2, display_name: 'Hráč ' + c, score: 10, correct_count: 1, last_qi: 3, last_seen: new Date().toISOString() })));
+    await a.p.evaluate(() => icTymy());
+    await a.p.waitForTimeout(300);
+    f(await a.p.evaluate(() => document.querySelectorAll('#ic-tymy .ic-tr').length === 3 && document.querySelectorAll('#ic-tymy .ic-th, #ic-tymy .s-hrdina').length === 0), `${jm}: panel Týmy je beze změny (řádky bez hrdinů a bez prázdných míst)`);
     await a.p.click('.tab[data-tab="overview"]');
     await a.p.waitForTimeout(500);
     f(await a.p.evaluate(() => document.querySelectorAll('tr.user-hdr').length === 8 && document.querySelectorAll('tr.user-hdr .kh-row').length === 0), `${jm}: přehled žáků je beze změny`);
@@ -427,7 +519,7 @@ async function spust(br, base, oddily) {
   }
   return { nalezy, kontrol };
 }
-const VSE = ['karty', 'pixely', 'svet', 'svetZpet', 'jednou', 'davky', 'chyba', 'pomalu', 'pozde', 'tabulka', 'tabulkaBez', 'skryta', 'rozmery', 'izolace', 'modul', 'bezModulu'];
+const VSE = ['karty', 'pixely', 'svet', 'svetZpet', 'jednou', 'davky', 'chyba', 'pomalu', 'pozde', 'tabulka', 'tabulkaBez', 'skryta', 'rozmery', 'tymy', 'izolace', 'modul', 'bezModulu'];
 
 async function hlavni() {
   const br = await chromium.launch(LAUNCH);
@@ -471,6 +563,16 @@ async function hlavni() {
   await sabotaz('vzhled se nikdy neobnoví', MOD, s => s.replace('if (p && ttl && ted - p.t < ttl) ven[id] = p.look; else chybi.push(id);', 'if (p) ven[id] = p.look; else chybi.push(id);'), ['jednou', 'tabulka'], /po minutě|vzhled z paměti|překreslení tabulky se nedotazuje|dotazy/);
   await sabotaz('karty se překreslují při každém tiknutí', MOD, s => s.replace('if (av.dataset.hrdina === sig) return;', ''), ['jednou'], /nepřekreslují/);
   await sabotaz('tabulka se ptá při každém překreslení', MOD, s => s.replace('nacti(uids, { ttl: 300000 })', 'nacti(uids, { ttl: 0 })'), ['tabulka'], /nedotazuje|z paměti/);
+  /* panel Týmy */
+  await sabotaz('panel Týmy se nedotazuje na vzhled', MOD, s => s.replace('nacti(uids).then(() => { if (koren.isConnected) { try { dekorujTymy(koren, hra); }', 'Promise.resolve().then(() => { if (koren.isConnected) { try { dekorujTymy(koren, hra); }'), ['tymy'], /mimo vybranou třídu|jedním dotazem/);
+  await sabotaz('panel Týmy bez prázdného místa', MOD, s => s.replace("a = document.createElement('span'); a.className = 'ic-th';", "if (!(ram(looky[i]) || skin(looky[i]))) return; a = document.createElement('span'); a.className = 'ic-th';"), ['tymy'], /prázdné místo i ostatní|jména začínají/);
+  await sabotaz('panel Týmy se mění i bez hrdinů', MOD, s => { const i = s.indexOf('function dekorujTymy'); return s.slice(0, i) + s.slice(i).replace('if (!looky.some(l => ram(l) || skin(l))) return;', ''); }, ['tymy'], /bez hrdinů se panel nemění/);
+  await sabotaz('panel Týmy: řádek bez uid', STR, s => s.replace('if(h.uid)r.dataset.uid=h.uid;', ''), ['tymy'], /hrdinu dostanou právě/);
+  await sabotaz('panel Týmy: stav souboje bez uid', 'rpg-infocentrum.js', s => s.replace("uid: String(p.user_id || '').slice(0, 40), ", ''), ['tymy'], /hrdinu dostanou právě/);
+  await sabotaz('panel Týmy: hra se panelu nepředá', STR, s => s.replace('RPGKonzoleHrdina.tymy(sek,IC.game)', "RPGKonzoleHrdina.tymy(sek,'')"), ['tymy'], /portrétem světa g8|siluetě světa g7/);
+  await sabotaz('panel Týmy: projektor bez zvětšení', STR, s => s.replace('#ic-root.ic-proj .ic-th canvas{width:64px;height:64px}', '#ic-root.ic-proj .ic-th canvas{width:32px;height:32px}'), ['tymy'], /týmy \(projektor 1920/);
+  await sabotaz('panel Týmy: bez sloupce pro hrdinu', STR, s => s.replace('.ic-tr.s-hrdina{grid-template-columns:22px 32px minmax(0,1fr) auto auto;align-items:center}', '.ic-tr.s-hrdina{align-items:center}'), ['tymy'], /jednořádkový/);
+  await sabotaz('panel Týmy: rozmazané pixely', STR, s => s.replace('.ic-th canvas{display:block;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}', '.ic-th canvas{display:block;width:32px;height:32px;pointer-events:none}'), ['tymy'], /pixely jsou ostré/);
 
   await br.close();
   console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);

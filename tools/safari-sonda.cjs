@@ -27,7 +27,7 @@
 
    Učitelská konzole (`co=konzole`): `projects/rpg-ucitel.html` s napodobeninou cloudu z `tests/ic-konzole-mock.cjs` (vkládá ji server; konzole se jinak
    chce přihlásit) — pixelový hrdina u žáků s rámečkem nebo skinem na kartách Infocentra a v přehledu žáků (plátno 32 × 32 nakreslené, rám, červený skin,
-   ostré pixely), žák bez nich má dál iniciálu, peněženka se v konzoli nenačítá. Od 13. 12. 2026.
+   ostré pixely), žák bez nich má dál iniciálu, peněženka se v konzoli nenačítá; od 14. 12. 2026 i hrdina v řádcích panelu Týmy (živý souboj). Od 13. 12. 2026.
 
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
@@ -464,6 +464,19 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         ok(t.n === 4 && t.stejne, 'konzole: jména v přehledu začínají pod sebou (prázdné místo u žáka bez hrdiny)', JSON.stringify(t));
         ok(t.sw <= t.iw + 1 && t.err.length === 0, 'konzole: bez přetečení a bez chyb v konzoli', 'scrollWidth ' + t.sw + '/' + t.iw + ' · ' + t.err.join(' | '));
         await snimek(sid, 'konzole-' + vp + '-prehled');
+        /* panel Týmy (živý souboj na tabuli): hrdina před jménem hráčů s rámečkem nebo skinem, jména pod sebou, jednořádkový řádek */
+        await klik(sid, '.tab[data-tab="infocentrum"]');
+        const pl = JSON.stringify([[1, 0, 900], [4, 0, 300], [2, 1, 500], [3, 1, 300]].map(([n, t, s]) => ({ user_id: KONZOLE_UID(n), team: t, display_name: 'Hráč ' + n, score: s, correct_count: 3, last_qi: 3 })));
+        await js(sid, 'var iso=new Date().toISOString(),pl=' + pl + ';pl.forEach(function(p){p.last_seen=iso});__db.bitvy=[{id:"b1",game:"RPG_MAT_8",status:"active"}];__db.stavBitvy={battle:{team_mode:true,status:"active",q_index:3,game:"RPG_MAT_8"},teams:{0:900,1:800},players:pl};icTymy();');
+        const pocty = 'return document.querySelectorAll("#ic-tymy .ic-tr").length+"/"+document.querySelectorAll("#ic-tymy .ic-th canvas").length';
+        ok(await pockej('return document.querySelectorAll("#ic-tymy .ic-tr").length===4&&document.querySelectorAll("#ic-tymy .ic-th canvas").length===3'), 'konzole: panel Týmy ukáže čtyři hráče a hrdinu před jmény tří z nich', await js(sid, pocty));
+        const ta = await js(sid, HRDINA, ['#ic-tymy .ic-tr[data-uid="' + KONZOLE_UID(1) + '"] .ic-th canvas']);
+        ok(ta && ta.w === 32 && ta.css === 32 && ta.pruhledne === 0 && ta.cervene > 20 && ta.ram >= 300, 'konzole: hrdina Anny v panelu Týmy je 32 × 32, v červeném skinu a ve zlatém rámu', JSON.stringify(ta));
+        const tm = await js(sid, 'const r=[...document.querySelectorAll("#ic-tymy .ic-tr")];const x=r.map(function(e){return Math.round(e.querySelector(".ic-tj").getBoundingClientRect().left-e.getBoundingClientRect().left)});return {stejne:new Set(x).size===1,pix:getComputedStyle(document.querySelector("#ic-tymy .ic-th canvas")).imageRendering,vyska:Math.max.apply(null,r.map(function(e){return Math.round(e.getBoundingClientRect().height)})),sw:document.documentElement.scrollWidth,iw:innerWidth,err:window.__err||[]}');
+        ok(tm.stejne && /pixelated|crisp-edges|optimize-contrast/.test(tm.pix) && tm.vyska <= 56, 'konzole: v panelu Týmy jsou jména pod sebou, pixely hrdiny jsou ostré a řádek je jednořádkový', JSON.stringify(tm));
+        ok(tm.sw <= tm.iw + 1 && tm.err.length === 0, 'konzole: panel Týmy bez přetečení a bez chyb v konzoli', 'scrollWidth ' + tm.sw + '/' + tm.iw + ' · ' + tm.err.join(' | '));
+        await js(sid, 'document.getElementById("ic-tymy").scrollIntoView({block:"center"})'); await sleep(200);
+        await snimek(sid, 'konzole-' + vp + '-tymy');
       } catch (e) { fail++; nalezy.push('konzole ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ konzole ' + vp + ': výjimka: ' + e.message); }
     }
   } catch (e) { fail++; nalezy.push('VÝJIMKA: ' + e.message); console.log('  ❌ výjimka: ' + e.message); }
