@@ -449,7 +449,8 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   <div class="th-bar" id="th-bar" role="search">
    <label class="th-bar-lbl" for="th-hledej">📖 Hledat v teorii — v jakékoli záložce; vybrané téma se otevře k promítání</label>
    <div class="th-bar-ovl">
-    <input id="th-hledej" type="search" placeholder="zlomky, Pythagoras, objem válce…   ( / nebo Ctrl+K )" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <!-- Bez autocomplete="off": Safari po Zpět pole vyprázdní, ačkoli seznam výsledků zůstane otevřený (tests/KONTROLY.md #177) -->
+    <input id="th-hledej" type="search" placeholder="zlomky, Pythagoras, objem válce…   ( / nebo Ctrl+K )" spellcheck="false" enterkeyhint="search">
     <button class="mini" id="th-deti" type="button" title="Promítne stránku Teorie, kde děti najdou všechno (s hledáním z této lišty)">🧒 Ukázat dětem</button>
     <div id="th-vysl" hidden></div>
    </div>

@@ -1,7 +1,7 @@
 /* Virtuální „Safari“: přijímačky v SKUTEČNÉM enginu WebKit (WebKitGTK) na velikosti iPadu.
    Playwrightův WebKit se z cloudu stáhnout nedá (403), proto se ovládá WebKitWebDriver z balíčků Ubuntu:
      apt-get install -y webkit2gtk-driver xvfb fonts-dejavu-core fonts-liberation
-   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub,konzole] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
+   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub,konzole,zpet] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
 
    CO TO JE: stejné jádro (WebCore + JavaScriptCore, 605.1.15) jako Safari — chytí rozdíly v JS a CSS proti
    Chromiu (nepodporovaná syntaxe, jiné rolování při zaostření pole, jiné měření rozložení).
@@ -29,6 +29,13 @@
    chce přihlásit) — pixelový hrdina u žáků s rámečkem nebo skinem na kartách Infocentra a v přehledu žáků (plátno 32 × 32 nakreslené, rám, červený skin,
    ostré pixely), žák bez nich má dál iniciálu, peněženka se v konzoli nenačítá; od 14. 12. 2026 i hrdina v řádcích panelu Týmy (živý souboj). Od 13. 12. 2026.
 
+   Návrat tlačítkem Zpět (`co=zpet`): WebKit vrací stránku z paměti (bfcache) a pole s autocomplete="off" po `pageshow` VYPRÁZDNÍ — naměřeno 15. 12. 2026
+   na syntetické stránce: text, číslo, hledání, e-mail, psaná i skriptem nastavená hodnota, skryté pole i pole vytvořené skriptem; hodnotu nechá pole bez
+   atributu, s `autocomplete="name"` i s neplatnou hodnotou. Kontroluje pole, jejichž hodnota patří ke stavu stránky (jméno na certifikátu Cesty peněz
+   a goniometrie, hledání v učitelské konzoli): po návratu ji mají a shoduje se se zbytkem stránky. Kontrola citlivosti: povolené pole s „off“ (jméno
+   hrdiny na úvodu RPG) se vyprázdnit MUSÍ, jinak by předchozí kontroly nic nedokazovaly. Jmenovitý seznam povolených polí hlídá v bráně
+   `tests/pole-po-navratu.test.cjs`.
+
    Pomocný server vkládá do každé stránky sběr chyb (window.__err); externí skripty a písma proxy odmítne hned (403),
    takže se na ně nečeká. Nástroj ničeho v repozitáři nemění. */
 'use strict';
@@ -40,7 +47,7 @@ const OUT = arg('out', path.join(os.tmpdir(), 'safari-sonda'));
 fs.mkdirSync(OUT, { recursive: true });
 const VP = { 'ipad-vyska': [820, 1180], 'ipad-sirka': [1180, 820] };
 const VYBRANE = arg('vp', 'ipad-vyska,ipad-sirka').split(',').filter(v => VP[v]);
-const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub,konzole').split(','));
+const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub,konzole,zpet').split(','));
 const HRY = arg('hry', '3,4,5,6,7,8,9').split(',').map(Number).filter(g => g >= 3 && g <= 9);
 const MAZ = arg('mazlicek', 'ne') === 'ano';      // RPG s aktivním mazlíčkem z obchodu (každá hra jiný druh)
 const PETY = { 3: 'pet-sova', 4: 'pet-kocka', 5: 'pet-robot', 6: 'pet-drak', 7: 'pet-jednorozec', 8: 'pet-fenix', 9: 'pet-zlaty-drak' };
@@ -57,7 +64,7 @@ function konzoleMock() {
   zaci.forEach(([jm, look], i) => { S.saves.push({ user_id: KONZOLE_UID(i + 1), game: 'RPG_MAT_8', name: 'H' + (i + 1), email: 'z' + (i + 1) + '@husovaliberec.cz', full_name: jm, updated_at: new Date().toISOString(), data: { name: 'H' + (i + 1), xp: 100, level: 3, done: {}, ach: {} } }); if (look.border || look.skin) S.vzhled[KONZOLE_UID(i + 1)] = look; });
   return require('../tests/ic-konzole-mock.cjs').mock(S);
 }
-const KONZOLE = CO.has('konzole') ? '<script>' + konzoleMock() + '</script>' : '';
+const KONZOLE = CO.has('konzole') || CO.has('zpet') ? '<script>' + konzoleMock() + '</script>' : '';
 const SBER = '<script>window.__err=[];addEventListener("error",function(e){__err.push((e.message||"")+" @"+String(e.filename||"").split("/").pop()+":"+e.lineno)});' +
   'addEventListener("unhandledrejection",function(e){__err.push("promise: "+(e.reason&&e.reason.message||e.reason))});' +
   'var _ce=console.error;console.error=function(){__err.push("console.error: "+[].slice.call(arguments).join(" ").slice(0,160));_ce.apply(console,arguments)};</script>';
@@ -478,6 +485,38 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
         await js(sid, 'document.getElementById("ic-tymy").scrollIntoView({block:"center"})'); await sleep(200);
         await snimek(sid, 'konzole-' + vp + '-tymy');
       } catch (e) { fail++; nalezy.push('konzole ' + vp + ' VÝJIMKA: ' + e.message); console.log('  ❌ konzole ' + vp + ': výjimka: ' + e.message); }
+    }
+
+    /* Návrat tlačítkem Zpět: odchod na jinou stránku a návrat skutečnou historií. Značka `window.__m` přežije jen tehdy, když se stránka vrátila z paměti. */
+    if (CO.has('zpet')) {
+      const [w, h] = VP['ipad-sirka']; console.log('\n══ Zpět (bfcache) · ipad-sirka (' + w + '×' + h + ') ══');
+      const zpet = async c => {
+        try {
+          await otevri(sid, w, h, baseRpg + c.url); await sleep(c.cekej || 500);
+          if (c.prep) { await js(sid, c.prep); await sleep(400); }
+          await wd('POST', `/session/${sid}/element/${await prvek(sid, c.sel)}/value`, { text: c.text });
+          if (c.po) await sleep(c.po);
+          await js(sid, 'window.__m=1;setTimeout(function(){location.href="index.html"},50)'); await sleep(1400);
+          await js(sid, 'setTimeout(function(){history.back()},50)'); await sleep(2400);
+          const m = await js(sid, 'return window.__m||null');
+          ok(m === 1, 'zpět: ' + c.n + ' — stránka se vrátila z paměti (jinak se kontrola netýká toho, co má)', String(m));
+          return await js(sid, c.stav, [c.sel]);
+        } catch (e) { fail++; nalezy.push('zpět ' + c.n + ' VÝJIMKA: ' + e.message); console.log('  ❌ zpět ' + c.n + ': výjimka: ' + e.message); return null; }
+      };
+      const JMENO = 'Jana Nováková';
+      const a = await zpet({ n: 'Cesta peněz, jméno na certifikátu', url: 'cesta_penez.html', prep: 'showScreen("result");buildResult();', sel: '#cert-name-input', text: JMENO,
+        stav: 'return {pole:document.querySelector(arguments[0]).value,cert:document.getElementById("cert-name-display").textContent,STATE:STATE.studentName}' });
+      ok(a && a.pole === JMENO && a.cert === JMENO && a.STATE === JMENO, 'zpět: Cesta peněz — jméno na certifikátu zůstane v poli a shoduje se s certifikátem', JSON.stringify(a));
+      const b = await zpet({ n: 'goniometrie, jméno na certifikátu', url: 'goniometrie.html', prep: 'showCert();', sel: '#cert-name', text: JMENO,
+        stav: 'return {pole:document.querySelector(arguments[0]).value,obrazovka:(document.querySelector(".screen.active")||{}).id}' });
+      ok(b && b.pole === JMENO && b.obrazovka === 'cert', 'zpět: goniometrie — jméno na certifikátu zůstane v poli', JSON.stringify(b));
+      const k = await zpet({ n: 'konzole, hledání v teorii', url: 'rpg-ucitel.html', cekej: 2500, sel: '#th-hledej', text: 'zlomky', po: 1800,
+        stav: 'return {pole:document.querySelector(arguments[0]).value,vysledky:document.querySelectorAll("#th-vysl a.th-v").length,otevrene:!document.getElementById("th-vysl").hidden}' });
+      ok(k && k.pole === 'zlomky' && k.otevrene && k.vysledky > 0, 'zpět: konzole — dotaz zůstane v poli a shoduje se s otevřeným seznamem výsledků', JSON.stringify(k));
+      // kontrola citlivosti: povolené pole s autocomplete="off" (jméno hrdiny na úvodu) se vyprázdnit MUSÍ — jinak by kontroly výše nic nedokazovaly
+      const c = await zpet({ n: 'kontrola citlivosti (jméno hrdiny, autocomplete="off")', url: 'rpg-mat-9.html', sel: '#ni', text: 'ANNA',
+        stav: 'return {pole:document.querySelector(arguments[0]).value,obrazovka:(document.querySelector(".screen.active")||{}).id}' });
+      ok(c && c.pole === '' && c.obrazovka === 's-intro', 'zpět: kontrola citlivosti — pole s autocomplete="off" se v tomhle WebKitu po návratu vyprázdní (jinak se WebKit změnil a hlídač je zbytečný)', JSON.stringify(c));
     }
   } catch (e) { fail++; nalezy.push('VÝJIMKA: ' + e.message); console.log('  ❌ výjimka: ' + e.message); }
   try { if (sid) await wd('DELETE', '/session/' + sid); } catch (e) { /* už zavřeno */ }

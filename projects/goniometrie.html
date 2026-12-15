@@ -229,8 +229,9 @@ a{color:var(--ch2);text-decoration:none}a:hover{color:#1250a0}
     <p class="cert-sub">Prošel(a) jsi celý průvodce goniometrickými funkcemi.</p>
     <div class="cert-score" id="cert-score">— / —</div>
     <p style="color:var(--muted);font-size:.9rem;margin-top:6px" id="cert-msg"></p>
+    <!-- Bez autocomplete="off": Safari po návratu tlačítkem Zpět vrací stránku z paměti a takové pole vyprázdní; jméno je tu jen v poli (tests/KONTROLY.md #177) -->
     <div class="cert-name-input" style="margin-top:16px">
-      <input type="text" id="cert-name" aria-label="Tvoje jméno na certifikát" placeholder="Zadej své jméno…" maxlength="40" autocomplete="off">
+      <input type="text" id="cert-name" aria-label="Tvoje jméno na certifikát" placeholder="Zadej své jméno…" maxlength="40">
     </div>
   </div>
   <div style="text-align:center;margin-top:16px">
