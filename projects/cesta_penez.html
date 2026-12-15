@@ -786,12 +786,14 @@ function buildResult() {
   else msg = i18n('📚 Začátek je tu — opakování je matkou moudrosti. Zkus to znovu.', '📚 Good start — practice makes perfect. Try again.');
   const el = document.getElementById('result-content');
   if (!el) return;
+  // Pole se jménem je BEZ autocomplete="off": Safari po návratu tlačítkem Zpět vrací stránku z paměti a takové pole vyprázdní,
+  // zatímco certifikát pod ním dál ukazuje uložené jméno (tests/KONTROLY.md #177).
   el.innerHTML = `
     <div class="cert">
       <div class="seal">&#x1F3C6;</div>
       <p class="for">${i18n('Osvědčení o finanční gramotnosti', 'Certificate of Financial Literacy')}</p>
       <div class="cert-name-input">
-        <input type="text" id="cert-name-input" placeholder="${i18n('Zadej své jméno…', 'Enter your name…')}" autocomplete="off" maxlength="40">
+        <input type="text" id="cert-name-input" placeholder="${i18n('Zadej své jméno…', 'Enter your name…')}" maxlength="40">
       </div>
       <p class="name" id="cert-name-display">${i18n('Tomu, kdo prošel <i>Cestu peněz</i>', 'To whoever completed <i>Money Journey</i>')}</p>
       <h2>${i18n('Dokončeno!', 'Completed!')}</h2>
