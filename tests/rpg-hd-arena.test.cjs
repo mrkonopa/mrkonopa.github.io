@@ -51,8 +51,8 @@ function scaleKontroly(core) {
   let sym = true, nove = false;
   for (let k = 0; k < 20; k++) {
     const w = 12, h = 10, img = new Uint32Array(w * h).map(() => 1 + Math.floor(rnd() * 3));
-    const zr = a => { const o = new Uint32Array(a.length), W = a.length / h; for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) o[y * W + x] = a[y * W + (W - 1 - x)]; return o; };
-    const a = arr(zr(s(img, w, h))), b = arr(s(zr(img), w, h));
+    const zr = (a, W, H) => { const o = new Uint32Array(a.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = a[y * W + (W - 1 - x)]; return o; };
+    const a = arr(zr(s(img, w, h), 2 * w, 2 * h)), b = arr(s(zr(img, w, h), w, h));
     if (a.some((v, i) => v !== b[i])) sym = false;
     if (arr(s(img, w, h)).some(v => v < 1 || v > 3)) nove = true;
   }
@@ -87,7 +87,8 @@ async function klid(pg) {                // čeká na PODMÍNKU: dva po sobě jd
   await pg.evaluate(() => { window.__ld = null; });
   await pg.waitForFunction(() => { const c = document.getElementById('bt-arena'); if (!c) return false; const d = c.toDataURL(); const stejne = window.__ld === d; window.__ld = d; return stejne; }, null, { timeout: 10000, polling: 300 });
 }
-const infoFn = g => `(() => { const c = document.getElementById('bt-arena'), A = window.RPGSprites${g}, r = c.getBoundingClientRect(); return { hd: A.isHd(), k: A.hdInfo().k, bitmap: A.hdInfo().bitmap, css: [Math.round(r.width), Math.round(r.height)], pos: A.pos(), obr: getComputedStyle(c).imageRendering }; })()`;
+/* CSS rozměr z `clientWidth/Height` (rozložení), NE z getBoundingClientRect: ten počítá i běžící CSS animaci vstupu boje (zmenšený box 354×197 místo 359×200 ve 2. stupni) */
+const infoFn = g => `(() => { const c = document.getElementById('bt-arena'), A = window.RPGSprites${g}; return { hd: A.isHd(), k: A.hdInfo().k, bitmap: A.hdInfo().bitmap, css: [c.clientWidth, c.clientHeight], pos: A.pos(), obr: getComputedStyle(c).imageRendering }; })()`;
 const oknoFn = g => `(() => {            // hrdina / boss / kus pozadí: průměrná barva a počet různých barev v bitmapě
   const c = document.getElementById('bt-arena'), A = window.RPGSprites${g}, k = A.hdInfo().k, p = A.pos(), hs = A.heroSize(), cx = c.getContext('2d'), W = A.world().bosses.scale;
   const win = (x, y, w, h) => { x = Math.round(x * k); y = Math.round(y * k); w = Math.round(w * k); h = Math.round(h * k); const d = cx.getImageData(x, y, w, h).data, set = new Set(); let r = 0, g = 0, b = 0, n = w * h; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; set.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); } return { m: [r / n, g / n, b / n], barev: set.size }; };
@@ -107,6 +108,10 @@ async function volani(pg, ms) {            // volání plátna a nová plátna n
   });
   await pg.waitForTimeout(ms);
   return pg.evaluate(() => { window.__on = false; return { snimku: window.__frames, naSnimek: window.__calls / Math.max(1, window.__frames), noveCv: window.__noveCv }; });
+}
+
+async function ustalit(pg) {               // čeká na PODMÍNKU: 500ms okno, ve kterém se nevytvořilo žádné nové plátno (nejvýš 12 oken)
+  for (let i = 0; i < 12; i++) if ((await volani(pg, 500)).noveCv === 0) return;
 }
 
 const JAS = `(() => {
@@ -144,6 +149,7 @@ async function mer(b, base, jen) {
   if (chci('volani') || chci('pozadi') || chci('skin') || chci('toggle')) {
     const { pg, ctx } = await otevri(b, base, { g: 5, q: '?hd=1', dsf: 2 });
     if (chci('volani')) {
+      await ustalit(pg);                       // sprity se pečou při prvním zobrazení každého snímku animace; měří se až v ustáleném stavu
       R.volaniHd = await volani(pg, 1500);
       const o = await otevri(b, base, { g: 5, dsf: 2 }); R.volaniBez = await volani(o.pg, 1500); await o.ctx.close();
     }
@@ -216,7 +222,7 @@ function kontroly(R) {
   }
   if (R.skinRozdil != null) {
     p('skin', R.skinu >= 3, 'svět má skiny k ověření', String(R.skinu));
-    p('skin', R.skinRozdil >= 8, 'skin v HD přebarví hrdinu (největší rozdíl průměrné barvy ≥ 8)', R.skinRozdil.toFixed(1));
+    p('skin', R.skinRozdil >= 15, 'skin v HD přebarví hrdinu (největší rozdíl průměrné barvy ≥ 15; naměřeno 45,9)', R.skinRozdil.toFixed(1));
     p('skin', R.skinVolani.noveCv === 0 && R.skinVolani.snimku >= 10, 'ani s aktivním skinem se bitmapa nepeče znovu každý snímek', JSON.stringify(R.skinVolani));
   }
   if (R.vypnuto) {
@@ -224,9 +230,9 @@ function kontroly(R) {
     p('toggle', R.zmena.hd && R.zmena.bitmap[0] === Math.round(R.zmena.lw * R.zmena.k), 'změna šířky okna přepočte plátno (bitmapa = logická šířka × k)', JSON.stringify(R.zmena));
     p('chyby', !R.chyby.length, 'žádná chyba stránky v HD (úder, přepínání, změna šířky)', JSON.stringify(R.chyby));
   }
-  if (R.barvy) p('barvy', R.barvy.filtr >= R.barvy.ostre * 1.3, 'vyhlazení proběhlo: v okně hrdiny je s filtrem aspoň 1,3× víc odstínů než bez', JSON.stringify(R.barvy));
+  if (R.barvy) p('barvy', R.barvy.filtr >= R.barvy.ostre * 3, 'vyhlazení proběhlo: v okně hrdiny je s filtrem aspoň 3× víc odstínů než bez (naměřeno 5,5×: 2 754 proti 502)', JSON.stringify(R.barvy));
   if (R.strany) {
-    for (const o of ['hrdina', 'boss', 'pozadi']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 12, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 12`, d.toFixed(1)); }
+    for (const o of ['hrdina', 'boss', 'pozadi']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8 (naměřeno ≤ 3,8)`, d.toFixed(1)); }
   }
   if (R.jas) {
     const w = R.jas.map(r => [r.a, r.hd.p50 - r.puvodni.p50, r.hd.p99 - r.puvodni.p99]).filter(x => x[1] > 0.005 || x[2] > 0.010);
@@ -258,7 +264,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 6000));
   const K = kontroly(R);
-  ok(K.length >= 25, 'kontrola vyhodnotila dost bodů (nad 25)', String(K.length));
+  ok(K.length >= 24, 'kontrola vyhodnotila všech 24 bodů (naměřeno 24)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 

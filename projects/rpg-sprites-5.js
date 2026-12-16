@@ -55,19 +55,23 @@
      Sloupce 0–15 tělo, 16–19 rekvizita (šupinový štít).
      Řádky 13 a 14, sloupce 14–15 jsou PŘEDLOKTÍ, které rekvizitu drží —
      bez něj se vznáší vedle těla. Drží se v jednom bodě, ne po celé délce. */
+  /* Nová kresba 16. 12. 2026 (Vojtova výtka: původní hrdina je nepovedený — hlava se zorným pruhem místo tváře, nohy jako chůdy
+     daleko od sebe). Stejná mřížka 20 × 29 a stejné pevné body jako dřív: předloktí a štít (řádky 11–16, sloupce 13–19, řádky 13 a 14
+     shodné pro dech), pravý okraj těla ve sloupci 12 (13 u loktu), nohy až do řádku 27. Hlava je větší a má tvář (písmeno A = tón kůže,
+     W/K = oči, Y = čelenka a rohy), trup kratší, nohy a boty blízko u sebe. Pózy se odvozují z IDLE0 jako dřív. */
   const IDLE0 = [
-    '.....A.A.A..........',
-    '....KAKAKAK.........',
-    '....K4443K..........',
-    '...K444443K.........',
-    '...K4KKK43K.........',
-    '...K444443K.........',
-    '.....K11K...........',
-    '..KAA44444AAK.......',
-    '...O44444443K.......',
-    '...O4AAAA443K.......',
-    '...O44444443K.......',
-    '...O44444443K....KK.',
+    '....Y......Y........',
+    '...KYK....KYK.......',
+    '...KY4AAAA4YK.......',
+    '...K4AA44433K.......',
+    '...KYYYYYYYYK.......',
+    '...K4AAAAAA3K.......',
+    '...K4AWAAWA3K.......',
+    '...K4AKAAKA3K.......',
+    '...K4aAAAAa3K.......',
+    '...K4AAKKAA3K.......',
+    '....KYYYYYYK........',
+    '..KAA44444AAK....KK.',
     '...O44YY4443K...KAAK',
     '...O444444443KGGKAYK',
     '...O444444443KGGKAYK',
@@ -75,15 +79,15 @@
     '..O4YYYYYY443K...KK.',
     '..O4111111443K......',
     '..K4444444443K......',
-    '.K43K......K43K.....',
-    '.K43K......K43K.....',
-    'K443K......K443K....',
-    'K443K......K443K....',
-    'K443K......K443K....',
-    'KGGGK......KGGGK....',
-    'KGgGK......KGgGK....',
-    'KGGGK......KGGGK....',
-    'KKKKK......KKKKK....',
+    '..K3444444443K......',
+    '...K443KK344K.......',
+    '...K443KK344K.......',
+    '...K4YYKKYY4K.......',
+    '...K443KK344K.......',
+    '..KGGGGKKGGGGK......',
+    '..KGgGGKKGGgGK......',
+    '..KGGGGKKGGGGK......',
+    '..KKKKKKKKKKKK......',
     '....................'
   ];
 
