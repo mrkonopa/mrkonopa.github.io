@@ -298,7 +298,7 @@ window.RPGSpriteCore = (function () {
       return c1;
     }
     /* Pilot: `?hdn=1..4` počet průchodů Scale2x, `?hds=0|1` filtr při kreslení — jen k porovnání vzhledu na zařízení; po výběru
-       vzhledu se přepínače odstraní. Výchozí je 2 průchody + filtr: změřeno srovnáním (snímky v KONTROLY #179) — 1 průchod
+       vzhledu se přepínače odstraní. Výchozí je 2 průchody + filtr: posouzeno srovnáním očima, ne měřením (popis variant v KONTROLY #179) — 1 průchod
        s filtrem je rozmazaný, 3 a více zkresluje detaily (oči a tlama bosse, nohy hrdiny). */
     const HDX = (function () { try { const n = /[?&]hdn=(\d)/.exec(location.search), s = /[?&]hds=([01])/.exec(location.search); return { n: n ? +n[1] : 0, s: s ? s[1] === '1' : true }; } catch (e) { return { n: 0, s: true }; } })();
     function drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim) {
