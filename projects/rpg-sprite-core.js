@@ -68,6 +68,28 @@ window.RPGSpriteCore = (function () {
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  /* Scale2x (AdvMAME2x) nad polem barev w×h (Uint32Array, jedna hodnota = jeden bod) → pole 2w×2h. Vyhladí schody na
+     úhlopříčkách a rohy; rovné hrany, plné plochy a izolované body nechá. Okraj obrázku se bere jako jeho vlastní barva.
+     Mimo `create`, aby šel ověřit jednotkovým testem (`RPGSpriteCore.scale2x`). */
+  function scale2x(src, w, h) {
+    const W2 = w * 2, out = new Uint32Array(W2 * h * 2);
+    for (let y = 0; y < h; y++) {
+      const ya = y > 0 ? y - 1 : 0, yb = y < h - 1 ? y + 1 : h - 1;
+      for (let x = 0; x < w; x++) {
+        const xl = x > 0 ? x - 1 : 0, xr = x < w - 1 ? x + 1 : w - 1;
+        const P = src[y * w + x], A = src[ya * w + x], B = src[y * w + xr], C = src[y * w + xl], D = src[yb * w + x];
+        let e0 = P, e1 = P, e2 = P, e3 = P;
+        if (C === A && C !== D && A !== B) e0 = A;
+        if (A === B && A !== C && B !== D) e1 = B;
+        if (D === C && D !== B && C !== A) e2 = C;
+        if (B === D && B !== A && D !== C) e3 = D;
+        const o = y * 2 * W2 + x * 2;
+        out[o] = e0; out[o + 1] = e1; out[o + W2] = e2; out[o + W2 + 1] = e3;
+      }
+    }
+    return out;
+  }
+
   /* ════════════════════════════════════════════════════════════════
      create(world) → veřejné API jednoho ročníku
      ════════════════════════════════════════════════════════════════ */
@@ -89,6 +111,24 @@ window.RPGSpriteCore = (function () {
     let cv = null, ctx = null, raf = 0, lastT = 0, lastNow = 0, tick = 0, hold = 0;
     let bgc = null, bgx = null, bgKey = '';
     let curArea = 1, hiddenEmoji = null, activeSkin = null;
+
+    /* ── HD režim (pilot, 16. 12. 2026) ──
+       Plátno arény má 359×200 bodů a prohlížeč ho na Retině jen zdvojí; sprity mají buňku 5 px (10 bodů displeje), takže je
+       aréna hrubá. V HD režimu má bitmapa tolik bodů, kolik má displej (KX bodů na logický px) a sprity se vyhladí (Scale2x
+       nad buňkami, pak zmenšení s filtrem). Logické souřadnice (šířka LW × výška AR.h v CSS px, rozmístění, kolize) se NEMĚNÍ,
+       takže všechno, co kreslí v logických px (pozadí, aura, mazlíček, efekty), funguje beze změny — jen ostřeji.
+       Výchozí je VYPNUTO: zapne ho `?hd=1` v adrese (`?hd=0` vynutí vypnutí) nebo `world.arena.hd`. Mimo HD je chování
+       původní (KX = 1, lw() = cv.width). */
+    const HD0 = (function () {
+      try { const m = /[?&]hd=([01])(?:&|$)/.exec(location.search); return m ? m[1] === '1' : null; } catch (e) { return null; }
+    })();
+    let HD = HD0 !== null ? HD0 : !!AR.hd;
+    let KX = 1, LW = 0;
+    const lw = () => (HD ? LW : cv.width);
+    function hdK(z) {
+      const d = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+      return Math.min(3, Math.max(1, d * z));
+    }
 
     const ST = {
       hero: { mode: 'idle', t: 0, hpFrac: 1 },
@@ -171,7 +211,13 @@ window.RPGSpriteCore = (function () {
       const z = zoom();
       cv.style.height = (AR.h * z) + 'px';
       const w = Math.round((cv.clientWidth || 600 * z) / z);
-      cv.width = w; cv.height = AR.h;
+      if (HD) {
+        LW = w; KX = hdK(z);
+        cv.width = Math.round(w * KX); cv.height = Math.round(AR.h * KX);
+        cv.style.imageRendering = (KX % 1 === 0) ? 'pixelated' : 'auto';   // celé násobky bez rozmazání, jinak jemné převzorkování
+      } else {
+        cv.width = w; cv.height = AR.h;
+      }
       bgKey = '';                       // vynutí překreslení statického pozadí
     }
 
@@ -205,7 +251,7 @@ window.RPGSpriteCore = (function () {
     function onLitEdge(g, r, c, flip) {
       return !isOpaque(g, r - 1, c) || !isOpaque(g, r, flip ? c + 1 : c - 1);
     }
-    function drawSprite(g, grid, pal, x, y, sc, flip, flash, rim) {
+    function spriteCells(g, grid, pal, x, y, sc, flip, flash, rim) {
       for (let r = 0; r < grid.length; r++) {
         const row = grid[r];
         for (let c = 0; c < row.length; c++) {
@@ -221,6 +267,51 @@ window.RPGSpriteCore = (function () {
           g.fillRect(px, y + r * sc, sc, sc);
         }
       }
+    }
+
+    function drawSprite(g, grid, pal, x, y, sc, flip, flash, rim) {
+      if (HD && g === ctx && sc * KX >= 2) { drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim); return; }
+      spriteCells(g, grid, pal, x, y, sc, flip, flash, rim);
+    }
+
+    /* ── HD sprity ──
+       1) mřížka se původním kreslením (`spriteCells`, takže rim, obrys i záblesk zůstanou stejné) vykreslí 1 bod na buňku,
+       2) Scale2x (AdvMAME2x) ji N× zdvojí: vyhladí schody na úhlopříčkách a rohy, rovné hrany a izolované body nechá,
+       3) výsledek se kreslí zmenšený na cílovou velikost s filtrem. N se volí tak, aby zdroj byl aspoň tak velký jako cíl
+          (zmenšení = ostřejší než zvětšení). Bitmapa se pamatuje podle mřížky, palety, převrácení, záblesku a rim.
+       Neznámý znak v mřížce zůstane magenta (stejně jako v `spriteCells`), takže test `sprite-magenta` platí dál. */
+    const hdBake = new WeakMap();                 // mřížka → Map(klíč → plátno)
+    function palSig(pal) { let s = ''; for (const k in pal) s += k + pal[k]; return s; }
+    function bakeHD(grid, pal, flip, flash, rim, N) {
+      const rows = grid.length; let cols = 0;
+      for (let r = 0; r < rows; r++) if (grid[r].length > cols) cols = grid[r].length;
+      const c0 = document.createElement('canvas'); c0.width = cols; c0.height = rows;
+      const g0 = c0.getContext('2d');
+      spriteCells(g0, grid, pal, 0, 0, 1, flip, flash, rim);
+      let data = new Uint32Array(g0.getImageData(0, 0, cols, rows).data.buffer.slice(0)), w = cols, h = rows;
+      for (let i = 0; i < N; i++) { data = scale2x(data, w, h); w *= 2; h *= 2; }
+      const c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
+      const g1 = c1.getContext('2d'), id = g1.createImageData(w, h);
+      new Uint32Array(id.data.buffer).set(data);
+      g1.putImageData(id, 0, 0);
+      c1._cols = cols; c1._rows = rows;
+      return c1;
+    }
+    /* Pilot: `?hdn=1..4` počet průchodů Scale2x, `?hds=0|1` filtr při kreslení — jen k porovnání vzhledu na zařízení; po výběru
+       vzhledu se přepínače odstraní. Výchozí je 2 průchody + filtr: posouzeno srovnáním očima, ne měřením (popis variant v KONTROLY #179) — 1 průchod
+       s filtrem je rozmazaný, 3 a více zkresluje detaily (oči a tlama bosse, nohy hrdiny). */
+    const HDX = (function () { try { const n = /[?&]hdn=(\d)/.exec(location.search), s = /[?&]hds=([01])/.exec(location.search); return { n: n ? +n[1] : 0, s: s ? s[1] === '1' : true }; } catch (e) { return { n: 0, s: true }; } })();
+    function drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim) {
+      const N = HDX.n || 2;
+      let m = hdBake.get(grid);
+      if (!m) { m = new Map(); hdBake.set(grid, m); }
+      const key = (flip ? 'f' : 'n') + (flash ? 'w' : 'c') + N + '|' + (rim || '') + '|' + palSig(pal);
+      let bm = m.get(key);
+      if (!bm) { bm = bakeHD(grid, pal, flip, flash, rim, N); if (m.size > 24) m.clear(); m.set(key, bm); }
+      g.imageSmoothingEnabled = HDX.s;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(bm, Math.round(x * KX) / KX, Math.round(y * KX) / KX, bm._cols * sc, bm._rows * sc);
+      g.imageSmoothingEnabled = false;
     }
 
     /* ── kontaktní stín ──
@@ -245,8 +336,8 @@ window.RPGSpriteCore = (function () {
     function bgEnv(now) {
       const neon = areaNeon(curArea), t = rgbTriple(neon);
       return {
-        w: cv.width, h: cv.height, area: curArea, neon: neon,
-        horizon: Math.round(cv.height * (world.backdrop && world.backdrop.horizon || 0.46)),
+        w: lw(), h: AR.h, area: curArea, neon: neon, hd: HD, k: KX,
+        horizon: Math.round(AR.h * (world.backdrop && world.backdrop.horizon || 0.46)),
         ground: AR.h - AR.groundPad,
         rgba: a => 'rgba(' + t + ',' + a + ')',
         /* Seed si určuje SVĚT. Dřív tu bylo natvrdo `curArea * 173 + 11`,
@@ -265,19 +356,28 @@ window.RPGSpriteCore = (function () {
          vrstvy (opar, planeta) složily dvakrát a pozadí by zesvětlalo.
          Pod reduced-motion se stejně kreslí jen keš, takže úspora
          pro slabé stroje zůstává. */
-      const full = !rm() && world.backdrop && world.backdrop.fullAnim;
-      const key = cv.width + 'x' + cv.height + '@' + curArea;
+      /* HD pozadí (volitelné): svět může dodat `paintStaticHD` (jednou do keše) a `paintAnimHD` (každý snímek); pak se
+         nepoužije `fullAnim`, protože HD pozadí je rozdělené na statickou a pohyblivou vrstvu. Bez nich platí původní malíř. */
+      const BD = world.backdrop, hdB = HD && BD && typeof BD.paintStaticHD === 'function';
+      const full = !hdB && !rm() && BD && BD.fullAnim;
+      const key = lw() + 'x' + AR.h + '@' + curArea + (HD ? 'k' + KX : '');
       if (!full && key !== bgKey) {
         if (!bgc) bgc = document.createElement('canvas');
         bgc.width = cv.width; bgc.height = cv.height;
         bgx = bgc.getContext('2d');
+        if (HD) bgx.setTransform(KX, 0, 0, KX, 0, 0);
         bgx.imageSmoothingEnabled = false;
         bgx.clearRect(0, 0, bgc.width, bgc.height);
-        if (world.backdrop && world.backdrop.paintStatic) world.backdrop.paintStatic(bgx, bgEnv(0));
+        const paint = hdB ? BD.paintStaticHD : (BD && BD.paintStatic);
+        if (paint) paint(bgx, bgEnv(0));
         bgKey = key;
       }
-      if (!full) ctx.drawImage(bgc, 0, 0);
-      if (!rm() && world.backdrop && world.backdrop.paintAnim) world.backdrop.paintAnim(ctx, bgEnv(now));
+      if (!full) {
+        if (HD) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgc, 0, 0); ctx.restore(); }   // bitmapa pozadí 1:1 do bitmapy plátna
+        else ctx.drawImage(bgc, 0, 0);
+      }
+      const anim = hdB ? BD.paintAnimHD : (BD && BD.paintAnim);
+      if (!rm() && anim) anim(ctx, bgEnv(now));
       if (THEMEFX) {
         try { ctx.save(); THEMEFX(ctx, bgEnv(now)); ctx.restore(); }
         catch (e) { THEMEFX = null; ctx.restore(); }
@@ -298,7 +398,7 @@ window.RPGSpriteCore = (function () {
       return { heroX: Math.round(W * AR.heroX), bossX: Math.round(W * AR.bossX) };
     }
     function heroPos() {
-      return { x: layoutX(cv.width, bossGrids()[0][0].length).heroX, y: (AR.h - AR.groundPad) - HERO_ANCHOR * HS.scale };
+      return { x: layoutX(lw(), bossGrids()[0][0].length).heroX, y: (AR.h - AR.groundPad) - HERO_ANCHOR * HS.scale };
     }
     function bossGrids() { return BS.grids[curArea] || BS.grids[1]; }
     function bossPos() {
@@ -307,7 +407,7 @@ window.RPGSpriteCore = (function () {
          Starý engine devítky měl hrdinu na `h - groundPad` a bosse na
          pevných 186 px — bez tohohle by se boss posunul o 2 px. */
       const pad = (typeof AR.bossPad === 'number') ? AR.bossPad : AR.groundPad + 2;
-      return { x: layoutX(cv.width, fr[0][0].length).bossX, y: (AR.h - pad) - rows * sc, sc: sc, rows: rows, cols: fr[0][0].length };
+      return { x: layoutX(lw(), fr[0][0].length).bossX, y: (AR.h - pad) - rows * sc, sc: sc, rows: rows, cols: fr[0][0].length };
     }
     function heroGrid() {
       const m = ST.hero.mode, G = HS.grids;
@@ -337,7 +437,14 @@ window.RPGSpriteCore = (function () {
     /* ════════ render ════════ */
     function render(now) {
       if (!ctx) return;
-      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (HD) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.setTransform(KX, 0, 0, KX, 0, 0);     // logické px → body bitmapy; po změně velikosti plátna se stav vrací na výchozí
+        ctx.imageSmoothingEnabled = false;
+      } else {
+        ctx.clearRect(0, 0, cv.width, cv.height);   // mimo HD přesně jako dřív (napodobené 2D kontexty v Node testech `setTransform` nemají)
+      }
       drawBackdrop(now);
       const hp = heroPos(), bp = bossPos();
       const bpal = Object.assign({}, COMMON, BS.pals[curArea] || BS.pals[1]);
@@ -640,7 +747,8 @@ window.RPGSpriteCore = (function () {
       // Bitmapa plátna musí mít stejnou šířku jako jeho CSS box, jinak
       // prohlížeč obraz roztáhne a sprity vypadají protáhle. Při attach()
       // ještě není hotový layout (clientWidth = 0), dorovná se to tady.
-      if (cv.clientWidth && cv.width !== Math.round(cv.clientWidth / zoom())) resize();
+      if (HD) { if (cv.clientWidth && (LW !== Math.round(cv.clientWidth / zoom()) || KX !== hdK(zoom()))) resize(); }
+      else if (cv.clientWidth && cv.width !== Math.round(cv.clientWidth / zoom())) resize();   // mimo HD přesně jako dřív (hlídá rpg-siroke-boj)
       // zámraz úderu: 2 snímky se scéna vůbec neposune
       if (hold > 0 && !rm()) { hold--; render(lastNow); return; }
       const dt = Math.min(64, now - lastT); lastT = now; lastNow = now;
@@ -775,6 +883,11 @@ window.RPGSpriteCore = (function () {
       attach, detach, active, spawn, heroAttack, bossAttack, defeat,
       setProgress, setHeroHp, drawHeroOn, drawHeroSkin, setSkin, setAura, setThemeFx, setPet,
       skins: () => Object.keys(HS.skins || {}),
+      /* HD režim (pilot): přepnutí za běhu pro testy a ruční srovnání; `hdInfo` jen ke čtení */
+      setHd: on => { HD = !!on; if (cv) { if (!HD) cv.style.imageRendering = 'pixelated'; resize(); } },
+      isHd: () => HD,
+      pos: () => ({ hero: heroPos(), boss: bossPos() }),    // logické souřadnice; v HD i mimo HD stejné (test)
+      hdInfo: () => ({ hd: HD, k: KX, lw: HD ? LW : (cv ? cv.width : 0), bitmap: cv ? [cv.width, cv.height] : null }),
       /* nové, jen ke čtení — testy a Věž legend */
       heroSize: () => ({ cols: HS.cols, rows: HS.rows, painted: HERO_PAINT, scale: HS.scale, legacyRows: HS.legacyRows || HS.rows }),
       fxCount: () => ST.fx.length,
@@ -784,5 +897,5 @@ window.RPGSpriteCore = (function () {
     };
   }
 
-  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L };
+  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L, scale2x };
 })();

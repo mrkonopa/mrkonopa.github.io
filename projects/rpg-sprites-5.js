@@ -55,19 +55,23 @@
      Sloupce 0–15 tělo, 16–19 rekvizita (šupinový štít).
      Řádky 13 a 14, sloupce 14–15 jsou PŘEDLOKTÍ, které rekvizitu drží —
      bez něj se vznáší vedle těla. Drží se v jednom bodě, ne po celé délce. */
+  /* Nová kresba 16. 12. 2026 (Vojtova výtka: původní hrdina je nepovedený — hlava se zorným pruhem místo tváře, nohy jako chůdy
+     daleko od sebe). Stejná mřížka 20 × 29 a stejné pevné body jako dřív: předloktí a štít (řádky 11–16, sloupce 13–19, řádky 13 a 14
+     shodné pro dech), pravý okraj těla ve sloupci 12 (13 u loktu), nohy až do řádku 27. Hlava je větší a má tvář (písmeno A = tón kůže,
+     W/K = oči, Y = čelenka a rohy), trup kratší, nohy a boty blízko u sebe. Pózy se odvozují z IDLE0 jako dřív. */
   const IDLE0 = [
-    '.....A.A.A..........',
-    '....KAKAKAK.........',
-    '....K4443K..........',
-    '...K444443K.........',
-    '...K4KKK43K.........',
-    '...K444443K.........',
-    '.....K11K...........',
-    '..KAA44444AAK.......',
-    '...O44444443K.......',
-    '...O4AAAA443K.......',
-    '...O44444443K.......',
-    '...O44444443K....KK.',
+    '....Y......Y........',
+    '...KYK....KYK.......',
+    '...KY4AAAA4YK.......',
+    '...K4AA44433K.......',
+    '...KYYYYYYYYK.......',
+    '...K4AWAAWA3K.......',
+    '...K4AKAAKA3K.......',
+    '...K4aAAAAa3K.......',
+    '...K4KAAAAK3K.......',
+    '...K4AKKKKA3K.......',
+    '....KYYYYYYK........',
+    '..KAA44444AAK....KK.',
     '...O44YY4443K...KAAK',
     '...O444444443KGGKAYK',
     '...O444444443KGGKAYK',
@@ -75,15 +79,15 @@
     '..O4YYYYYY443K...KK.',
     '..O4111111443K......',
     '..K4444444443K......',
-    '.K43K......K43K.....',
-    '.K43K......K43K.....',
-    'K443K......K443K....',
-    'K443K......K443K....',
-    'K443K......K443K....',
-    'KGGGK......KGGGK....',
-    'KGgGK......KGgGK....',
-    'KGGGK......KGGGK....',
-    'KKKKK......KKKKK....',
+    '..K3444444443K......',
+    '...K443KK344K.......',
+    '...K443KK344K.......',
+    '...K4YYKKYY4K.......',
+    '...K443KK344K.......',
+    '..KGGGGKKGGGGK......',
+    '..KGgGGKKGGgGK......',
+    '..KGGGGKKGGGGK......',
+    '..KKKKKKKKKKKK......',
     '....................'
   ];
 
@@ -621,6 +625,98 @@
     }
   }
 
+  /* ════════ HD pozadí (pilot, jen s ?hd=1 — viz rpg-sprite-core.js, „HD režim“) ════════
+     Původní malíř kreslí pruhy po celých pixelech a CELÉ pozadí každý snímek. HD pozadí má plynulé přechody, hladké siluety
+     a dvě vrstvy: statickou (jednou do keše) a pohyblivou (záře prasklin, jiskry). Barvy bere z G5_DRAGON stejně jako původní
+     malíř, takže se všech 7 oblastí pozná. Dno zůstává tmavé, aby neklesl kontrast spritů (rim light je navržený na tmu). */
+  function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mixc(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return 'rgb(' + [0, 1, 2].map(i => Math.round(A[i] + (B[i] - A[i]) * t)).join(',') + ')'; }
+  function rgbaHex(h, a) { const c = hexRgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function ridgeHD(g, W, baseY, hMax, color, rnd) {
+    const n = Math.ceil(W / 34) + 1, pts = [];
+    for (let i = 0; i <= n; i++) pts.push([Math.round(i * W / n), baseY - hMax * (0.2 + 0.8 * rnd())]);
+    g.fillStyle = color; g.beginPath(); g.moveTo(0, baseY); g.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      g.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], (pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2);
+    }
+    g.lineTo(W, pts[pts.length - 1][1]); g.lineTo(W, baseY); g.closePath(); g.fill();
+  }
+  /* Body prasklin bere z env.rnd JAKO PRVNÍ — statická i pohyblivá vrstva dostanou stejné (env.rnd je při každém volání
+     nový generátor se stejným semínkem), takže záře sedí přesně na prasklinách. */
+  function cracksHD(env, W, skyH, H) {
+    const rnd = env.rnd, out = [];
+    for (let i = 0; i < 7; i++) out.push([rnd() * W, skyH + 5 + rnd() * (H - skyH - 9), 16 + rnd() * 34, (rnd() - 0.5) * 6]);
+    return out;
+  }
+  function crackPath(g, c) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0] + c[2] * 0.5, c[1] + c[3]); g.lineTo(c[0] + c[2], c[1] - c[3] * 0.4); }
+  function paintStaticHD(g, env) {
+    const W = env.w, H = env.h, den = G5_DRAGON[env.area] || G5_DRAGON[1];
+    const skyH = H - Math.round(H * 0.26), K = cracksHD(env, W, skyH, H), rnd = env.rnd, TAU = Math.PI * 2;
+    // obloha: tmavý strop → barva oblasti → žhavý opar u obzoru
+    const sg = g.createLinearGradient(0, 0, 0, skyH);
+    sg.addColorStop(0, mixc(den.sky, '#000000', 0.5)); sg.addColorStop(0.6, den.sky); sg.addColorStop(1, mixc(den.sky, den.glow, 0.45));
+    g.fillStyle = sg; g.fillRect(0, 0, W, skyH);
+    // orb: záře, kotouč a světlo vlevo nahoře
+    const ox = Math.round(W * 0.82), oy = 32, orr = 17;
+    let rg = g.createRadialGradient(ox, oy, orr * 0.5, ox, oy, orr * 4.5);
+    rg.addColorStop(0, rgbaHex(den.orb, 0.32)); rg.addColorStop(1, rgbaHex(den.orb, 0));
+    g.fillStyle = rg; g.fillRect(0, 0, W, skyH);
+    g.globalAlpha = 0.9; g.fillStyle = den.orb; g.beginPath(); g.arc(ox, oy, orr, 0, TAU); g.fill(); g.globalAlpha = 1;
+    rg = g.createRadialGradient(ox - 6, oy - 6, 1, ox - 5, oy - 5, orr * 0.9);
+    rg.addColorStop(0, rgbaHex(den.orbH, 0.85)); rg.addColorStop(1, rgbaHex(den.orbH, 0));
+    g.fillStyle = rg; g.beginPath(); g.arc(ox, oy, orr, 0, TAU); g.fill();
+    // dálka: dva hřebeny
+    ridgeHD(g, W, skyH + 1, 58, mixc(den.sky, den.glow, 0.22), rnd);
+    ridgeHD(g, W, skyH + 1, 36, mixc(den.rock, '#000000', 0.3), rnd);
+    // stalagmity: hladké trojúhelníky, vlevo nahoře světlejší hrana
+    for (let i = 0; i < 5; i++) {
+      const rx = Math.round((i + 0.5) / 5 * W + (rnd() - 0.5) * 30), rh = 34 + Math.round(rnd() * 34), rw = 22 + Math.round(rnd() * 14), by = skyH + 2;
+      const lg = g.createLinearGradient(rx - rw / 2, 0, rx + rw / 2, 0);
+      lg.addColorStop(0, mixc(den.rock, den.glow, 0.2)); lg.addColorStop(0.5, den.rock); lg.addColorStop(1, mixc(den.rock, '#000000', 0.45));
+      g.fillStyle = lg; g.beginPath(); g.moveTo(rx - rw / 2, by); g.lineTo(rx, by - rh); g.lineTo(rx + rw / 2, by); g.closePath(); g.fill();
+    }
+    // dno: přechod od žhavého obzoru do tmy
+    const gg = g.createLinearGradient(0, skyH, 0, H);
+    gg.addColorStop(0, mixc(den.ground, den.glow, 0.16)); gg.addColorStop(0.35, den.ground); gg.addColorStop(1, mixc(den.ground, '#000000', 0.5));
+    g.fillStyle = gg; g.fillRect(0, skyH, W, H - skyH);
+    // kamínky
+    for (let i = 0; i < 26; i++) {
+      const px = rnd() * W, py = skyH + 3 + rnd() * (H - skyH - 5), pr = 0.6 + rnd() * 1.1;
+      g.globalAlpha = 0.18 + rnd() * 0.18; g.fillStyle = i % 2 ? '#000000' : den.rock;
+      g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    // lávové praskliny: základ (záři dodá pohyblivá vrstva; pod reduced-motion zůstane jen tohle)
+    g.strokeStyle = rgbaHex(den.lava, 0.55); g.lineWidth = 1.4; g.lineCap = 'round';
+    K.forEach(c => { crackPath(g, c); g.stroke(); });
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, H = env.h, now = env.now, den = G5_DRAGON[env.area] || G5_DRAGON[1];
+    const skyH = H - Math.round(H * 0.26), K = cracksHD(env, W, skyH, H), rnd = env.rnd, TAU = Math.PI * 2;
+    g.save();
+    g.lineCap = 'round';
+    K.forEach((c, i) => {
+      const p = 0.5 + 0.5 * Math.sin(now / 420 + i * 1.7);
+      g.strokeStyle = rgbaHex(den.lava, 0.10 + 0.14 * p); g.lineWidth = 4; crackPath(g, c); g.stroke();
+      g.strokeStyle = rgbaHex(den.lava, 0.45 + 0.35 * p); g.lineWidth = 1.2; crackPath(g, c); g.stroke();
+    });
+    if (den.ember) {
+      for (let i = 0; i < 12; i++) {                         // jiskry stoupají od obzoru
+        const ex = ((rnd() * W) + Math.sin(now / 600 + i * 1.4) * 16 + W) % W, ey = skyH + 6 - ((now / 24 + i * 34) % (skyH + 6));
+        const tw = (Math.sin(now / 180 + i * 2) + 1) / 2;
+        g.globalAlpha = 0.25 + tw * 0.6; g.fillStyle = i % 3 ? '#ff8a30' : '#ffd060';
+        g.beginPath(); g.arc(ex, ey, 0.9 + tw * 1.3, 0, TAU); g.fill();
+      }
+    } else {
+      for (let i = 0; i < 9; i++) {                          // ledová oblast: vločky padají
+        const fx = ((rnd() * W) + Math.sin(now / 700 + i) * 20 + W) % W, fy = ((now / 30 + i * 46) % (skyH + 10)) - 4;
+        g.globalAlpha = 0.5; g.fillStyle = '#cfe6ff';
+        g.beginPath(); g.arc(fx, fy, 1.3, 0, TAU); g.fill();
+      }
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* dno jeskyně na H*0.74 (groundH = H*0.26). Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -632,7 +728,9 @@
        jen blikání“ nejde — změnilo by se pořadí kreslení. */
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* Neon oblasti = akcent bosse. V kroku A se nepoužije (rim je vypnutý). */
