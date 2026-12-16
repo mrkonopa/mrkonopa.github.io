@@ -747,7 +747,8 @@ window.RPGSpriteCore = (function () {
       // Bitmapa plátna musí mít stejnou šířku jako jeho CSS box, jinak
       // prohlížeč obraz roztáhne a sprity vypadají protáhle. Při attach()
       // ještě není hotový layout (clientWidth = 0), dorovná se to tady.
-      if (cv.clientWidth && (lw() !== Math.round(cv.clientWidth / zoom()) || (HD && KX !== hdK(zoom())))) resize();
+      if (HD) { if (cv.clientWidth && (LW !== Math.round(cv.clientWidth / zoom()) || KX !== hdK(zoom()))) resize(); }
+      else if (cv.clientWidth && cv.width !== Math.round(cv.clientWidth / zoom())) resize();   // mimo HD přesně jako dřív (hlídá rpg-siroke-boj)
       // zámraz úderu: 2 snímky se scéna vůbec neposune
       if (hold > 0 && !rm()) { hold--; render(lastNow); return; }
       const dt = Math.min(64, now - lastT); lastT = now; lastNow = now;
