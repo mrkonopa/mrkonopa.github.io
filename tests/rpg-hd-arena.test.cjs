@@ -64,7 +64,7 @@ function scaleKontroly(core) {
 /* ── B) prohlížeč ────────────────────────────────────────────────────────────────────────── */
 function server(prepis) {
   const s = http.createServer((q, r) => {
-    const u = decodeURIComponent(q.url.split('?')[0]), p = path.join(ROOT, u);
+    const u = decodeURIComponent(q.url.split('?')[0]), p = path.normalize(path.join(ROOT, u));
     if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     let body = fs.readFileSync(p);
     if (prepis && prepis[u]) { const t = body.toString('utf8'), n = prepis[u](t); if (n !== t) s.zmeneno = (s.zmeneno || 0) + 1; body = Buffer.from(n); }
