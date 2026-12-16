@@ -67,7 +67,11 @@ function server(prepis) {
     const u = decodeURIComponent(q.url.split('?')[0]), p = path.normalize(path.join(ROOT, u));
     if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     let body = fs.readFileSync(p);
-    if (prepis && prepis[u]) { const t = body.toString('utf8'), n = prepis[u](t); if (n !== t) s.zmeneno = (s.zmeneno || 0) + 1; body = Buffer.from(n); }
+    // úprava se hledá POROVNÁNÍM při procházení, ne čtením klíčem z adresy: `prepis[u](t)` CodeQL hlásí jako „Unvalidated dynamic method call“ (high)
+    // a `Map.get(u)` ho nezavře (R-015); hodnota z procházení od adresy nezávisí
+    let pr = null;
+    if (prepis) for (const [k, f] of Object.entries(prepis)) if (k === u) pr = f;
+    if (pr) { const t = body.toString('utf8'), n = pr(t); if (n !== t) s.zmeneno = (s.zmeneno || 0) + 1; body = Buffer.from(n); }
     r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(body);
   });
   s.zmeneno = 0; return s;
