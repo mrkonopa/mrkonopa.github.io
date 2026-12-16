@@ -1,7 +1,7 @@
 /* Virtuální „Safari“: přijímačky v SKUTEČNÉM enginu WebKit (WebKitGTK) na velikosti iPadu.
    Playwrightův WebKit se z cloudu stáhnout nedá (403), proto se ovládá WebKitWebDriver z balíčků Ubuntu:
      apt-get install -y webkit2gtk-driver xvfb fonts-dejavu-core fonts-liberation
-   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub,konzole,zpet] [hry=3,4,5,6,7,8,9] [mazlicek=ano]
+   node tools/safari-sonda.cjs [out=cesta] [vp=ipad-vyska,ipad-sirka] [co=prijimacky,rpg,teorie,hub,konzole,zpet] [hry=3,4,5,6,7,8,9] [mazlicek=ano] [hd=ano]
 
    CO TO JE: stejné jádro (WebCore + JavaScriptCore, 605.1.15) jako Safari — chytí rozdíly v JS a CSS proti
    Chromiu (nepodporovaná syntaxe, jiné rolování při zaostření pole, jiné měření rozložení).
@@ -50,6 +50,7 @@ const VYBRANE = arg('vp', 'ipad-vyska,ipad-sirka').split(',').filter(v => VP[v])
 const CO = new Set(arg('co', 'prijimacky,rpg,teorie,hub,konzole,zpet').split(','));
 const HRY = arg('hry', '3,4,5,6,7,8,9').split(',').map(Number).filter(g => g >= 3 && g <= 9);
 const MAZ = arg('mazlicek', 'ne') === 'ano';      // RPG s aktivním mazlíčkem z obchodu (každá hra jiný druh)
+const HD = arg('hd', 'ne') === 'ano';              // RPG s HD arénou (`?hd=1`, pilot 16. 12. 2026): sprity vyhlazené, plátno ve fyzických pixelech
 const PETY = { 3: 'pet-sova', 4: 'pet-kocka', 5: 'pet-robot', 6: 'pet-drak', 7: 'pet-jednorozec', 8: 'pet-fenix', 9: 'pet-zlaty-drak' };
 const PORT_WD = 4444;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -196,10 +197,10 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
       for (const g of HRY) {
         const hra = 'g' + g + ' ' + vp;
         try {
-          await otevri(sid, w, h, baseRpg + 'rpg-mat-' + g + '.html'); await sleep(500);
+          await otevri(sid, w, h, baseRpg + 'rpg-mat-' + g + '.html' + (HD ? '?hd=1' : '')); await sleep(500);
           if (MAZ) {   // peněženka s mazlíčkem se čte při načtení stránky, proto se stránka otevře znovu
             await js(sid, 'localStorage.setItem("RPG_HUB_WALLET", JSON.stringify({credits:0,cosmetics:{owned:[arguments[0]],active:{pet:arguments[0]}},settings:{sponkaEnabled:true}}))', [PETY[g]]);
-            await otevri(sid, w, h, baseRpg + 'rpg-mat-' + g + '.html'); await sleep(500);
+            await otevri(sid, w, h, baseRpg + 'rpg-mat-' + g + '.html' + (HD ? '?hd=1' : '')); await sleep(500);
           }
           const z = await js(sid, 'return {err:window.__err||["sběr chyb chybí"],sw:document.documentElement.scrollWidth,iw:innerWidth,akt:document.querySelectorAll(".screen.active").length}');
           ok(z.err.length === 0, hra + ': načte se bez chyb v konzoli', z.err.join(' | '));
@@ -222,6 +223,11 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
           const boj = await js(sid, 'return {akt:document.querySelectorAll(".screen.active").length,boj:document.getElementById("s-battle").classList.contains("active"),mc:!!BT.mcMode,yn:isYN(BT.tasks[BT.idx]),idx:BT.idx,ans:String(BT.tasks[BT.idx].ans),err:window.__err}');
           ok(boj.boj && boj.akt === 1, hra + ': mise otevře boj (jedna aktivní obrazovka)');
           ok(boj.err.length === 0, hra + ': start a boj proběhnou bez chyb v konzoli', boj.err.join(' | '));
+          if (HD) {   // HD aréna ve skutečném WebKitu: příznak platí, bitmapa = CSS rozměr × k, sprity se upekly bez chyby
+            await sleep(900);
+            const hdi = await js(sid, 'const A=window["RPGSprites"+arguments[0]],c=document.getElementById("bt-arena"),r=c.getBoundingClientRect();return A&&A.hdInfo?{hd:A.isHd(),k:A.hdInfo().k,bitmap:A.hdInfo().bitmap,css:[Math.round(r.width),Math.round(r.height)],dpr:devicePixelRatio,err:window.__err}:null', [g]);
+            ok(hdi && hdi.hd && hdi.bitmap[0] === Math.round(hdi.css[0] * hdi.k) && hdi.err.length === 0, hra + ': HD aréna je zapnutá (bitmapa = CSS × k) a bez chyb v konzoli', JSON.stringify(hdi));
+          }
           if (MAZ) {
             await sleep(900);
             const pv = await js(sid, 'const s=document.getElementById("rw-sponka");return {arena:window.__petVArene===true,sponkaSchovana:!s||s.style.visibility==="hidden",modul:typeof RPGMazlicci!=="undefined"}');
