@@ -68,28 +68,6 @@ window.RPGSpriteCore = (function () {
     return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   }
 
-  /* Scale2x (AdvMAME2x) nad polem barev w×h (Uint32Array, jedna hodnota = jeden bod) → pole 2w×2h. Vyhladí schody na
-     úhlopříčkách a rohy; rovné hrany, plné plochy a izolované body nechá. Okraj obrázku se bere jako jeho vlastní barva.
-     Mimo `create`, aby šel ověřit jednotkovým testem (`RPGSpriteCore.scale2x`). */
-  function scale2x(src, w, h) {
-    const W2 = w * 2, out = new Uint32Array(W2 * h * 2);
-    for (let y = 0; y < h; y++) {
-      const ya = y > 0 ? y - 1 : 0, yb = y < h - 1 ? y + 1 : h - 1;
-      for (let x = 0; x < w; x++) {
-        const xl = x > 0 ? x - 1 : 0, xr = x < w - 1 ? x + 1 : w - 1;
-        const P = src[y * w + x], A = src[ya * w + x], B = src[y * w + xr], C = src[y * w + xl], D = src[yb * w + x];
-        let e0 = P, e1 = P, e2 = P, e3 = P;
-        if (C === A && C !== D && A !== B) e0 = A;
-        if (A === B && A !== C && B !== D) e1 = B;
-        if (D === C && D !== B && C !== A) e2 = C;
-        if (B === D && B !== A && D !== C) e3 = D;
-        const o = y * 2 * W2 + x * 2;
-        out[o] = e0; out[o + 1] = e1; out[o + W2] = e2; out[o + W2 + 1] = e3;
-      }
-    }
-    return out;
-  }
-
   /* ════════════════════════════════════════════════════════════════
      create(world) → veřejné API jednoho ročníku
      ════════════════════════════════════════════════════════════════ */
@@ -114,8 +92,8 @@ window.RPGSpriteCore = (function () {
 
     /* ── HD režim (pilot, 16. 12. 2026) ──
        Plátno arény má 359×200 bodů a prohlížeč ho na Retině jen zdvojí; sprity mají buňku 5 px (10 bodů displeje), takže je
-       aréna hrubá. V HD režimu má bitmapa tolik bodů, kolik má displej (KX bodů na logický px) a sprity se vyhladí (Scale2x
-       nad buňkami, pak zmenšení s filtrem). Logické souřadnice (šířka LW × výška AR.h v CSS px, rozmístění, kolize) se NEMĚNÍ,
+       aréna hrubá. V HD režimu má bitmapa tolik bodů, kolik má displej (KX bodů na logický px) a sprity se kreslí ostře,
+       a kde je svět má, z ručně dokreslených mřížek ve 2× jemnějším rozlišení (`drawSpriteHD`). Logické souřadnice (šířka LW × výška AR.h v CSS px, rozmístění, kolize) se NEMĚNÍ,
        takže všechno, co kreslí v logických px (pozadí, aura, mazlíček, efekty), funguje beze změny — jen ostřeji.
        Výchozí je VYPNUTO: zapne ho `?hd=1` v adrese (`?hd=0` vynutí vypnutí) nebo `world.arena.hd`. Mimo HD je chování
        původní (KX = 1, lw() = cv.width). */
@@ -274,44 +252,41 @@ window.RPGSpriteCore = (function () {
       spriteCells(g, grid, pal, x, y, sc, flip, flash, rim);
     }
 
-    /* ── HD sprity ──
-       1) mřížka se původním kreslením (`spriteCells`, takže rim, obrys i záblesk zůstanou stejné) vykreslí 1 bod na buňku,
-       2) Scale2x (AdvMAME2x) ji N× zdvojí: vyhladí schody na úhlopříčkách a rohy, rovné hrany a izolované body nechá,
-       3) výsledek se kreslí zmenšený na cílovou velikost s filtrem. N se volí tak, aby zdroj byl aspoň tak velký jako cíl
-          (zmenšení = ostřejší než zvětšení). Bitmapa se pamatuje podle mřížky, palety, převrácení, záblesku a rim.
+    /* ── HD sprity (od 17. 12. 2026 bez strojového vyhlazení) ──
+       Svět může ke každé mřížce dodat RUČNĚ dokreslenou mřížku ve 2× jemnějším rozlišení (`hero.hd`, `ally.hd`,
+       `bosses.hd` se stejnou stavbou jako `grids`); HDART je převodník mřížka → HD mřížka. Mřížka se původním kreslením
+       (`spriteCells`: rim, obrys i záblesk zůstanou stejné) upeče 1 bod na buňku a kreslí se OSTŘE (bez filtru) na stejné
+       pole jako původní mřížka. HD mřížka se použije jen tam, kde na její bod vyjdou aspoň 2 body displeje (sc × KX ≥ 4),
+       jinak a u mřížek bez HD kresby se kreslí ostře původní mřížka. Dřívější Scale2x + filtr si tvary domýšlel a vypadal
+       uměle (Vojta 16. 12. 2026), proto je pryč. Bitmapa se pamatuje podle mřížky, palety (skin), převrácení, záblesku a rim.
        Neznámý znak v mřížce zůstane magenta (stejně jako v `spriteCells`), takže test `sprite-magenta` platí dál. */
+    const HDART = new Map();
+    (function pair(base, hd) {
+      if (!base || !hd) return;
+      if (typeof base[0] === 'string') { if (typeof hd[0] === 'string') HDART.set(base, hd); return; }
+      if (Array.isArray(base)) base.forEach((b, i) => pair(b, hd[i]));
+      else Object.keys(base).forEach(k => pair(base[k], hd[k]));
+    })(HS.grids, HS.hd);
+    if (AL) (function pairAl() { (AL.grids || []).forEach((b, i) => { if (AL.hd && AL.hd[i]) HDART.set(b, AL.hd[i]); }); })();
+    if (BS.hd) Object.keys(BS.grids || {}).forEach(a => (Array.isArray(BS.grids[a]) ? BS.grids[a] : []).forEach((b, i) => { const h = BS.hd[a] && BS.hd[a][i]; if (h) HDART.set(b, h); }));
     const hdBake = new WeakMap();                 // mřížka → Map(klíč → plátno)
     function palSig(pal) { let s = ''; for (const k in pal) s += k + pal[k]; return s; }
-    function bakeHD(grid, pal, flip, flash, rim, N) {
+    function bakeHD(grid, pal, flip, flash, rim) {
       const rows = grid.length; let cols = 0;
       for (let r = 0; r < rows; r++) if (grid[r].length > cols) cols = grid[r].length;
       const c0 = document.createElement('canvas'); c0.width = cols; c0.height = rows;
-      const g0 = c0.getContext('2d');
-      spriteCells(g0, grid, pal, 0, 0, 1, flip, flash, rim);
-      let data = new Uint32Array(g0.getImageData(0, 0, cols, rows).data.buffer.slice(0)), w = cols, h = rows;
-      for (let i = 0; i < N; i++) { data = scale2x(data, w, h); w *= 2; h *= 2; }
-      const c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
-      const g1 = c1.getContext('2d'), id = g1.createImageData(w, h);
-      new Uint32Array(id.data.buffer).set(data);
-      g1.putImageData(id, 0, 0);
-      c1._cols = cols; c1._rows = rows;
-      return c1;
+      spriteCells(c0.getContext('2d'), grid, pal, 0, 0, 1, flip, flash, rim);
+      return c0;
     }
-    /* Pilot: `?hdn=1..4` počet průchodů Scale2x, `?hds=0|1` filtr při kreslení — jen k porovnání vzhledu na zařízení; po výběru
-       vzhledu se přepínače odstraní. Výchozí je 2 průchody + filtr: posouzeno srovnáním očima, ne měřením (popis variant v KONTROLY #179) — 1 průchod
-       s filtrem je rozmazaný, 3 a více zkresluje detaily (oči a tlama bosse, nohy hrdiny). */
-    const HDX = (function () { try { const n = /[?&]hdn=(\d)/.exec(location.search), s = /[?&]hds=([01])/.exec(location.search); return { n: n ? +n[1] : 0, s: s ? s[1] === '1' : true }; } catch (e) { return { n: 0, s: true }; } })();
     function drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim) {
-      const N = HDX.n || 2;
-      let m = hdBake.get(grid);
-      if (!m) { m = new Map(); hdBake.set(grid, m); }
-      const key = (flip ? 'f' : 'n') + (flash ? 'w' : 'c') + N + '|' + (rim || '') + '|' + palSig(pal);
+      const hd = sc * KX >= 4 ? HDART.get(grid) : null, src = hd || grid, f = hd ? 2 : 1;
+      let m = hdBake.get(src);
+      if (!m) { m = new Map(); hdBake.set(src, m); }
+      const key = (flip ? 'f' : 'n') + (flash ? 'w' : 'c') + '|' + (rim || '') + '|' + palSig(pal);
       let bm = m.get(key);
-      if (!bm) { bm = bakeHD(grid, pal, flip, flash, rim, N); if (m.size > 24) m.clear(); m.set(key, bm); }
-      g.imageSmoothingEnabled = HDX.s;
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(bm, Math.round(x * KX) / KX, Math.round(y * KX) / KX, bm._cols * sc, bm._rows * sc);
+      if (!bm) { bm = bakeHD(src, pal, flip, flash, rim); if (m.size > 24) m.clear(); m.set(key, bm); }
       g.imageSmoothingEnabled = false;
+      g.drawImage(bm, Math.round(x * KX) / KX, Math.round(y * KX) / KX, bm.width * sc / f, bm.height * sc / f);
     }
 
     /* ── kontaktní stín ──
@@ -887,7 +862,7 @@ window.RPGSpriteCore = (function () {
       setHd: on => { HD = !!on; if (cv) { if (!HD) cv.style.imageRendering = 'pixelated'; resize(); } },
       isHd: () => HD,
       pos: () => ({ hero: heroPos(), boss: bossPos() }),    // logické souřadnice; v HD i mimo HD stejné (test)
-      hdInfo: () => ({ hd: HD, k: KX, lw: HD ? LW : (cv ? cv.width : 0), bitmap: cv ? [cv.width, cv.height] : null }),
+      hdInfo: () => ({ hd: HD, k: KX, lw: HD ? LW : (cv ? cv.width : 0), bitmap: cv ? [cv.width, cv.height] : null, art: HDART.size }),
       /* nové, jen ke čtení — testy a Věž legend */
       heroSize: () => ({ cols: HS.cols, rows: HS.rows, painted: HERO_PAINT, scale: HS.scale, legacyRows: HS.legacyRows || HS.rows }),
       fxCount: () => ST.fx.length,
@@ -897,5 +872,5 @@ window.RPGSpriteCore = (function () {
     };
   }
 
-  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L, scale2x };
+  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L };
 })();
