@@ -20,7 +20,7 @@
         8. `setHd(false)` vrátí původní bitmapu, změna šířky okna přepočte plátno, žádná chyba stránky.
    Sabotáže (v paměti, soubory se nemění; každá musí „zabrat“ a chytit se): pečení spritů vypnuto, příznak ignorován, rozložení
    z bitmapy místo z logické šířky, chybějící transformace do bodů bitmapy, chybějící podpis palety, příliš světlé pozadí,
-   HD kresby se nepoužijí, sprity s vyhlazením; v Node HD mřížka o řádek kratší, cizí znak a kresba posunutá o 2 buňky.
+   HD kresby se nepoužijí, sprity s vyhlazením, bod spritu necelý, plátno při 125 % vyhlazené, částice mimo mřížku, střely ploché; v Node HD mřížka o řádek kratší, cizí znak a kresba posunutá o 2 buňky.
    Spusť: node tests/rpg-hd-arena.test.cjs   (MERENI=1 vypíše naměřené hodnoty)
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -157,7 +157,8 @@ const JAS = `(() => {
 
 /* Jedno měření; `jen` = které části pustit (sabotáže pouští jen tu, kterou mají chytit). */
 async function mer(b, base, jen) {
-  const R = {}, chci = n => !jen || jen.includes(n);
+  const R = {}, chci = n => !jen || jen.some(j => j === n || j.startsWith(n + '@'));
+  const vyber = (jen || []).filter(j => j.startsWith('ostre@')).map(j => j.slice(6));   // sabotáž pustí jen měřítko, které má chytit
   if (chci('vel')) {
     R.vel = {};
     for (const [nm, q, dsf] of [['bez', '', 2], ['hd1', '?hd=1', 1], ['hd2', '?hd=1', 2], ['hd0', '?hd=0', 2]]) {
@@ -206,19 +207,37 @@ async function mer(b, base, jen) {
     }
     R.chyby = pg.chyby.slice(); await ctx.close();
   }
-  if (chci('ostre')) {                    // které upečené bitmapy se kreslí a jestli bez vyhlazení (5. ročník s HD kresbami, 9. bez)
+  if (chci('ostre')) {                    // které upečené bitmapy se kreslí, bez vyhlazení a v celých bodech displeje (i při měřítku Windows 125/150 %)
     R.ostre = {};
-    for (const [nm, g] of [['g5', 5], ['g9', 9]]) {
-      const { pg, ctx } = await otevri(b, base, { g, q: '?hd=1', dsf: 2 });
-      R.ostre[nm] = await pg.evaluate(() => new Promise(res => {
-        const cv = document.getElementById('bt-arena'), c2 = cv.getContext('2d'), o = CanvasRenderingContext2D.prototype.drawImage, z = {};
-        let n = 0, hladko = 0;
-        CanvasRenderingContext2D.prototype.drawImage = function (src) {
-          if (this === c2 && src instanceof HTMLCanvasElement && src.width < 120) { n++; if (this.imageSmoothingEnabled) hladko++; z[src.width + 'x' + src.height] = 1; }
-          return o.apply(this, arguments);
+    for (const [nm, g, dsf] of [['g5', 5, 2], ['g5_125', 5, 1.25], ['g5_150', 5, 1.5], ['g9', 9, 2]]) {
+      if (vyber.length && !vyber.includes(nm)) continue;
+      const { pg, ctx } = await otevri(b, base, { g, q: '?hd=1', dsf });
+      R.ostre[nm] = await pg.evaluate(g => new Promise(res => {
+        const cv = document.getElementById('bt-arena'), c2 = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype, oD = P.drawImage, oF = P.fillRect, oE = P.ellipse, z = {}, kk = window['RPGSprites' + g].hdInfo().k;
+        let n = 0, hladko = 0, necele = [], bodH = 0, bodA = 0, fq = 0, mimo = [], elip = 0, elipZle = 0;
+        const ident = c => { const m = c.getTransform(); return m.a === 1 && m.d === 1 && m.b === 0 && m.c === 0 && m.e === 0 && m.f === 0; };
+        P.drawImage = function (src, dx, dy, dw, dh) {
+          if (this === c2 && src instanceof HTMLCanvasElement && src.width < 120 && arguments.length === 5) {
+            n++; if (this.imageSmoothingEnabled) hladko++; z[src.width + 'x' + src.height] = 1;
+            const kx = dw / src.width, ky = dh / src.height;
+            if (!ident(this) || kx !== ky || !Number.isInteger(kx) || !Number.isInteger(dx) || !Number.isInteger(dy)) necele.push([src.width, src.height, dx, dy, dw, dh]);
+            if (src.width === 40 && src.height === 58) bodH = kx;
+            if (src.width === 28 && src.height === 28) bodA = kx;
+          }
+          return oD.apply(this, arguments);
         };
-        setTimeout(() => { CanvasRenderingContext2D.prototype.drawImage = o; res({ n, hladko, rozmery: Object.keys(z).sort() }); }, 900);
-      }));
+        P.fillRect = function (x, y, w, h) {   // efekty v HD (`fq`) kreslí v bodech displeje na mřížce bodu HD kresby
+          if (this === c2 && ident(this)) { fq++; if (bodH && [x, y, w, h].some(v => v % bodH)) mimo.push([x, y, w, h]); }
+          return oF.apply(this, arguments);
+        };
+        P.ellipse = function () {             // stín pod postavou se kreslí v logických souřadnicích → musí jít přes transformaci do bodů bitmapy
+          if (this === c2) { elip++; if (Math.abs(this.getTransform().a - kk) > 1e-9) elipZle++; }
+          return oE.apply(this, arguments);
+        };
+        const A = window['RPGSprites' + g];
+        A.heroAttack(false, 'orb'); setTimeout(() => A.bossAttack(), 150); setTimeout(() => A.heroAttack(true, 'fireball'), 650);
+        setTimeout(() => { P.drawImage = oD; P.fillRect = oF; P.ellipse = oE; res({ elip, elipZle, bodA, n, hladko, necele: necele.slice(0, 5), neceleN: necele.length, bodH, fq, mimo: mimo.slice(0, 5), mimoN: mimo.length, rozmery: Object.keys(z).sort(), obr: getComputedStyle(cv).imageRendering, k: A.hdInfo().k }); }, 1900);
+      }), g);
       R.ostre[nm].chyby = pg.chyby.length; await ctx.close();
     }
   }
@@ -265,11 +284,20 @@ function kontroly(R) {
     p('toggle', R.zmena.hd && R.zmena.bitmap[0] === Math.round(R.zmena.lw * R.zmena.k), 'změna šířky okna přepočte plátno (bitmapa = logická šířka × k)', JSON.stringify(R.zmena));
     p('chyby', !R.chyby.length, 'žádná chyba stránky v HD (úder, přepínání, změna šířky)', JSON.stringify(R.chyby));
   }
-  if (R.ostre) {
-    const o5 = R.ostre.g5, o9 = R.ostre.g9;
-    p('ostre', o5.n >= 20 && o5.hladko === 0 && o9.n >= 20 && o9.hladko === 0, 'HD kreslí sprity ostře (bez vyhlazení) v 5. i 9. ročníku', JSON.stringify([o5.n, o5.hladko, o9.n, o9.hladko]));
-    p('ostre', ['28x28', '36x48', '40x58'].every(r => o5.rozmery.includes(r)), '5. ročník kreslí v HD ručně dokreslené mřížky (hrdina 40×58, parťák 28×28, boss 36×48)', JSON.stringify(o5.rozmery));
-    p('ostre', !o5.chyby && !o9.chyby, 'žádná chyba stránky při ostrém kreslení', JSON.stringify([o5.chyby, o9.chyby]));
+  if (R.ostre) {                         // hodnotí jen naměřená měřítka (sabotáž pouští jen jedno)
+    const O = R.ostre, vse = Object.values(O), g5 = ['g5', 'g5_125', 'g5_150'].filter(k => O[k]).map(k => O[k]), w = ['g5_125', 'g5_150'].filter(k => O[k]).map(k => O[k]);
+    p('ostre', vse.every(o => o.n >= 20 && o.hladko === 0), 'HD kreslí sprity ostře (bez vyhlazení) v 5. i 9. ročníku, i při měřítku 125 a 150 %', JSON.stringify(vse.map(o => [o.n, o.hladko])));
+    if (O.g5) p('ostre', ['28x28', '36x48', '40x58'].every(r => O.g5.rozmery.includes(r)), '5. ročník kreslí v HD ručně dokreslené mřížky (hrdina 40×58, parťák 28×28, boss 36×48)', JSON.stringify(O.g5.rozmery));
+    p('ostre', vse.every(o => o.neceleN === 0), 'každý bod spritu má celý počet bodů displeje a sprite začíná na celém bodu (125 % dřív 3,125 bodu = nestejné pixely)', JSON.stringify(vse.map(o => [o.k, o.neceleN, o.necele])));
+    if (w.length) p('ostre', w.every(o => o.k !== 2 && o.obr === 'pixelated'), 'při měřítku 125 a 150 % se plátno nezvětšuje rozmazaně (image-rendering: pixelated; dřív auto)', JSON.stringify(w.map(o => [o.k, o.obr])));
+    if (g5.length) {
+      p('ostre', g5.every(o => o.rozmery.includes('40x58') && o.bodH >= 2), '5. ročník kreslí HD hrdinu i při 125 a 150 % (bod 3 a 4 body displeje, na DPR 2 bod 5)', JSON.stringify(g5.map(o => [o.k, o.bodH])));
+      p('ostre', g5.every(o => o.bodA > 0 && Math.abs(o.bodA / o.bodH - 0.8) < 0.15), 'poměr bodu parťák : hrdina zůstává u 4 : 5 (125 %: 2 : 3, ne 3 : 3 — parťák o 20 % větší lezl hrdinovi do ruky)', JSON.stringify(g5.map(o => [o.k, o.bodA, o.bodH])));
+      p('ostre', g5.every(o => ['8x8', '16x16', '10x10'].every(r => o.rozmery.includes(r))), 'střely jsou kulaté pixelové tvary ve stejné jemnosti jako postavy (orb 8, svatozář 16, ohnivá koule 10), ne ploché čtverce', JSON.stringify(g5.map(o => o.rozmery)));
+      p('ostre', g5.every(o => o.fq >= 20 && o.mimoN === 0), 'částice efektů leží na mřížce bodu HD hrdiny (poloha i rozměr jsou násobky bodu)', JSON.stringify(g5.map(o => [o.bodH, o.fq, o.mimoN, o.mimo])));
+    }
+    p('ostre', vse.every(o => o.elip >= 20 && o.elipZle === 0), 'stín pod postavami se kreslí přes transformaci logických souřadnic do bodů bitmapy', JSON.stringify(vse.map(o => [o.k, o.elip, o.elipZle])));
+    p('ostre', vse.every(o => !o.chyby), 'žádná chyba stránky při ostrém kreslení', JSON.stringify(vse.map(o => o.chyby)));
   }
   if (R.strany) {
     for (const o of ['hrdina', 'boss', 'pozadi']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8 (naměřeno ≤ 3,8)`, d.toFixed(1)); }
@@ -282,12 +310,17 @@ function kontroly(R) {
 }
 
 const SAB = [
-  ['pečení spritů vypnuto (kreslí se po buňkách)', CORE, t => t.replace('drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim); return;', 'spriteCells(g, grid, pal, x, y, sc, flip, flash, rim); return;'), ['volani', 'ostre'], ['volani', 'ostre']],
-  ['HD kresby se nepoužijí', CORE, t => t.replace('const hd = sc * KX >= 4 ? HDART.get(grid) : null', 'const hd = null'), ['ostre'], ['ostre']],
-  ['sprity se kreslí s vyhlazením', CORE, t => t.replace('g.imageSmoothingEnabled = false;\n      g.drawImage(bm,', 'g.imageSmoothingEnabled = true;\n      g.drawImage(bm,'), ['ostre'], ['ostre']],
+  ['pečení spritů vypnuto (kreslí se po buňkách)', CORE, t => t.replace('drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim); return;', 'spriteCells(g, grid, pal, x, y, sc, flip, flash, rim); return;'), ['volani', 'ostre@g5'], ['volani', 'ostre']],
+  ['HD kresby se nepoužijí', CORE, t => t.replace('const hd = hdArtOn() ? HDART.get(grid) : null', 'const hd = null'), ['ostre@g5_125'], ['ostre']],
+  ['sprity se kreslí s vyhlazením', CORE, t => t.replace('g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;', 'g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;'), ['ostre@g9'], ['ostre']],
+  ['bod spritu není celé číslo bodů displeje', CORE, t => t.replace('blitPx(g, bm, Math.max(1, Math.round(sc / HS.scale * ph)),', 'blitPx(g, bm, sc * KX / f,'), ['ostre@g5_125'], ['ostre']],
+  ['bod spritu se zaokrouhluje sám, ne vzhledem k hrdinovi', CORE, t => t.replace('blitPx(g, bm, Math.max(1, Math.round(sc / HS.scale * ph)),', 'blitPx(g, bm, Math.max(1, Math.round(sc * KX / f)),'), ['ostre@g5_125'], ['ostre']],
+  ['plátno se při neceločíselném měřítku vyhlazuje', CORE, t => t.replace("cv.style.imageRendering = 'pixelated';   // vždy ostře", "cv.style.imageRendering = Number.isInteger(KX) ? 'pixelated' : 'auto';   // vždy ostře"), ['ostre@g5_150'], ['ostre']],
+  ['částice efektů mimo mřížku bodu', CORE, t => t.replace('const P = fxP(), gx = Math.round(x * KX / P) * P, gy = Math.round(y * KX / P) * P;', 'const P = 1, gx = x * KX, gy = y * KX;'), ['ostre@g5_125'], ['ostre']],
+  ['střely zase ploché čtverce (pixelové tvary vypnuté)', CORE, t => t.replace('function fxSprite(name, col, dark, cx, cy, alpha) {', 'function fxSprite(name, col, dark, cx, cy, alpha) { return;'), ['ostre@g5'], ['ostre']],
   ['příznak ?hd=1 se ignoruje', CORE, t => t.replace("return m ? m[1] === '1' : null;", 'return null;'), ['vel'], ['vel']],
   ['rozložení čte šířku bitmapy místo logické', CORE, t => t.replace('const lw = () => (HD ? LW : cv.width);', 'const lw = () => cv.width;'), ['vel'], ['pos']],
-  ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['strany'], ['strany']],
+  ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['ostre@g5_150'], ['ostre']],
   ['chybí podpis palety v klíči (skin se nepřebarví)', CORE, t => t.replace("'|' + palSig(pal);", "'|';"), ['skin'], ['skin']],
   ['HD pozadí příliš světlé', SPR5, t => t.replace('mixc(den.sky, den.glow, 0.45)', 'mixc(den.sky, den.glow, 0.95)'), ['jas'], ['jas']],
 ];
@@ -310,7 +343,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 6000));
   const K = kontroly(R);
-  ok(K.length >= 26, 'kontrola vyhodnotila všech 26 bodů (naměřeno 26)', String(K.length));
+  ok(K.length >= 33, 'kontrola vyhodnotila všech 33 bodů (naměřeno 33)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 
