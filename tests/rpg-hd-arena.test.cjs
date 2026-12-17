@@ -2,23 +2,25 @@
    HD aréna (pilot 16. 12. 2026, Vojtovo zadání „obrázky u misí jsou moc pixelované“) — `?hd=1`.
    Změřeno před úpravou (iPad 10,2″ na šířku): bitmapa arény 359×200 (3.–5. ročník 351×200) = CSS rozměr, na Retině ji prohlížeč
    jen zdvojí; buňka spritu 5 px (parťák 4 px) = 10 bodů displeje; kreslení stálo ≈ 1 038 volání plátna na snímek (5. ročník, klid).
-   HD režim (výchozí VYPNUTO, zapíná ho jen `?hd=1`): bitmapa ve fyzických pixelech, sprity vyhlazené Scale2x ×2 a upečené do bitmapy,
-   u 5. ročníku bohatší pozadí (`paintStaticHD` + `paintAnimHD`). Naměřeno: ≈ 51–54 volání na snímek.
+   HD režim (výchozí VYPNUTO, zapíná ho jen `?hd=1`): bitmapa ve fyzických pixelech, sprity upečené do bitmapy a kreslené OSTŘE;
+   5. ročník má ručně dokreslené mřížky ve 2× jemnějším rozlišení (od 17. 12. 2026 místo strojového vyhlazení Scale2x, které
+   vypadalo uměle) a bohatší pozadí (`paintStaticHD` + `paintAnimHD`). Naměřeno: ≈ 51–54 volání na snímek.
 
    Co se hlídá
-     A) Node: `RPGSpriteCore.scale2x` — rozměr, plná plocha, izolovaný bod, zaoblení schodu, zrcadlová souměrnost, žádné nové barvy.
+     A) Node: HD kresby 5. ročníku — 23 dvojic mřížka → HD mřížka, přesně 2× rozměr, jen znaky své palety (hrdina jen znaky,
+        které znají skiny), silueta sedí na původní mřížku (shoda ≥ 0,82), nádech a zásah hrdiny jako v původní kresbě.
      B) Prohlížeč (5. a 9. ročník, iPad na šířku, DPR 1 a 2):
         1. mimo HD se NIC nemění: ve všech 7 hrách je bitmapa = CSS rozměr i na DPR 2 (`hd: false`, `k: 1`); `?hd=0` HD vypne,
         2. s `?hd=1`: bitmapa = CSS × DPR, logické souřadnice hrdiny a bosse (`pos()`) jsou STEJNÉ jako mimo HD,
         3. kreslení je levné: ≤ ¼ volání na snímek proti režimu bez HD a žádné nové plátno za snímek (ani s aktivním skinem),
         4. pozadí 5. ročníku: statická vrstva jednou, pohyblivá každý snímek, pod reduced-motion žádná pohyblivá,
-        5. vyhlazení opravdu proběhlo (víc odstínů v okně hrdiny s filtrem než bez) a skin se v HD přebarví,
+        5. sprity se kreslí ostře (bez vyhlazení), 5. ročník z HD mřížek (40×58, 28×28, 36×48), a skin se v HD přebarví,
         6. 9. ročník (bez HD pozadí): okna hrdiny, bosse i pozadí mají v HD skoro stejnou průměrnou barvu jako mimo HD,
         7. jas HD pozadí za postavami není proti původnímu horší (medián +0,005, 99. percentil +0,010; naměřeno ≤ +0,001 a +0,005),
         8. `setHd(false)` vrátí původní bitmapu, změna šířky okna přepočte plátno, žádná chyba stránky.
    Sabotáže (v paměti, soubory se nemění; každá musí „zabrat“ a chytit se): pečení spritů vypnuto, příznak ignorován, rozložení
    z bitmapy místo z logické šířky, chybějící transformace do bodů bitmapy, chybějící podpis palety, příliš světlé pozadí,
-   porušené pravidlo Scale2x.
+   HD kresby se nepoužijí, sprity s vyhlazením; v Node HD mřížka o řádek kratší, cizí znak a kresba posunutá o 2 buňky.
    Spusť: node tests/rpg-hd-arena.test.cjs   (MERENI=1 vypíše naměřené hodnoty)
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -31,33 +33,43 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 
-/* ── A) Scale2x v Node ───────────────────────────────────────────────────────────────────── */
-function jadro(zdroj) {
-  const win = { addEventListener() {}, document: {}, RPGSpriteCore: null }; win.window = win;
-  const c = Object.assign(win, { console, Math, Date, Object, Array, String, Number, JSON, performance: { now: () => 0 } });
-  vm.createContext(c); vm.runInContext(zdroj, c);
-  return win.RPGSpriteCore;
+/* ── A) HD kresby v Node ───────────────────────────────────────────────────────────── */
+function svet(zJadro, zSvet) {
+  const win = { addEventListener() {}, removeEventListener() {} }; win.window = win;
+  const c = Object.assign(win, { document: { createElement: () => ({ getContext: () => null }), documentElement: { classList: { contains: () => false } } },
+    location: { search: '' }, console, Math, Date, Object, Array, String, Number, JSON, performance: { now: () => 0 } });
+  vm.createContext(c); vm.runInContext(zJadro, c); vm.runInContext(zSvet, c);
+  return win.RPGSpriteWorld5;
 }
-function scaleKontroly(core) {
-  const s = core.scale2x, R = [], arr = a => Array.from(a);
-  R.push(['rozměr 3×3 → 6×6', arr(s(new Uint32Array(9), 3, 3)).length === 36]);
-  R.push(['plná plocha zůstane', arr(s(new Uint32Array(9).fill(7), 3, 3)).every(v => v === 7)]);
-  const iso = new Uint32Array(25).fill(1); iso[12] = 2;
-  const o3 = arr(s(iso, 5, 5));
-  R.push(['izolovaný bod zůstane čtvercem 2×2 a nerozleze se', [44, 45, 54, 55].every(i => o3[i] === 2) && o3.filter(v => v === 2).length === 4]);
-  const st = Uint32Array.from([0, 0, 1, 0, 1, 1, 1, 1, 1]), o4 = arr(s(st, 3, 3));
-  R.push(['roh schodu se zaoblí (levý horní podbod středu je pozadí, ostatní tři ne)', o4[14] === 0 && o4[15] === 1 && o4[20] === 1 && o4[21] === 1]);
-  let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  let sym = true, nove = false;
-  for (let k = 0; k < 20; k++) {
-    const w = 12, h = 10, img = new Uint32Array(w * h).map(() => 1 + Math.floor(rnd() * 3));
-    const zr = (a, W, H) => { const o = new Uint32Array(a.length); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = a[y * W + (W - 1 - x)]; return o; };
-    const a = arr(zr(s(img, w, h), 2 * w, 2 * h)), b = arr(s(zr(img, w, h), w, h));
-    if (a.some((v, i) => v !== b[i])) sym = false;
-    if (arr(s(img, w, h)).some(v => v < 1 || v > 3)) nove = true;
+function pary(W) {                         // [název, původní mřížka, HD mřížka]
+  const P = [], H = W.hero;
+  for (const k of Object.keys(H.grids)) { const b = H.grids[k], h = (H.hd || {})[k] || []; if (typeof b[0] === 'string') P.push(['hero.' + k, b, h]); else b.forEach((g, i) => P.push(['hero.' + k + i, g, h[i] || []])); }
+  (W.ally.grids || []).forEach((g, i) => P.push(['ally' + i, g, (W.ally.hd || [])[i] || []]));
+  for (const a of Object.keys(W.bosses.grids)) W.bosses.grids[a].forEach((g, i) => P.push(['boss' + a + '.' + i, g, ((W.bosses.hd || {})[a] || [])[i] || []]));
+  return P;
+}
+function shoda(b, h) {                     // podíl buněk, kde „buňka pokreslená“ = „aspoň jeden ze 4 HD bodů pokreslený“
+  let s = 0, n = 0;
+  for (let r = 0; r < b.length; r++) for (let c = 0; c < b[r].length; c++) {
+    const o = b[r][c] !== '.'; let q = false;
+    for (const [y, x] of [[2 * r, 2 * c], [2 * r, 2 * c + 1], [2 * r + 1, 2 * c], [2 * r + 1, 2 * c + 1]]) { const ch = (h[y] || '')[x]; if (ch && ch !== '.') q = true; }
+    if (o || q) { n++; if (o === q) s++; }
   }
-  R.push(['zrcadlová souměrnost na 20 náhodných obrázcích', sym]);
-  R.push(['žádné nové barvy', !nove]);
+  return n ? s / n : 0;
+}
+function hdKontroly(W) {
+  const R = [], P = pary(W);
+  R.push(['23 dvojic mřížka → HD mřížka (hrdina 7, parťák 2, bossové 14)', P.length === 23 && P.every(([, , h]) => h.length > 0)]);
+  R.push(['každá HD mřížka má přesně 2× řádků i sloupců', P.every(([, b, h]) => h.length === 2 * b.length && h.every(r => r.length === 2 * b[0].length))]);
+  const zn = pal => new Set(Object.keys(pal).concat(Object.keys(W.bosses.common || {}), ['.']));
+  const zH = zn(W.hero.pal); zH.add('O');
+  const cizi = P.map(([n, , h]) => { const z = n.startsWith('hero') ? zH : n.startsWith('ally') ? zn(W.ally.pal) : zn(W.bosses.pals[n.slice(4, 5)]); return [n, [...new Set(h.join(''))].filter(ch => !z.has(ch))]; }).filter(x => x[1].length);
+  R.push(['HD mřížky mají jen znaky své palety (hrdina jen ty, které přebarví skin)', !cizi.length]);
+  const min = Math.min(...P.map(([, b, h]) => shoda(b, h)));
+  R.push([`silueta HD kresby sedí na původní mřížku (nejmenší shoda ${min.toFixed(3)} ≥ 0,82; naměřeno 0,859, posun o 2 buňky ≤ 0,765)`, min >= 0.82]);
+  const I0 = W.hero.hd.idle[0], I1 = W.hero.hd.idle[1], last = g => { for (let r = g.length - 1; r >= 0; r--) if (/[^.]/.test(g[r])) return r; return -1; };
+  R.push(['nádech: řádky 26–29 HD hrdiny jsou shodné a chodidla zůstanou na místě', I0[26] === I0[27] && I0[27] === I0[28] && I0[28] === I0[29] && last(I0) === last(I1)]);
+  R.push(['zásah: HD hrdina bez světlého tónu A a lemu O', !/[AO]/.test(W.hero.hd.hit.join(''))]);
   return R;
 }
 
@@ -83,7 +95,14 @@ async function otevri(b, base, o) {
   await pg.goto(`${base}/projects/rpg-mat-${o.g}.html${o.q || ''}`, { waitUntil: 'load' });
   await pg.evaluate(`document.getElementById('ni').value='Test'; startGame(); S.tutorialDone=true; ${o.rm ? "document.documentElement.classList.add('reduced-motion');" : ''} go('map');`);
   await pg.evaluate(`const ar = AREAS[2], mi = ar.missions.find(m => !m.mc) || ar.missions[0]; launchBattle(ar.id, mi.id);`);
-  await pg.waitForFunction(() => { const c = document.getElementById('bt-arena'); return !!c && c.width > 0; }, null, { timeout: 10000 });
+  /* Čeká na PODMÍNKU, že plátno už je přepočtené na šířku okna: do prvního snímku má výchozích 600 bodů a kontrola „mimo HD
+     se nic nemění“ pak jednou za čas spadla (1 z ~20 běhů, 9. ročník: bitmapa [600, 200] proti CSS [359, 200]). */
+  await pg.waitForFunction(g => {
+    const c = document.getElementById('bt-arena'), A = window['RPGSprites' + g];
+    if (!c || !A || !c.clientWidth) return false;
+    const z = parseFloat(getComputedStyle(c).getPropertyValue('--bt-zoom')) >= 2 ? 2 : 1;
+    return A.hdInfo().lw === Math.round(c.clientWidth / z);
+  }, o.g, { timeout: 10000 });
   if (o.rm) await klid(pg);
   return { pg, ctx };
 }
@@ -187,9 +206,21 @@ async function mer(b, base, jen) {
     }
     R.chyby = pg.chyby.slice(); await ctx.close();
   }
-  if (chci('barvy')) {
-    R.barvy = {};
-    for (const [nm, q] of [['filtr', '?hd=1&hds=1'], ['ostre', '?hd=1&hds=0']]) { const { pg, ctx } = await otevri(b, base, { g: 5, q, dsf: 2, rm: true }); R.barvy[nm] = (await pg.evaluate(oknoFn(5))).hrdina.barev; await ctx.close(); }
+  if (chci('ostre')) {                    // které upečené bitmapy se kreslí a jestli bez vyhlazení (5. ročník s HD kresbami, 9. bez)
+    R.ostre = {};
+    for (const [nm, g] of [['g5', 5], ['g9', 9]]) {
+      const { pg, ctx } = await otevri(b, base, { g, q: '?hd=1', dsf: 2 });
+      R.ostre[nm] = await pg.evaluate(() => new Promise(res => {
+        const cv = document.getElementById('bt-arena'), c2 = cv.getContext('2d'), o = CanvasRenderingContext2D.prototype.drawImage, z = {};
+        let n = 0, hladko = 0;
+        CanvasRenderingContext2D.prototype.drawImage = function (src) {
+          if (this === c2 && src instanceof HTMLCanvasElement && src.width < 120) { n++; if (this.imageSmoothingEnabled) hladko++; z[src.width + 'x' + src.height] = 1; }
+          return o.apply(this, arguments);
+        };
+        setTimeout(() => { CanvasRenderingContext2D.prototype.drawImage = o; res({ n, hladko, rozmery: Object.keys(z).sort() }); }, 900);
+      }));
+      R.ostre[nm].chyby = pg.chyby.length; await ctx.close();
+    }
   }
   if (chci('strany')) {
     R.strany = {};
@@ -226,7 +257,7 @@ function kontroly(R) {
   }
   if (R.skinRozdil != null) {
     p('skin', R.skinu >= 3, 'svět má skiny k ověření', String(R.skinu));
-    p('skin', R.skinRozdil >= 15, 'skin v HD přebarví hrdinu (největší rozdíl průměrné barvy ≥ 15; naměřeno 45,9)', R.skinRozdil.toFixed(1));
+    p('skin', R.skinRozdil >= 15, 'skin v HD přebarví hrdinu (největší rozdíl průměrné barvy ≥ 15; naměřeno 47,8)', R.skinRozdil.toFixed(1));
     p('skin', R.skinVolani.noveCv === 0 && R.skinVolani.snimku >= 10, 'ani s aktivním skinem se bitmapa nepeče znovu každý snímek', JSON.stringify(R.skinVolani));
   }
   if (R.vypnuto) {
@@ -234,7 +265,12 @@ function kontroly(R) {
     p('toggle', R.zmena.hd && R.zmena.bitmap[0] === Math.round(R.zmena.lw * R.zmena.k), 'změna šířky okna přepočte plátno (bitmapa = logická šířka × k)', JSON.stringify(R.zmena));
     p('chyby', !R.chyby.length, 'žádná chyba stránky v HD (úder, přepínání, změna šířky)', JSON.stringify(R.chyby));
   }
-  if (R.barvy) p('barvy', R.barvy.filtr >= R.barvy.ostre * 3, 'vyhlazení proběhlo: v okně hrdiny je s filtrem aspoň 3× víc odstínů než bez (naměřeno 5,5×: 2 754 proti 502)', JSON.stringify(R.barvy));
+  if (R.ostre) {
+    const o5 = R.ostre.g5, o9 = R.ostre.g9;
+    p('ostre', o5.n >= 20 && o5.hladko === 0 && o9.n >= 20 && o9.hladko === 0, 'HD kreslí sprity ostře (bez vyhlazení) v 5. i 9. ročníku', JSON.stringify([o5.n, o5.hladko, o9.n, o9.hladko]));
+    p('ostre', ['28x28', '36x48', '40x58'].every(r => o5.rozmery.includes(r)), '5. ročník kreslí v HD ručně dokreslené mřížky (hrdina 40×58, parťák 28×28, boss 36×48)', JSON.stringify(o5.rozmery));
+    p('ostre', !o5.chyby && !o9.chyby, 'žádná chyba stránky při ostrém kreslení', JSON.stringify([o5.chyby, o9.chyby]));
+  }
   if (R.strany) {
     for (const o of ['hrdina', 'boss', 'pozadi']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8 (naměřeno ≤ 3,8)`, d.toFixed(1)); }
   }
@@ -246,7 +282,9 @@ function kontroly(R) {
 }
 
 const SAB = [
-  ['pečení spritů vypnuto (kreslí se po buňkách)', CORE, t => t.replace('drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim); return;', 'spriteCells(g, grid, pal, x, y, sc, flip, flash, rim); return;'), ['volani', 'barvy'], ['volani']],
+  ['pečení spritů vypnuto (kreslí se po buňkách)', CORE, t => t.replace('drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim); return;', 'spriteCells(g, grid, pal, x, y, sc, flip, flash, rim); return;'), ['volani', 'ostre'], ['volani', 'ostre']],
+  ['HD kresby se nepoužijí', CORE, t => t.replace('const hd = sc * KX >= 4 ? HDART.get(grid) : null', 'const hd = null'), ['ostre'], ['ostre']],
+  ['sprity se kreslí s vyhlazením', CORE, t => t.replace('g.imageSmoothingEnabled = false;\n      g.drawImage(bm,', 'g.imageSmoothingEnabled = true;\n      g.drawImage(bm,'), ['ostre'], ['ostre']],
   ['příznak ?hd=1 se ignoruje', CORE, t => t.replace("return m ? m[1] === '1' : null;", 'return null;'), ['vel'], ['vel']],
   ['rozložení čte šířku bitmapy místo logické', CORE, t => t.replace('const lw = () => (HD ? LW : cv.width);', 'const lw = () => cv.width;'), ['vel'], ['pos']],
   ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['strany'], ['strany']],
@@ -255,12 +293,16 @@ const SAB = [
 ];
 
 (async () => {
-  console.log('A) Scale2x (Node)');
-  const core0 = fs.readFileSync(path.join(ROOT, CORE), 'utf8'), cj = jadro(core0);
-  ok(typeof cj.scale2x === 'function', 'jádro vystavuje scale2x');
-  scaleKontroly(cj).forEach(([t, c]) => ok(c, 'Scale2x: ' + t));
-  const sabA = core0.replace('if (C === A && C !== D && A !== B) e0 = A;', '');
-  ok(sabA !== core0, 'sabotáž Scale2x se aplikovala'); ok(scaleKontroly(jadro(sabA)).some(([, c]) => !c), 'sabotáž (porušené pravidlo Scale2x) je chycena');
+  console.log('A) HD kresby (Node)');
+  const zJ = fs.readFileSync(path.join(ROOT, CORE), 'utf8'), zS = fs.readFileSync(path.join(ROOT, SPR5), 'utf8'), W5 = svet(zJ, zS);
+  hdKontroly(W5).forEach(([t, c]) => ok(c, 'HD kresby: ' + t));
+  const kopie = () => JSON.parse(JSON.stringify(W5));
+  const sabA = [
+    ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd[3][0] = w.bosses.hd[3][0].slice(0, -1); }],
+    ['cizí znak v HD hrdinovi', w => { w.hero.hd.idle[0][12] = 'Q' + w.hero.hd.idle[0][12].slice(1); }],
+    ['HD kresba bosse posunutá o 2 buňky', w => { w.bosses.hd[3] = w.bosses.hd[3].map(g => g.map(r => ('....' + r).slice(0, r.length))); }],
+  ];
+  for (const [n, fn] of sabA) { const w = kopie(), pred = JSON.stringify(w); fn(w); ok(JSON.stringify(w) !== pred, `sabotáž „${n}“ se aplikovala`); ok(hdKontroly(w).some(([, c]) => !c), `sabotáž „${n}“ je chycena`); }
 
   console.log('B) prohlížeč');
   const srv = server(null); await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -268,7 +310,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 6000));
   const K = kontroly(R);
-  ok(K.length >= 24, 'kontrola vyhodnotila všech 24 bodů (naměřeno 24)', String(K.length));
+  ok(K.length >= 26, 'kontrola vyhodnotila všech 26 bodů (naměřeno 26)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 
