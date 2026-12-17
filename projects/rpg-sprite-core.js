@@ -192,7 +192,7 @@ window.RPGSpriteCore = (function () {
       if (HD) {
         LW = w; KX = hdK(z);
         cv.width = Math.round(w * KX); cv.height = Math.round(AR.h * KX);
-        cv.style.imageRendering = (KX % 1 === 0) ? 'pixelated' : 'auto';   // celé násobky bez rozmazání, jinak jemné převzorkování
+        cv.style.imageRendering = 'pixelated';   // vždy ostře: při měřítku Windows 125/150 % (KX 1,25/1,5) 'auto' plátno rozmazalo (17. 12. 2026)
       } else {
         cv.width = w; cv.height = AR.h;
       }
@@ -278,15 +278,57 @@ window.RPGSpriteCore = (function () {
       spriteCells(c0.getContext('2d'), grid, pal, 0, 0, 1, flip, flash, rim);
       return c0;
     }
+    /* Bod kresby musí na displeji vyjít na CELÝ počet bodů, jinak má každý bod jinou šířku (2,5 / 3,125 / 3,75 bodu při měřítku
+       Windows 100 / 125 / 150 %) a při pohybu se kresba vlní (Vojta 17. 12. 2026: „pořád divné“, díval se na počítači).
+       Proto se velikost bodu zaokrouhlí a sprite se kreslí v bodech displeje, ukotvený středem a spodkem svého pole.
+       HD kresba se vezme jen tam, kde její bod vyjde aspoň na 3 body (hrdina: 5 × KX / 2 ≥ 2,75), jinak ostře původní. */
+    function hdArtOn() { return HD && HS.scale * KX / 2 >= 2.75; }
     function drawSpriteHD(g, grid, pal, x, y, sc, flip, flash, rim) {
-      const hd = sc * KX >= 4 ? HDART.get(grid) : null, src = hd || grid, f = hd ? 2 : 1;
+      const hd = hdArtOn() ? HDART.get(grid) : null, src = hd || grid, f = hd ? 2 : 1;
       let m = hdBake.get(src);
       if (!m) { m = new Map(); hdBake.set(src, m); }
       const key = (flip ? 'f' : 'n') + (flash ? 'w' : 'c') + '|' + (rim || '') + '|' + palSig(pal);
       let bm = m.get(key);
       if (!bm) { bm = bakeHD(src, pal, flip, flash, rim); if (m.size > 24) m.clear(); m.set(key, bm); }
-      g.imageSmoothingEnabled = false;
-      g.drawImage(bm, Math.round(x * KX) / KX, Math.round(y * KX) / KX, bm.width * sc / f, bm.height * sc / f);
+      // bod v celých bodech displeje, zaokrouhlený VZHLEDEM K HRDINOVI: při 125 % má hrdina 3,125 → 3 a parťák (měřítko 4) 2,5;
+      // samostatné zaokrouhlení dalo parťákovi 3 = o 20 % větší a lezl hrdinovi do ruky, round(4/5 × 3) = 2 drží poměr blíž (17. 12. 2026)
+      const ph = Math.max(1, Math.round(HS.scale * KX / f));
+      blitPx(g, bm, Math.max(1, Math.round(sc / HS.scale * ph)), (x + bm.width * sc / f / 2) * KX, (y + bm.height * sc / f) * KX);
+    }
+    /* bitmapa `bm` s bodem P bodů displeje, střed vodorovně v cx, spodek v by (obojí v bodech displeje) */
+    function blitPx(g, bm, P, cx, by) {
+      const wD = bm.width * P, hD = bm.height * P;
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+      g.drawImage(bm, Math.round(cx - wD / 2), Math.round(by) - hD, wD, hD);
+      g.restore();
+    }
+    /* ── efekty v HD: stejná mřížka jako bod HD kresby (P bodů displeje), střely jako kulaté pixelové tvary ──
+       Mimo HD se kreslí přesně jako dřív (`fq` volá rovnou `ctx.fillRect`). */
+    function fxP() { return Math.max(1, Math.round(HS.scale * KX / 2)); }
+    function fq(x, y, w, h) {
+      if (!HD) { ctx.fillRect(x, y, w, h); return; }
+      const P = fxP(), gx = Math.round(x * KX / P) * P, gy = Math.round(y * KX / P) * P;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillRect(gx, gy, Math.max(P, Math.round(w * KX / P) * P), Math.max(P, Math.round(h * KX / P) * P));
+      ctx.restore();
+    }
+    function kruh(n, ch, hl) {                    // plný kruh n × n bodů ze znaku ch, volitelně lesk hl vlevo nahoře
+      const r = n / 2, out = [];
+      for (let y = 0; y < n; y++) { let row = ''; for (let x = 0; x < n; x++) { const dx = x + 0.5 - r, dy = y + 0.5 - r, d = dx * dx + dy * dy;
+        row += d > r * r ? '.' : (hl && dx < -r * 0.15 && dy < -r * 0.15 && d < r * r * 0.45) ? hl : (d > (r - 1) * (r - 1) ? ch.toLowerCase() : ch); }
+        out.push(row); }
+      return out;
+    }
+    const FXG = { k6: kruh(6, 'C', 'W'), k8: kruh(8, 'C', 'W'), k10: kruh(10, 'C', 'W'), h12: kruh(12, 'C'), h16: kruh(16, 'C') };
+    const fxBake = new Map();
+    function fxSprite(name, col, dark, cx, cy, alpha) {
+      const key = name + col + dark;
+      let bm = fxBake.get(key);
+      if (!bm) { bm = bakeHD(FXG[name], { C: col, c: dark, W: '#ffffff' }, false, false, null); if (fxBake.size > 40) fxBake.clear(); fxBake.set(key, bm); }
+      const P = fxP(), a = ctx.globalAlpha;
+      if (alpha != null) ctx.globalAlpha = a * alpha;
+      blitPx(ctx, bm, P, cx * KX, cy * KX + bm.height * P / 2);
+      ctx.globalAlpha = a;
     }
 
     /* ── kontaktní stín ──
@@ -597,16 +639,24 @@ window.RPGSpriteCore = (function () {
           const x = f.x0 + (f.x1 - f.x0) * p;
           const y = f.y0 + (f.y1 - f.y0) * p - (k === 'orb' ? Math.sin(p * Math.PI) * 36 : 0);
           const s = k === 'orb' ? 10 : 6;
-          ctx.fillStyle = k === 'orb' ? '#19e6e6' : '#f4d03f';
-          ctx.fillRect(x - s / 2, y - s / 2, s, s);
-          ctx.fillStyle = k === 'orb' ? 'rgba(25,230,230,.4)' : 'rgba(244,208,63,.4)';
-          ctx.fillRect(x - s, y - s, s * 2, s * 2);
+          if (HD) {
+            if (k === 'orb') { fxSprite('h16', '#19e6e6', '#19e6e6', x, y, 0.35); fxSprite('k8', '#19e6e6', '#0f9fb0', x, y); }
+            else { fxSprite('h12', '#f4d03f', '#f4d03f', x, y, 0.35); fxSprite('k6', '#f4d03f', '#b8921a', x, y); }
+          } else {
+            ctx.fillStyle = k === 'orb' ? '#19e6e6' : '#f4d03f';
+            ctx.fillRect(x - s / 2, y - s / 2, s, s);
+            ctx.fillStyle = k === 'orb' ? 'rgba(25,230,230,.4)' : 'rgba(244,208,63,.4)';
+            ctx.fillRect(x - s, y - s, s * 2, s * 2);
+          }
           if (p >= 1) { ST.fx.splice(i, 1); impact(f); }
         } else if (k === 'bossproj') {
           const p = Math.min(1, f.t / T.PROJ);
           const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p;
-          ctx.fillStyle = '#ff3355'; ctx.fillRect(x - 5, y - 5, 10, 10);
-          ctx.fillStyle = 'rgba(255,51,85,.4)'; ctx.fillRect(x - 9, y - 9, 18, 18);
+          if (HD) { fxSprite('h16', '#ff3355', '#ff3355', x, y, 0.35); fxSprite('k8', '#ff3355', '#a3122d', x, y); }
+          else {
+            ctx.fillStyle = '#ff3355'; ctx.fillRect(x - 5, y - 5, 10, 10);
+            ctx.fillStyle = 'rgba(255,51,85,.4)'; ctx.fillRect(x - 9, y - 9, 18, 18);
+          }
           if (p >= 1) {
             ST.fx.splice(i, 1);
             ST.hero.mode = 'hit'; ST.hero.t = 0; hold = T.HOLD;
@@ -615,9 +665,14 @@ window.RPGSpriteCore = (function () {
         } else if (k === 'fireball') {
           const p = Math.min(1, f.t / 480);
           const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * 30;
-          ctx.fillStyle = '#ff7733'; ctx.fillRect(x - 8, y - 8, 16, 16);
-          ctx.fillStyle = '#ffd24a'; ctx.fillRect(x - 4, y - 4, 8, 8);
-          ctx.fillStyle = 'rgba(255,119,51,.45)'; ctx.fillRect(x - 18 - 6 * Math.random(), y - 5, 12, 10);
+          if (HD) {
+            ctx.fillStyle = 'rgba(255,119,51,.45)'; fq(x - 18 - 6 * Math.random(), y - 4, 12, 8);
+            fxSprite('k10', '#ff7733', '#c4421a', x, y); fxSprite('k6', '#ffd24a', '#ffb02e', x + 1, y - 1);
+          } else {
+            ctx.fillStyle = '#ff7733'; ctx.fillRect(x - 8, y - 8, 16, 16);
+            ctx.fillStyle = '#ffd24a'; ctx.fillRect(x - 4, y - 4, 8, 8);
+            ctx.fillStyle = 'rgba(255,119,51,.45)'; ctx.fillRect(x - 18 - 6 * Math.random(), y - 5, 12, 10);
+          }
           if (p >= 1) { ST.fx.splice(i, 1); impact(f, '255,119,51'); }
         } else if (k === 'lightning') {
           const p = Math.min(1, f.t / 320);
@@ -637,19 +692,19 @@ window.RPGSpriteCore = (function () {
           for (let q = 0; q < 6; q++) {
             const ang = q / 6 * Math.PI * 2 + 0.5, d = 18 + p * 26;
             const sx = f.x1 + Math.cos(ang) * d, sy = f.y1 + Math.sin(ang) * d;
-            ctx.fillStyle = 'rgba(170,230,255,' + (1 - p) + ')'; ctx.fillRect(sx - 3, sy - 8, 6, 16);
-            ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - p * 0.8) + ')'; ctx.fillRect(sx - 1, sy - 5, 3, 9);
+            ctx.fillStyle = 'rgba(170,230,255,' + (1 - p) + ')'; fq(sx - 3, sy - 8, 6, 16);
+            ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - p * 0.8) + ')'; fq(sx - 1, sy - 5, 3, 9);
           }
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'swamp') {
           const p = Math.min(1, f.t / 680);
           if (!f.hitDone && f.t > 250) { f.hitDone = 1; impact(f, '90,180,70'); }
           ctx.fillStyle = 'rgba(70,140,50,' + (0.55 - p * 0.5) + ')';
-          ctx.fillRect(f.x1 - 56, f.gy - 8, 112, 12);
+          fq(f.x1 - 56, f.gy - 8, 112, 12);
           for (let q = 0; q < 5; q++) {
             const ph = (p * 1.4 + q * 0.21) % 1, r2 = 4 + q % 3 * 2;
             ctx.fillStyle = 'rgba(120,210,90,' + (0.9 - ph) + ')';
-            ctx.fillRect(f.x1 - 40 + q * 19 - r2 / 2, f.gy - 6 - ph * 52, r2, r2);
+            fq(f.x1 - 40 + q * 19 - r2 / 2, f.gy - 6 - ph * 52, r2, r2);
           }
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'poison') {
@@ -658,16 +713,16 @@ window.RPGSpriteCore = (function () {
           for (let q = 0; q < 4; q++) {
             const ang = q * 1.7 + p * 2;
             const cx2 = f.x1 + Math.cos(ang) * 22, cy2 = f.y1 - 10 + Math.sin(ang) * 14 - p * 18;
-            ctx.fillStyle = 'rgba(120,220,60,' + (0.5 - p * 0.45) + ')'; ctx.fillRect(cx2 - 11, cy2 - 8, 22, 16);
-            ctx.fillStyle = 'rgba(190,255,120,' + (0.35 - p * 0.3) + ')'; ctx.fillRect(cx2 - 5, cy2 - 4, 10, 8);
+            ctx.fillStyle = 'rgba(120,220,60,' + (0.5 - p * 0.45) + ')'; fq(cx2 - 11, cy2 - 8, 22, 16);
+            ctx.fillStyle = 'rgba(190,255,120,' + (0.35 - p * 0.3) + ')'; fq(cx2 - 5, cy2 - 4, 10, 8);
           }
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'spit') {
           const p = Math.min(1, f.t / 420);
           const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * 48;
           const sc = f.col || '#8de84a';
-          ctx.fillStyle = sc; ctx.fillRect(x - 4, y - 4, 8, 8);
-          ctx.globalAlpha = 0.45; ctx.fillRect(x - 7, y - 7, 14, 14); ctx.globalAlpha = 1;
+          if (HD) { fxSprite('h12', sc, sc, x, y, 0.45); fxSprite('k6', sc, sc, x, y); }
+          else { ctx.fillStyle = sc; fq(x - 4, y - 4, 8, 8); ctx.globalAlpha = 0.45; fq(x - 7, y - 7, 14, 14); ctx.globalAlpha = 1; }
           if (p >= 1) { ST.fx.splice(i, 1); impact(f, f.col ? rgbTriple(f.col) : '141,232,74'); }
         } else if (k === 'slasharc') {
           const p = Math.min(1, f.t / 240);
@@ -679,25 +734,25 @@ window.RPGSpriteCore = (function () {
           for (let q = 0; q < 8; q++) {
             const ang = q / 8 * Math.PI * 2, d = p * 38;
             ctx.fillStyle = 'rgba(' + f.rgb + ',' + (1 - p) + ')';
-            ctx.fillRect(f.x + Math.cos(ang) * d - 3, f.y + Math.sin(ang) * d - 3, 6, 6);
+            fq(f.x + Math.cos(ang) * d - 3, f.y + Math.sin(ang) * d - 3, 6, 6);
           }
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'spark') {
           f.x += f.vx; f.y += f.vy; f.vy += 0.1;
           const p = Math.min(1, f.t / 480);
-          ctx.fillStyle = 'rgba(255,190,60,' + (1 - p) + ')'; ctx.fillRect(f.x - 2, f.y - 2, 4, 4);
-          ctx.fillStyle = 'rgba(255,255,180,' + (0.6 - p * 0.6) + ')'; ctx.fillRect(f.x - 1, f.y - 1, 2, 2);
+          ctx.fillStyle = 'rgba(255,190,60,' + (1 - p) + ')'; fq(f.x - 2, f.y - 2, 4, 4);
+          ctx.fillStyle = 'rgba(255,255,180,' + (0.6 - p * 0.6) + ')'; fq(f.x - 1, f.y - 1, 2, 2);
           if (p >= 1 || f.y > AR.h + 10) ST.fx.splice(i, 1);
         } else if (k === 'sweat') {
           f.x += f.vx; f.y += f.vy; f.vy += 0.15;
           const p = Math.min(1, f.t / 420);
-          ctx.fillStyle = 'rgba(120,200,255,' + (1 - p) + ')'; ctx.fillRect(f.x - 2, f.y - 2, 4, 4);
+          ctx.fillStyle = 'rgba(120,200,255,' + (1 - p) + ')'; fq(f.x - 2, f.y - 2, 4, 4);
           if (p >= 1 || f.y > AR.h + 10) ST.fx.splice(i, 1);
         } else if (k === 'smoke') {
           f.x += f.vx; f.y += f.vy;
           const p = Math.min(1, f.t / 700), s = 3 + p * 5;
           ctx.fillStyle = 'rgba(80,65,55,' + (0.45 - p * 0.44) + ')';
-          ctx.fillRect(f.x - s / 2, f.y - s / 2, s, s);
+          fq(f.x - s / 2, f.y - s / 2, s, s);
           if (p >= 1 || f.y < -10) ST.fx.splice(i, 1);
         } else if (k === 'shock') {
           const p = Math.min(1, f.t / 260);
@@ -708,7 +763,7 @@ window.RPGSpriteCore = (function () {
           f.x += f.vx; f.y += f.vy; f.vy += 0.18; f.vx *= 0.99;
           const p = Math.min(1, f.t / 380), s = f.s || 4;
           ctx.fillStyle = 'rgba(' + f.rgb + ',' + (1 - p) + ')';
-          ctx.fillRect(f.x - s / 2, f.y - s / 2, s, s);
+          fq(f.x - s / 2, f.y - s / 2, s, s);
           if (p >= 1 || f.y > AR.h + 12) ST.fx.splice(i, 1);
         } else { ST.fx.splice(i, 1); }
       }
