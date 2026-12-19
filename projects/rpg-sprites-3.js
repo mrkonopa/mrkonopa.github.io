@@ -110,7 +110,7 @@
 
   const HIT = IDLE0.map(r => r.replace(/A/g, 'a').replace(/O/g, 'K'));
 
-  const PAL_COM = { K:'#0a0c12', S:'#8a5a2e', s:'#5e3f18', C:'#e8c878', Y:'#ffb030', W:'#f4f0e0' };
+  const PAL_COM = { K:'#0a0c12', S:'#8a5a2e', h:'#b39477', s:'#5e3f18', C:'#e8c878', Y:'#ffb030', W:'#f4f0e0' };
   const COMPANION = [[
     '..K......K....',
     '..KSK..KSK....',
@@ -145,13 +145,13 @@
 
   /* ── bossové: 7 oblastí, lesní/kouzelná témata ── */
   const BOSS_PALS = {
-    1:{A:'#6ab83a',a:'#3a7a1f',M:'#58a430',m:'#356b1a'},  // zelený brouk strážce — listově zelený
-    2:{A:'#e05544',a:'#a02e22',M:'#cc4433',m:'#8a2218'},  // muchomůrka — červená s puntíky
-    3:{A:'#ff9133',a:'#b85618',M:'#e87a22',m:'#9c4a12'},  // lstivá liška — oranžová
-    4:{A:'#c2843e',a:'#7e4f20',M:'#a86c2e',m:'#6a4015'},  // jezevec/lasička — teplá hnědá
-    5:{A:'#7aab4a',a:'#46692a',M:'#689a3a',m:'#3e5e24'},  // lesní duch (ent) — mechově zelený
-    6:{A:'#d2aa52',a:'#8a6c2c',M:'#bc9440',m:'#705626'},  // sova strážkyně — žlutohnědá
-    7:{A:'#94a0b4',a:'#54606f',M:'#7c8898',m:'#444e5a'}   // šedý vlk — břidlicově šedý
+    1:{A:'#6ab83a',h:'#9ed17f',a:'#3a7a1f',M:'#58a430',m:'#356b1a'},  // zelený brouk strážce — listově zelený
+    2:{A:'#e05544',h:'#eb9085',a:'#a02e22',M:'#cc4433',m:'#8a2218'},  // muchomůrka — červená s puntíky
+    3:{A:'#ff9133',h:'#ffb87a',a:'#b85618',M:'#e87a22',m:'#9c4a12'},  // lstivá liška — oranžová
+    4:{A:'#c2843e',h:'#d7af82',a:'#7e4f20',M:'#a86c2e',m:'#6a4015'},  // jezevec/lasička — teplá hnědá
+    5:{A:'#7aab4a',h:'#a9c889',a:'#46692a',M:'#689a3a',m:'#3e5e24'},  // lesní duch (ent) — mechově zelený
+    6:{A:'#d2aa52',h:'#e2c88f',a:'#8a6c2c',M:'#bc9440',m:'#705626'},  // sova strážkyně — žlutohnědá
+    7:{A:'#94a0b4',h:'#b9c1ce',a:'#54606f',M:'#7c8898',m:'#444e5a'}   // šedý vlk — břidlicově šedý
   };
   const COMMON = { K:'#0a0c12', W:'#e8ecf5', R:'#ff3355' };
 
@@ -634,6 +634,438 @@
     7: { neon: '#94a0b4' },
   };
 
+  /* ══ HD kresby (jen za ?hd=1; 19. 12. 2026, stejný postup jako 5. ročník) ══
+     Ručně dokreslené mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená
+     silueta s obrysem 1 bod, oči s leskem, tenká hůlka s lístky, lem hábitu se zoubky. Jádro je v HD kreslí
+     ostře v celých bodech displeje; kde HD kresba chybí, kreslí ostře původní. Hrdina jen ve znacích, které
+     skiny přebarví (2, 3, 4, A, a) nebo pevných; bossové a sova mají navíc světlý tón `h`. Pózy se odvozují
+     z IDLE0_HD stejně jako z IDLE0 (×2): řádky 34–37 jsou shodné (nádech vypouští 36–37), rekvizita ve
+     sloupcích 32–39 a předloktí v řádcích 26–27, sloupcích 28–31. Bossové mají shodné snímky jako originál. */
+  const padHD = (rows, n, w) => rows.concat(Array(n - rows.length).fill('.'.repeat(w)));
+  const W2 = 40;
+  const IDLE0_HD = padHD([
+    '....................KKAAKK..............',
+    '...................KaaAAAK..............',
+    '...................KaaAAAK..............',
+    '.................KK4aaAAK...............',
+    '.................KA4aaAKK...............',
+    '...............KK444aaK.................',
+    '...............KA433aaK.................',
+    '.............KK444333K..................',
+    '.............KA444333K..................',
+    '...........KK44444333K..................',
+    '...........KA44444333K..................',
+    '.........KK4444444333K..................',
+    '.........KA4444444333K..................',
+    '........KA444444443322K.................',
+    '........KA444444443322K.................',
+    '........KO4444444433222K................',
+    '........OO4444444444444K................',
+    '........OO44KK4444KK444K..........KK....',
+    '........OO44WK4444WK444K.........KAeK...',
+    '.........O44KK4444KK44K........KK.KAK.KK',
+    '.........KAa444444444aK.......KAeKKaKKeK',
+    '..........KA44KKKK444K........KaAAKaKAAK',
+    '..........K1111111111K.........KKaAaAaK.',
+    '.........KAA11111111AAK..........KaaK...',
+    '......KKAAAA44444433AAAAK........KyYK...',
+    '......KAAAAA44444433AAAA2KK..KK.KyYK....',
+    '.......KOO44444444444433222KKKKGGyYK....',
+    '........OO44444444444433222KKKKGGyYK....',
+    '........OO4444444444332222K....KKyYK....',
+    '........OO444444444433222K.......KyYK...',
+    '........OO44YYYYyyYY44333K.......KyYK...',
+    '........OO44YYYYyyYY44333K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '........OO444444444433222K.......KyYK...',
+    '.......O44444444444444433322K....KyYK...',
+    '......OO44444444444444433322K....KyYK...',
+    '......K44444444444444443322K.....KyYK...',
+    '......K44K44K44K44K44K33K22K.....KyYK...',
+    '.......KK.KK.KK.KK.KK.KK.KK......KyYK...',
+    '...........K443K..K443K..........KKKK...',
+    '...........K443K..K443K.................',
+    '...........K443K..K443K.................',
+    '...........K443K..K443K.................',
+    '...........K443K..K443K.................',
+    '...........K443K..K443K.................',
+    '.........KGGGGGK..KGGGGGK...............',
+    '.........KGGGGGK..KGGGGGK...............',
+    '........KGGGGGGK..KGGGGGGK..............',
+    '........KGGGgggK..KGGGgggK..............',
+    '........KGGGgggK..KGGGgggK..............',
+    '........KKGGggKK..KKGGggKK..............',
+    '.........KKKKKK....KKKKKK...............'
+  ], 58, W2);
+  const paste2 = (gr, r, c, s) => { gr[r] = (gr[r].slice(0, c) + s + gr[r].slice(c + s.length)).slice(0, W2); };
+  function stripProp2(gr) {
+    const out = gr.map(r => r.slice(0, 32) + '........');
+    paste2(out, 26, 28, '....'); paste2(out, 27, 28, '....');
+    return out;
+  }
+  const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 36)).concat(IDLE0_HD.slice(38));
+  const WINDUP_HD = stripProp2(IDLE0_HD.slice());
+  paste2(WINDUP_HD, 4, 25, 'KKKKKKKKKKKK'); paste2(WINDUP_HD, 5, 24, 'KWWWWWWWWWWWWK');
+  paste2(WINDUP_HD, 6, 26, 'KwwWWWWWWWWK'); paste2(WINDUP_HD, 7, 26, 'KKKKKKKKKKKK');
+  paste2(WINDUP_HD, 8, 30, 'KYYYYYYK'); paste2(WINDUP_HD, 9, 30, 'KyyyyyyK');
+  const SLASH_HD = stripProp2(IDLE0_HD.slice());
+  paste2(SLASH_HD, 24, 27, 'KKKKKKKKKKKK'); paste2(SLASH_HD, 25, 26, 'KWWWWWWWWWWWWK');
+  paste2(SLASH_HD, 26, 26, 'KwwWWWWWWWWwwK'); paste2(SLASH_HD, 27, 27, 'KKKKKKKKKKKK');
+  const CAST_HD = IDLE0_HD.slice();
+  paste2(CAST_HD, 2, 2, 'A'); paste2(CAST_HD, 3, 1, 'AeA'); paste2(CAST_HD, 4, 0, 'AeeeA');
+  paste2(CAST_HD, 5, 1, 'AeA'); paste2(CAST_HD, 6, 2, 'A');
+  paste2(CAST_HD, 7, 4, 'a'); paste2(CAST_HD, 8, 3, 'aAa'); paste2(CAST_HD, 9, 4, 'a');
+  const SHOOT_HD = stripProp2(IDLE0_HD.slice());
+  paste2(SHOOT_HD, 26, 26, 'KGGGGGWWWWAA'); paste2(SHOOT_HD, 27, 26, 'KGGGGGwwwwAA'); paste2(SHOOT_HD, 28, 26, 'KKKKKK');
+  const HIT_HD = IDLE0_HD.map(r => r.replace(/A/g, 'a').replace(/O/g, 'K'));
+  const COMPANION_HD = [
+padHD([
+    '....KK............KK........',
+    '....KKK..........KKK........',
+    '....KhhKK......KKhSK........',
+    '.....KhhhKK..KKhhSSSK.......',
+    '......KhShhKKhhSSSSSK.......',
+    '......KhSSShhSSSSSSSSKK.....',
+    '.....KhSSSSSSSSSSSSSShK.....',
+    '....KhSSSSSSSSSSSSSSSSSK....',
+    '....KWWWWWKKSSSSKKWWWWWK....',
+    '....KWWWWWKKSSSSKKWWWWWK....',
+    '....KWWWKWKKSSSSWKWKKWWK....',
+    '....KWWKKWKKSSSSKKWKKWWK....',
+    '....KhSSSSKKYYYYKKSSSSSK....',
+    '....KhSSSSKKKYYKKKSSSSSK....',
+    '....KhSSCCCCCCCCCCCCSSSK....',
+    '....KhSSCCSCCCSCCCSCSSSK....',
+    '....KhSSCCCCCCCCCCCCSSSK....',
+    '....KhSSCCCCSCCCSCCCSSSK....',
+    '....KhSSSSCCCCCCCCSSSSSK....',
+    '....KhSSSSCCCCCCCCSSSSSK....',
+    '....KhSSSSSSSSSSSSSSSSSK....',
+    '.....KhSSSSSSSSSSSSSSSK.....',
+    '.....KhsssSsssssssssSSK.....',
+    '......KssssKKKKKKssssK......',
+    '......KKsKK......KKsKK......',
+    '.......KK..........KK.......'
+  ], 28, 28),
+padHD([
+    '....KK............KK........',
+    '....KKK..........KKK........',
+    '....KhhKK......KKhSK........',
+    '.....KhhhKK..KKhhSSSK.......',
+    '......KhShhKKhhSSSSSK.......',
+    '......KhSSShhSSSSSSSSKK.....',
+    '.....KhSSSSSSSSSSSSSShK.....',
+    '....KhSSSSSSSSSSSSSSSSSK....',
+    '....KWWWWWKKSSSSKKWWWWWK....',
+    '....KWWWWWKKSSSSKKWWWWWK....',
+    '....KWWWKWKKSSSSWKWKKWWK....',
+    '....KWWKKWKKSSSSKKWKKWWK....',
+    '....KhSSSSKKYYYYKKSSSSSK....',
+    '...KhSSSSSKKKYYKKKSSSSSSK...',
+    '...KhSSSCCCCCCCCCCCCSSSSK...',
+    '..KhSSSSCCSCCCSCCCSCSSSSSK..',
+    '..KhSSSSCCCCCCCCCCCCSSSSSK..',
+    '...KhSSSCCCCSCCCSCCCSSSSK...',
+    '...KhSSSSSCCCCCCCCSSSSSSK...',
+    '....KhSSSSCCCCCCCCSSSSSK....',
+    '....KhSSSSSSSSSSSSSSSSSK....',
+    '.....KhSSSSSSSSSSSSSSSK.....',
+    '.....KhsssSsssssssssSSK.....',
+    '......KssssKKKKKKssssK......',
+    '......KKsKK......KKsKK......',
+    '.......KK..........KK.......'
+  ], 28, 28)];
+  const BOSS_HD = {
+    1: (g => [g, g])(padHD([
+      '......KK....................KK......',
+      '......KKK..................KKK......',
+      '.......KKK................KKK.......',
+      '........KKK..............KKK........',
+      '........KKK..............KKK........',
+      '.........KKKK..........KKKK.........',
+      '..........KhhKKKKKKKKKKhhK..........',
+      '..........KhAhhhhhhhhhhAAK..........',
+      '.........KhAAAWWWWWWWWAAAAK.........',
+      '........KhAAAAWWWWWWWWAAAAhK........',
+      '........KhAAWWWKWWWWWKWWAAAK........',
+      '........KhAAWWKKWWWWKKWWAAAK........',
+      '........KhAAAAWWWWWWWWAAAAAK........',
+      '.......KKAAAAAWWWWWWWWAAAAAKK.......',
+      '.......KKAAAAAAAAAAAAAAAAAAKK.......',
+      '.....KKMAAAAAAAAAAAAAAAAAAAAMKK.....',
+      '.....KMMAAAAAAAAAAAAAAAAAAAAMMK.....',
+      '...KKMMMAAAAAAAAAAAAAAAAAAAAMMMKK...',
+      '...KMMMMAAAAAAAAAAAAAAAAAAAAMMMMK...',
+      '..KMMMMMAAAAAAAAAAAAAAAAAAAAMMMMMK..',
+      '..KMMMAAAAAAAAWKKKKKKWAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAWKKKKKKWAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKKKKKKKKAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKKKKKKKKAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKKRRRRKKAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKRRRRRRKAAAAAAAAMMMK..',
+      '..KMMMMMAAAAAAAAAAAAAAAAAAAAMMMMMK..',
+      '...KMMMMAAAAAAAAAAAAAAAAAAAAMMMMK...',
+      '...KKMMMMMAAAAAAAAAAAAAAAAMMMMMKK...',
+      '.....KMMMMAAAAAAAAAAAAAAAAMMMMK.....',
+      '......KMMMMMMMMMMMMMMMMMMMMMMK......',
+      '......KKKKMMKKMMMKKMMMKKMMKKKK......',
+      '.....KKK..KK..KMK..KMK..KK..KKK.....',
+      '....KKK...KK..KK....KK..KK...KKK....',
+      '....KKK...KK..KK....KK..KK...KKK....',
+      '....KK....KK..KK....KK..KK....KK....'
+    ], 48, 36)),
+    2: (g => [g, g])(padHD([
+      '....................................',
+      '....................................',
+      '.........KKKKKKKKKKKKKKKKKK.........',
+      '.......KKhhhhhhhhhhhhhhhhhhKK.......',
+      '.....KKhhAAAAAAAAAAAAAAAAAAhhKK.....',
+      '...KKhhAAAAAAAAAAAAAAAAAAAAAAhhKK...',
+      '...KhAAAAAWWWWAAAAAAAAWWWWAAAAAhK...',
+      '.KKAAAAAAAWWWWAAAAAAAAWWWWAAAAAAAKK.',
+      'KhhAAAWWWWWWWWAAAAAAAAAAWWWWWWAAAhhK',
+      'KhAAAAWWWWWWWWAAAAAAAAAAWWWWWWAAAAAK',
+      'KhAAAAAAAAAAAAAAAAWWWWAAAAAAAAAAAAAK',
+      'KhAAAAAAAAAAAAAAAAWWWWAAAAAAAAAAAAAK',
+      'KhAAAAWWWWAAAAAAAAAAAAAAAAWWWWAAAAAK',
+      'KhAAAAWWWWAAAAAAAAAAAAAAAAWWWWAAAAAK',
+      'KhAAAAAAAAAAAAAAWWWWAAAAAAAAAAAAAAAK',
+      'KhMAAAAAAAAAAAAAWWWWAAAAAAAAAAAAAMMK',
+      '.KKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKK.',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAAAAMK...',
+      '...KKMMAAAKKKKKKKKKKKKKKKKAAAMMKK...',
+      '.....KKKKKKKKKKKKKKKKKKKKKKKKKK.....',
+      '.......KKMMMMMMMMMMMMMMMMMMKK.......',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '........KMMMWWKKMMMMKKWWMMMK........',
+      '........KMMMWWKKMMMMKKWWMMMK........',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '........KMMMMMWWWWWWWWMMMMMK........',
+      '........KMMMMMWWWWWWWWMMMMMK........',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '........KMMMMMMMMMMMMMMMMMMK........',
+      '.......KMMMMMMMMMMMMMMMMMMMMK.......',
+      '.......KMMMMMMMMMMMMMMMMMMMMK.......',
+      '......KMMMMMMMMMMMMMMMMMMMMMMK......',
+      '......KMMMMMMMMMMMMMMMMMMMMMMK......',
+      '.....KKMMMMMMMMMMMMMMMMMMMMMMKK.....',
+      '.....KKMMMMMMMMMMMMMMMMMMMMMMKK.....',
+      '....KKMMMMMMMMMMMMMMMMMMMMMMMMKK....',
+      '....KMMMMMMMMMMMMMMMMMMMMMMMMMMK....',
+      '....KMMMMMMMMMMMMMMMMMMMMMMMMMMK....',
+      '....KKMMMMMMMMMMMMMMMMMMMMMMMMKK....',
+      '.....KKKKKKKKKKKKKKKKKKKKKKKKKK.....'
+    ], 48, 36)),
+    3: (g => [g, g])(padHD([
+      '....................................',
+      '....................................',
+      '....KK....................KK........',
+      '....KKK...................KKK.......',
+      '....KhhKK.................KhhKK.....',
+      '....KhAhhKK..............KhAAhhK....',
+      '....KhAAAhK..............KhAAAAK....',
+      '....KhAAAAAKK..........KKAAAAAAK....',
+      '....KhAAMMAhK..........KhAMMAAAK....',
+      '....KhAAMMAAAKK......KKAAAMMAAAK....',
+      '....KhAAAAAAAKKKKKKKKhhAAAAAAAAK....',
+      '....KhAAAAAAAAAhhhhhhAAAAAAAAAAK....',
+      '....KhAAAAAAAAAAAAAAAAAAAAAAAAAK....',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAAAAAK...',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAAAAAK...',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK..',
+      '..KhAAAAWWWWKKAAAAAAAAKKWWWWAAAAAK..',
+      '..KhAAAAWWWWKKAAAAAAAAKKWWWWAAAAAK..',
+      '..KhAAAAWWWKKKAAAAAAAAKKKKWWAAAAAK..',
+      '..KhAAAAWWKKKKAAAAAAAAKKKKWWAAAAAK..',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAMMMMMMMMAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAMMMMMMMMAAAAAAAAAAAK..',
+      '..KhAAAAAAAAMMWWWWWWWWMMAAAAAAAAAK..',
+      '...KhAAAAAAAMMWWWWWWWWMMAAAAAAAAK...',
+      '...KhAAAAAAAMMWWWWWKWWMMAAAAAAAAK...',
+      '....KhAAAAAAMMWWKKKKWWMMAAAAAAAK....',
+      '....KhAAAAAAAAMMMMMMMMAAAAAAAAAK....',
+      '.....KhAAAAAAAMMMMMMMMAAAAAAAMK.....',
+      '.....KKAAAAAAAAAAAAAAAAAAAAAAKK.....',
+      '.......KhAAAAAAAAAAAAAAAAAAMK.......',
+      '.......KKMMAAAAAAAAAAAAAAMMKK.......',
+      '.........KKMAAAAAAAAAAAAMKK.........',
+      '...........KhAAAAMMAAAAAK...........',
+      '............KhAMMKKMMAAK............',
+      '............KKMKK..KKMKK............',
+      '.............KK......KK.............'
+    ], 48, 36)),
+    4: (g => [g, g])(padHD([
+      '....................................',
+      '....................................',
+      '.......KK..............KK...........',
+      '.....KKhhKK..........KKhhKK.........',
+      '.....KhAAhK..........KhAAhK.........',
+      '....KhAAAAAKK......KKAAAAAAK........',
+      '....KhAAAAAKKKKKKKKKKAAAAAAK........',
+      '...KhAAAAAAAAhhhhhhAAAAAAAAAK.......',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAK.......',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAK......',
+      '..KhAAWWWWWWAAKKKKAAWWWWWWAAAK......',
+      '.KWWAAWWWWWWAAKKKKAAWWWWWWAAWWK.....',
+      'KWWWWWWWWWWWAAKKKKAAWWWWWWWWWWK.....',
+      'KWWWWWWWWWWWAAKKKKAAWWWWWWWWWWWK....',
+      'KWWWWWWKWWWWAAKKKKAAWWWWWKWWWWWK....',
+      'KWWWWWKKWWWWAAKKKKAAWWWWKKWWWWWK....',
+      'KWWWWWWWWWWWAAAAAAAAWWWWWWWWWWWK....',
+      'KWWWWWWWWWWWAAAAAAAAWWWWWWWWWWWK....',
+      'KWWWWWWWWWWWAAAAAAAAWWWWWWWWWWWK....',
+      'KWWWWWWWWWWWAAAAAAAAWWWWWWWWWWK.....',
+      '.KWAAAAAKKWWWWKKKKWWWWWKAAAAWWK.....',
+      '..KhAAAAKKWWWWKKKKWWWWKKAAAAAK......',
+      '..KhAAAAAAAAKKKKKKKKAAAAAAAAAK......',
+      '..KhAAAAAAAAKKKKKKKKAAAAAAAAAK......',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAK......',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAK.......',
+      '...KhAAAAAAAAAAAAAAAAAAAAAAAK.......',
+      '....KhAAAAAAAAAAAAAAAAAAAAAK........',
+      '....KMMMAAAAAAAAAAAAAAAAMMMK........',
+      '....KMMMAAAAAAAAAAAAAAAAMMMK........',
+      '....KMMMMMAAAAAAAAAAAAMMMMMK........',
+      '....KMMMMMAAAAAAAAAAAAMMMMMK........',
+      '....KMMMMMMMAAAAAAAAMMMMMMMK........',
+      '.....KMMMMMMAAAAAAAAMMMMMMK.........',
+      '.....KMMMMMMMMMMMMMMMMMMMMK.........',
+      '......KKKKMMMKKKKKKMMMKKKK..........',
+      '......KK..KMK......KMK..KK..........',
+      '......KK..KK........KK..KK..........'
+    ], 48, 36)),
+    5: (g => [g, g])(padHD([
+      '........KK........KK......KK........',
+      '........KKK......KhhK....KhhK.......',
+      '....KK..KhhKK....KhAK....KhAK.......',
+      '....KK..KhAhhK..KhAAAK..KhAAAK......',
+      '....KhKKAAAAAhKKKAAAAhKKKAAAAK......',
+      '.....KhhAAAAAAhhAAAAAAhhAAAAAK......',
+      '......KhAAAAAAAAAAAAAAAAAAAAAK......',
+      '......KMAAAAAAAAAAAAAAAAAAAAMMK.....',
+      '.....KMMAAAAAAAAAAAAAAAAAAAAMMK.....',
+      '...KKMMMAAAAAAAAAAAAAAAAAAAAMMMKK...',
+      '...KMMAAAAAAAAAAAAAAAAAAAAAAAAMMK...',
+      '..KMMMAAAAAAAAAAAAAAAAAAAAAAAAMMMK..',
+      '..KMMMAAAAWWWWAAAAAAAAWWWWAAAAMMMK..',
+      '..KMMMAAAAWWWWAAAAAAAAWWWWAAAAMMMK..',
+      '..KMMMAAAAWWWKAAAAAAAAKKWWAAAAMMMK..',
+      '..KMMMAAAAWWKKAAAAAAAAKKWWAAAAMMMK..',
+      '..KMMMAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKKRRRRKKAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAKKRRRRKKAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      '..KMMMMMAAAAAAAAAAAAAAAAAAAAMMMMMK..',
+      '...KMMMMAAAAAAAAAAAAAAAAAAAAMMMMK...',
+      '...KMMMMAAAAAAmmmmmmmmAAAAAAMMMMK...',
+      '....KMMMAAAAAAmmmmmmmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMAAAAAAmmKKKKmmAAAAAAMMMK....',
+      '....KMMMMMAAAAmmKKKKmmAAAAMMMMMK....',
+      '...KMMMMKKAAAAmmKKKKmmAAAMKKMMMMK...',
+      '...KMMMK..KmmmmmmKKmmmmmMK..KMMMMK..',
+      '..KMMMK...KmmmmKKKKmmmmKK...KMMKKK..',
+      '..KKMKK...KKmKK..KKKmKK...KKKKK.....',
+      '...KK......KK......KK.....KKK.......'
+    ], 48, 36)),
+    6: (g => [g, g])(padHD([
+      '....KK......................KK......',
+      '....KKK....................KhhK.....',
+      '....KhhKK..................KhAK.....',
+      '....KhAhhKK..............KKAAAAK....',
+      '....KhAAAhK..............KhAAAMK....',
+      '.....KhAAAAKK..........KKAAAAAK.....',
+      '......KhAAAhhKKKKKKKKKKhhAAAAK......',
+      '......KhAAAAAhhhhhhhhhhAAAAAAK......',
+      '.....KhAAAAAAAAAAAAAAAAAAAAAAAK.....',
+      '...KKhAAAAAAAAAAAAAAAAAAAAAAAAhKK...',
+      '...KhAAAWWWWWWWWAAAAWWWWWWWWAAAhK...',
+      '..KhAAAAWWWWWWWWAAAAWWWWWWWWAAAAAK..',
+      '..KhAAWWWWWWWKWWAAAAWWWWWKWWWWAAAK..',
+      '..KhAAWWWWWWKKWWAAAAWWWWKKWWWWAAAK..',
+      '..KhAAWWWWWKKKWWMMMMWWWKKKWWWWAAAK..',
+      '..KhAAWWWWKKKKWWMMMMWWKKKKWWWWAAAK..',
+      '..KhAAWWWWWWWWMMMMMMMMWWWWWWWWAAAK..',
+      '..KhAAWWWWWWWWMMMMMMMMWWWWWWWWAAAK..',
+      '..KhAAAAAAAAAAMMMMMMMMAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAMMMMMMMMAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAAAMMMMAAAAAAAAAAAAAK..',
+      '..KhAAAAAAAAAAAAMMMMAAAAAAAAAAAAAK..',
+      '..KMMMAAAAAAAAAAAAAAAAAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAAAAAAAAAAAAAAAAAMMMK..',
+      '..KMMMMMAAAAAAAAAAAAAAAAAAAAMMMMMK..',
+      '...KMMMMAAAAAAAAAAAAAAAAAAAAMMMMK...',
+      '...KMMMMMMAAAAAAAAAAAAAAAAMMMMMMK...',
+      '....KMMMMMAAAAAAAAAAAAAAAAMMMMMK....',
+      '....KMMMMMMMAAAAAAAAAAAAMMMMMMMK....',
+      '.....KMMMMMMAAAAAAAAAAAAMMMMMMK.....',
+      '.....KKMMMMMMMAAAAAAAAMMMMMMMKK.....',
+      '.......KMMMMMMAAAAAAAAMMMMMMK.......',
+      '.......KKMMMMMMMMMMMMMMMMMMKK.......',
+      '.........KMMMMMMMMMMMMMMMMK.........',
+      '.........KKMMMMMMMMMMMMMMKK.........',
+      '...........KKMKKKKKKKKMKK...........',
+      '............KK........KK............',
+      '............KK........KK............',
+      '..........KKMMKK....KKMMKK..........',
+      '..........KKKKKK....KKKKKK..........'
+    ], 48, 36)),
+    7: (g => [g, g])(padHD([
+      '....................................',
+      '....................................',
+      '.....KK..................KK.........',
+      '...KKhhKK..............KKhhKK.......',
+      '...KhAAhK..............KhAAhK.......',
+      '..KhAAAAAKK..........KKAAAAAAK......',
+      '..KhAAaaAhK..........KhAaaAAAK......',
+      '..KhAAaaAAAKK......KKAAAaaAAAK......',
+      '..KhAAAAAAAKKKKKKKKKKAAAAAAAAK......',
+      '..KhAAAAAAAAAhhhhhhAAAAAAAAAAAK.....',
+      '..KhAAAAAAAAAAAAAAAAAAAAAAAAAAK.....',
+      '.KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAKK...',
+      'KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhK...',
+      'KhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK..',
+      'KhAAAAWWWWKKAAAAAAAAAAAAKKWWWWAAAK..',
+      'KhAAAAWWWWKKAAAAAAAAAAAAKKWWWWAAAK..',
+      'KhAAAAWWWKKKAAAAAAAAAAAAKKKKWWAAAK..',
+      'KhAAAAWWKKKKAAAAAAAAAAAAKKKKWWAAAK..',
+      'KhAAAAAAAAAAAAAAKKKKAAAAAAAAAAAAAK..',
+      'KhAAAAAAAAAAAAAAKKKKAAAAAAAAAAAAAK..',
+      'KhAAAAAAAAAAAAKKRRRRKKAAAAAAAAAAAK..',
+      'KhAAAAAAAAAAAAKKRRRRKKAAAAAAAAAAAK..',
+      'KMMMAAAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      'KMMMAAAAAAAAAAAAKKKKAAAAAAAAAAMMMK..',
+      'KMMMAAAAWWWWWWWWWWWWWWWWWWWWAAMMMK..',
+      'KMMMAAAAWWWWWWWWWWWWWWWWWWWWAAMMMK..',
+      'KMMMAAAAWWWKWWWKWWWKWWWKWWWKWWMMMK..',
+      'KMMMAAAAWWKKWWKKWWKKWWKKWWKKWWMMMK..',
+      '.KMMMMAAAAAAAAAAAAAAAAAAAAAAAAMMMK..',
+      '..KMMMAAAAAAAAAAAAAAAAAAAAAAAAMMK...',
+      '..KMMMMMAAAAAAAAAAAAAAAAAAAAMMMKK...',
+      '...KMMMMAAAAAAAAAAAAAAAAAAAAMMK.....',
+      '...KKMMMMMMMAAAAAAAAAAAAMMMMMKK.....',
+      '.....KMMMMMMAAAAAAAAAAAAMMMMK.......',
+      '.....KKMMMMMMMMMMMMMMMMMMMMKK.......',
+      '.......KKMKKMMMKKMMMKKMMMKK.........',
+      '.......KKK..KMK..KMK..KMK...........',
+      '........KK..KK....KK..KK............'
+    ], 48, 36))
+  };
+
   const WORLD3 = {
     id: 3,
     /* bossPad 14: starý engine měl bosse na pevných 186 px. */
@@ -642,17 +1074,19 @@
       cols: 20, rows: 29, legacyRows: 24,   // legacyRows = kotva drawHeroOn
       scale: 5, pal: PAL_HERO, skins: HERO_SKINS,
       grids: { idle: [IDLE0, IDLE1], windup: WINDUP, slash: SLASH,
-               cast: CAST, shoot: SHOOT, hit: HIT }
+               cast: CAST, shoot: SHOOT, hit: HIT },
+      hd: { idle: [IDLE0_HD, IDLE1_HD], windup: WINDUP_HD, slash: SLASH_HD,
+            cast: CAST_HD, shoot: SHOOT_HD, hit: HIT_HD }
     },
     /* dx 96 = staré hp.x + 18*SCALE + 6; výchozí (18−2)*5+6 = 86 by parťáka
        posunulo o 10 px doleva.  `jet` = jiskřičky pod parťákem — bez nich
        se parťák kreslí, ale efekt tiše zmizí, a pod reduced-motion se to
        NEPOZNÁ, protože se stejně nekreslí. */
-    ally: { scale: 4, dy: 38, pal: PAL_COM, grids: COMPANION,
+    ally: { scale: 4, dy: 38, pal: PAL_COM, grids: COMPANION, hd: COMPANION_HD,
             bob: 5, jet: { hot: '#ffd040', cold: '#cc2222', at: [[5, 10]] } },
     /* 5, NE 7 — všech 7 bossů má 24 řádků, starý engine je kreslil
        měřítkem 5 a BSCALE = 7 je mrtvá konstanta. NEOPRAVOVAT. */
-    bosses: { scale: 5, pals: BOSS_PALS, common: COMMON, grids: BOSS_SPRITES },
+    bosses: { scale: 5, pals: BOSS_PALS, common: COMMON, grids: BOSS_SPRITES, hd: BOSS_HD },
     areas: AREAS,
     backdrop: backdrop
   };
