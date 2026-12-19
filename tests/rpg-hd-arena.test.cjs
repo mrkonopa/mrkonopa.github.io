@@ -327,7 +327,7 @@ const SAB = [
   ['7. ročník bez HD kresby hrdiny', '/projects/rpg-sprites-7.js', t => t.replace('hit: HIT },\n      hd: { idle: [IDLE0_HD, IDLE1_HD],', 'hit: HIT },\n      hdX: { idle: [IDLE0_HD, IDLE1_HD],'), ['ostre@g7'], ['ostre']],
   ['4. ročník bez HD kresby papouška', SPR4, t => t.replace('grids: COMPANION, hd: COMPANION_HD,', 'grids: COMPANION,'), ['ostre@g4'], ['ostre']],
   ['3. ročník bez HD kreseb bossů', SPR3, t => t.replace('grids: BOSS_SPRITES, hd: BOSS_HD }', 'grids: BOSS_SPRITES }'), ['ostre@g3'], ['ostre']],
-  ['příznak ?hd=1 se ignoruje', CORE, t => t.replace("return m ? m[1] === '1' : null;", 'return null;'), ['vel'], ['vel']],
+  ['příznak ?hd=1 se ignoruje', CORE, t => t.replace("return m[1] === '1'; }", 'return null; }'), ['vel'], ['vel']],
   ['rozložení čte šířku bitmapy místo logické', CORE, t => t.replace('const lw = () => (HD ? LW : cv.width);', 'const lw = () => cv.width;'), ['vel'], ['pos']],
   ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['ostre@g5_150'], ['ostre']],
   ['chybí podpis palety v klíči (skin se nepřebarví)', CORE, t => t.replace("'|' + palSig(pal);", "'|';"), ['skin'], ['skin']],

@@ -24,10 +24,10 @@
 <script src="./rpg-badwords.js"></script>
 <script src="./rpg-wallet.js?v=20261212"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
-<script src="./rpg-kosmetika.js?v=20261214"></script>
+<script src="./rpg-kosmetika.js?v=20261219"></script>
 <script src="./rpg-temata.js?v=20261031"></script>
 <script src="./rpg-vitezstvi.js?v=20261030"></script>
-<script src="./rpg-hero-portraits.js?v=20261216"></script>
+<script src="./rpg-hero-portraits.js?v=20261219"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* ═══════════════════════════════════════════════════════════════
@@ -607,8 +607,8 @@ function paintCard(cv,pk,played){
  if(!cv||!HAS_PORTRAIT)return;
  const P=RPGHeroPortrait;
  try{
-  if(played) P.paint(cv,P.grid(pk),P.palette(pk));
-  else P.paint(cv,P.BOSS,P.palette(pk),{silhouette:true});
+  if(played) P.paint(cv,P.grid(pk),P.palette(pk),{roste:true});
+  else P.paint(cv,P.BOSS,P.palette(pk),{silhouette:true,roste:true});
  }catch(e){}
 }
 function setStupen(n){
@@ -709,8 +709,8 @@ function render(){
    del.onclick=function(){resetOne(g.key);return false;};
    btnBox.appendChild(del);
   }
-  paintCard(div.querySelector('.cpor canvas'),g.pk,!!S);
   grid.appendChild(div);
+  paintCard(div.querySelector('.cpor canvas'),g.pk,!!S);   // až v dokumentu: HD kreslí podle změřené CSS šířky plátna
  });
  document.getElementById('started').textContent=started;
  const _gt=document.getElementById('games-total');if(_gt)_gt.textContent=GAMES.length;
@@ -865,7 +865,10 @@ function paintAvatars(){
  if(hd){ try{ P.paint(hd,P.grid('avatar'),P.palette('avatar',skin),{shadow:false,scale:2}); }catch(e){} }
 }
 let _avS=avatarS();
-window.addEventListener('resize',()=>{ const n=avatarS(); if(n!==_avS){ _avS=n; paintAvatars(); } });
+/* HD kreslí v bodech displeje: změna lupy prohlížeče nebo přesun okna na jiný monitor změní jejich poměr → překreslit karty i avatar */
+const hdKX=()=>{ try{ return HAS_PORTRAIT&&typeof RPGHeroPortrait.hdKX==='function'?RPGHeroPortrait.hdKX():1; }catch(e){ return 1; } };
+let _hdK=hdKX();
+window.addEventListener('resize',()=>{ const n=avatarS(), k=hdKX(); if(k!==_hdK){ _hdK=k; _avS=n; render(); paintAvatars(); return; } if(n!==_avS){ _avS=n; paintAvatars(); } });
 function renderGlobalProfile(){
  const gp=document.getElementById('gprofile');
  if(!gp) return;

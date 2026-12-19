@@ -328,7 +328,7 @@ async function beh(br, base, casti, hry, hryRozmery) {
     await sab('karta se ukazuje i v nízkém okně', { 'rpg-siroke.css': ['@media not all and (min-width:900px) and (min-height:640px) and (orientation:landscape){#s-map .map-hrdina{display:none}}', '@media not all and (min-width:900px) and (orientation:landscape){#s-map .map-hrdina{display:none}}'] }, ['rozmery'], [], [9]);
     await sab('dřívější geometrie podia (5×, okraj 2): rám leží přes hrdinu', { 'rpg-kosmetika.js': ['const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 5, PODIUM_PAD = 2,'] }, ['zaplaveni'], [9]);
     await sab('okraj podia 3 místo 5 (záře rámu sahá k hrdinovi)', { 'rpg-kosmetika.js': ['const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 3,'] }, ['zaplaveni'], [3]);
-    await sab('mini hrdina se nekreslí', { 'rpg-shared.js': ["x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}", "x.imageSmoothingEnabled=false;}catch(e){}"] }, ['uzke'], [8]);
+    await sab('mini hrdina se nekreslí', { 'rpg-shared.js': ["x.imageSmoothingEnabled=false;if(mkx>1)sp.drawHeroPx(x,0,up*2,2,0,false,mkx,undefined,true);else sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}", "x.imageSmoothingEnabled=false;}catch(e){}"] }, ['uzke'], [8]);
   }
   await br.close();
   console.log('\n' + (bad ? '❌' : '✅') + ' Hrdina na mapě: ' + ok + ' ✅, ' + bad + ' ❌');

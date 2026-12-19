@@ -973,14 +973,18 @@ function profilZhust(){
   const blok=t&&t.parentNode;
   if(!sp||typeof sp.drawHeroOn!=='function'||!blok||blok.querySelector('.intro-hrdina'))return;
   const SC=7,cv=document.createElement('canvas');
-  cv.className='intro-hrdina';cv.width=20*SC+8;cv.height=29*SC+8;cv.setAttribute('aria-hidden','true');
+  /* HD (19. 12. 2026): bitmapa kx× větší (body displeje), CSS rozměr stejný; hrdina z HD kresby v celých bodech (`drawHeroPx`). Mimo HD kx = 1. */
+  const kx=typeof sp.hdKX==='function'&&typeof sp.drawHeroPx==='function'?Math.max(1,Number(sp.hdKX())||1):1;
+  const W0=20*SC+8,H0=29*SC+8;
+  cv.className='intro-hrdina';cv.width=Math.round(W0*kx);cv.height=Math.round(H0*kx);cv.setAttribute('aria-hidden','true');
+  if(kx>1){cv.style.width=W0+'px';cv.style.height=H0+'px';}
   const x=cv.getContext('2d');if(!x)return;
   x.imageSmoothingEnabled=false;
   /* Zapnutý skin z obchodu: úvod se kreslí dřív, než hra poprvé zavolá applyCosmetics() (to je až při vstupu na mapu), takže hrdina
      na úvodu měl vždy výchozí barvy. Skin si proto bere z peněženky sám a před každým snímkem (přihlášení může peněženku změnit
      i na úvodu). Bez peněženky nebo bez setSkin se nic nemění. tests/KONTROLY.md D53. */
   const skin=()=>{try{if(typeof sp.setSkin==='function'&&window.RPGWallet&&typeof RPGWallet.activeId==='function')sp.setSkin(RPGWallet.activeId('skin')||null);}catch(e){}};
-  const kresli=f=>{skin();x.clearRect(0,0,cv.width,cv.height);sp.drawHeroOn(x,4,cv.height-4-24*SC,SC,f,false);};
+  const kresli=f=>{skin();x.clearRect(0,0,cv.width,cv.height);if(kx>1)sp.drawHeroPx(x,4,H0-4-24*SC,SC,f,false,kx);else sp.drawHeroOn(x,4,cv.height-4-24*SC,SC,f,false);};
   kresli(0);blok.appendChild(cv);
   let f=0;
   const iv=setInterval(()=>{
@@ -1020,11 +1024,14 @@ function profilZhust(){
   const nm=document.getElementById('map-name');
   /* mini hrdina před jménem v horní liště (na úzké obrazovce; na široké ho schová CSS) */
   let mini=document.getElementById('map-mini');
-  if(!mini){mini=el('canvas','map-mini','map-mini');mini.width=40;mini.height=36;mini.setAttribute('aria-hidden','true');}
+  /* HD: bitmapa mini hrdiny v bodech displeje (kx×), CSS 40 × 36 px; mimo HD jako dřív */
+  const mkx=typeof sp.hdKX==='function'&&typeof sp.drawHeroPx==='function'?Math.max(1,Number(sp.hdKX())||1):1;
+  if(!mini){mini=el('canvas','map-mini','map-mini');mini.setAttribute('aria-hidden','true');}
+  if(mini.width!==Math.round(40*mkx)){mini.width=Math.round(40*mkx);mini.height=Math.round(36*mkx);if(mkx>1){mini.style.width='40px';mini.style.height='36px';}}
   if(nm&&nm.parentNode&&mini.parentNode!==nm.parentNode)nm.parentNode.insertBefore(mini,nm);
   /* Poprsí = prvních 18 řádků SILUETY. `drawHeroOn` kotví sprite k chodidlům 24řádkového výřezu a silueta je o 4 řádky vyšší, takže při y = 0
      se uřízla hlava (horní řádek plátna byl celý nakreslený); o kolik řádků vyčnívá, ví RPGKosmetika.heroView (4 pro všech sedm her). */
-  try{const x=mini.getContext('2d'),v=K&&typeof K.heroView==='function'?K.heroView(sp):null,up=v&&v.up>=0?v.up:4;x.clearRect(0,0,40,36);x.imageSmoothingEnabled=false;sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}
+  try{const x=mini.getContext('2d'),v=K&&typeof K.heroView==='function'?K.heroView(sp):null,up=v&&v.up>=0?v.up:4;x.clearRect(0,0,mini.width,mini.height);x.imageSmoothingEnabled=false;if(mkx>1)sp.drawHeroPx(x,0,up*2,2,0,false,mkx,undefined,true);else sp.drawHeroOn(x,0,up*2,2,0,false);}catch(e){}
   if(!K||typeof K.podium!=='function')return;
   /* karta hrdiny před panelem zkušeností (na široké obrazovce první místo pravého sloupce) */
   let karta=document.getElementById('map-hrdina');

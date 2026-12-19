@@ -146,6 +146,66 @@ window.RPGHeroPortrait = (function () {
         '....KKKK.KKKK.......',
         '....................'
       ],
+      hd: [
+        '....................KKAAKK..............',
+        '...................KaaAAAK..............',
+        '...................KaaAAAK..............',
+        '.................KK4aaAAK...............',
+        '.................KA4aaAKK...............',
+        '...............KK444aaK.................',
+        '...............KA433aaK.................',
+        '.............KK444333K..................',
+        '.............KA444333K..................',
+        '...........KK44444333K..................',
+        '...........KA44444333K..................',
+        '.........KK4444444333K..................',
+        '.........KA4444444333K..................',
+        '........KA444444443322K.................',
+        '........KA444444443322K.................',
+        '........KO4444444433222K................',
+        '........OO4444444444444K................',
+        '........OO44KK4444KK444K..........KK....',
+        '........OO44WK4444WK444K.........KAeK...',
+        '.........O44KK4444KK44K........KK.KAK.KK',
+        '.........KAa444444444aK.......KAeKKaKKeK',
+        '..........KA44KKKK444K........KaAAKaKAAK',
+        '..........K1111111111K.........KKaAaAaK.',
+        '.........KAA11111111AAK..........KaaK...',
+        '......KKAAAA44444433AAAAK........KyYK...',
+        '......KAAAAA44444433AAAA2KK..KK.KyYK....',
+        '.......KOO44444444444433222KKKKGGyYK....',
+        '........OO44444444444433222KKKKGGyYK....',
+        '........OO4444444444332222K....KKyYK....',
+        '........OO444444444433222K.......KyYK...',
+        '........OO44YYYYyyYY44333K.......KyYK...',
+        '........OO44YYYYyyYY44333K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '........OO444444444433222K.......KyYK...',
+        '.......O44444444444444433322K....KyYK...',
+        '......OO44444444444444433322K....KyYK...',
+        '......K44444444444444443322K.....KyYK...',
+        '......K44K44K44K44K44K33K22K.....KyYK...',
+        '.......KK.KK.KK.KK.KK.KK.KK......KyYK...',
+        '...........K443K..K443K..........KKKK...',
+        '...........K443K..K443K.................',
+        '...........K443K..K443K.................',
+        '...........K443K..K443K.................',
+        '...........K443K..K443K.................',
+        '...........K443K..K443K.................',
+        '.........KGGGGGK..KGGGGGK...............',
+        '.........KGGGGGK..KGGGGGK...............',
+        '........KGGGGGGK..KGGGGGGK..............',
+        '........KGGGgggK..KGGGgggK..............',
+        '........KGGGgggK..KGGGgggK..............',
+        '........KKGGggKK..KKGGggKK..............',
+        '.........KKKKKK....KKKKKK...............',
+        '........................................',
+        '........................................'
+      ],
       pal: { K: '#05070c', 1: '#10240f', 2: '#1e4520', 3: '#2f6b33', 4: '#5da85c', A: '#a9f08a', a: '#6fc24a', e: '#d8ffcf', W: '#eef4ff', w: '#93a1bd', Y: '#f4d03f', y: '#9a7a12', G: '#3d465e', g: '#8b98b5' }
     },
     g4: {
@@ -179,6 +239,66 @@ window.RPGHeroPortrait = (function () {
         '......KGgGK.........',
         '......KKKKK.........',
         '....................'
+      ],
+      hd: [
+        '..............KKKKKKKK..................',
+        '.............KAAAAAAAAK.................',
+        '.............KA44444443KK...............',
+        '...........KK44444444433AKK.............',
+        '..KKKKKKKKKAA444444444444AAKKKKK........',
+        '..KKKKKAAAA4444444444444433KKKKK........',
+        '.....KK333333333333333334KK.............',
+        '.......K3333333333333333K...............',
+        '.......K34444444444K3333K...............',
+        '........KA44444444K4333K................',
+        '........KA44WK44KKK4333K................',
+        '.........KA4KK44KKK433K.................',
+        '.........KA44444443333K.................',
+        '..........KA44KK44333K..................',
+        '..........K1111111111K..................',
+        '.........KA41111111133K.................',
+        '.........KA44444444433K.................',
+        '.......KK44444444444334KK...............',
+        '.......KA4AA44444444AA4A3KK.............',
+        '......KO44AA44444444AA44333K............',
+        '......OO4444444444444444333K............',
+        '......OO4444444444444444333K............',
+        '......OO444444YY44444444333K............',
+        '......OO444444YY44444444333K............',
+        '......OO4444444444444444333K............',
+        '.....KOO4444444444444444333KK...........',
+        '.....O444444444444444444333KGGGG...KK...',
+        '...KOO44444444444444444433AKGGGG..K..K..',
+        '..OOAA44444444444444444444AAK.....K..K..',
+        '..OOAA44444444444444444444AK....KYYYYYYK',
+        '...KOO44YYYyyYYY4444444433AK....KyyyyyyK',
+        '....OO44YYYyyYYY44444444333K....KWeYYeeK',
+        '....OO44444444444444444444333K..KeeYYeeK',
+        '....OO44444444444444444444333K..KeeYYeeK',
+        '....OO44444444444444444444333K..KeeYYeeK',
+        '....OO44444444444444444444333K..KeeYYeeK',
+        '....OO44444444444444444444333K..KYYYYYYK',
+        '....OO44444444444444444444333K..KyyyyyyK',
+        '....KA44444444444444444444333K...KKKKKK.',
+        '....KA44444444444444444444333K..........',
+        '....KA44444433444444334444333K..........',
+        '....KA444443KK444444KK3444333K..........',
+        '....KA44334K..KA444K..KA44333K..........',
+        '....KA4433K...KA444K...KA4333K..........',
+        '....K3333KK...KA444K...KK3333K..........',
+        '.....KKKK.....KA444K.....KKKK...........',
+        '..............KA444K....................',
+        '..............KA444K....................',
+        '..............KA444K....................',
+        '.............KGG44GGK...................',
+        '.............KGGGGGGK...................',
+        '............KGGGGGGGGK..................',
+        '............KGGGggGGGK..................',
+        '............KGGGggGGGK..................',
+        '............KKGGggGGKK..................',
+        '.............KKKKKKKK...................',
+        '........................................',
+        '........................................'
       ],
       pal: { K: '#05070c', 1: '#0e2438', 2: '#173e5c', 3: '#255e85', 4: '#4e97c4', A: '#8fd9ff', a: '#4ab0e0', e: '#d6f3ff', W: '#eef4ff', w: '#93a1bd', Y: '#f4d03f', y: '#9a7a12', G: '#3d465e', g: '#8b98b5' }
     },
@@ -214,6 +334,66 @@ window.RPGHeroPortrait = (function () {
         '..KKKKKKKKKKKK......',
         '....................'
       ],
+      hd: [
+        '......KK................KK..............',
+        '......KYK..............KYK..............',
+        '......KYYK............KYYK..............',
+        '.......KYyKKKKKKKKKKKKyYK...............',
+        '.......KYYAAA444444433YYK...............',
+        '.......K44AA444444443332K...............',
+        '.......K4A44444444444333K...............',
+        '.......K3333333333333333K...............',
+        '.......KYYYYYYYYYYYYYYYyK...............',
+        '.......KyyyyyyyyyyyyyyyyK...............',
+        '.......K44AAAAAAAAAAAA33K...............',
+        '.......K44AAKKAAAAKKAA33K...............',
+        '.......K44AAWKAAAAWKAA33K...............',
+        '.......K44AAKKAAAAKKAA33K...............',
+        '.......K44AAAAAAAAAAAA33K...............',
+        '.......K44aaAAAAAAAAaa33K...............',
+        '.......K44AKAAAAAAAAKA33K...............',
+        '.......K44AAK111111KAA33K...............',
+        '.......K44AAAKKKKKKAAA33K...............',
+        '.......K44AAAAAAAAAAAA33K...............',
+        '........KYYYYYYYYYYYYYYK................',
+        '........KyyyyyyyyyyyyyyK................',
+        '.....KAAAA4444444444A443K.........KKKK..',
+        '....KAAAAa4444444444A4433K.......KAAAAK.',
+        '......O4A444YWYY44444433K.......KAAAAAaK',
+        '......O4A444yYYy44444433K.......KAAAAAaK',
+        '......O4A44444444444444433KKGGGGKAAAYYaK',
+        '......O4A44444444444444433KKGGGGKAAAYYaK',
+        '......O4A44444444444444433KKGGGGKAAAYYaK',
+        '......O4A44444444444444433KKGGGGKAAAYYaK',
+        '......O4A444444444444433K.......KAAAAaaK',
+        '......O4A444444444444433K.......KaAAaaaK',
+        '....O444YYYYyWWyYYYY444433K......KaaaaK.',
+        '....O444yyyyywwyyyyy444433K.......KKKK..',
+        '....O444111111111111444433K.............',
+        '....O444222222222222444433K.............',
+        '....K4A4444444444444444433K.............',
+        '....K444444444444444444433K.............',
+        '....K344444444444444444433K.............',
+        '....K333333333333333333333K.............',
+        '.......KA44443K..KA44443K...............',
+        '.......KA44443K..KA44443K...............',
+        '.......KA44443K..KA44443K...............',
+        '.......KA44443K..KA44443K...............',
+        '.......KA4YYYyK..KA4YYYyK...............',
+        '.......KA4yyy3K..KA4yyy3K...............',
+        '.......KA44443K..KA44443K...............',
+        '.......KA44443K..KA44443K...............',
+        '.....KgggggggGK..KgggggggGK.............',
+        '.....KGGGGGGGGK..KGGGGGGGGK.............',
+        '.....KGwGGGGGGK..KGwGGGGGGK.............',
+        '.....KGGGGGGGGK..KGGGGGGGGK.............',
+        '.....KGGGGGGGGK..KGGGGGGGGK.............',
+        '.....KGGGGGGGGK..KGGGGGGGGK.............',
+        '.....KGGGGGGGGKKKKGGGGGGGGK.............',
+        '.....KKKKKKKKKKKKKKKKKKKKKK.............',
+        '........................................',
+        '........................................'
+      ],
       pal: { K: '#05070c', 1: '#2b1013', 2: '#4d1f22', 3: '#743430', 4: '#e25132', A: '#ff9a86', a: '#e0584a', e: '#ffd9d3', W: '#eef4ff', w: '#93a1bd', Y: '#f4d03f', y: '#9a7a12', G: '#3d465e', g: '#8b98b5' }
     },
     g6: {
@@ -248,6 +428,66 @@ window.RPGHeroPortrait = (function () {
         '..KKKKKK.KKKKKK.....',
         '....................'
       ],
+      hd: [
+        '..............OOAAOO....................',
+        '.............KOOAAOOK...................',
+        '.............O44AA44O...................',
+        '...........KOO44AA44OOK.................',
+        '.........OOO4444444444AKOOO.............',
+        '.......KOOOO44444444444AOOOOK...........',
+        '.......O44444444444444444444O...........',
+        '.....KOO44444444444444444444OO..........',
+        '.....O44444444444444444444444K...OAAO...',
+        '....OO4444444444444444444444K...OOAAOO..',
+        '....OO44eeeeeeeeeeeeeeee44OOK...OOeeOO..',
+        '....OO44eeeeeeeeeeeeeeee44OO....OOeeOO..',
+        '....OO44eeAAaaAAAAaaAAee44OO....OOAAOO..',
+        '....OO44eeAAaaAAAAaaAAee44OO....OOAAOO..',
+        '....OO44eeeeeeeeeeeeeeee44OO....KwwwOK..',
+        '....OO44eeeeeeeeeeeeeeee44O.....KwwwwK..',
+        '....OO44444444444444444444K.....KwwwwK..',
+        '.....O4444444444444444444K......KwwwwK..',
+        '......K111111111111111111K......KwwwwK..',
+        '......KG1111111111111111GGK....KKwwwwK..',
+        'OOGGGGGG4444444444444444GGGGGGKKKwwwwK..',
+        'OOGGGGGG4444444444444444GGGGGGGKKwwwwK..',
+        'OOGGggGG44444444444444GGGGggGGGKKwwwwK..',
+        'OOGGggGG44444444444444GGGGggGGKKKwwwwK..',
+        '.KOO4444444444444444444444gK....KwwwwK..',
+        '..OO44444444444444444444444K....KwwwwK..',
+        '..OO44AAAAAAAAAAAAAAAA33222GGGGGGwwwwK..',
+        '..OO44AAAAAAAAAAAAAAAA33222GGGGGGwwwwK..',
+        '..OO44AAeeeeeeeeeeeeAA33222KK..KKwwwwK..',
+        '..OO44AAeeeeeeeeeeeeAA33222K....KwwwwK..',
+        '..OO44YYYYYYYYYYYYYYYY33222K....KYYYYK..',
+        '..OO44YYYYYYYYYYYYYYYY33222K.....KYYK...',
+        '..OO44444444444444444433222K............',
+        '..OO4444444444444444443322K.............',
+        '..K2224444444444444444222K..............',
+        '...K224444444444444444223K..............',
+        '...K2333333333333333333333KKK...........',
+        '....K33333333333KK33333333333K..........',
+        '....K3333333333K..K3333333333K..........',
+        '....KO333333333K..KO333333333K..........',
+        '....OO443333222K..OO443333222K..........',
+        '....OO443333222K..OO443333222K..........',
+        '....OO443333222K..OO443333222K..........',
+        '....OO443333222K..OO443333222K..........',
+        '....OO443322222K..OO443322222K..........',
+        '....OO443322222K..OO443322222K..........',
+        '....K3333322222K..K3333322222K..........',
+        '....K3333322222K..K3333322222K..........',
+        '....KGGGGGGGGGGK..KGGGGGGGGGGK..........',
+        '....KGGGGGGGGGGK..KGGGGGGGGGGK..........',
+        '....KgggGGGGGGGK..KgggGGGGGGGK..........',
+        '....KgggGGGGGGGK..KgggGGGGGGGK..........',
+        '....KGGGGGGGGGGK..KGGGGGGGGGGK..........',
+        '....KGGGGGGGGGGK..KGGGGGGGGGGK..........',
+        '....KKGGGGGGGGKK..KKGGGGGGGGKK..........',
+        '.....KKKKKKKKKK....KKKKKKKKKK...........',
+        '........................................',
+        '........................................'
+      ],
       pal: { K: '#05070c', 1: '#141c40', 2: '#243070', 3: '#3a4d9e', 4: '#6f89d8', A: '#5dc8f0', a: '#1d5d77', e: '#dff5ff', W: '#eef4ff', w: '#93a1bd', Y: '#f4d03f', y: '#9a7a12', G: '#3d465e', g: '#8b98b5' }
     },
     g7: {
@@ -281,6 +521,66 @@ window.RPGHeroPortrait = (function () {
         '...KGGGK.KGGGK......',
         '...KKKKK.KKKKK......',
         '....................'
+      ],
+      hd: [
+        '..............KKKKKKKK..................',
+        '.............K33AAAA33K.................',
+        '.............K33333333K.................',
+        '...........KK3333333333KK...............',
+        '.......KKKKKKKKKKKKKKKKKK...............',
+        '......KK333333KKKKKKKK33KK..............',
+        '......K333333333333333333K........AA....',
+        '......K333333333333333333K.......KAAK...',
+        '......KK3444444444444433KK.......AeeA...',
+        '.......KOO444444444444KKK.......AAeeAA..',
+        '.......KOO44444444444K..........AAYYAA..',
+        '........OO44444444444K..........AAYYAA..',
+        '........OO44eKAAAAKe44KK........YYAAYY..',
+        '........OO44eKAAAAKe43AK.........YAAY...',
+        '........OO44444444444KK...........YY....',
+        '.........O4444KK4444K.............YY....',
+        '.........KA444444444K............KwwK...',
+        '..........KA4444444K............KwwwwK..',
+        '..........K11111111K............KwwwwK..',
+        '.........KA411111144K...........KwwwwK..',
+        '.......OKA4444444444AKKKK.......KwwwwK..',
+        '.....KOOA444444444444AAAAK......KwwwwK..',
+        '.....O44ww444444444444444K......KwwwwK..',
+        '....OO44ww444444444444444K......KwwwwK..',
+        '....OO4433ww3333333333222K......KwwwwK..',
+        '....OO4433ww333333333322GGK....KKwwwwK..',
+        '....OO443333ww33333322KKGGGGGGGGGwwwwK..',
+        '....OO443333ww33333322KKGGGGGGGGGwwwwK..',
+        '....OO44333333ww333322KKggGG...KKwwwwK..',
+        '....OO44333333ww333322KKggGG....KwwwwK..',
+        '....OO44YYYYYYYYYYYYYY22gGGGGG..KYYYYK..',
+        '....OO44YYYYYYYYYYYYYY222KGGGG...KYYK...',
+        '....OO443333333333332222K...............',
+        '....OO44333333333333222K................',
+        '....K222333333333322222K................',
+        '.....K22333333333322222K................',
+        '.....K23333333333333333K................',
+        '......K333333333KK333333K...............',
+        '......K33333333K..K333333KK.............',
+        '......KO3333333K..KO3333333K............',
+        '......OO4433333K..OO4433333K............',
+        '......OO4433333K..OO4433333K............',
+        '......OO4433333K..OO4433333K............',
+        '......OO4433333K..OO4433333K............',
+        '......OOGG33GGGK..OOGG33GGGK............',
+        '......OOGG33GGGK..OOGG33GGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KgggGGGGGK..KgggGGGGGK............',
+        '......KgggGGGGGK..KgggGGGGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KGGGGGGGGK..KGGGGGGGGK............',
+        '......KKGGGGGGKK..KKGGGGGGKK............',
+        '.......KKKKKKKK....KKKKKKKK.............',
+        '........................................',
+        '........................................'
       ],
       pal: { K: '#05070c', 1: '#2b1d0c', 2: '#4c3419', 3: '#715228', 4: '#ab834a', A: '#f2c14e', a: '#7a5a12', e: '#fff2cf', W: '#eef4ff', w: '#93a1bd', Y: '#f4d03f', y: '#9a7a12', G: '#3d465e', g: '#8b98b5' }
     },
@@ -435,13 +735,126 @@ window.RPGHeroPortrait = (function () {
     return out;
   }
 
+  /* ── HD (19. 12. 2026, Vojta: „rozšířit všude“) ───────────────────────
+     Zapíná se stejně jako v aréně: `?hd=1` / `?hd=0` v adrese se v zařízení pamatuje (localStorage `RPG_HD`), jinak platí uložená
+     volba; výchozí je vypnuto a bez HD se nic nemění. Hub a konzole nenačítají sprite moduly, proto má každý ročník v HERO_ART i KOPII
+     ručně dokreslené 2× mřížky klidové pózy (`hd`, = `hero.hd.idle[0]` světa; shodu hlídá tests/rpg-portrait-sync.test.cjs).
+     V HD se kreslí v BODECH DISPLEJE (bitmapa `kx`× větší, CSS rozměr stejný), takže se pixely při měřítku Windows 125/150 % nerozmažou. */
+  var HD = (function () {
+    try {
+      var m = /[?&]hd=([01])(?:&|$)/.exec(location.search);
+      if (m) { try { localStorage.setItem('RPG_HD', m[1]); } catch (e) {} return m[1] === '1'; }
+      return localStorage.getItem('RPG_HD') === '1';
+    } catch (e) { return false; }
+  })();
+  /* body displeje na CSS px (jako `hdK` v jádře: poměr pixelů displeje včetně lupy prohlížeče, nejvýš 3); bez HD 1 */
+  function hdKX() {
+    if (!HD) return 1;
+    var d = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+    return Math.min(3, Math.max(1, d));
+  }
+  var HDG = new Map();                                   // původní mřížka → HD mřížka
+  Object.keys(HERO_ART).forEach(function (k) { if (HERO_ART[k].hd) HDG.set(HERO_ART[k].grid, HERO_ART[k].hd); });
+  /* Velikost bodu: `ph` = cílový bod HD kresby v bodech displeje (polovina bodu původní mřížky). HD kresba v celých bodech, liší-li se
+     od cíle nejvýš o 12 %; jinak původní mřížka v celých bodech (ta má jemnější krok velikosti). */
+  function bod(ph, maHD) {
+    var p = Math.round(ph);
+    if (maHD && p >= 1 && Math.abs(p - ph) <= ph * 0.12) return { hd: true, p: p };
+    return { hd: false, p: Math.max(1, Math.round(ph * 2)) };
+  }
+  /* Bod pro `drawPx` (podium, avatar v řádku) — stejné pravidlo jako `drawHeroPx` v jádře: postava nepřeroste cíl (`2·ph` bodů na bod
+     původní mřížky) o víc než 3 %, HD kresba v ⌊q/2⌋, je-li nejvýš o 12 % menší. */
+  function bodPx(ph, maHD) {
+    var q = Math.max(1, Math.floor(ph * 2 * 1.03 + 1e-9)), p = Math.floor(q / 2);
+    return maHD && p >= 1 && 2 * p >= q * 0.88 ? { hd: true, p: p } : { hd: false, p: q };
+  }
+  /* o jeden stupeň menší bod: HD p → původní 2p − 1 → HD p − 1 … (při stejné velikosti má přednost HD kresba) */
+  function mensi(b, maHD) {
+    if (b.hd) return { hd: false, p: 2 * b.p - 1 };
+    var q = b.p - 1;
+    return maHD && q % 2 === 0 && q >= 2 ? { hd: true, p: q / 2 } : { hd: false, p: Math.max(1, q) };
+  }
+  function rozsah(g) {                                   // první a poslední nakreslený řádek
+    var first = -1, last = -1;
+    for (var r = 0; r < g.length; r++) if (/[^.]/.test(g[r])) { if (first < 0) first = r; last = r; }
+    return { first: first, last: last };
+  }
+  /* Mřížka v bodě `p` se SPODKEM nakreslené části na `by` a středem šířky mřížky na `cx` (vše v bodech bitmapy, celé body);
+     `naStred` = na `cx` přijde střed NAKRESLENÝCH sloupců (portrét na kartě: postava s předmětem v ruce je mimo střed mřížky
+     a v HD vyplní plátno skoro celé, takže by se na jedné straně dotkla okraje). */
+  function bunky(ctx, g, pal, p, cx, by, silueta, naStred) {
+    var gw = Math.max.apply(null, g.map(function (r) { return r.length; })), z = rozsah(g);
+    if (z.first < 0) return;
+    var c0 = 0, c1 = gw - 1;
+    if (naStred) {
+      c0 = gw; c1 = -1;
+      g.forEach(function (row) { for (var c = 0; c < row.length; c++) if (row[c] !== '.') { if (c < c0) c0 = c; if (c > c1) c1 = c; } });
+    }
+    var ox = Math.round(cx - (c0 + c1 + 1) * p / 2), oy = Math.round(by) - (z.last + 1) * p;
+    for (var r = z.first; r <= z.last; r++) {
+      var row = g[r];
+      for (var c = 0; c < row.length; c++) {
+        var ch = row[c];
+        if (ch === '.') continue;
+        ctx.fillStyle = silueta ? (ch === 'R' ? pal.R : pal.a) : (pal[ch] || '#f0f');
+        ctx.fillRect(ox + c * p, oy + r * p, p, p);
+      }
+    }
+  }
+
+  /* HD vykreslení pro `paint`: bitmapa = CSS šířka × kx, hrdina v celých bodech displeje. Velikost postavy zůstane, jaká byla (bod
+     původní mřížky `sc` logických px), jen se zaokrouhlí na celé body; nevejde-li se, zmenší se o stupeň. `o.roste` = plátno smí být
+     o kus vyšší (karta hubu má výšku `auto`, takže se jen o pár px prodlouží; hlavička má výšku pevnou a nesmí). Vrací false = kreslit
+     postaru. */
+  function paintPx(cv, ctx, g, pal, o, lw, lh, css) {
+    var k = hdKX(); if (!(css > 0) || k <= 0) return false;
+    var f = css * k / lw, W = Math.round(lw * f), H = Math.round(lh * f);
+    var gw = Math.max.apply(null, g.map(function (r) { return r.length; })), gh = g.length, z = rozsah(g);
+    if (z.first < 0) return false;
+    var sc = o.scale > 0 ? Math.floor(o.scale) : Math.max(1, Math.min(Math.floor((lw - 8) / gw), Math.floor((lh - 14) / gh)));
+    var hd = o.silhouette ? null : HDG.get(g) || null, zh = hd ? rozsah(hd) : null;
+    var dole = o.scale > 0 ? 0 : Math.round((8 + (gh - 1 - z.last) * sc) * f);   // od spodku plátna k chodidlům, jako postaru
+    var b = bod(sc * f / 2, !!hd), vys = function (b) { return b.hd ? (zh.last - zh.first + 1) * b.p : (z.last - z.first + 1) * b.p; },
+        sir = function (b) { return b.hd ? 2 * gw * b.p : gw * b.p; };
+    if (o.roste) H = Math.max(H, Math.min(Math.round(H * 1.12), vys(b) + dole + Math.round(2 * f)));
+    for (var i = 0; i < 12 && (vys(b) + dole > H || sir(b) > W) && (b.hd || b.p > 1); i++) b = mensi(b, !!hd);
+    cv.setAttribute('data-lw', lw); cv.setAttribute('data-lh', lh);
+    if (cv.width !== W) cv.width = W;
+    if (cv.height !== H) cv.height = H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, W, H);
+    var by = H - dole, h = vys(b);
+    if (o.shadow !== false) {
+      var s = b.hd ? b.p * 2 : b.p;                       // bod původní mřížky v bodech bitmapy
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(W / 2, Math.min(H - 2, by + 2 * f), gw * s * 0.27, Math.max(2 * f, s * 0.9), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    bunky(ctx, b.hd ? hd : g, pal, b.p, W / 2, by, o.silhouette, true);
+    cv.setAttribute('data-hd', b.hd ? 'hd' + b.p : 'px' + b.p);   // pro testy: čím a v jakém bodě se kreslilo
+    return h > 0;
+  }
+
   /* ── vykreslení ───────────────────────────────────────────────────────
      opts.shadow     false = bez kontaktního stínu (avatar v profilu)
-     opts.silhouette true  = silueta: vše kromě rim se kreslí tónem `a`   */
+     opts.silhouette true  = silueta: vše kromě rim se kreslí tónem `a`
+     opts.roste      true  = v HD smí být plátno o kus vyšší (CSS výška auto)
+     opts.css        CSS šířka plátna (bez ní se změří `clientWidth`; skryté plátno = postaru)   */
   function paint(cv, g, pal, opts) {
     if (!cv || !cv.getContext || !g || !g.length) return;
     var o = opts || {}, ctx = cv.getContext('2d');
     if (!ctx || !cv.width || !cv.height) return;
+    /* logický rozměr = atributy plátna při prvním kreslení (HD bitmapu zvětšuje, rozměr se proto pamatuje v `data-lw`/`data-lh`) */
+    var ga = typeof cv.getAttribute === 'function', lw = (ga && +cv.getAttribute('data-lw')) || cv.width, lh = (ga && +cv.getAttribute('data-lh')) || cv.height;
+    if (HD && ga && paintPx(cv, ctx, g, pal, o, lw, lh, o.css > 0 ? o.css : cv.clientWidth)) return;
+    if (ga && cv.getAttribute('data-lw')) {               // návrat z HD bitmapy (karta mezitím skrytá) na logický rozměr
+      cv.width = lw; cv.height = lh;
+      cv.removeAttribute('data-lw'); cv.removeAttribute('data-lh'); cv.removeAttribute('data-hd');
+    }
 
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -508,7 +921,17 @@ window.RPGHeroPortrait = (function () {
         rows(ctx, x, y, S, palette(key, skin));
       },
       /* totéž v ZADANÉM skinu (spolužák v žebříčku a čekárně souboje); `null` = výchozí barvy, skin hráče se nečte */
-      drawAs: function (ctx, x, y, S, skinKey) { rows(ctx, x, y, S, palette(key, skinKey)); }
+      drawAs: function (ctx, x, y, S, skinKey) { rows(ctx, x, y, S, palette(key, skinKey)); },
+      /* HD: totéž v BODECH DISPLEJE — `kx` bodů bitmapy na logický px, plátno bez transformace; hrdina v celých bodech (HD kresba, jinak
+         původní mřížka), spodek nakreslené části na (y + rows·S)·kx a střed šířky mřížky na (x + šířka·S/2)·kx. `skinKey` undefined = skin
+         hráče z `skinGetter`, jinak zadaný (null = výchozí barvy). Volá `RPGKosmetika` (podium, avatar v žebříčku), jen když `hdKX() > 1`. */
+      drawPx: function (ctx, x, y, S, kx, skinKey) {
+        var skin = skinKey;
+        if (skin === undefined) { skin = null; try { skin = skinGetter ? skinGetter() : null; } catch (e) {} }
+        var hd = HDG.get(g) || null, b = bodPx(S * kx / 2, !!hd), gw = Math.max.apply(null, g.map(function (r) { return r.length; }));
+        bunky(ctx, b.hd ? hd : g, palette(key, skin), b.p, (x + gw * S / 2) * kx, (y + (last - first + 1) * S) * kx, false);
+      },
+      hdKX: hdKX
     };
   }
 
@@ -526,7 +949,7 @@ window.RPGHeroPortrait = (function () {
 
   return {
     BODY: BODY, HEADS: HEADS, PROPS: PROPS, BOSS: BOSS, THEMES: THEMES, HERO_ART: HERO_ART, SKINS: SKINS,
-    grid: grid, palette: palette, paint: paint, source: source, missingChars: missingChars,
+    grid: grid, palette: palette, paint: paint, source: source, missingChars: missingChars, hdKX: hdKX, hdGrid: function (g) { return HDG.get(g) || null; },
     keys: function () { return Object.keys(THEMES); }
   };
 })();

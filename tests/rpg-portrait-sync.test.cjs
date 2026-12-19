@@ -134,6 +134,45 @@ for (const g of ROCNIKY) {
   }
 }
 
+/* ── HD kopie (19. 12. 2026): hub a konzole kreslí s `?hd=1` ručně dokreslenou 2× mřížku klidové pózy ───────────────────────────
+   Zdroj pravdy je `hero.hd.idle[0]` světa — ta se v sprite souboru SKLÁDÁ v JS (posuny, nádech), proto se svět spustí, ne čte jako
+   text. Svět bez HD kresby nesmí mít v portrétech HD kopii (hub by ukazoval kresbu, kterou aréna nemá). */
+{
+  const vm = require('vm');
+  const svet = g => {
+    const win = { addEventListener() {}, removeEventListener() {} }; win.window = win;
+    const c = Object.assign(win, { document: { createElement: () => ({ getContext: () => null }), documentElement: { classList: { contains: () => false } } },
+      location: { search: '' }, console, Math, Date, Object, Array, String, Number, JSON, Map, Set, WeakMap, performance: { now: () => 0 } });
+    vm.createContext(c);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'projects', 'rpg-sprite-core.js'), 'utf8'), c);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'projects', `rpg-sprites-${g}.js`), 'utf8'), c);
+    return win['RPGSpriteWorld' + g];
+  };
+  const rozdil = (a, b) => { const r = []; for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) r.push(i); return r; };
+  let sHD = 0, hdZnaku = 0;
+  for (const g of ROCNIKY) {
+    const klic = 'g' + g, W = svet(g), zdroj = W.hero.hd && W.hero.hd.idle && W.hero.hd.idle[0], kopie = (P.HERO_ART[klic] || {}).hd;
+    if (!zdroj) { ok(!kopie, `${klic}: svět nemá HD kresbu → portrét ji nemá taky`); continue; }
+    sHD++;
+    ok(Array.isArray(kopie), `${klic}: HD kopie klidové pózy je v modulu`);
+    if (!Array.isArray(kopie)) continue;
+    const r = rozdil(kopie, zdroj);
+    ok(r.length === 0, `${klic}: HD kopie je znak po znaku shodná s arénou (${zdroj.length} řádků)`, 'řádky ' + r.slice(0, 5).join(','));
+    ok(kopie.length === 2 * P.grid(klic).length && kopie.every(x => x.length === 2 * P.grid(klic)[0].length), `${klic}: HD kopie má přesně 2× rozměr mřížky`);
+    ok(P.hdGrid(P.grid(klic)) === kopie, `${klic}: hdGrid() vrací HD kopii k mřížce ročníku`);
+    for (const sk of [null, ...Object.keys(P.SKINS)]) ok(P.missingChars(kopie, P.palette(klic, sk)).length === 0, `${klic}${sk ? ' + ' + sk : ''}: HD kopie nemá znak mimo paletu`);
+    kopie.forEach(x => { hdZnaku += x.length; });
+    if (g === 5) {                          // sabotáž srovnání: jeden znak jinak / chybějící řádek se musí poznat
+      const z1 = kopie.slice(); z1[20] = z1[20].slice(0, 10) + (z1[20][10] === 'K' ? '4' : 'K') + z1[20].slice(11);
+      ok(z1[20] !== kopie[20] && rozdil(z1, zdroj).length === 1, 'sabotáž: jeden změněný znak HD kopie se pozná');
+      ok(rozdil(kopie.slice(0, -1), zdroj).length === 1, 'sabotáž: chybějící řádek HD kopie se pozná');
+    }
+  }
+  ok(sHD >= 5, `HD kopie porovnány u ${sHD} ročníků (3.–7.: 5)`);
+  ok(hdZnaku >= sHD * 40 * 58, `porovnáno ${hdZnaku} znaků HD kopií`);
+  ok(P.hdGrid(P.grid('avatar')) === null, 'avatar v profilu HD kopii nemá (není to hrdina ročníku)');
+}
+
 /* Pojistka proti planému běhu. */
 ok(znaku > ROCNIKY.length * 20 * 25, `porovnáno ${znaku} znaků mřížek`);
 

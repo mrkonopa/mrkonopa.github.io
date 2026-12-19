@@ -136,7 +136,7 @@ async function sadaZaloha(browser, base) {
 async function sadaStareJadro(browser) {
   // jádro bez drawHeroSkin = starý soubor v mezipaměti: hrdina by se kreslil ve skinu hráče, proto se nekreslí vůbec
   const jadro = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-sprite-core.js'), 'utf8');
-  const stare = jadro.replace('drawHeroOn, drawHeroSkin, setSkin', 'drawHeroOn, setSkin');
+  const stare = jadro.replace('drawHeroOn, drawHeroSkin, drawHeroPx, setSkin', 'drawHeroOn, setSkin');
   ok('záloha: jádro bez drawHeroSkin se vyrobilo', stare !== jadro);
   const s = await serve([['rpg-sprite-core.js', () => stare]]);
   const base = 'http://127.0.0.1:' + s.address().port;
@@ -189,9 +189,9 @@ async function sada(browser, base, rychle) {
     tiche = true;
     const K = 'rpg-kosmetika.js', J = 'rpg-sprite-core.js', H = 'rpg-hero-portraits.js';
     const SAB = [
-      ['poprsí z jiných řádků siluety', K, 'ctx.drawImage(t, 0, 0, HERO_COLS, h, od, od, HERO_COLS, h);', 'ctx.drawImage(t, 0, 4, HERO_COLS, h, od, od, HERO_COLS, h);'],
-      ['poprsí mimo střed o pixel', K, 'od, od, HERO_COLS, h);', 'od + 1, od, HERO_COLS, h);'],
-      ['bez tmavé dlaždice', K, "ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, W, W);", ''],
+      ['poprsí z jiných řádků siluety', K, 'ctx.drawImage(t, 0, 0, HERO_COLS * q, h * q, od * q, od * q, HERO_COLS * q, h * q);', 'ctx.drawImage(t, 0, 4 * q, HERO_COLS * q, h * q, od * q, od * q, HERO_COLS * q, h * q);'],
+      ['poprsí mimo střed o pixel', K, 'od * q, od * q, HERO_COLS * q, h * q);', '(od + 1) * q, od * q, HERO_COLS * q, h * q);'],
+      ['bez tmavé dlaždice', K, "ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, W * q, W * q);", ''],
       ['jiná velikost plátna', K, 'const ROW_SLOT = 32,', 'const ROW_SLOT = 28,'],
       ['rám se nekreslí', K, '    if (frame) {\n      const img = ctx.createImageData(W, W);', '    if (false) {\n      const img = ctx.createImageData(W, W);'],
       ['skin se nepřebírá', K, "const skin = typeof o.skin === 'string' ? o.skin : null;", 'const skin = null;'],

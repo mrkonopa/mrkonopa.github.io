@@ -555,22 +555,27 @@ window.RPGKosmetika = (function () {
   /* Hrdina v CIZÍM skinu (spolužák): `drawHeroSkin` je v jádře sprite; starší jádro (nevázaný soubor v mezipaměti) ho nemá, pak `null`
      a volající použije zálohu — nikdy se nekreslí hráčův vlastní skin místo cizího. */
   const skinDraw = (sp, up) => typeof sp.drawHeroSkin === 'function' ? (ctx, px, py, S, skin) => sp.drawHeroSkin(ctx, px, py + up * S, S, 0, false, skin) : null;
+  /* HD (19. 12. 2026): hrdina v BODECH DISPLEJE (`kx` bodů bitmapy na logický px), kde jádro umí `drawHeroPx` a HD je zapnuté
+     (`hdKX() > 1`); jinak `null` a kreslí se jako dřív. `skin` undefined = hráčův, jinak cizí skin. */
+  const pxDraw = (sp, up) => typeof sp.drawHeroPx === 'function' ? (ctx, px, py, S, kx, skin) => sp.drawHeroPx(ctx, px, py + up * S, S, 0, false, kx, skin) : null;
+  const kxOf = (sp, v) => (v && v.drawPx && sp && typeof sp.hdKX === 'function') ? Math.max(1, Number(sp.hdKX()) || 1) : 1;
   function heroView(sp) {
     if (!sp) return null;
     if (viewCache.has(sp)) return viewCache.get(sp);
     let v = null;
     if (typeof sp.draw === 'function') {
       v = { up: 0, rows: sp.rows, x0: sp.x0 || 0, x1: sp.x1 != null ? sp.x1 : HERO_COLS - 1, draw: (ctx, x, y, S) => sp.draw(ctx, x, y, S),
-            drawAs: typeof sp.drawAs === 'function' ? (ctx, x, y, S, skin) => sp.drawAs(ctx, x, y, S, skin) : null };
+            drawAs: typeof sp.drawAs === 'function' ? (ctx, x, y, S, skin) => sp.drawAs(ctx, x, y, S, skin) : null,
+            drawPx: typeof sp.drawPx === 'function' ? (ctx, x, y, S, kx, skin) => sp.drawPx(ctx, x, y, S, kx, skin) : null };
     } else {
       try {
         const AN = 24, W = HERO_COLS + 4, H = AN + 24, c = document.createElement('canvas'); c.width = W; c.height = H;
         const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; sp.drawHeroOn(x, 2, AN, 1, 0, false);
         const d = x.getImageData(0, 0, W, H).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
         for (let r = 0; r < H; r++) for (let k = 0; k < W; k++) if (d[(r * W + k) * 4 + 3] > 0) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (r < y0) y0 = r; if (r > y1) y1 = r; }
-        if (x1 >= 0) { const up = AN - y0; v = { up, rows: y1 - y0 + 1, x0: x0 - 2, x1: x1 - 2, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false), drawAs: skinDraw(sp, up) }; }
+        if (x1 >= 0) { const up = AN - y0; v = { up, rows: y1 - y0 + 1, x0: x0 - 2, x1: x1 - 2, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + up * S, S, 0, false), drawAs: skinDraw(sp, up), drawPx: pxDraw(sp, up) }; }
       } catch (e) {}
-      if (!v) v = { up: 4, rows: 28, x0: 0, x1: HERO_COLS - 1, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + 4 * S, S, 0, false), drawAs: skinDraw(sp, 4) };
+      if (!v) v = { up: 4, rows: 28, x0: 0, x1: HERO_COLS - 1, draw: (ctx, px, py, S) => sp.drawHeroOn(ctx, px, py + 4 * S, S, 0, false), drawAs: skinDraw(sp, 4), drawPx: pxDraw(sp, 4) };
     }
     viewCache.set(sp, v);
     return v;
@@ -580,14 +585,24 @@ window.RPGKosmetika = (function () {
      `podium()` volají znovu. */
   function podiumHero(m) {
     if (m.bmp) return m.bmp;
-    const S = m.S, v = m.v, b = document.createElement('canvas'); b.width = HERO_COLS * S; b.height = v.rows * S;
+    const S = m.S, v = m.v, b = document.createElement('canvas');
+    if (m.kx > 1) {                                  // HD: bitmapa v bodech displeje, hrdina z HD kresby v celých bodech
+      /* rezerva kolem: bod zaokrouhlený na celé body displeje může postavu o pár procent zvětšit a ta by se u hlavy ořízla;
+         chodidla zůstávají na spodku siluety (podium bitmapu kreslí s posunem `m.off`) */
+      const mx = 2 * S, my = 4 * S; m.off = [mx, my];
+      b.width = Math.round((HERO_COLS * S + 2 * mx) * m.kx); b.height = Math.round((v.rows * S + my) * m.kx);
+      try { v.drawPx(b.getContext('2d'), mx, my, S, m.kx); } catch (e) {}
+      return (m.bmp = b);
+    }
+    b.width = HERO_COLS * S; b.height = v.rows * S;
     const x = b.getContext('2d'); x.imageSmoothingEnabled = false;
     try { v.draw(x, 0, 0, S); } catch (e) {}
     return (m.bmp = b);
   }
   function podiumPaint(m, now) {
     const cv = m.cv, ctx = cv.getContext('2d'); if (!ctx) return;
-    const w = cv.width, h = cv.height, S = m.S, v = m.v;
+    const kx = m.kx || 1, w = cv.width / kx, h = cv.height / kx, S = m.S, v = m.v;
+    if (kx > 1) ctx.setTransform(kx, 0, 0, kx, 0, 0);   // HD: logické px → body bitmapy (pozadí, aura, stín)
     ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1224'); g.addColorStop(1, '#101c36'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     const hx = PODIUM_PAD * S, hy = PODIUM_PAD * S, feet = hy + v.rows * S;
@@ -599,7 +614,8 @@ window.RPGKosmetika = (function () {
     }
     const stin = Math.round(S * 1.6);   // stín pod nohama: odsazení 1,6 a výška 0,6 logického px
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(hx + stin, feet, HERO_COLS * S - 2 * stin, Math.max(2, Math.round(S * 0.6)));
-    ctx.drawImage(podiumHero(m), hx, hy);
+    if (kx > 1) { const b = podiumHero(m), o = m.off || [0, 0]; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(b, Math.round((hx - o[0]) * kx), Math.round((hy - o[1]) * kx)); ctx.restore(); }
+    else ctx.drawImage(podiumHero(m), hx, hy);
   }
   /* Podium se překresluje každých 40 ms (25 snímků/s); je-li jich na obrazovce víc než MNOHO (obchod: pruh a až 10 karet), každý druhý krok
      se přeskočí (12,5 snímku/s jako u rámů) — aura se mění pomalu, a naměřené vytížení vlákna se tím zhruba půlí. */
@@ -622,14 +638,14 @@ window.RPGKosmetika = (function () {
     if (!cv || !sp || !v || !cv.getContext) return null;
     o = o || {};
     const S = Math.max(1, Math.floor(o.S) || PODIUM_S);
-    const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (v.rows + 2 * PODIUM_PAD) * S;
-    if (cv.width !== w) cv.width = w;
-    if (cv.height !== h) cv.height = h;
+    const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (v.rows + 2 * PODIUM_PAD) * S, kx = kxOf(sp, v);
+    if (cv.width !== Math.round(w * kx)) cv.width = Math.round(w * kx);   // HD: bitmapa kx× větší, CSS rozměr stejný
+    if (cv.height !== Math.round(h * kx)) cv.height = Math.round(h * kx);
     cv.style.cssText = 'width:' + w + 'px;height:' + h + 'px;image-rendering:pixelated;display:block';
     cv.dataset.podium = '1';
     let m = null; podia.forEach(x => { if (x.cv === cv) m = x; });
     if (!m) { m = { cv: cv }; podia.add(m); }
-    m.sp = sp; m.v = v; m.S = S; m.bmp = null; m.aura = arenaAura(frameId || null);
+    m.sp = sp; m.v = v; m.S = S; m.kx = kx; m.bmp = null; m.aura = arenaAura(frameId || null);
     const el = applyAvatar(cv, frameId || null, { u: S, flush: true });
     podiumPaint(m, 0);
     if (!podiumTimer && !reduced()) podiumTimer = setInterval(podiumTick, 40);
@@ -647,22 +663,23 @@ window.RPGKosmetika = (function () {
   const rowCache = new WeakMap();
   function rowBitmap(sp, v, frame, skin) {
     let m = rowCache.get(sp); if (!m) rowCache.set(sp, m = new Map());
-    const k = (frame || '') + '|' + (skin || '');
+    const q = v.drawPx ? Math.round(kxOf(sp, v)) : 1;                      // HD: celé body displeje na logický px (poprsí 1 × 2 = HD kresba)
+    const k = (frame || '') + '|' + (skin || '') + '|' + q;
     if (m.has(k)) return m.get(k);
-    const W = ROW_SLOT, b = document.createElement('canvas'); b.width = W; b.height = W;
+    const W = ROW_SLOT, b = document.createElement('canvas'); b.width = W * q; b.height = W * q;
     const ctx = b.getContext('2d'); if (!ctx) return null;
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, W, W);                    // tmavá dlaždice jako na podiu
-    const t = document.createElement('canvas'); t.width = HERO_COLS; t.height = v.rows;
+    ctx.fillStyle = '#0a1224'; ctx.fillRect(0, 0, W * q, W * q);            // tmavá dlaždice jako na podiu
+    const t = document.createElement('canvas'); t.width = HERO_COLS * q; t.height = v.rows * q;
     const tc = t.getContext('2d'); if (!tc) return null;
     tc.imageSmoothingEnabled = false;
-    v.drawAs(tc, 0, 0, 1, skin);                                            // celá silueta v měřítku 1 …
+    if (q > 1) v.drawPx(tc, 0, 0, 1, q, skin); else v.drawAs(tc, 0, 0, 1, skin);   // celá silueta v měřítku 1 …
     const h = Math.min(ROW_BUST, v.rows), od = Math.floor((W - HERO_COLS) / 2);
-    ctx.drawImage(t, 0, 0, HERO_COLS, h, od, od, HERO_COLS, h);              // … a z ní poprsí doprostřed
+    ctx.drawImage(t, 0, 0, HERO_COLS * q, h * q, od * q, od * q, HERO_COLS * q, h * q);   // … a z ní poprsí doprostřed
     if (frame) {
       const img = ctx.createImageData(W, W); img.data.set(renderFrame(frame, W, W, 0));
       const f = document.createElement('canvas'); f.width = W; f.height = W; f.getContext('2d').putImageData(img, 0, 0);
-      ctx.drawImage(f, 0, 0);                                               // rám přes celé plátno; průhledný vnitřek hrdinu nezakryje
+      ctx.drawImage(f, 0, 0, W * q, W * q);                                 // rám přes celé plátno; průhledný vnitřek hrdinu nezakryje
     }
     m.set(k, b);
     return b;
@@ -675,7 +692,8 @@ window.RPGKosmetika = (function () {
       const frame = o.frame && has(o.frame) ? o.frame : null;
       const skin = typeof o.skin === 'string' ? o.skin : null;
       const b = rowBitmap(sp, v, frame, skin); if (!b) return null;
-      const cv = document.createElement('canvas'); cv.width = ROW_SLOT; cv.height = ROW_SLOT;
+      const cv = document.createElement('canvas'); cv.width = b.width; cv.height = b.height;
+      if (b.width !== ROW_SLOT) cv.style.cssText = 'width:' + ROW_SLOT + 'px;height:' + ROW_SLOT + 'px';   // HD: bitmapa větší, CSS rozměr stejný
       const ctx = cv.getContext('2d'); if (!ctx) return null;
       ctx.drawImage(b, 0, 0);
       return cv;
