@@ -79,8 +79,8 @@
     const row = g[r];
     g[r] = (row.slice(0, c) + s + row.slice(c + s.length)).slice(0, W);
   }
-  function stripSword(g) {                       // odebere svislý meč (sl. 14–18)
-    return g.map(row => row.slice(0, 14) + '.....'.slice(0, 5) + row.slice(19));
+  function stripSword(g) {                       // odebere svislý meč (sl. 14–18, jen ř. 0–19: pravá bota v ř. 24–27 sahá do sl. 14
+    return g.map((row, y) => y >= 20 ? row : row.slice(0, 14) + '.....' + row.slice(19));   // a v nápřahu, seku i výstřelu byla useknutá, 20. 12. 2026)
   }
 
   /* Dýchání: o řádek níž se posune JEN horní polovina (hlava, trup, meč).
@@ -392,7 +392,7 @@
   ], 58, W2);
   const paste2 = (gr, r, c, s) => { gr[r] = (gr[r].slice(0, c) + s + gr[r].slice(c + s.length)).slice(0, W2); };
   function stripProp2(gr) {                     // jako stripSword: svislý meč ve sloupcích 28–37
-    return bezOstruvku(gr.map(r => r.slice(0, 28) + '..........' + r.slice(38)));
+    return bezOstruvku(gr.map((r, y) => y >= 40 ? r : r.slice(0, 28) + '..........' + r.slice(38)));
   }
   /* Zbytky rekvizity po odebrání: ostrůvek pod 10 bodů, který se tělesa nedotýká ani rohem, pryč (jako ve 3.–7. ročníku). */
   function bezOstruvku(g) {
@@ -411,20 +411,48 @@
     }
     return rows.map(r => r.join(''));
   }
-  const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 34)).concat(IDLE0_HD.slice(36));
   const WINDUP_HD = stripProp2(IDLE0_HD.slice());
-  paste2(WINDUP_HD, 0, 25, 'KKKKKKKKKKKK'); paste2(WINDUP_HD, 1, 24, 'KWWWWWWWWWWWWK');
-  paste2(WINDUP_HD, 2, 26, 'KwwWWWWWWWWK'); paste2(WINDUP_HD, 3, 26, 'KKKKKKKKKKKK');
-  paste2(WINDUP_HD, 4, 30, 'KYYYYYYK'); paste2(WINDUP_HD, 5, 30, 'KyyyyyyK');
+  paste2(WINDUP_HD, 0, 27, 'KKKKKKKKKKKK'); paste2(WINDUP_HD, 1, 26, 'KWWWWWWWWWWWWK');
+  paste2(WINDUP_HD, 2, 28, 'KwwWWWWWWWWK'); paste2(WINDUP_HD, 3, 28, 'KKKKKKKKKKKK');
+  paste2(WINDUP_HD, 4, 32, 'KYYYYYYK'); paste2(WINDUP_HD, 5, 32, 'KyyyyyyK');
   const SLASH_HD = stripProp2(IDLE0_HD.slice());
   paste2(SLASH_HD, 24, 27, 'KKKKKKKKKKKK'); paste2(SLASH_HD, 25, 26, 'KWWWWWWWWWWWWK');
   paste2(SLASH_HD, 26, 26, 'KwwWWWWWWWWwwK'); paste2(SLASH_HD, 27, 27, 'KKKKKKKKKKKK');
+  const SHOOT_HD = stripProp2(IDLE0_HD.slice());
+  paste2(SHOOT_HD, 26, 26, 'KGGGGGWWWWAA'); paste2(SHOOT_HD, 27, 26, 'KGGGGGwwwwAA'); paste2(SHOOT_HD, 28, 26, 'KKKKKK');
+  /* Ruce (20. 12. 2026, Vojta: „doladit ruce a detaily“): rukáv, manžeta a dlaň u rekvizity, zdvižená paže v nápřahu,
+     pěst na jílci v seku a výstřelu, zdvižená dlaň při kouzlu. Paže k pózám se kreslí do kresby BEZ ruky u rekvizity,
+     ruka u rekvizity se do IDLE0_HD přidá až potom (nádech, kouzlo i zásah ji zdědí). k2 = paste2, kde '_' nechá bod. */
+  const k2 = (gr, r, c, s) => { gr[r] = gr[r].split('').map((z, x) => (x >= c && x < c + s.length && s[x - c] !== '_') ? s[x - c] : z).join(''); };
+  k2(WINDUP_HD, 3, 26, '_KKKKK'); k2(WINDUP_HD, 4, 26, 'K44442K'); k2(WINDUP_HD, 5, 26, 'K4KKK2K');
+  k2(WINDUP_HD, 6, 26, 'K44442K'); k2(WINDUP_HD, 7, 26, 'K2KKK2K'); k2(WINDUP_HD, 8, 26, 'K22222K');
+  k2(WINDUP_HD, 9, 26, 'KKAAaKK'); k2(WINDUP_HD, 10, 28, 'K332K'); k2(WINDUP_HD, 11, 28, 'K332K');
+  k2(WINDUP_HD, 12, 28, 'K332K'); k2(WINDUP_HD, 13, 28, 'K332K'); k2(WINDUP_HD, 14, 28, 'K332K');
+  k2(WINDUP_HD, 15, 28, 'K332K'); k2(WINDUP_HD, 16, 28, 'K332K'); k2(WINDUP_HD, 17, 27, 'K3332K');
+  k2(WINDUP_HD, 18, 26, '333332K'); k2(WINDUP_HD, 19, 27, '22222K'); k2(WINDUP_HD, 20, 27, 'KKKKK');
+  k2(SLASH_HD, 22, 21, '_KKKKK_'); k2(SLASH_HD, 23, 21, 'K44442K'); k2(SLASH_HD, 24, 21, 'K4KKK2K');
+  k2(SLASH_HD, 25, 21, 'K44442K'); k2(SLASH_HD, 26, 21, 'K2KKK2K'); k2(SLASH_HD, 27, 21, 'K22222K');
+  k2(SLASH_HD, 28, 21, '_KKKKK_'); k2(SLASH_HD, 22, 28, 'KK'); k2(SLASH_HD, 23, 27, 'KYK');
+  k2(SLASH_HD, 24, 27, 'KYK'); k2(SLASH_HD, 25, 27, 'KYy'); k2(SLASH_HD, 26, 27, 'KYy');
+  k2(SLASH_HD, 27, 27, 'KYK'); k2(SLASH_HD, 28, 27, 'KYK'); k2(SLASH_HD, 29, 27, 'KyK');
+  k2(SLASH_HD, 30, 28, 'K'); k2(SLASH_HD, 30, 27, 'K'); k2(SLASH_HD, 31, 27, 'K');
+  k2(SHOOT_HD, 24, 26, '_KKKK_'); k2(SHOOT_HD, 25, 26, 'K4442K'); k2(SHOOT_HD, 26, 26, 'K4KK2K');
+  k2(SHOOT_HD, 27, 26, 'K4442K'); k2(SHOOT_HD, 28, 26, 'K2KK2K'); k2(SHOOT_HD, 29, 26, 'K2222K');
+  k2(SHOOT_HD, 30, 26, '_KKKK_'); k2(SHOOT_HD, 30, 27, 'K'); k2(SHOOT_HD, 31, 27, 'K');
+  k2(IDLE0_HD, 30, 27, 'K'); k2(IDLE0_HD, 31, 27, 'K'); k2(IDLE0_HD, 32, 26, 'K332A');
+  k2(IDLE0_HD, 33, 26, 'K332A'); k2(IDLE0_HD, 34, 26, 'K332A'); k2(IDLE0_HD, 35, 26, 'KKKKA');
+  k2(IDLE0_HD, 31, 29, '_KKKKK_'); k2(IDLE0_HD, 32, 29, 'K44442K'); k2(IDLE0_HD, 33, 29, 'K4KKK2K');
+  k2(IDLE0_HD, 34, 29, 'K44442K'); k2(IDLE0_HD, 35, 29, 'K2KKK2K'); k2(IDLE0_HD, 36, 29, 'K22222K');
+  k2(IDLE0_HD, 37, 29, '_KKKKK_'); k2(IDLE0_HD, 38, 31, 'KYK'); k2(IDLE0_HD, 39, 32, 'K');
+  const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 34)).concat(IDLE0_HD.slice(36));
   const CAST_HD = IDLE0_HD.slice();
   paste2(CAST_HD, 2, 2, 'A'); paste2(CAST_HD, 3, 1, 'AAA'); paste2(CAST_HD, 4, 0, 'AAAAA');
   paste2(CAST_HD, 5, 1, 'AAA'); paste2(CAST_HD, 6, 2, 'A');
   paste2(CAST_HD, 7, 4, 'a'); paste2(CAST_HD, 8, 3, 'aAa'); paste2(CAST_HD, 9, 4, 'a');
-  const SHOOT_HD = stripProp2(IDLE0_HD.slice());
-  paste2(SHOOT_HD, 26, 26, 'KGGGGGWWWWAA'); paste2(SHOOT_HD, 27, 26, 'KGGGGGwwwwAA'); paste2(SHOOT_HD, 28, 26, 'KKKKKK');
+  k2(CAST_HD, 10, 1, '_K_K_K_'); k2(CAST_HD, 11, 1, 'K4K4K4K'); k2(CAST_HD, 12, 1, 'K4K4K4K');
+  k2(CAST_HD, 13, 1, 'K44442K'); k2(CAST_HD, 14, 1, 'K22222K'); k2(CAST_HD, 15, 1, 'KKAAaKK');
+  k2(CAST_HD, 16, 2, 'K332K'); k2(CAST_HD, 17, 2, 'K332K'); k2(CAST_HD, 18, 3, 'K332');
+  k2(CAST_HD, 19, 4, 'K32');
   const HIT_HD = IDLE0_HD.map(r => r.replace(/A/g, 'a').replace(/O/g, 'K'));
   const ANDROID_HD = [
 padHD([
