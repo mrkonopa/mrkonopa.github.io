@@ -836,7 +836,6 @@
     }
     return rows.map(r => r.join(''));
   }
-  const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 28)).concat(IDLE0_HD.slice(30));
   const WINDUP_HD = stripProp2(IDLE0_HD.slice());
   paste2(WINDUP_HD, 0, 27, 'KKKKKKKKKKKK'); paste2(WINDUP_HD, 1, 26, 'KWWWWWWWWWWWWK');
   paste2(WINDUP_HD, 2, 28, 'KwwWWWWWWWWK'); paste2(WINDUP_HD, 3, 28, 'KKKKKKKKKKKK');
@@ -844,12 +843,41 @@
   const SLASH_HD = stripProp2(IDLE0_HD.slice());
   paste2(SLASH_HD, 24, 27, 'KKKKKKKKKKKK'); paste2(SLASH_HD, 25, 26, 'KWWWWWWWWWWWWK');
   paste2(SLASH_HD, 26, 26, 'KwwWWWWWWWWwwK'); paste2(SLASH_HD, 27, 27, 'KKKKKKKKKKKK');
+  const SHOOT_HD = stripProp2(IDLE0_HD.slice());
+  paste2(SHOOT_HD, 26, 26, 'KGGGGGWWWWAA'); paste2(SHOOT_HD, 27, 26, 'KGGGGGwwwwAA'); paste2(SHOOT_HD, 28, 26, 'KKKKKK');
+  /* Ruce (20. 12. 2026, Vojta: „doladit ruce a detaily“): rukáv, manžeta a dlaň u rekvizity, zdvižená paže v nápřahu,
+     pěst na jílci v seku a výstřelu, zdvižená dlaň při kouzlu. Paže k pózám se kreslí do kresby BEZ ruky u rekvizity,
+     ruka u rekvizity se do IDLE0_HD přidá až potom (nádech, kouzlo i zásah ji zdědí). k2 = paste2, kde '_' nechá bod. */
+  const k2 = (gr, r, c, s) => { gr[r] = gr[r].split('').map((z, x) => (x >= c && x < c + s.length && s[x - c] !== '_') ? s[x - c] : z).join(''); };
+  k2(WINDUP_HD, 3, 26, '_KKKKK'); k2(WINDUP_HD, 4, 26, 'KAAAAaK'); k2(WINDUP_HD, 5, 26, 'KAKKKaK');
+  k2(WINDUP_HD, 6, 26, 'KAAAAaK'); k2(WINDUP_HD, 7, 26, 'KaKKKaK'); k2(WINDUP_HD, 8, 26, 'KaaaaaK');
+  k2(WINDUP_HD, 9, 26, 'KKYYyKK'); k2(WINDUP_HD, 10, 27, 'K4443K'); k2(WINDUP_HD, 11, 27, 'K4443K');
+  k2(WINDUP_HD, 12, 27, 'K4443K'); k2(WINDUP_HD, 13, 27, 'K4443K'); k2(WINDUP_HD, 14, 27, 'K4443K');
+  k2(WINDUP_HD, 15, 27, 'K4443K'); k2(WINDUP_HD, 16, 27, 'K4443K'); k2(WINDUP_HD, 17, 27, 'K4443K');
+  k2(WINDUP_HD, 18, 27, 'K4443K'); k2(WINDUP_HD, 19, 27, 'K4443K'); k2(WINDUP_HD, 20, 26, 'K44443K');
+  k2(WINDUP_HD, 21, 25, 'K444443K'); k2(WINDUP_HD, 22, 24, '4444443K'); k2(WINDUP_HD, 23, 25, '333333K');
+  k2(WINDUP_HD, 24, 25, 'KKKKKK'); k2(WINDUP_HD, 26, 26, 'K.'); k2(WINDUP_HD, 27, 26, 'K.');
+  k2(WINDUP_HD, 28, 26, 'K.'); k2(WINDUP_HD, 29, 26, 'K.');
+  k2(SLASH_HD, 22, 21, '_KKKKK_'); k2(SLASH_HD, 23, 21, 'KAAAAaK'); k2(SLASH_HD, 24, 21, 'KAKKKaK');
+  k2(SLASH_HD, 25, 21, 'KAAAAaK'); k2(SLASH_HD, 26, 21, 'KaKKKaK'); k2(SLASH_HD, 27, 21, 'KaaaaaK');
+  k2(SLASH_HD, 28, 21, '_KKKKK_'); k2(SLASH_HD, 22, 28, 'KK'); k2(SLASH_HD, 23, 27, 'KYK');
+  k2(SLASH_HD, 24, 27, 'KYK'); k2(SLASH_HD, 25, 27, 'KYy'); k2(SLASH_HD, 26, 27, 'KYy');
+  k2(SLASH_HD, 27, 27, 'KYK'); k2(SLASH_HD, 28, 27, 'KYK'); k2(SLASH_HD, 29, 27, 'KyK');
+  k2(SLASH_HD, 30, 28, 'K');
+  k2(SHOOT_HD, 24, 26, '_KKKK_'); k2(SHOOT_HD, 25, 26, 'KAAAaK'); k2(SHOOT_HD, 26, 26, 'KAKKaK');
+  k2(SHOOT_HD, 27, 26, 'KAAAaK'); k2(SHOOT_HD, 28, 26, 'KaKKaK'); k2(SHOOT_HD, 29, 26, 'KaaaaK');
+  k2(SHOOT_HD, 30, 26, '_KKKK_');
+  k2(IDLE0_HD, 23, 25, '____KKK'); k2(IDLE0_HD, 24, 25, '___KKAAK'); k2(IDLE0_HD, 25, 25, 'KKKKAAAaK');
+  k2(IDLE0_HD, 26, 25, '443YKAAaK'); k2(IDLE0_HD, 27, 25, '443YKAAaK'); k2(IDLE0_HD, 28, 25, '443YKAAaK');
+  k2(IDLE0_HD, 29, 25, '443YKAAaK'); k2(IDLE0_HD, 30, 25, 'KKKKKaaaK'); k2(IDLE0_HD, 31, 25, '____KKKK');
+  const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 28)).concat(IDLE0_HD.slice(30));
   const CAST_HD = IDLE0_HD.slice();
   paste2(CAST_HD, 8, 2, 'A'); paste2(CAST_HD, 9, 1, 'AeA'); paste2(CAST_HD, 10, 0, 'AeeeA');
   paste2(CAST_HD, 11, 1, 'AeA'); paste2(CAST_HD, 12, 2, 'A');
   paste2(CAST_HD, 13, 4, 'a'); paste2(CAST_HD, 14, 3, 'aAa'); paste2(CAST_HD, 15, 4, 'a');
-  const SHOOT_HD = stripProp2(IDLE0_HD.slice());
-  paste2(SHOOT_HD, 26, 26, 'KGGGGGWWWWAA'); paste2(SHOOT_HD, 27, 26, 'KGGGGGwwwwAA'); paste2(SHOOT_HD, 28, 26, 'KKKKKK');
+  k2(CAST_HD, 16, 1, '_K_K_K_'); k2(CAST_HD, 17, 1, 'KAKAKAK'); k2(CAST_HD, 18, 1, 'KAKAKAK');
+  k2(CAST_HD, 19, 1, 'KAAAAaK'); k2(CAST_HD, 20, 1, 'KaaaaaK'); k2(CAST_HD, 21, 1, 'KKYYyKK');
+  k2(CAST_HD, 22, 1, '_K443KK'); k2(CAST_HD, 23, 1, '_K4443'); k2(CAST_HD, 24, 1, '__KK33');
   const HIT_HD = IDLE0_HD.map(r => r.replace(/A/g, 'a').replace(/O/g, 'K'));
   const COMPANION_HD = [[
     '....YY............YY........',

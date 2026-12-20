@@ -13,6 +13,8 @@
         (bílá jen kde je v původní, lesk jen u zornice 4 × 4), oči hrdiny obě stejné a žádné nechybí, v pózách bez ostrůvků
         pod 10 bodů (zbytek rekvizity u ruky); sabotáže těchto kontrol musí shodit PRÁVĚ svou kontrolu.
         Od 20. 12. 2026 všech 7 ročníků (3.–9.): Node část i ostré kreslení v prohlížeči (`ostre@g3` … `ostre@g9`).
+        Od 20. 12. 2026 i ruce hrdiny: dlaň u rekvizity v klidu, nápřahu, seku, výstřelu a kouzlu, žádná póza se nerozpadá na kusy
+        (meč nevisí), u hrdiny pokrytí původní siluety místo shody (přidané paže shodu snižují); 3 sabotáže rukou.
      B) Prohlížeč (5. a 9. ročník, iPad na šířku, DPR 1 a 2):
         1. mimo HD se NIC nemění: ve všech 7 hrách je bitmapa = CSS rozměr i na DPR 2 (`hd: false`, `k: 1`); `?hd=0` HD vypne,
         2. s `?hd=1`: bitmapa = CSS × DPR, logické souřadnice hrdiny a bosse (`pos()`) jsou STEJNÉ jako mimo HD,
@@ -105,7 +107,33 @@ function ostruvky(g) {                    // velikosti souvislých kousků (8-so
   }
   return male;
 }
-function hdKontroly(W, nad = [26, 29], oci = [6, 6, 9]) {   // nad = řádky HD hrdiny, které nádech vypouští (musí být shodné); oci = oči hrdiny
+/* Ruce hrdiny (20. 12. 2026, Vojta: „doladit ruce a detaily“): dřív ruka = tmavá tyčka bez dlaně, meč v nápřahu visel ve vzduchu,
+   lucerna 4. roč. se tyčky nedotýkala. Po ročnících: [barva dlaně, řádek rukojeti v nápřahu, horní řádek čepele v seku, hůlky
+   ve výstřelu, okénko pěsti u rekvizity v klidu [r0, r1, c0, c1], řádek špiček prstů zdvižené dlaně v kouzle]. */
+const RUKA = { 3: ['A', 8, 24, 26, [24, 28, 32, 36], 14], 4: ['A', 4, 24, 26, [22, 26, 33, 37], 16], 5: ['A', 4, 24, 26, [24, 30, 29, 32], 16],
+  6: ['g', 4, 24, 26, [24, 28, 32, 36], 10], 7: ['4', 4, 24, 26, [24, 28, 32, 36], 10], 8: ['e', 4, 20, 22, [26, 30, 28, 32], 10], 9: ['4', 4, 24, 26, [32, 36, 30, 34], 10] };
+function pokryti(b, h) {                   // podíl pokreslených buněk původní kresby, které HD kresba pokrývá (aspoň 1 ze 4 bodů)
+  let s = 0, n = 0;
+  for (let r = 0; r < b.length; r++) for (let c = 0; c < b[r].length; c++) {
+    if (b[r][c] === '.') continue; n++;
+    if ([[2 * r, 2 * c], [2 * r, 2 * c + 1], [2 * r + 1, 2 * c], [2 * r + 1, 2 * c + 1]].some(([y, x]) => { const ch = (h[y] || '')[x]; return ch && ch !== '.'; })) s++;
+  }
+  return n ? s / n : 0;
+}
+function velkeKusy(g) {                   // souvislé kusy (8-sousedství) aspoň 10 bodů; menší hlídá kontrola ostrůvků
+  const h = g.length, w = Math.max(...g.map(r => r.length)), seen = new Set(); let n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < g[y].length; x++) {
+    if (g[y][x] === '.' || seen.has(y * w + x)) continue;
+    const st = [[y, x]]; let k = 0; seen.add(y * w + x);
+    while (st.length) { const [a, c] = st.pop(); k++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = a + dy, xx = c + dx;
+        if (yy >= 0 && yy < h && xx >= 0 && (g[yy] || '')[xx] && g[yy][xx] !== '.' && !seen.has(yy * w + xx)) { seen.add(yy * w + xx); st.push([yy, xx]); } } }
+    if (k >= 10) n++;
+  }
+  return n;
+}
+const bodu = (g, z, r0, r1, c0, c1) => { let n = 0; for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) if ((g[y] || '')[x] === z) n++; return n; };
+function hdKontroly(W, nad = [26, 29], oci = [6, 6, 9], roc = 5) {   // nad = řádky HD hrdiny, které nádech vypouští (musí být shodné); oci = oči hrdiny
   const R = [], P = pary(W);
   R.push(['23 dvojic mřížka → HD mřížka (hrdina 7, parťák 2, bossové 14)', P.length === 23 && P.every(([, , h]) => h.length > 0)]);
   R.push(['každá HD mřížka má přesně 2× řádků i sloupců', P.every(([, b, h]) => h.length === 2 * b.length && h.every(r => r.length === 2 * b[0].length))]);
@@ -113,8 +141,12 @@ function hdKontroly(W, nad = [26, 29], oci = [6, 6, 9]) {   // nad = řádky HD 
   const zH = zn(W.hero.pal); zH.add('O');
   const cizi = P.map(([n, , h]) => { const z = n.startsWith('hero') ? zH : n.startsWith('ally') ? zn(W.ally.pal) : zn(W.bosses.pals[n.slice(4, 5)]); return [n, [...new Set(h.join(''))].filter(ch => !z.has(ch))]; }).filter(x => x[1].length);
   R.push(['HD mřížky mají jen znaky své palety (hrdina jen ty, které přebarví skin)', !cizi.length]);
-  const min = Math.min(...P.map(([, b, h]) => shoda(b, h)));
-  R.push([`silueta HD kresby sedí na původní mřížku (nejmenší shoda ${min.toFixed(3)} ≥ 0,82; naměřeno 3.–7. roč. 0,840–0,862, posun o 2 buňky ≤ 0,783)`, min >= 0.82]);
+  const hrd = P.filter(([n]) => n.startsWith('hero')), min = Math.min(...P.filter(([n]) => !n.startsWith('hero')).map(([, b, h]) => shoda(b, h)));
+  R.push([`silueta HD kresby parťáka a bossů sedí na původní mřížku (nejmenší shoda ${min.toFixed(3)} ≥ 0,82; naměřeno 3.–9. roč. 0,840–0,979)`, min >= 0.82]);
+  /* Hrdina má v HD navíc ruce (paže v nápřahu, dlaň v kouzle), proto u něj hlídá posun POKRYTÍ původní kresby a shoda jen to, aby ruce
+     nepřerostly: naměřeno 20. 12. 2026 pokrytí 0,982–1,000 (posun o 1 buňku ≤ 0,926), shoda 0,801–0,968 (posun o 1 buňku ≤ 0,808). */
+  const pokr = Math.min(...hrd.map(([, b, h]) => pokryti(b, h))), minH = Math.min(...hrd.map(([, b, h]) => shoda(b, h)));
+  R.push([`silueta HD hrdiny pokrývá původní kresbu (nejmenší pokrytí ${pokr.toFixed(3)} ≥ 0,95) a ruce nepřerostou (nejmenší shoda ${minH.toFixed(3)} ≥ 0,78)`, pokr >= 0.95 && minH >= 0.78]);
   const I0 = W.hero.hd.idle[0], I1 = W.hero.hd.idle[1], last = g => { for (let r = g.length - 1; r >= 0; r--) if (/[^.]/.test(g[r])) return r; return -1; };
   /* nad = null: nádech vypouští řádek, který v původní kresbě NENÍ zdvojený (9. ročník vypouští řádek 17), takže se hlídají jen chodidla */
   const shodne = !nad || I0.slice(nad[0], nad[1] + 1).every(r => r === I0[nad[0]]);
@@ -128,6 +160,13 @@ function hdKontroly(W, nad = [26, 29], oci = [6, 6, 9]) {   // nad = řádky HD 
   R.push([`hrdina: ve švihu, seku a výstřelu žádný ostrůvek pod 10 bodů (zbytek rekvizity u ruky)${ostr.length ? ' — ' + JSON.stringify(ostr) : ''}`, !ostr.length]);
   const oh = ociHrdiny(W, oci);
   R.push([`hrdina: obě oči stejné a žádné nechybí${oh ? ' — ' + oh : ''}`, !oh]);
+  const H = W.hero.hd, [S, rg, rb, rw, ib, cb] = RUKA[roc];
+  const dl = { klid: bodu(H.idle[0], S, ...ib), 'nápřah': bodu(H.windup, S, rg, rg + 4, 27, 31), sek: bodu(H.slash, S, rb - 1, rb + 3, 22, 26),
+    'výstřel': bodu(H.shoot, S, rw - 1, rw + 3, 27, 30), kouzlo: bodu(H.cast, S, cb + 1, cb + 4, 2, 6) };
+  const bez = Object.keys(dl).filter(k => dl[k] < 6);
+  R.push([`hrdina: dlaň u rekvizity v klidu, nápřahu, seku, výstřelu i kouzlu (≥ 6 bodů barvy ${S} v okénku pěsti; naměřeno bez rukou 0–4, s rukama 7–13)${bez.length ? ' — chybí: ' + bez.map(k => k + ' ' + dl[k]).join(', ') : ''}`, !bez.length]);
+  const vis = [['klid', H.idle[0]], ['nádech', H.idle[1]], ['nápřah', H.windup], ['sek', H.slash], ['výstřel', H.shoot], ['zásah', H.hit]].filter(([, g]) => velkeKusy(g) !== 1).map(([k]) => k);
+  R.push([`hrdina: nic nevisí ve vzduchu — každá póza je jeden souvislý kus (dřív meč v nápřahu 7.–9. roč., lucerna 4. roč.)${vis.length ? ' — ' + vis.join(', ') : ''}`, !vis.length]);
   return R;
 }
 
@@ -396,12 +435,12 @@ const SAB = [
   const zJ = fs.readFileSync(path.join(ROOT, CORE), 'utf8'), zS = fs.readFileSync(path.join(ROOT, SPR5), 'utf8'), W5 = svet(zJ, zS);
   hdKontroly(W5).forEach(([t, c]) => ok(c, 'HD kresby 5. roč.: ' + t));
   const W3 = svet(zJ, fs.readFileSync(path.join(ROOT, SPR3), 'utf8'), 3);
-  hdKontroly(W3, [34, 37], [9, 6, 9]).forEach(([t, c]) => ok(c, 'HD kresby 3. roč.: ' + t));
+  hdKontroly(W3, [34, 37], [9, 6, 9], 3).forEach(([t, c]) => ok(c, 'HD kresby 3. roč.: ' + t));
   const W4 = svet(zJ, fs.readFileSync(path.join(ROOT, SPR4), 'utf8'), 4);
-  hdKontroly(W4, [32, 35], [5, 6, 8]).forEach(([t, c]) => ok(c, 'HD kresby 4. roč.: ' + t));
-  for (const [n, nad, oci] of [[8, [39, 41], [4, 6, 9]], [9, null, [4, 7, 10]]]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, nad, oci).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
-  for (const n of [6, 7]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, [40, 43], [6, 6, 9]).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
-  { const w = JSON.parse(JSON.stringify(W4)); w.bosses.hd[5][1] = w.bosses.hd[5][0]; ok(JSON.stringify(w.bosses.hd[5]) !== JSON.stringify(W4.bosses.hd[5]), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ se aplikovala'); ok(hdKontroly(w, [32, 35]).some(([, c]) => !c), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ je chycena'); }
+  hdKontroly(W4, [32, 35], [5, 6, 8], 4).forEach(([t, c]) => ok(c, 'HD kresby 4. roč.: ' + t));
+  for (const [n, nad, oci] of [[8, [39, 41], [4, 6, 9]], [9, null, [4, 7, 10]]]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, nad, oci, n).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
+  for (const n of [6, 7]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, [40, 43], [6, 6, 9], n).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
+  { const w = JSON.parse(JSON.stringify(W4)); w.bosses.hd[5][1] = w.bosses.hd[5][0]; ok(JSON.stringify(w.bosses.hd[5]) !== JSON.stringify(W4.bosses.hd[5]), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ se aplikovala'); ok(hdKontroly(w, [32, 35], [5, 6, 8], 4).some(([, c]) => !c), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ je chycena'); }
   const kopie = () => JSON.parse(JSON.stringify(W5));
   const sabA = [
     ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd[3][0] = w.bosses.hd[3][0].slice(0, -1); }],
@@ -417,19 +456,22 @@ const SAB = [
     ['bílá tam, kde v původní kresbě bílá není', 5, null, w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
     ['zornice 2 × 2 zúžená leskem do „L“', 3, [9, 6, 9], w => { const g = w.bosses.hd[7][0]; for (let y = 1; y < g.length - 2; y++) for (let x = 1; x < g[y].length - 2; x++) if (g[y].slice(x, x + 2) === 'KK' && g[y + 1].slice(x, x + 2) === 'KK' && g[y - 1][x] === 'W' && g[y][x - 1] === 'W' && g[y + 2][x] !== 'K') { radek(g, y, x, 'W'); return; } }, 'oči a detaily'],
     ['hrdina 4. roč. s páskou přes oko', 4, [5, 6, 8], w => { const g = w.hero.hd.idle[0]; radek(g, 10, 16, 'K'); radek(g, 10, 18, 'K'); radek(g, 11, 18, 'K'); }, 'obě oči stejné'],
-    ['hrdina 7. roč. šilhá (zornice k nosu)', 7, [6, 6, 9], w => { const g = w.hero.hd.idle[0]; radek(g, 12, 18, 'K'); radek(g, 12, 19, 'e'); radek(g, 13, 18, 'K'); radek(g, 13, 19, 'e'); }, 'obě oči stejné']
+    ['hrdina 7. roč. šilhá (zornice k nosu)', 7, [6, 6, 9], w => { const g = w.hero.hd.idle[0]; radek(g, 12, 18, 'K'); radek(g, 12, 19, 'e'); radek(g, 13, 18, 'K'); radek(g, 13, 19, 'e'); }, 'obě oči stejné'],
+    ['hrdina 9. roč. v seku bez dlaně (pěst přebarvená na rukáv)', 9, [4, 7, 10], w => { const g = w.hero.hd.slash; for (let y = 23; y <= 27; y++) g[y] = g[y].split('').map((z, x) => x >= 22 && x <= 26 && z === '4' ? '3' : z).join(''); }, 'dlaň u rekvizity'],
+    ['hrdina 8. roč. v nápřahu bez předloktí (pěst s mečem visí)', 8, [4, 6, 9], w => { const g = w.hero.hd.windup; for (let y = 11; y <= 14; y++) g[y] = g[y].slice(0, 28) + '.....' + g[y].slice(33); }, 'nic nevisí'],
+    ['hrdina 5. roč. v nápřahu posunutý o buňku doprava', 5, null, w => { w.hero.hd.windup = w.hero.hd.windup.map(r => ('..' + r).slice(0, r.length)); }, 'pokrývá původní kresbu']
   ];
-  const ZDR = { 3: SPR3, 4: SPR4, 5: SPR5, 7: '/projects/rpg-sprites-7.js' };
+  const ZDR = { 3: SPR3, 4: SPR4, 5: SPR5, 7: '/projects/rpg-sprites-7.js', 8: '/projects/rpg-sprites-8.js', 9: '/projects/rpg-sprites-9.js' };
   {                                         // zbytky rekvizity: bez úklidu ostrůvků zůstanou u ruky 3. ročníku tečky z hůlky
     const t = fs.readFileSync(path.join(ROOT, SPR3), 'utf8'), t2 = t.replace('return bezOstruvku(out);', 'return out;');
     ok(t2 !== t, 'sabotáž „bez úklidu zbytků rekvizity“ se aplikovala');
-    const spadlo = hdKontroly(svet(zJ, t2, 3), [34, 37], [9, 6, 9]).filter(([, c]) => !c).map(([n]) => n);
+    const spadlo = hdKontroly(svet(zJ, t2, 3), [34, 37], [9, 6, 9], 3).filter(([, c]) => !c).map(([n]) => n);
     ok(spadlo.length === 1 && spadlo[0].includes('ostrůvek'), 'sabotáž „bez úklidu zbytků rekvizity“ je chycena kontrolou ostrůvků', spadlo.join(' | '));
   }
   for (const [n, roc, oci, fn, co] of sabO) {
     const w = svet(zJ, fs.readFileSync(path.join(ROOT, ZDR[roc]), 'utf8'), roc), pred = JSON.stringify(w);
     try { fn(w); } catch (e) {}
-    const k = hdKontroly(w, roc === 5 ? [26, 29] : roc === 3 ? [34, 37] : roc === 4 ? [32, 35] : [40, 43], oci || [6, 6, 9]), spadlo = k.filter(([, c]) => !c).map(([t]) => t);
+    const k = hdKontroly(w, roc === 5 ? [26, 29] : roc === 3 ? [34, 37] : roc === 4 ? [32, 35] : roc === 8 ? [39, 41] : roc === 9 ? null : [40, 43], oci || [6, 6, 9], roc), spadlo = k.filter(([, c]) => !c).map(([t]) => t);
     ok(JSON.stringify(w) !== pred, `sabotáž „${n}“ se aplikovala`);
     ok(spadlo.length === 1 && spadlo[0].includes(co), `sabotáž „${n}“ je chycena kontrolou „${co}“`, spadlo.join(' | '));
   }
