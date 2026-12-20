@@ -2,7 +2,8 @@
    podobě změněných souborů už nejsou. Typicky vzor sabotáže nebo „starého jádra“, který po úpravě kódu nic nenajde a test pak
    spadne až na CI („sabotáž se neaplikovala“). Stalo se u PR 382: rpg-look a rpg-hrdina-radek nahrazovaly export jádra
    'drawHeroOn, drawHeroSkin, setSkin', který přidáním drawHeroPx zmizel. Pusť před pushem: node tools/zastarale-vzory.cjs
-   (porovná jen soubory projects/ změněné proti origin/main; bez nálezu vypíše „žádný zastaralý vzor“). */
+   (porovná jen soubory projects/ změněné proti origin/main; bez nálezu vypíše „žádný zastaralý vzor“). Nález může být i
+   NÁHRADNÍ řetězec sabotáže (druhý argument `replace`, např. 'grids: BOSS_SPRITES }') — ten v kódu být nemusí; rozhoduje vzor, který se hledá. */
 const fs = require('fs'), cp = require('child_process'), path = require('path'), R = path.join(__dirname, '..');
 const zmenene = cp.execFileSync('git', ['diff', '--name-only', 'origin/main', '--', 'projects/'], { cwd: R }).toString().trim().split('\n').filter(Boolean);
 const stare = zmenene.map(f => { try { return cp.execFileSync('git', ['show', 'origin/main:' + f], { cwd: R, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { return ''; } }).join('\n');

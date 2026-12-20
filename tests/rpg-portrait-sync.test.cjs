@@ -168,7 +168,7 @@ for (const g of ROCNIKY) {
       ok(rozdil(kopie.slice(0, -1), zdroj).length === 1, 'sabotáž: chybějící řádek HD kopie se pozná');
     }
   }
-  ok(sHD >= 5, `HD kopie porovnány u ${sHD} ročníků (3.–7.: 5)`);
+  ok(sHD >= 7, `HD kopie porovnány u ${sHD} ročníků (3.–9.: 7)`);
   ok(hdZnaku >= sHD * 40 * 58, `porovnáno ${hdZnaku} znaků HD kopií`);
   ok(P.hdGrid(P.grid('avatar')) === null, 'avatar v profilu HD kopii nemá (není to hrdina ročníku)');
 }
