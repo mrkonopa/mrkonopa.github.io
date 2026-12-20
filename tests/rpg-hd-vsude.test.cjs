@@ -8,14 +8,14 @@
    Co se hlídá (prohlížeč, HD zapnuté přes `?hd=1`, poměr pixelů 1,25 / 2 / 3)
      úvod   bitmapa = CSS × poměr; hrdina bez rozmazání (žádný poloprůhledný bod), nedotýká se okraje plátna, výška 0,85–1,03 cíle
             (bod původní mřížky × poměr) — větší by se u hlavy ořízl; „zrnko“ (největší jednobarevný čtverec kresby) = bod HD kresby,
-            tedy HD kresba je opravdu vidět (9. ročník zatím bez HD kresby: zrnko = bod původní mřížky)
+            tedy HD kresba je opravdu vidět (od 20. 12. 2026 všech 7 ročníků)
      mini   bitmapa = 40 × 36 CSS × poměr, hlava u horního okraje (poprsí; menší bod ji nesmí posunout dolů), zrnko = bod HD kresby
      podium karta na mapě: bitmapa = CSS × poměr, zrnko hrdiny = bod HD kresby
      Věž    7. ročník při poměru 2: bitmapa = CSS × 2 a hrdina se kreslí přes `drawHeroPx`
-     hub    karty ročníků při poměru 2: HD kresba v bodě 3 (8. a 9. ročník původní mřížka v bodě 5), zrnko to potvrzuje, hrdina se
+     hub    karty ročníků při poměru 2: HD kresba v bodě 3 (všech 7 ročníků), zrnko to potvrzuje, hrdina se
             nedotkne boku ani vršku, karta je nejvýš o 5 px vyšší; při 1,25 původní mřížka ostře v bodě 3; hlavička a podium profilu
             v bodech displeje
-     řádky  avatar v řádku (žebříček, čekárna, konzole) ze zdroje portrétů při poměru 2: bitmapa 64 × 64, zrnko 1 (HD) / 2 (9. roč.)
+     řádky  avatar v řádku (žebříček, čekárna, konzole) ze zdroje portrétů při poměru 2: bitmapa 64 × 64, zrnko 1 (HD kresba)
      vypnuto bez `?hd` a bez uložené volby se nic nemění: bitmapy = CSS rozměr, karty bez `data-hd`, řádek 32 × 32
    Sabotáže (v paměti serveru, soubory se nemění; každá se musí aplikovat a chytit): HD kresba se mimo arénu nepoužije, bod přeroste
    cíl, mini kotví u chodidel, úvod bez bodů displeje, řádek bez bodů displeje, podium bez bodů displeje, hub bez `drawPx`, portréty
@@ -86,7 +86,7 @@ const ROZBOR = `(cv, podil) => {
 /* Očekávaný bod mimo arénu (pravidlo z `drawHeroPx`): q = největší bod původní mřížky, který cíl (scale × poměr) nepřeroste o víc
    než 3 %; HD kresba v ⌊q/2⌋, je-li nejvýš o 12 % menší. Vrací zrnko, které má kresba mít. */
 const bodPx = (scale, k, maHD) => { const q = Math.max(1, Math.floor(scale * k * 1.03 + 1e-9)), p = Math.floor(q / 2); return maHD && p >= 1 && 2 * p >= q * 0.88 ? p : q; };
-const HD_ROC = g => g >= 3 && g <= 7;               // ročníky s HD kresbou hrdiny (8. a 9. přijdou)
+const HD_ROC = g => g >= 3 && g <= 9;               // ročníky s HD kresbou hrdiny (8. a 9. od 20. 12. 2026)
 
 async function cekej(pg, fn, co) {
   try { await pg.waitForFunction(fn, null, { timeout: 10000 }); } catch (e) { throw new Error('nedočkal jsem se: ' + co + ' (' + pg.url() + ')'); }
