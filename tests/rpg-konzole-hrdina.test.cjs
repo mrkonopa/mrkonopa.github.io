@@ -559,7 +559,7 @@ async function hlavni() {
   await sabotaz('tabulka se zabalí i bez hrdinů', MOD, s => s.replace('if (!looky.some(l => ram(l) || skin(l))) return;', ''), ['tabulkaBez'], /tabulka se nemění/);
   await sabotaz('projektor bez zvětšení hrdiny', STR, s => s.replace('canvas{width:64px;height:64px}}', 'canvas{width:32px;height:32px}}'), ['rozmery'], /projektor 1920/);
   await sabotaz('rozmazané pixely', STR, s => s.replace('.ic-av canvas{display:block;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}', '.ic-av canvas{display:block;width:32px;height:32px;pointer-events:none}'), ['karty', 'rozmery'], /ostré pixely/);
-  await sabotaz('peněženka v konzoli', STR, s => s.replace('<script src="./rpg-kosmetika.js?v=20261214"></script>', '<script src="./rpg-wallet.js"></script><script src="./rpg-kosmetika.js?v=20261214"></script>'), ['izolace'], /peněženka se v konzoli nenačítá/);
+  await sabotaz('peněženka v konzoli', STR, s => s.replace(/<script src="\.\/rpg-kosmetika\.js\?v=\d+"><\/script>/, m => '<script src="./rpg-wallet.js"></script>' + m), ['izolace'], /peněženka se v konzoli nenačítá/);
   await sabotaz('vzhled se nikdy neobnoví', MOD, s => s.replace('if (p && ttl && ted - p.t < ttl) ven[id] = p.look; else chybi.push(id);', 'if (p) ven[id] = p.look; else chybi.push(id);'), ['jednou', 'tabulka'], /po minutě|vzhled z paměti|překreslení tabulky se nedotazuje|dotazy/);
   await sabotaz('karty se překreslují při každém tiknutí', MOD, s => s.replace('if (av.dataset.hrdina === sig) return;', ''), ['jednou'], /nepřekreslují/);
   await sabotaz('tabulka se ptá při každém překreslení', MOD, s => s.replace('nacti(uids, { ttl: 300000 })', 'nacti(uids, { ttl: 0 })'), ['tabulka'], /nedotazuje|z paměti/);

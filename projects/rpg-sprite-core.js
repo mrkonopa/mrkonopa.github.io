@@ -97,8 +97,14 @@ window.RPGSpriteCore = (function () {
        takže všechno, co kreslí v logických px (pozadí, aura, mazlíček, efekty), funguje beze změny — jen ostřeji.
        Výchozí je VYPNUTO: zapne ho `?hd=1` v adrese (`?hd=0` vynutí vypnutí) nebo `world.arena.hd`. Mimo HD je chování
        původní (KX = 1, lw() = cv.width). */
+    /* `?hd=1` / `?hd=0` se v zařízení PAMATUJE (localStorage `RPG_HD`), aby HD platilo i na dalších stránkách — hub, jiný ročník,
+       návrat z mapy (19. 12. 2026, Vojta: „rozšířit všude“). Bez parametru se čte uložená volba; bez úložiště (Node, soukromé okno) nic. */
     const HD0 = (function () {
-      try { const m = /[?&]hd=([01])(?:&|$)/.exec(location.search); return m ? m[1] === '1' : null; } catch (e) { return null; }
+      try {
+        const m = /[?&]hd=([01])(?:&|$)/.exec(location.search);
+        if (m) { try { localStorage.setItem('RPG_HD', m[1]); } catch (e) {} return m[1] === '1'; }
+        const s = localStorage.getItem('RPG_HD'); return s === '1' ? true : s === '0' ? false : null;
+      } catch (e) { return null; }
     })();
     let HD = HD0 !== null ? HD0 : !!AR.hd;
     let KX = 1, LW = 0;
@@ -887,6 +893,32 @@ window.RPGSpriteCore = (function () {
     function drawHeroOn(c2, x, y, scale, frame, flipX) { paintHero(c2, x, y, scale, frame, flipX, heroPal()); }
     /* Totéž v cizím skinu (`skinKey`; `null` = výchozí barvy světa). Skin hráče se nemění. */
     function drawHeroSkin(c2, x, y, scale, frame, flipX, skinKey) { paintHero(c2, x, y, scale, frame, flipX, heroPalFor(skinKey)); }
+    /* HD MIMO ARÉNU (19. 12. 2026): hrdina na cizí plátno v BODECH DISPLEJE. `x, y, scale` jako u drawHeroOn (logické px plátna, kotva
+       k chodidlům), `kx` = bodů bitmapy na logický px (volající si bitmapu zvětší `hdKX()`krát a CSS rozměr nechá). Kreslí se upečenou
+       bitmapou v identické transformaci v celých bodech. Plátna mimo arénu mají pevnou velikost, proto postava nesmí přerůst cíl
+       (scale · kx bodů na bod původní mřížky) o víc než 3 % — jinak se u hlavy ořízne (úvod při 300 %, mini hrdina při 125 %):
+       q = největší celý bod původní mřížky v té mezi; HD kresba (f = 2) v bodě ⌊q/2⌋, když ji svět má a je nejvýš o 12 % menší
+       (při stejné velikosti má přednost), jinak ostře původní mřížka v bodě q (f = 1). `skinKey` undefined = skin hráče, jinak
+       cizí skin jako drawHeroSkin. `nahore` = kotva u HLAVY místo u chodidel (poprsí v mini okně: menší bod by jinak hlavu
+       posunul dolů a nahoře zůstal prázdný pruh). */
+    function bodPx(scale, kx, maHD) {
+      const q = Math.max(1, Math.floor(scale * kx * 1.03 + 1e-9)), p = Math.floor(q / 2);
+      return maHD && p >= 1 && 2 * p >= q * 0.88 ? { f: 2, p } : { f: 1, p: q };
+    }
+    function drawHeroPx(c2, x, y, scale, frame, flipX, kx, skinKey, nahore) {
+      const grid = HS.grids.idle[frame ? 1 : 0];
+      const pal = skinKey === undefined ? heroPal() : heroPalFor(skinKey);
+      const art = HD ? HDART.get(grid) : null, b = bodPx(scale, kx, !!art);
+      const hd = b.f === 2 ? art : null;
+      const src = hd || grid, f = b.f, rim = LOOK.rim ? areaRim(curArea) : null;
+      let m = hdBake.get(src);
+      if (!m) { m = new Map(); hdBake.set(src, m); }
+      const key = (flipX ? 'f' : 'n') + 'c|' + (rim || '') + '|' + palSig(pal);
+      let bm = m.get(key);
+      if (!bm) { bm = bakeHD(src, pal, flipX, false, rim); if (m.size > 24) m.clear(); m.set(key, bm); }
+      const dy = (paintedRows(grid) - (HS.legacyRows || HS.rows)) * scale;
+      blitPx(c2, bm, b.p, (x + bm.width * scale / f / 2) * kx, nahore ? (y - dy) * kx + bm.height * b.p : (y - dy + bm.height * scale / f) * kx);
+    }
     function paintHero(c2, x, y, scale, frame, flipX, pal) {
       const grid = HS.grids.idle[frame ? 1 : 0];
       const dy = (paintedRows(grid) - (HS.legacyRows || HS.rows)) * scale;
@@ -911,7 +943,10 @@ window.RPGSpriteCore = (function () {
 
     return {
       attach, detach, active, spawn, heroAttack, bossAttack, defeat,
-      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, setSkin, setAura, setThemeFx, setPet,
+      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, drawHeroPx, setSkin, setAura, setThemeFx, setPet,
+      /* bodů bitmapy na logický px pro plátna MIMO arénu (úvod, mapa, podium, Věž): v HD poměr pixelů displeje × zvětšení `z`
+         (strop 3), mimo HD 1 = plátno se nemění */
+      hdKX: z => (HD ? hdK(z || 1) : 1),
       skins: () => Object.keys(HS.skins || {}),
       /* HD režim (pilot): přepnutí za běhu pro testy a ruční srovnání; `hdInfo` jen ke čtení */
       setHd: on => { HD = !!on; if (cv) { if (!HD) cv.style.imageRendering = 'pixelated'; resize(); } },

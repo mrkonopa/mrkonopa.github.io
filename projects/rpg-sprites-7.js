@@ -612,8 +612,8 @@
     '.......KOO444444444444KKK.......AAeeAA..',
     '.......KOO44444444444K..........AAYYAA..',
     '........OO44444444444K..........AAYYAA..',
-    '........OO44eKAAAAKe44KK........YYAAYY..',
-    '........OO44eKAAAAKe43AK.........YAAY...',
+    '........OO44eKAAAAeK44KK........YYAAYY..',
+    '........OO44eKAAAAeK43AK.........YAAY...',
     '........OO44444444444KK...........YY....',
     '.........O4444KK4444K.............YY....',
     '.........KA444444444K............KwwK...',
@@ -661,7 +661,25 @@
   function stripProp2(gr) {
     const out = gr.map(r => r.slice(0, 32) + '........');
     paste2(out, 26, 28, '....'); paste2(out, 27, 28, '....');
-    return out;
+    return bezOstruvku(out);
+  }
+  /* Zbytky rekvizity po odebrání (19. 12. 2026): ostrůvek pod 10 bodů, který se tělesa nedotýká ani rohem, pryč — jinak u ruky
+     ve švihu, seku a výstřelu visely tečky z hůlky či pochodně (3. roč. 6 + 2 + 1 bod, 6. a 7. roč. 1–2 body). */
+  function bezOstruvku(g) {
+    const h = g.length, w = g[0].length, seen = new Uint8Array(h * w), rows = g.map(r => r.split(''));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (rows[y][x] === '.' || seen[y * w + x]) continue;
+      const st = [[y, x]], cells = []; seen[y * w + x] = 1;
+      while (st.length) {
+        const [a, b] = st.pop(); cells.push([a, b]);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const yy = a + dy, xx = b + dx;
+          if (yy >= 0 && yy < h && xx >= 0 && xx < w && rows[yy][xx] !== '.' && !seen[yy * w + xx]) { seen[yy * w + xx] = 1; st.push([yy, xx]); }
+        }
+      }
+      if (cells.length < 10) cells.forEach(([a, b]) => { rows[a][b] = '.'; });
+    }
+    return rows.map(r => r.join(''));
   }
   const IDLE1_HD = ['.'.repeat(W2), '.'.repeat(W2)].concat(IDLE0_HD.slice(0, 42)).concat(IDLE0_HD.slice(44));
   const WINDUP_HD = stripProp2(IDLE0_HD.slice());
@@ -835,8 +853,8 @@ padHD([
       '...........KMMMMMMMMK...............',
       '...........KMMMMMMMMK...............',
       '.........KKMMMMMMMMMMKK.............',
-      '.........KMMMMMMMMMMMMK.............',
-      '.......KKMMMMMMMMMMMMMWKK...........',
+      '.........KMMMMMMMMMMMMKK............',
+      '.......KKMMMMMMMMMMMMMKKK...........',
       '.......KMMMMWWAAKKKKAAWWMKKKKK......',
       '......KMMMMMWWAAKKKKAAWWMMMMKK......',
       '......KMMMMMMMMMMMMMMMMMMMMK........',
@@ -875,8 +893,8 @@ padHD([
       '...........KMMMMMMMMK...............',
       '...........KMMMMMMMMK...............',
       '.........KKMMMMMMMMMMKK.............',
-      '.........KMMMMMMMMMMMMK.............',
-      '.......KKMMMMMMMMMMMMMWKK...........',
+      '.........KMMMMMMMMMMMMKK............',
+      '.......KKMMMMMMMMMMMMMKKK...........',
       '.......KMMMMWWAAKKKKAAWWMKKKKK......',
       '......KMMMMMWWAAKKKKAAWWMMMMKK......',
       '......KMMMMMMMMMMMMMMMMMMMMK........',
@@ -962,12 +980,12 @@ padHD([
       '.............KKAAAAAAKK.............',
       '.............KhAAAAAAhK.............',
       '...........KKAAAAAAAAAAKK...........',
-      '...........KhAAAAAAAAAAhK...........',
-      '.........KKAAAAAAAAAAAAAWKK.........',
-      '.........KhAWWAAKKKKAAAAWWK.........',
-      '........KhAAWWAAKKKKAAAAWWWK........',
-      '........KhAAAAKKKKKKKKAAAAAK........',
-      '........KhAAAAKKKKKKKKAAAAAK........',
+      '..........KKhAAAAAAAAAAhKK..........',
+      '.........KKKAAAAAAAAAAAAKKK.........',
+      '.........KhAWWAAKKKKAAAAWWKK........',
+      '........KhAAWWAAKKKKAAAAWWKK........',
+      '........KhAAAAKKKKKKKKAAAAKK........',
+      '........KhAAAAKKKKKKKKAAAAKK........',
       '........KhAAAAAAAAAAAAAAAAAK........',
       '.......KKAAAAAAAAAAAAAAAAAAKK.......',
       '.......KKAAAAAaaaaaaaaAAAAAKK.......',
@@ -1003,8 +1021,8 @@ padHD([
       '...KKhKAMKKKKKAAAAAAAAKKKKKMAKhKK...',
       '...KhAAKK.....KhAAAAAK.....KKAAhK...',
       '..KhAAAK......KhAAAAAK......KhAAAK..',
-      '..KhAAAK.....KhAAAAAAAK.....KhAAAK..',
-      '.KhAAAAAK...KhAAAAAAAAhK...KhAAAAAK.',
+      '..KKAAKK.....KhAAAAAAAK.....KKAAKK..',
+      '.KKKAAKKK...KhAAAAAAAAhK...KKKAAKKK.',
       'KhAAWWAAK...KhAAAAAAAAAK...KhAWWAAhK',
       'KhAAWWAAAK..KhAAAAAAAAAK..KhAAWWAAAK',
       'KhAAAAAAAK..KhAAAAAAAAAK..KhAAAAAAAK',

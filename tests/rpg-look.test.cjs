@@ -236,7 +236,7 @@ async function scenarCizi(browser, base, g, zdroje) {
 async function scenarZaloha(browser, base, g, zdroje) {
   SRV.rpc = []; SRV.rezim = 'ok';
   const jadro = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-sprite-core.js'), 'utf8');
-  const stare = jadro.replace('drawHeroOn, drawHeroSkin, setSkin', 'drawHeroOn, setSkin');
+  const stare = jadro.replace('drawHeroOn, drawHeroSkin, drawHeroPx, setSkin', 'drawHeroOn, setSkin');
   if (stare === jadro) { ok('g' + g + ': záloha: jádro bez drawHeroSkin se vyrobilo', false); return; }
   const { ctx, pg, chyby, p } = await hra(browser, base, g, Object.assign({ 'rpg-sprite-core.js': stare }, zdroje || {}));
   const bez = await pg.evaluate(k => typeof window['RPGSprites' + k].drawHeroSkin, g);
