@@ -579,6 +579,69 @@
     g.globalAlpha = 1;
   }
 
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejné moře jako původní malíř (barvy z G4_SEAS), ale plynulé přechody, měkké mraky a hladké vlny; statická vrstva
+     jednou do keše, pohyblivá (vlny a třpyt) každý snímek. Denní obloha k obzoru SVĚTLÁ (sky2), protože postavy
+     jsou tmavší než ona: kontrast siluety hrdiny i bosse nesmí klesnout pod původní kresbu (hlídá rpg-hd-arena). */
+  const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
+  function mrak(g, x, y, r, c, a) {                                       // měkký mrak z pěti kopečků
+    g.globalAlpha = a; g.fillStyle = c;
+    [[0, 0, 1], [-0.9, 0.25, 0.7], [0.9, 0.3, 0.65], [-0.4, -0.35, 0.7], [0.45, -0.25, 0.6]].forEach(([dx, dy, rr]) => {
+      g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, Math.PI * 2); g.fill();
+    });
+    g.globalAlpha = 1;
+  }
+  function paintStaticHD(g, env) {
+    const W = env.w, H = env.h, sea = G4_SEAS[env.area] || G4_SEAS[1], rnd = env.rnd;
+    const skyH = Math.round(H * 0.58);
+    const sg = g.createLinearGradient(0, 0, 0, skyH);
+    const noc = env.area === 7;                                            // ve dne světlá k obzoru (barva sky2), v noci tmavá nahoře
+    sg.addColorStop(0, noc ? HP.mix(sea.sky, '#000000', 0.16) : sea.sky); sg.addColorStop(noc ? 0.75 : 0.35, sea.sky); sg.addColorStop(1, noc ? sea.sky : sea.sky2);
+    g.fillStyle = sg; g.fillRect(0, 0, W, skyH);
+    const scx = Math.round(W * 0.82), scy = 36, sr = 20;                  // slunce se září
+    HP.zare(g, scx, scy, sr * 0.8, sr * 3, sea.sun, 0.26);
+    HP.koule(g, scx, scy, sr, sea.sunH, sea.sun, HP.mix(sea.sun, sea.sky, 0.3));
+    if (sea.cloud) {                                                       // mraky na stejných místech jako původní
+      mrak(g, Math.round(W * 0.18), 30, 15, '#e8f4ff', 0.42);
+      mrak(g, Math.round(W * 0.30), 24, 10, '#ffffff', 0.42);
+    }
+    const r2 = RPGSpriteCore.srnd(env.area * 41 + 3);                      // vzdálený ostrov / pobřeží (vlastní losy)
+    HP.hreben(g, W, skyH, 7, HP.mix(sea.water, sea.sky, 0.45), r2, 48);
+    const wg = g.createLinearGradient(0, skyH, 0, H);                      // moře
+    wg.addColorStop(0, sea.water); wg.addColorStop(0.83, sea.water); wg.addColorStop(1, HP.mix(sea.water, '#000000', 0.3));   // tmavne až pod nohama postav
+    g.fillStyle = wg; g.fillRect(0, skyH, W, H - skyH);
+    g.fillStyle = HP.rgba(sea.wave, 0.35); g.fillRect(0, skyH, W, 1);      // linka obzoru
+    g.strokeStyle = HP.rgba(sea.wave, 0.18); g.lineWidth = 1; g.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {                                          // lodní vlnky v popředí (stejná místa)
+      const wx = rnd() * W, wy = H - 28 - Math.round(rnd() * 20), wl = 22 + Math.round(rnd() * 20);
+      g.beginPath(); g.moveTo(wx, wy);
+      for (let x = 0; x <= wl; x += 4) g.lineTo(wx + x, wy + Math.sin(x / 4) * 0.8);
+      g.stroke();
+    }
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, H = env.h, now = env.now, sea = G4_SEAS[env.area] || G4_SEAS[1], rnd = env.rnd;
+    const skyH = Math.round(H * 0.58), woff = (now / 700) % 1;
+    g.save(); g.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {                                          // hřebeny vln: posouvají se jako původní
+      const wy = skyH + 4 + i * 10, wx = ((woff + i * 0.25) % 1) * W;
+      g.strokeStyle = HP.rgba(sea.wave, 0.32 + i * 0.03); g.lineWidth = 1.4 + i * 0.3;
+      for (const [x0, len, dy] of [[wx, 38, 0], [(wx + W * 0.5) % W, 28, 2]]) {
+        g.beginPath();
+        for (let x = 0; x <= len; x += 2) { const y = wy + dy - Math.sin(x / len * Math.PI) * 1.6; x ? g.lineTo(x0 + x, y) : g.moveTo(x0 + x, y); }
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 7; i++) {                                          // třpyt na hladině
+      const tw = Math.sin(now / 260 + i * 2.3);
+      if (tw < 0.4) continue;
+      const x = rnd() * W, y = skyH + 3 + rnd() * (H - skyH - 10);
+      g.globalAlpha = (tw - 0.4) * 0.9; g.fillStyle = '#ffffff';
+      g.fillRect(x - 1.5, y, 3, 0.6); g.fillRect(x - 0.3, y - 1.2, 0.6, 3);
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* moře začíná na H*0.58 (skyH). Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -590,7 +653,9 @@
        jen blikání“ nejde — změnilo by se pořadí kreslení. */
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* Neon oblasti = akcent bosse. V kroku A se nepoužije (rim je vypnutý). */

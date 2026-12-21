@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   Sdílené jádro spritů + světy 6.–9. ročníku.
+   Sdílené jádro spritů + světy 3.–9. ročníku.
 
    Ročník se bere z argumentu (`node tests/rpg-sprite-core.test.cjs 7`),
    výchozí je 9. Musí být proto i v PARAM v run-ci.cjs — jinak by se roky
@@ -17,7 +17,10 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PORT = 18894;
 const CHROMIUM = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
-const G = (process.argv.find(a => /^[6-9]$/.test(a)) || '9');
+/* Do 21. 12. 2026 tu bylo /^[6-9]$/: brána pouštěla test i pro 3., 4. a 5. ročník, ale ten je tiše zahodil a otestoval devítku.
+   Neznámý ročník proto teď končí chybou, ne výchozí hodnotou. */
+const G = process.argv[2] || '9';
+if (!/^[3-9]$/.test(G)) { console.log('❌ neznámý ročník „' + G + '“ (3–9)'); process.exit(1); }
 
 let pass = 0, fail = 0;
 const ok = (c, m, d = '') => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
@@ -157,7 +160,35 @@ function serve() {
     };
   }, G);
   ok(kon.siluetaCelkem > 60, `silueta má dost pixelů k posouzení (${kon.siluetaCelkem})`);
-  ok(kon.podil >= 55, `≥ 55 % siluety má kontrast ≥ 3,0 (${kon.podil} %)`);
+  /* 3.–5. ročník kreslí v aréně vlastní NEPRŮHLEDNÉ pozadí (les, moře, jeskyně), takže #233856 pod postavou nikdy není. Do 21. 12. 2026
+     se na to nepřišlo, protože test pro 3.–5. ročník tiše běžel nad devítkou. Měří se proto průměrný (geometrický) kontrast obrysu
+     proti barvě pozadí hned vedle něj, v nejhorší ze 7 oblastí; pravidlo „55 % nad 3,0“ platí jen pro tmavou scénu (denní obloha
+     mu bere světlý lem). Naměřeno nejhůř (MERENI=1 vypíše): 3. roč. 2,66 · 4. roč. 2,12 · 5. roč. 3,01; hrdina v barvách pozadí 1,01–1,16. */
+  if (+G >= 6) ok(kon.podil >= 55, `≥ 55 % siluety má kontrast ≥ 3,0 (${kon.podil} %)`);
+  else {
+    const vuciScene = splyva => page.evaluate(([n, splyva]) => {
+      const C = RPGSpriteCore, W = window['RPGSpriteWorld' + n], B = W.backdrop, w = 359, h = 200, g = W.hero.grids.idle[0], sc = W.hero.scale || 5, out = [];
+      const hex = v => '#' + v.map(z => z.toString(16).padStart(2, '0')).join(''), pr = (r, q) => !g[r] || !g[r][q] || g[r][q] === '.';
+      let last = 0; g.forEach((r, i) => { if (/[^.]/.test(r)) last = i + 1; });
+      const x0 = window['RPGSprites' + n].layoutX(w, W.bosses.grids[1][0][0].length).heroX, y0 = 186 - last * sc;
+      for (let a = 1; a <= 7; a++) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+        B.paintStatic(x, { w, h, area: a, neon: W.areas[a].neon, horizon: Math.round(h * B.horizon), ground: 186, rnd: C.srnd(B.seed(a)), now: 0, animOK: false, hd: false, k: 1, rgba: () => '#000' });
+        const d = x.getImageData(0, 0, w, h).data, rim = C.rimColor(W.areas[a].neon); let ln = 0, m = 0, pruhl = 0;
+        const bod = (r, q) => (Math.max(0, Math.min(h - 1, Math.round(y0 + (r + 0.5) * sc))) * w + Math.max(0, Math.min(w - 1, Math.round(x0 + (q + 0.5) * sc)))) * 4, bg = i => hex([d[i], d[i + 1], d[i + 2]]);
+        for (let r = 0; r < g.length; r++) for (let q = 0; q < g[r].length; q++) { const ch = g[r][q]; if (ch === '.') continue;
+          const barva = splyva ? bg(bod(r, q)) : (ch === 'O' || (ch === 'K' && (pr(r - 1, q) || pr(r, q - 1)))) ? rim : W.hero.pal[ch]; if (!barva) continue;
+          for (const [dr, dq] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) if (pr(r + dr, q + dq)) { const i = bod(r + dr, q + dq); if (d[i + 3] < 255) pruhl++; ln += Math.log(C.contrast(barva, bg(i))); m++; } }
+        out.push({ a, k: Math.exp(ln / m), m, pruhl });
+      }
+      return out;
+    }, [G, splyva]);
+    const sc = await vuciScene(false), nej = sc.reduce((p, q) => q.k < p.k ? q : p), sab = await vuciScene(true);
+    ok(sc.length === 7 && sc.every(x => x.m > 60 && x.pruhl === 0), 'pozadí arény je pod celou postavou neprůhledné (měří se skutečná scéna)', JSON.stringify(sc.map(x => [x.a, x.m, x.pruhl])));
+    ok(nej.k >= 2.0, `průměrný kontrast obrysu hrdiny proti skutečné scéně ≥ 2,0 v každé oblasti (nejhůř ${nej.k.toFixed(2)}, oblast ${nej.a})`);
+    ok(sab.every(x => x.k < 2.0), 'sabotáž „hrdina v barvách pozadí za sebou“ by neprošla v žádné oblasti', sab.map(x => x.k.toFixed(2)).join(' '));
+    if (process.env.MERENI) console.log('  hrdina', sc.map(x => x.k.toFixed(2)).join(' '), '| sabotáž', sab.map(x => x.k.toFixed(2)).join(' '));
+  }
   /* Pravidlo „základní tón ≥ 2,0" tu bylo a je ZRUŠENÉ. Proti skutečnému
      pozadí vychází u devítky 1,53 — tedy by padalo na kódu, který je
      v provozu a vypadá dobře. Tón „3" je vnitřní plocha obklopená tónem

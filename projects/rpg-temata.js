@@ -35,8 +35,10 @@ window.RPGTemata = (function () {
     x = x ^ (x >>> 13); x = Math.imul(x, 1274126177); x = x ^ (x >>> 16);
     return (x >>> 0) / 4294967296;
   }
+  let P = 1;                                // mřížka bodu: 1 logický px; v HD aréně 0,5 (jemnější částice, stejné rozvržení)
+  const q = v => Math.round(v / P) * P;
   function R(c, x, y, w, h, col, a) {
-    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    x = q(x); y = q(y); w = q(w); h = q(h);
     if (w <= 0 || h <= 0) return;
     c.globalAlpha = a == null ? 1 : a;
     c.fillStyle = col;
@@ -234,77 +236,78 @@ window.RPGTemata = (function () {
 
   /* ── nános v ARÉNĚ (W × H = plátno arény, hz = horizont, u = pixel; jen průhledné vrstvy) ── */
   const ARENA = {
-    matrix(c, t, W, H, hz, u) {
+    matrix(c, t, W, H, hz, u, px) {
+      px = px || u;
       R(c, 0, 0, W, hz, '#00ff66', 0.05); R(c, 0, hz, W, H - hz, '#00ff66', 0.09);
       const s = t / 1000, step = 2 * u, cols = Math.floor(W / step);
       for (let i = 0; i < cols; i++) {
         if (rnd(20, i) < 0.65) continue;
         const sp = 40 + rnd(21, i) * 70, len = (8 + rnd(22, i) * 12) * u, per = H + len;
         const head = mod(s * sp + rnd(23, i) * per, per);
-        R(c, i * step, head - len, u, len * 0.5, '#2be072', 0.14);
-        R(c, i * step, head - len * 0.5, u, len * 0.4, '#2be072', 0.3);
-        R(c, i * step, head - u * 2, u, u * 2, '#e4fff0', 0.6);
+        R(c, i * step, head - len, px, len * 0.5, '#2be072', 0.14);
+        R(c, i * step, head - len * 0.5, px, len * 0.4, '#2be072', 0.3);
+        R(c, i * step, head - px * 2, px, px * 2, '#e4fff0', 0.6);
       }
     },
-    blood(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    blood(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#ff1030', 0.06); R(c, 0, hz, W, H - hz, '#ff1030', 0.09);
-      R(c, 0, hz - u, W, u, '#ff3d5a', 0.3); R(c, 0, hz, W, u, '#ff3d5a', 0.14);
-      for (let q = 1; q < 14; q++) R(c, q * W / 14, hz, 1, H - hz, '#ff3d5a', 0.08);
-      for (let r = 1; r < 5; r++) R(c, 0, hz + (H - hz) * r * r / 25, W, 1, '#ff3d5a', 0.08);
+      R(c, 0, hz - px, W, px, '#ff3d5a', 0.3); R(c, 0, hz, W, px, '#ff3d5a', 0.14);
+      for (let k = 1; k < 14; k++) R(c, k * W / 14, hz, px / u, H - hz, '#ff3d5a', 0.08);
+      for (let r = 1; r < 5; r++) R(c, 0, hz + (H - hz) * r * r / 25, W, px / u, '#ff3d5a', 0.08);
       for (let i = 0; i < 12; i++) {
         const per = W + 40, x = mod(s * (50 + rnd(30, i) * 60) + rnd(31, i) * per, per) - 20;
         const y = hz + (H - hz) * (0.1 + 0.8 * rnd(32, i));
-        R(c, x - 3 * u, y, 2 * u, 1, '#ff3d5a', 0.2); R(c, x - u, y, u * 2, 1, '#ffd0d8', 0.7);
+        R(c, x - 3 * u, y, 2 * u, px / u, '#ff3d5a', 0.2); R(c, x - u, y, u * 2, px / u, '#ffd0d8', 0.7);
       }
     },
-    violet(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    violet(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#8a3cff', 0.07); R(c, 0, hz, W, H - hz, '#8a3cff', 0.1);
       for (let i = 0; i < 16; i++) {
         const per = H + 20, y = per - mod(s * (14 + rnd(40, i) * 24) + rnd(41, i) * per, per) - 8;
         const x = rnd(42, i) * W + Math.sin(s * 0.8 + i) * 6, a = 0.2 + 0.35 * (0.5 + 0.5 * Math.sin(s * 2 + i));
-        R(c, x, y - u, u, 3 * u, '#c590ff', a); R(c, x - u, y, 3 * u, u, '#c590ff', a);
+        R(c, x, y - px, px, 3 * px, '#c590ff', a); R(c, x - px, y, 3 * px, px, '#c590ff', a);
       }
     },
-    space(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    space(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#2030ff', 0.06);
       [1, 0.65, 0.35].forEach(k => R(c, W * 0.58 - W * 0.3 * k, hz * 0.2 + hz * 0.18 * (1 - k), W * 0.6 * k, hz * 0.4 * k, '#6a50ff', 0.03));
       for (let i = 0; i < 30; i++) {
         const x = rnd(50, i) * W, y = rnd(51, i) * hz * 0.95;
-        R(c, x, y, u, u, '#cfe0ff', 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(s * (1 + rnd(52, i) * 2) + i)));
+        R(c, x, y, px, px, '#cfe0ff', 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(s * (1 + rnd(52, i) * 2) + i)));
       }
     },
-    temple(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    temple(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#ffb43c', 0.13); R(c, 0, hz, W, H - hz, '#ffb43c', 0.17);
-      R(c, 0, hz - u, W, u, '#ffd97a', 0.22);
+      R(c, 0, hz - px, W, px, '#ffd97a', 0.22);
       [0.3, 0.64].forEach(p => { for (let k = 0; k < 8; k++) R(c, W * p + k * hz / 8 * 0.4, k * hz / 8, 3 * u, hz / 8 + 1, '#ffd97a', 0.06); });
       for (let i = 0; i < 22; i++) {
         const per = H + 20, y = per - mod(s * (8 + rnd(60, i) * 16) + rnd(61, i) * per, per) - 8;
         const big = i % 3 === 0 ? 2 : 1;
-        R(c, rnd(62, i) * W + Math.sin(s * 0.6 + i) * 5, y, u * big, u * big, '#ffe9a8', 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(s * 2.4 + i * 2)));
+        R(c, rnd(62, i) * W + Math.sin(s * 0.6 + i) * 5, y, px * big, px * big, '#ffe9a8', 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(s * 2.4 + i * 2)));
       }
     },
-    vanoce(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    vanoce(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#00402a', 0.07); R(c, 0, hz, W, H - hz, '#eaf6ff', 0.06);
       for (let i = 0; i < 38; i++) {
         const big = rnd(70, i) < 0.35, per = H + 10, y = mod(s * ((big ? 28 : 16) + rnd(71, i) * 18) + rnd(72, i) * per, per) - 5;
         const x = mod(rnd(73, i) * W + Math.sin(s * 0.6 + i) * 6, W);
-        R(c, x, y, big ? 2 * u : u, big ? 2 * u : u, '#eaf6ff', big ? 0.8 : 0.55);
+        R(c, x, y, big ? 2 * px : px, big ? 2 * px : px, '#eaf6ff', big ? 0.8 : 0.55);
       }
     },
-    leto(c, t, W, H, hz, u) {
-      const s = t / 1000;
+    leto(c, t, W, H, hz, u, px) {
+      px = px || u; const s = t / 1000;
       R(c, 0, 0, W, hz, '#0aa0d0', 0.07); R(c, 0, hz, W, H - hz, '#0aa0d0', 0.1);
       const sx = W * 0.8, sy = hz * 0.45;
       disc(c, sx, sy, 6 * u, '#ffd166', 0.05); disc(c, sx, sy, 4 * u, '#ffd166', 0.09); disc(c, sx, sy, 2 * u, '#ffe9a0', 0.6);
       [[0.06, 0.1, 1.2], [0.5, 0.14, 1.8]].forEach(L => {
         for (let x = 0; x < W; x += 4 * u) {
           const y = Math.round(hz + (H - hz) * L[0] + Math.sin(x * 0.05 + s * L[2]) * u * 1.2);
-          R(c, x, y, 4 * u, 2 * u, '#4cc9f0', L[1]);
+          R(c, x, y, 4 * u, 2 * px, '#4cc9f0', L[1]);
         }
       });
     }
@@ -313,7 +316,13 @@ window.RPGTemata = (function () {
   /* ── veřejné čisté funkce (testy, ukázky) ── */
   const ma = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);   // `__proto__`, `constructor`… nejsou téma
   function frame(ctx, key, t, W, H) { if (ma(PAGE, key)) PAGE[key](ctx, t, W, H); }
-  function arenaFrame(ctx, key, t, W, H, hz, u) { if (ma(ARENA, key)) ARENA[key](ctx, t, W, H, hz, u || Math.max(2, Math.round(W / 160))); }
+  /* `hd` = aréna v HD (?hd=1): stejné rozvržení, ale částice a čáry na poloviční mřížce bodu (jemnější, jako HD postavy) */
+  function arenaFrame(ctx, key, t, W, H, hz, u, hd) {
+    if (!ma(ARENA, key)) return;
+    u = u || Math.max(2, Math.round(W / 160));
+    P = hd ? 0.5 : 1;
+    try { ARENA[key](ctx, t, W, H, hz, u, hd ? u / 2 : u); } finally { P = 1; }
+  }
 
   /* ── plátno stránky ── */
   let cv = null, cx = null, cur = '', raf = 0, last = 0, T0 = 0, nahledToken = 0;
@@ -372,7 +381,7 @@ window.RPGTemata = (function () {
     if (!ma(ARENA, key)) return null;
     return function (ctx, env) {
       const t = env.animOK ? env.now : STILL;
-      ARENA[key](ctx, t, env.w, env.h, env.horizon, Math.max(2, Math.round(env.w / 160)));
+      arenaFrame(ctx, key, t, env.w, env.h, env.horizon, Math.max(2, Math.round(env.w / 160)), !!env.hd);
       ctx.globalAlpha = 1;
     };
   }

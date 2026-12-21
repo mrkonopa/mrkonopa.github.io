@@ -609,6 +609,91 @@
     }
   }
 
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejný les jako původní malíř (stromy na stejných místech, barvy z G3_WOOD), ale plynulé přechody a hladké tvary;
+     statická vrstva jednou do keše, pohyblivá (světlušky, padající listí) každý snímek. Kontrast siluety hrdiny i bosse
+     proti pozadí nesmí klesnout pod původní kresbu (hlídá rpg-hd-arena): denní obloha proto k obzoru SVĚTLÁ, netmavne. */
+  const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
+  /* koruna stromu: JEDEN nepravidelný obrys (sjednocené laloky v jedné barvě, takže uvnitř nejsou žádná kolečka) a stínování
+     plynulým přechodem zleva shora doprava dolů; laloky losuje vlastní generátor podle stromu, každá koruna je trochu jiná.
+     (První verze měla tmavé spodní a světlé horní laloky zvlášť — Vojta: „vypadají, jako by měly oči nebo zadky“.) */
+  function koruna(g, x, y, r, wood, i) {
+    const TAU = Math.PI * 2, rr = RPGSpriteCore.srnd(i * 53 + 11), lal = [[x, y + r * 0.08, r * 0.7]];
+    for (let k = 0; k < 7; k++) {                                          // laloky po obvodu: dole plošší, nahoře kopečky
+      const a = Math.PI * (0.9 + k / 6 * 1.2) + (rr() - 0.5) * 0.35, d = r * (0.42 + rr() * 0.12);
+      lal.push([x + Math.cos(a) * d * 1.08, y + Math.sin(a) * d * 0.95, r * (0.4 + rr() * 0.14)]);
+    }
+    lal.push([x - r * 0.5, y + r * 0.32, r * 0.42], [x + r * 0.5, y + r * 0.3, r * 0.42]);
+    const tvar = () => { g.beginPath(); lal.forEach(([lx, ly, lr]) => { g.moveTo(lx + lr, ly); g.arc(lx, ly, lr, 0, TAU); }); };
+    tvar(); g.fillStyle = wood.leaf; g.fill();
+    g.save(); tvar(); g.clip();
+    const sg = g.createLinearGradient(x - r, y - r, x + r * 0.7, y + r);
+    sg.addColorStop(0, HP.rgba(wood.leaf2, 0.4)); sg.addColorStop(0.4, HP.rgba(wood.leaf2, 0));
+    sg.addColorStop(0.62, HP.rgba(HP.mix(wood.leaf, '#000000', 0.4), 0)); sg.addColorStop(1, HP.rgba(HP.mix(wood.leaf, '#000000', 0.4), 0.6));
+    g.fillStyle = sg; g.fillRect(x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2);
+    g.restore();
+  }
+  function paintStaticHD(g, env) {
+    const W = env.w, H = env.h, wood = G3_WOOD[env.area] || G3_WOOD[1], rnd = env.rnd, TAU = Math.PI * 2;
+    const skyH = H - Math.round(H * 0.30);
+    const sg = g.createLinearGradient(0, 0, 0, skyH);
+    const noc = env.area === 7;                                            // ve dne světlá k obzoru (postavy jsou tmavší než obloha), v noci tmavá nahoře
+    sg.addColorStop(0, noc ? HP.mix(wood.sky, '#000000', 0.16) : wood.sky); sg.addColorStop(noc ? 0.7 : 0.35, wood.sky); sg.addColorStop(1, noc ? wood.sky : HP.mix(wood.sky, '#ffffff', 0.35));
+    g.fillStyle = sg; g.fillRect(0, 0, W, skyH);
+    const scx = Math.round(W * 0.82), scy = 34, sr = 18;                  // slunce / měsíc se září
+    HP.zare(g, scx, scy, sr * 0.8, sr * 3.2, wood.sun, 0.28);
+    HP.koule(g, scx, scy, sr, wood.sunH, wood.sun, HP.mix(wood.sun, wood.sky, 0.35));
+    HP.hreben(g, W, skyH + 2, 26, HP.mix(wood.leaf, wood.sky, noc ? 0.55 : 0.78), RPGSpriteCore.srnd(env.area * 31 + 7), 26);   // les v dálce (vlastní losy)
+    for (let i = 0; i < 5; i++) {                                          // stromy: stejné pořadí losů jako původní malíř
+      const tx = Math.round((i + 0.5) / 5 * W + (rnd() - 0.5) * 30), th = 40 + Math.round(rnd() * 26), baseY = skyH + 4;
+      const tw = 8 + Math.round(rnd() * 4), cr = 18 + Math.round(rnd() * 10), cy = baseY - th - cr + 6;
+      const kg = g.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0);
+      kg.addColorStop(0, HP.mix(wood.trunk, '#ffffff', 0.12)); kg.addColorStop(0.5, wood.trunk); kg.addColorStop(1, HP.mix(wood.trunk, '#000000', 0.35));
+      g.fillStyle = kg; g.beginPath(); g.moveTo(tx - tw / 2 - 2, baseY); g.lineTo(tx - tw / 2 + 1, baseY - th); g.lineTo(tx + tw / 2 - 1, baseY - th); g.lineTo(tx + tw / 2 + 2, baseY); g.closePath(); g.fill();
+      koruna(g, tx, cy, cr, wood, i);
+    }
+    const gg = g.createLinearGradient(0, skyH, 0, H);                      // tráva
+    gg.addColorStop(0, wood.ground); gg.addColorStop(0.77, wood.ground); gg.addColorStop(1, HP.mix(wood.ground, '#000000', 0.3));   // tmavne až pod nohama postav
+    g.fillStyle = gg; g.fillRect(0, skyH, W, H - skyH);
+    g.fillStyle = wood.grass;                                              // zvlněný okraj trávy
+    g.beginPath(); g.moveTo(0, skyH + 5);
+    for (let x = 0; x <= W; x += 6) g.quadraticCurveTo(x + 3, skyH - 1 - (x % 12 ? 0 : 1), x + 6, skyH + 4);
+    g.lineTo(W, skyH); g.lineTo(0, skyH); g.closePath(); g.fill();
+    g.globalAlpha = 0.55;                                                  // stébla: tenké špičaté listy (stejná místa)
+    for (let i = 0; i < 14; i++) {
+      const gx = rnd() * W, gh = 4 + Math.round(rnd() * 8);
+      g.beginPath(); g.moveTo(gx, skyH + 4); g.quadraticCurveTo(gx + 0.5, skyH + 4 - gh * 0.6, gx - 1, skyH + 4 - gh); g.lineTo(gx + 2, skyH + 4); g.fill();
+      g.beginPath(); g.moveTo(gx + 3, skyH + 4); g.quadraticCurveTo(gx + 4, skyH + 4 - gh * 0.5, gx + 5.5, skyH + 4 - gh * 0.7); g.lineTo(gx + 5, skyH + 4); g.fill();
+    }
+    for (let i = 0; i < 18; i++) {                                         // drobné kvítky a lístky v trávě
+      const fx = rnd() * W, fy = skyH + 8 + rnd() * (H - skyH - 14), c = rnd();
+      g.globalAlpha = 0.35 + 0.25 * rnd();
+      g.fillStyle = wood.firefly ? HP.mix(wood.grass, '#000000', 0.25) : (c < 0.33 ? '#f4f0d8' : c < 0.66 ? wood.sun : HP.mix(wood.grass, '#000000', 0.25));
+      g.beginPath(); g.arc(fx, fy, 0.9, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, H = env.h, now = env.now, wood = G3_WOOD[env.area] || G3_WOOD[1], rnd = env.rnd, TAU = Math.PI * 2;
+    const skyH = H - Math.round(H * 0.30);
+    g.save();
+    if (wood.firefly) {                                                    // světlušky: měkká záře a jasné jádro
+      for (let i = 0; i < 7; i++) {
+        const fx = ((rnd() * W) + Math.sin(now / 900 + i) * 18 + W) % W, fy = 30 + ((now / 24 + i * 40) % (skyH - 30));
+        const tw = (Math.sin(now / 200 + i * 2) + 1) / 2;
+        HP.zare(g, fx, fy, 0.5, 5, '#ffee99', 0.18 + tw * 0.3);
+        g.globalAlpha = 0.4 + tw * 0.55; g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(fx, fy, 1.1, 0, TAU); g.fill(); g.globalAlpha = 1;
+      }
+    } else {                                                               // padající lístky: houpou se a otáčejí
+      for (let i = 0; i < 6; i++) {
+        const lx = ((rnd() * W) + Math.sin(now / 700 + i * 1.3) * 26 + W) % W, ly = ((now / 30 + i * 55) % (skyH + 10));
+        g.globalAlpha = 0.6; g.fillStyle = i % 2 ? wood.leaf2 : wood.leaf;
+        g.beginPath(); g.ellipse(lx, ly, 2.6, 1.3, Math.sin(now / 400 + i) * 1.2, 0, TAU); g.fill();
+      }
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* obloha končí na H*0.70 (groundH = H*0.30). Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -620,7 +705,9 @@
        jen blikání“ nejde — změnilo by se pořadí kreslení. */
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* Neon oblasti = akcent bosse. V kroku A se nepoužije (rim je vypnutý). */

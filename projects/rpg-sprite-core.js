@@ -962,5 +962,33 @@ window.RPGSpriteCore = (function () {
     };
   }
 
-  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L };
+  /* Pomocníci HD pozadí světů (jen ?hd=1; 21. 12. 2026): míchání barev, průhledná barva, hladký hřeben, záře.
+     Jedna implementace pro 3., 4. a 6.–9. ročník (5. ročník má od pilotu vlastní kopie). Barvy jsou #rrggbb. */
+  function hexRgb(h) { const n = parseInt(String(h).slice(1, 7), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  const hdPaint = {
+    mix(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return '#' + [0, 1, 2].map(i => Math.round(A[i] + (B[i] - A[i]) * t).toString(16).padStart(2, '0')).join(''); },
+    rgba(h, a) { return 'rgba(' + hexRgb(h).join(',') + ',' + a + ')'; },
+    /* hladký hřeben (kopce, koruny stromů v dálce, duny): body po `krok` px, výška 20–100 % hMax */
+    hreben(g, W, baseY, hMax, color, rnd, krok) {
+      const n = Math.ceil(W / (krok || 34)) + 1, pts = [];
+      for (let i = 0; i <= n; i++) pts.push([i * W / n, baseY - hMax * (0.2 + 0.8 * rnd())]);
+      g.fillStyle = color; g.beginPath(); g.moveTo(0, baseY); g.lineTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) g.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], (pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2);
+      g.lineTo(W, pts[pts.length - 1][1]); g.lineTo(W, baseY); g.closePath(); g.fill();
+    },
+    /* kulatá záře: od r0 plná `a`, do r1 průhledná */
+    zare(g, x, y, r0, r1, color, a) {
+      const rg = g.createRadialGradient(x, y, r0, x, y, r1);
+      rg.addColorStop(0, hdPaint.rgba(color, a)); rg.addColorStop(1, hdPaint.rgba(color, 0));
+      g.fillStyle = rg; g.fillRect(x - r1, y - r1, r1 * 2, r1 * 2);
+    },
+    /* koule nasvícená zleva shora (slunce, měsíc, planeta, koruna stromu) */
+    koule(g, x, y, r, svetla, barva, stin) {
+      const rg = g.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r);
+      rg.addColorStop(0, svetla); rg.addColorStop(0.55, barva); rg.addColorStop(1, stin);
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+  };
+
+  return { create, version: VERSION, rm, lum, contrast, rimColor, mixWhite, srnd, timing: T, FX_CAP, RIM_MIN_L, hdPaint };
 })();

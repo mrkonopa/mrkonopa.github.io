@@ -19,13 +19,16 @@
         1. mimo HD se NIC nemění: ve všech 7 hrách je bitmapa = CSS rozměr i na DPR 2 (`hd: false`, `k: 1`); `?hd=0` HD vypne,
         2. s `?hd=1`: bitmapa = CSS × DPR, logické souřadnice hrdiny a bosse (`pos()`) jsou STEJNÉ jako mimo HD,
         3. kreslení je levné: ≤ ¼ volání na snímek proti režimu bez HD a žádné nové plátno za snímek (ani s aktivním skinem),
-        4. pozadí 5. ročníku: statická vrstva jednou, pohyblivá každý snímek, pod reduced-motion žádná pohyblivá,
+        4. HD pozadí všech 7 světů (od 21. 12. 2026, dřív jen 5. ročník): statická vrstva jednou, pohyblivá každý snímek,
+           pod reduced-motion žádná pohyblivá,
         5. sprity se kreslí ostře (bez vyhlazení), 5. ročník z HD mřížek (40×58, 28×28, 36×48), a skin se v HD přebarví,
-        6. 9. ročník (bez HD pozadí): okna hrdiny, bosse i pozadí mají v HD skoro stejnou průměrnou barvu jako mimo HD,
-        7. jas HD pozadí za postavami není proti původnímu horší (medián +0,005, 99. percentil +0,010; naměřeno ≤ +0,001 a +0,005),
+        6. 9. ročník: okna hrdiny a bosse mají v HD skoro stejnou průměrnou barvu jako mimo HD,
+        7. HD pozadí nezhorší čitelnost hrdiny ani bosse ve všech 7 světech × 7 oblastech (od 21. 12. 2026; dřív jen jas 5. ročníku):
+           průměrný kontrast obrysu proti skutečnému pozadí ≥ 0,90 původního (naměřeno nejhůř 0,913) a splývající část obrysu
+           nejvýš o 10 bodů větší (naměřeno nejvýš 8; první, ve dne ztmavená verze 3. a 4. ročníku měla 18),
         8. `setHd(false)` vrátí původní bitmapu, změna šířky okna přepočte plátno, žádná chyba stránky.
    Sabotáže (v paměti, soubory se nemění; každá musí „zabrat“ a chytit se): pečení spritů vypnuto, příznak ignorován, rozložení
-   z bitmapy místo z logické šířky, chybějící transformace do bodů bitmapy, chybějící podpis palety, příliš světlé pozadí,
+   z bitmapy místo z logické šířky, chybějící transformace do bodů bitmapy, chybějící podpis palety, silná záře v 5. ročníku, tmavá denní obloha 4. ročníku, 7. ročník bez pohyblivé vrstvy,
    HD kresby se nepoužijí, sprity s vyhlazením, bod spritu necelý, plátno při 125 % vyhlazené, částice mimo mřížku, střely ploché; v Node HD mřížka o řádek kratší, cizí znak a kresba posunutá o 2 buňky.
    Spusť: node tests/rpg-hd-arena.test.cjs   (MERENI=1 vypíše naměřené hodnoty)
    ═══════════════════════════════════════════════════════════════════════════════════════════════ */
@@ -234,23 +237,38 @@ async function ustalit(pg) {               // čeká na PODMÍNKU: 500ms okno, v
   for (let i = 0; i < 12; i++) if ((await volani(pg, 500)).noveCv === 0) return;
 }
 
-const JAS = `(() => {
-  const W = RPGSpriteWorld5, srnd = RPGSpriteCore.srnd, out = [];
-  const lum = (r, g, b) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  for (let a = 1; a <= 7; a++) {
-    const row = { a };
-    for (const [nm, hd] of [['puvodni', false], ['hd', true]]) {
-      const c = document.createElement('canvas'); c.width = 351; c.height = 200; const g = c.getContext('2d');
-      const env = { w: 351, h: 200, area: a, neon: '#fff', horizon: 148, ground: 186, rnd: srnd(W.backdrop.seed(a)), now: 0, animOK: false, hd, k: 1, rgba: x => x };
-      (hd ? W.backdrop.paintStaticHD : W.backdrop.paintStatic)(g, env);
-      const d = g.getImageData(0, 0, 351, 200).data, ls = [];
-      for (let y = 30; y < 186; y++) for (let x = 0; x < 351; x++) { if (Math.abs(x - 288) < 45 && y < 75) continue; const i = (y * 351 + x) * 4; ls.push(lum(d[i], d[i + 1], d[i + 2])); }
-      ls.sort((p, q) => p - q); row[nm] = { p50: ls[Math.floor(ls.length * 0.5)], p99: ls[Math.floor(ls.length * 0.99)] };
+/* Kontrast obrysu hrdiny a bosse proti SKUTEČNÉMU pozadí, původní malíř × HD, 7 světů × 7 oblastí (od 21. 12. 2026).
+   Dřív se hlídal JAS („HD pozadí není světlejší“), jen u 5. ročníku. To platí pro tmavé scény; ve dne (3. a 4. ročník) jsou
+   postavy TMAVŠÍ než obloha a ztmavená obloha jim kontrast bere — kontrola jasu první verzi těch pozadí pustila, i když
+   obrys místy splýval o 18 bodů víc. Pro každý bod obrysu se bere barva pozadí hned vedle něj (průhledné plátno 6.–9. ročníku
+   se skládá na nejsvětlejší bod CSS podkladu #233856). Míry: průměrný kontrast (geometrický) a podíl obrysu, který splývá
+   (kontrast < 1,5). Práh 3,0 se nepoužívá: tráva proti tmavému obrysu leží těsně u něj a výsledek přeskakoval. */
+const KONTRAST = `(() => {
+  const C = RPGSpriteCore, out = [], CSS = [0x23, 0x38, 0x56], hex = v => '#' + v.map(z => Math.round(z).toString(16).padStart(2, '0')).join('');
+  const last = g => { let l = 0; g.forEach((r, i) => { if (/[^.]/.test(r)) l = i + 1; }); return l; };
+  for (const n of [3, 4, 5, 6, 7, 8, 9]) for (let a = 1; a <= 7; a++) {
+    const W = window['RPGSpriteWorld' + n], B = W.backdrop, w = 359, h = 200, neon = W.areas[a].neon, rim = C.rimColor(neon), t = [1, 3, 5].map(i => parseInt(neon.slice(i, i + 2), 16)).join(',');
+    const hg = W.hero.grids.idle[0], hs = W.hero.scale || 5, bg0 = W.bosses.grids[a][0], bs = W.bosses.scale, X = window['RPGSprites' + n].layoutX(w, bg0[0].length);
+    const F = [['hrdina', hg, W.hero.pal, hs, X.heroX, 186 - last(hg) * hs], ['boss', bg0, Object.assign({}, W.bosses.common, W.bosses.pals[a]), bs, X.bossX, 200 - (typeof W.arena.bossPad === 'number' ? W.arena.bossPad : 16) - bg0.length * bs]];
+    const M = {};
+    for (const hd of [false, true]) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+      (hd ? B.paintStaticHD : B.paintStatic)(x, { w, h, area: a, neon, horizon: Math.round(h * (B.horizon || 0.46)), ground: 186, rnd: C.srnd(B.seed ? B.seed(a) : a * 173 + 11), now: 0, animOK: false, hd, k: 1, rgba: q => 'rgba(' + t + ',' + q + ')' });
+      const d = x.getImageData(0, 0, w, h).data, bg = (px, py) => { px = Math.max(0, Math.min(w - 1, Math.round(px))); py = Math.max(0, Math.min(h - 1, Math.round(py))); const i = (py * w + px) * 4, al = d[i + 3] / 255; return hex([0, 1, 2].map(k => d[i + k] * al + CSS[k] * (1 - al))); };
+      for (const [kdo, g, pal, sc, x0, y0] of F) {
+        const pr = (r, q) => !g[r] || !g[r][q] || g[r][q] === '.'; let vse = 0, splyva = 0, ln = 0;
+        for (let r = 0; r < g.length; r++) for (let q = 0; q < g[r].length; q++) {
+          const ch = g[r][q]; if (ch === '.') continue;
+          const barva = (ch === 'O' || (ch === 'K' && (pr(r - 1, q) || pr(r, q - 1)))) ? rim : pal[ch]; if (!barva) continue;
+          for (const [dr, dq] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) if (pr(r + dr, q + dq)) { const k = C.contrast(barva, bg(x0 + (q + dq + 0.5) * sc, y0 + (r + dr + 0.5) * sc)); vse++; ln += Math.log(k); if (k < 1.5) splyva++; }
+        }
+        (M[kdo] = M[kdo] || []).push([Math.exp(ln / vse), 100 * splyva / vse, vse]);
+      }
     }
-    out.push(row);
+    for (const kdo of ['hrdina', 'boss']) { const [p, q] = M[kdo]; out.push({ kde: n + '/' + a + ' ' + kdo, pomer: q[0] / p[0], splyva: q[1] - p[1], bodu: p[2] }); }
   }
   return out;
-})()`;
+})`;
 
 /* Jedno měření; `jen` = které části pustit (sabotáže pouští jen tu, kterou mají chytit). */
 async function mer(b, base, jen) {
@@ -267,21 +285,12 @@ async function mer(b, base, jen) {
     R.nic = {};
     for (const g of [3, 4, 5, 6, 7, 8, 9]) { const { pg, ctx } = await otevri(b, base, { g, dsf: 2 }); R.nic[g] = await pg.evaluate(infoFn(g)); await ctx.close(); }
   }
-  if (chci('volani') || chci('pozadi') || chci('skin') || chci('toggle')) {
+  if (chci('volani') || chci('skin') || chci('toggle')) {
     const { pg, ctx } = await otevri(b, base, { g: 5, q: '?hd=1', dsf: 2 });
     if (chci('volani')) {
       await ustalit(pg);                       // sprity se pečou při prvním zobrazení každého snímku animace; měří se až v ustáleném stavu
       R.volaniHd = await volani(pg, 1500);
       const o = await otevri(b, base, { g: 5, dsf: 2 }); R.volaniBez = await volani(o.pg, 1500); await o.ctx.close();
-    }
-    if (chci('pozadi')) {
-      await pg.evaluate(() => { const B = RPGSpriteWorld5.backdrop; window.__p = { st: 0, an: 0 }; const s = B.paintStaticHD, a = B.paintAnimHD; B.paintStaticHD = function () { window.__p.st++; return s.apply(this, arguments); }; B.paintAnimHD = function () { window.__p.an++; return a.apply(this, arguments); }; });
-      await pg.waitForTimeout(1200);
-      R.pozadiAnim = await pg.evaluate(() => Object.assign({}, window.__p));
-      await pg.evaluate(() => { document.documentElement.classList.add('reduced-motion'); window.__p = { st: 0, an: 0 }; });
-      await pg.waitForTimeout(800);
-      R.pozadiRm = await pg.evaluate(() => Object.assign({}, window.__p));
-      await pg.evaluate(() => document.documentElement.classList.remove('reduced-motion'));
     }
     if (chci('skin')) {
       await pg.evaluate(() => document.documentElement.classList.add('reduced-motion')); await klid(pg);
@@ -342,8 +351,27 @@ async function mer(b, base, jen) {
     R.strany = {};
     for (const [nm, q] of [['bez', ''], ['hd', '?hd=1']]) { const { pg, ctx } = await otevri(b, base, { g: 9, q, dsf: 2, rm: true }); R.strany[nm] = await pg.evaluate(oknoFn(9)); await ctx.close(); }
   }
-  if (chci('jas')) {
-    const { pg, ctx } = await otevri(b, base, { g: 5, q: '?hd=1', dsf: 1, rm: true }); R.jas = await pg.evaluate(JAS); await ctx.close();
+  if (chci('kontrast')) {
+    const ctx = await b.newContext(), pg = await ctx.newPage(); await pg.setContent('<html><body></body></html>');
+    for (const f of [CORE, SPR3, SPR4, SPR5, '/projects/rpg-sprites-6.js', '/projects/rpg-sprites-7.js', '/projects/rpg-sprites-8.js', '/projects/rpg-sprites-9.js']) await pg.addScriptTag({ url: base + f });
+    R.kontrast = await pg.evaluate(KONTRAST + '()'); await ctx.close();
+  }
+  if (chci('pozadi')) {                    // HD pozadí všech světů: statická vrstva jednou (keš), pohyblivá každý snímek, pod reduced-motion žádná
+    R.pozadi = {};
+    const vyberP = (jen || []).filter(j => j.startsWith('pozadi@')).map(j => +j.slice('pozadi@'.length));
+    for (const g of [3, 4, 5, 6, 7, 8, 9]) {
+      if (vyberP.length && !vyberP.includes(g)) continue;
+      const { pg, ctx } = await otevri(b, base, { g, q: '?hd=1', dsf: 2 });
+      await pg.evaluate(g => { const B = window['RPGSpriteWorld' + g].backdrop; window.__p = { st: 0, an: 0 }; const s = B.paintStaticHD, a = B.paintAnimHD;
+        if (s) B.paintStaticHD = function () { window.__p.st++; return s.apply(this, arguments); };
+        if (a) B.paintAnimHD = function () { window.__p.an++; return a.apply(this, arguments); }; }, g);
+      await pg.waitForTimeout(1200);
+      const anim = await pg.evaluate(() => Object.assign({}, window.__p));
+      await pg.evaluate(() => { document.documentElement.classList.add('reduced-motion'); window.__p = { st: 0, an: 0 }; });
+      await pg.waitForTimeout(800);
+      R.pozadi[g] = { anim, rm: await pg.evaluate(() => Object.assign({}, window.__p)), chyby: pg.chyby.length };
+      await ctx.close();
+    }
   }
   return R;
 }
@@ -367,9 +395,10 @@ function kontroly(R) {
     p('volani', R.volaniHd.naSnimek <= R.volaniBez.naSnimek / 4, 'HD kreslí nejvýš ¼ volání na snímek proti režimu bez HD', `HD ${R.volaniHd.naSnimek.toFixed(1)} · bez ${R.volaniBez.naSnimek.toFixed(1)}`);
     p('volani', R.volaniHd.noveCv === 0, 'HD nevytváří nové plátno za snímek (bitmapy sprite se pamatují)', String(R.volaniHd.noveCv));
   }
-  if (R.pozadiAnim) {
-    p('pozadi', R.pozadiAnim.st <= 2 && R.pozadiAnim.an >= 30, 'HD pozadí: statická vrstva jednou (keš), pohyblivá každý snímek', JSON.stringify(R.pozadiAnim));
-    p('pozadi', R.pozadiRm.an === 0, 'pod reduced-motion se pohyblivá vrstva nekreslí', JSON.stringify(R.pozadiRm));
+  if (R.pozadi) {
+    const P = Object.entries(R.pozadi);
+    p('pozadi', P.length && P.every(([, v]) => v.anim.st <= 2 && v.anim.an >= 30), `HD pozadí ${P.map(([g]) => g).join(', ')}. ročníku: statická vrstva jednou (keš), pohyblivá každý snímek`, JSON.stringify(P.map(([g, v]) => [g, v.anim])));
+    p('pozadi', P.every(([, v]) => v.rm.an === 0 && !v.chyby), 'pod reduced-motion se pohyblivá vrstva nekreslí, žádná chyba stránky', JSON.stringify(P.map(([g, v]) => [g, v.rm, v.chyby])));
   }
   if (R.skinRozdil != null) {
     p('skin', R.skinu >= 3, 'svět má skiny k ověření', String(R.skinu));
@@ -400,11 +429,12 @@ function kontroly(R) {
     p('ostre', vse.every(o => !o.chyby), 'žádná chyba stránky při ostrém kreslení', JSON.stringify(vse.map(o => o.chyby)));
   }
   if (R.strany) {
-    for (const o of ['hrdina', 'boss', 'pozadi']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8 (naměřeno ≤ 3,8)`, d.toFixed(1)); }
+    /* jen okna postav: od 21. 12. 2026 má 9. ročník vlastní HD pozadí, to hlídá kontrola „kontrast“ */
+    for (const o of ['hrdina', 'boss']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8`, d.toFixed(1)); }
   }
-  if (R.jas) {
-    const w = R.jas.map(r => [r.a, r.hd.p50 - r.puvodni.p50, r.hd.p99 - r.puvodni.p99]).filter(x => x[1] > 0.005 || x[2] > 0.010);
-    p('jas', R.jas.length === 7 && !w.length, 'jas HD pozadí za postavami není horší (medián +0,005, 99. percentil +0,010) ve všech 7 oblastech', JSON.stringify(w));
+  if (R.kontrast) {
+    const T = R.kontrast, w = T.filter(r => r.pomer < 0.90 || r.splyva > 10), mn = T.reduce((p, q) => q.pomer < p.pomer ? q : p), mx = T.reduce((p, q) => q.splyva > p.splyva ? q : p);
+    p('kontrast', T.length === 98 && T.every(r => r.bodu > 60) && !w.length, `HD pozadí nezhorší čitelnost hrdiny ani bosse v žádné ze ${T.length / 2} scén: průměrný kontrast obrysu ≥ 0,90 původního (nejhorší ${mn.pomer.toFixed(3)} ${mn.kde}), splývá nejvýš o 10 bodů víc (nejhorší ${mx.splyva.toFixed(1)} ${mx.kde})`, JSON.stringify(w.map(r => [r.kde, +r.pomer.toFixed(3), +r.splyva.toFixed(1)])));
   }
   return K;
 }
@@ -427,7 +457,9 @@ const SAB = [
   ['rozložení čte šířku bitmapy místo logické', CORE, t => t.replace('const lw = () => (HD ? LW : cv.width);', 'const lw = () => cv.width;'), ['vel'], ['pos']],
   ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['ostre@g5_150'], ['ostre']],
   ['chybí podpis palety v klíči (skin se nepřebarví)', CORE, t => t.replace("'|' + palSig(pal);", "'|';"), ['skin'], ['skin']],
-  ['HD pozadí příliš světlé', SPR5, t => t.replace('mixc(den.sky, den.glow, 0.45)', 'mixc(den.sky, den.glow, 0.95)'), ['jas'], ['jas']],
+  ['záře koule v 5. ročníku zase silná a dno žhavé', SPR5, t => t.replace('rgbaHex(den.orb, 0.12)', 'rgbaHex(den.orb, 0.6)').replace('mixc(den.ground, den.glow, 0.16)', 'mixc(den.ground, den.glow, 0.9)'), ['kontrast'], ['kontrast']],
+  ['denní obloha 4. ročníku nahoře tmavá (první verze)', SPR4, t => t.replace('const noc = env.area === 7;', 'const noc = true;').replace('wg.addColorStop(0.83, sea.water); ', ''), ['kontrast'], ['kontrast']],
+  ['7. ročník bez pohyblivé vrstvy HD pozadí', '/projects/rpg-sprites-7.js', t => t.replace('paintStaticHD, paintAnimHD\n  };', 'paintStaticHD\n  };'), ['pozadi@7'], ['pozadi']],
 ];
 
 (async () => {

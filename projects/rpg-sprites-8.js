@@ -569,6 +569,61 @@
     g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
 
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejná síň akademie jako původní malíř (okno, sloupy, arkánový kruh, symboly; barvy z G8_TH), ale klenuté okno se
+     svitem a příčlemi, oblé sloupy, tenký kruh s runami; statická vrstva jednou do keše, pohyblivá (dech kruhu a plovoucí
+     symboly) každý snímek. Plátno zůstává průhledné jako dřív a okno svítí stejně slabě, za bossem nic nezesvětlí. */
+  const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
+  function paintStaticHD(g, env) {
+    const W = env.w, H = env.h, th = G8_TH[env.area] || G8_TH[1], fy = H - 30, TAU = Math.PI * 2;
+    const wx = Math.round(W * 0.72), wtop = 26, ww = 54, r = ww / 2;
+    const okno = () => { g.beginPath(); g.moveTo(wx - r, fy); g.lineTo(wx - r, wtop); g.arc(wx, wtop, r, Math.PI, 0); g.lineTo(wx + r, fy); g.closePath(); };
+    const sg = g.createLinearGradient(0, wtop - r, 0, fy);                // svit okna: nahoře jasnější, dolů slábne
+    sg.addColorStop(0, HP.rgba(th.glow, 0.24)); sg.addColorStop(1, HP.rgba(th.glow, 0.1));
+    okno(); g.fillStyle = sg; g.fill();
+    g.save(); okno(); g.clip();                                            // šikmé paprsky měsíce
+    g.globalAlpha = 0.06; g.fillStyle = th.rune;
+    for (const k of [-0.6, 0, 0.6]) { g.beginPath(); g.moveTo(wx + k * r - 6, wtop - r); g.lineTo(wx + k * r + 6, wtop - r); g.lineTo(wx + k * r - 14, fy); g.lineTo(wx + k * r - 26, fy); g.closePath(); g.fill(); }
+    g.restore(); g.globalAlpha = 1;
+    g.strokeStyle = HP.rgba('#23273a', 0.6); g.lineWidth = 2.4; okno(); g.stroke();   // rám a příčle
+    g.lineWidth = 1.6; g.beginPath(); g.moveTo(wx, wtop - r); g.lineTo(wx, fy); g.moveTo(wx - r, (wtop + fy) / 2); g.lineTo(wx + r, (wtop + fy) / 2); g.stroke();
+    g.lineWidth = 1; g.beginPath(); g.arc(wx, wtop, r * 0.55, Math.PI, 0); g.stroke();
+    function col(px) {                                                     // sloup: oblý dřík, hlavice, patka, kanelury
+      const dg = g.createLinearGradient(px, 0, px + 18, 0);
+      dg.addColorStop(0, '#343a52'); dg.addColorStop(0.35, '#262a3a'); dg.addColorStop(1, '#141724');
+      g.globalAlpha = 0.65; g.fillStyle = dg; g.fillRect(px, 20, 18, fy - 20);
+      g.fillStyle = '#343a52'; g.fillRect(px - 3, 16, 24, 7); g.fillRect(px - 3, fy - 7, 24, 7);
+      g.fillStyle = '#454c6a'; g.fillRect(px - 3, 16, 24, 1); g.fillRect(px - 3, fy - 7, 24, 1);
+      g.fillStyle = '#1b1f30'; for (const kx of [5, 9, 13]) g.fillRect(px + kx, 26, 1, fy - 36);
+      g.globalAlpha = 1;
+    }
+    col(3); col(W - 21);
+    const cx = Math.round(W * 0.5), cy = fy - 3;                           // arkánový kruh: dvě tenké elipsy a runy mezi nimi
+    g.strokeStyle = HP.rgba(th.rune, 0.32); g.lineWidth = 1.2;
+    g.beginPath(); g.ellipse(cx, cy, 118, 13, 0, 0, TAU); g.stroke();
+    g.beginPath(); g.ellipse(cx, cy, 94, 10, 0, 0, TAU); g.stroke();
+    g.fillStyle = HP.rgba(th.rune, 0.3);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; g.fillRect(cx + Math.cos(a) * 106 - 0.5, cy + Math.sin(a) * 11.5 - 0.5, 1, 1); }
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, H = env.h, now = env.now, th = G8_TH[env.area] || G8_TH[1], fy = H - 30, rnd = env.rnd, TAU = Math.PI * 2;
+    g.save();
+    const cx = Math.round(W * 0.5), cy = fy - 3, p = 0.5 + 0.5 * Math.sin(now / 900);
+    g.strokeStyle = HP.rgba(th.rune, 0.08 + 0.1 * p); g.lineWidth = 3;   // kruh dýchá
+    g.beginPath(); g.ellipse(cx, cy, 106, 11.5, 0, 0, TAU); g.stroke();
+    for (let i = 0; i < 3; i++) {                                          // tři světélka obíhají po kruhu
+      const a = now / 2400 + i * TAU / 3;
+      g.globalAlpha = 0.6; g.fillStyle = th.rune; g.beginPath(); g.arc(cx + Math.cos(a) * 106, cy + Math.sin(a) * 11.5, 1.1, 0, TAU); g.fill();
+    }
+    g.font = '12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';   // plovoucí symboly (stejné losy jako původní)
+    for (let i = 0; i < 9; i++) {
+      const gx = 22 + rnd() * (W - 44), gyy = 24 + rnd() * (fy - 64) + Math.sin(now / 900 + i * 1.7) * 6;
+      g.globalAlpha = 0.20 + 0.14 * rnd(); g.fillStyle = th.rune;
+      g.fillText(G8_GLYPHS[Math.floor(rnd() * G8_GLYPHS.length)], gx, gyy);
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* podlaha začíná na fy = H − 30. Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -580,7 +635,9 @@
        jen blikání“ nejde — změnilo by se pořadí kreslení. */
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* Neon oblasti = akcent bosse. V kroku A se nepoužije (rim je vypnutý). */

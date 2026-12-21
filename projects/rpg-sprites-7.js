@@ -565,6 +565,65 @@
     pillar(4); pillar(W - 20);
   }
 
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejný chrám jako původní malíř (hvězdy na stejných místech, slunce, pyramidy a sloupy, barvy z G7_TH), ale měkká záře,
+     pyramidy s osvětlenou a stinnou stěnou, kanelované sloupy; statická vrstva jednou do keše, pohyblivá (třpyt hvězd,
+     zlatý prach) každý snímek. Plátno zůstává průhledné jako dřív, podklad dává CSS boje. */
+  const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
+  function hvezdy7(env, fy) {                                              // stejné losy jako původní malíř
+    const rnd = env.rnd, out = [];
+    for (let i = 0; i < 22; i++) out.push([Math.floor(rnd() * env.w), Math.floor(rnd() * (fy - 50))]);
+    return out;
+  }
+  function paintStaticHD(g, env) {
+    const W = env.w, H = env.h, th = G7_TH[env.area] || G7_TH[1], fy = H - 30, TAU = Math.PI * 2;
+    g.fillStyle = '#f0e0b0';
+    hvezdy7(env, fy).forEach(([x, y]) => { g.globalAlpha = 0.36; g.beginPath(); g.arc(x + 0.5, y + 0.5, 0.55, 0, TAU); g.fill(); });
+    g.globalAlpha = 1;
+    const scx = Math.round(W * 0.30), scy = 40, sr = 17;                   // slunce / měsíc vlevo nahoře se září
+    HP.zare(g, scx, scy, sr * 0.9, sr + 12, th.sun, 0.26);
+    g.globalAlpha = 0.9; HP.koule(g, scx, scy, sr, HP.mix(th.sun, '#ffffff', 0.35), th.sun, HP.mix(th.sun, '#000000', 0.3)); g.globalAlpha = 1;
+    const svetla = th.pyr, stin = HP.mix(th.pyr, '#000000', 0.4);          // osvětlená stěna = barva původní pyramidy, stinná tmavší
+    function pyr(px, w) {                                                  // pyramida: světlo zleva (slunce), vpravo stín, schody
+      const vy = fy - w;
+      g.globalAlpha = 0.55;
+      g.fillStyle = svetla; g.beginPath(); g.moveTo(px - w / 2, fy); g.lineTo(px, vy); g.lineTo(px + w * 0.06, fy); g.closePath(); g.fill();
+      g.fillStyle = stin; g.beginPath(); g.moveTo(px + w * 0.06, fy); g.lineTo(px, vy); g.lineTo(px + w / 2, fy); g.closePath(); g.fill();
+      g.globalAlpha = 0.18; g.strokeStyle = '#000000'; g.lineWidth = 0.6;
+      for (let s = 6; s < w; s += 6) { const k = s / w; g.beginPath(); g.moveTo(px - w / 2 * (1 - k), fy - s); g.lineTo(px + w / 2 * (1 - k), fy - s); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    pyr(Math.round(W * 0.54), 52); pyr(Math.round(W * 0.70), 40); pyr(Math.round(W * 0.84), 30); pyr(Math.round(W * 0.20), 38);
+    function pillar(px) {                                                  // sloup: oblý dřík, hlavice, patka, kanelury
+      const dg = g.createLinearGradient(px, 0, px + 16, 0);
+      dg.addColorStop(0, '#3a3020'); dg.addColorStop(0.35, '#2c2418'); dg.addColorStop(1, '#16110a');
+      g.globalAlpha = 0.6; g.fillStyle = dg; g.fillRect(px, 26, 16, fy - 26);
+      g.fillStyle = '#3a3020'; g.fillRect(px - 3, 22, 22, 6); g.fillRect(px - 3, fy - 6, 22, 6);
+      g.fillStyle = '#4a3e28'; g.fillRect(px - 3, 22, 22, 1); g.fillRect(px - 3, fy - 6, 22, 1);
+      g.fillStyle = '#1f190f'; for (const kx of [4, 8, 12]) g.fillRect(px + kx, 30, 1, fy - 38);
+      g.globalAlpha = 1;
+    }
+    pillar(4); pillar(W - 20);
+    const pg = g.createLinearGradient(0, fy - 2, 0, H);                    // písek u paty pyramid: tenký měkký přechod
+    pg.addColorStop(0, HP.rgba(th.pyr, 0)); pg.addColorStop(0.3, HP.rgba(th.pyr, 0.12)); pg.addColorStop(1, HP.rgba(th.pyr, 0));
+    g.fillStyle = pg; g.fillRect(0, fy - 2, W, H - fy + 2);
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, H = env.h, now = env.now, th = G7_TH[env.area] || G7_TH[1], fy = H - 30, TAU = Math.PI * 2;
+    g.save();
+    hvezdy7(env, fy).forEach(([x, y], i) => {                              // třpyt hvězd
+      const a = 0.3 * Math.abs(Math.sin(now / 700 + i * 1.3));
+      if (a < 0.12) return;
+      g.globalAlpha = a; g.fillStyle = '#f0e0b0'; g.beginPath(); g.arc(x + 0.5, y + 0.5, 0.9, 0, TAU); g.fill();
+    });
+    for (let i = 0; i < 10; i++) {                                         // zlatý prach stoupá od písku
+      const per = fy - 20, x = ((i * 0.137 + 0.05) % 1) * W + Math.sin(now / 900 + i * 2.1) * 8, y = fy - ((now / 40 + i * 37) % per);
+      g.globalAlpha = 0.25 + 0.25 * Math.sin(now / 300 + i); g.fillStyle = HP.mix(th.sun, '#ffffff', 0.3);
+      g.beginPath(); g.arc(x, y, 0.7, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* písek začíná na fy = H − 30. Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -576,7 +635,9 @@
        jen blikání“ nejde — změnilo by se pořadí kreslení. */
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* Neon oblasti = akcent bosse. V kroku A se nepoužije (rim je vypnutý). */
