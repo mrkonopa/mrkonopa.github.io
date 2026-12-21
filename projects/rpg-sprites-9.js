@@ -271,6 +271,61 @@
   /* ══════════════ POZADÍ ══════════════
      Rozdělené na statické (jednou do off-screen plátna) a pohyblivé
      (jen dvě vrstvy, ať to na Chromebooku neskáče). Žádné filtry ani blur. */
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejné město jako původní malíř (věže a okna na stejných místech, neon oblasti), ale tenké čáry v bodech displeje,
+     věže se střechou v neonu, měkká záře obzoru; statická vrstva jednou do keše, pohyblivá (ubíhající mřížka a datový déšť)
+     každý snímek. Plátno zůstává průhledné jako dřív a pod obzorem nic nesvítí víc než v původní kresbě. */
+  function paintStaticHD(g, env) {
+    const { w, h, horizon, rnd, rgba, neon } = env;
+    for (let i = 0; i < 24; i++) {                                         // datové tečky (stejné losy)
+      const x = Math.floor(rnd() * w), y = Math.floor(rnd() * (horizon - 6));
+      g.globalAlpha = 0.45; g.fillStyle = rnd() < 0.5 ? rgba(1) : '#6a7a98';
+      g.fillRect(x + 0.25, y + 0.25, 0.6, 0.6);
+    }
+    g.globalAlpha = 1;
+    let tx = 8;                                                            // věže: tmavé, nahoře lem v neonu, okna menší a ostřejší
+    while (tx < w) {
+      const tw = 14 + Math.floor(rnd() * 22), th = 18 + Math.floor(rnd() * 48);
+      const vg = g.createLinearGradient(0, horizon - th, 0, horizon);
+      vg.addColorStop(0, '#121726'); vg.addColorStop(1, '#0a0d15');
+      g.globalAlpha = 0.9; g.fillStyle = vg; g.fillRect(tx, horizon - th, tw, th);
+      g.globalAlpha = 0.5; g.fillStyle = rgba(1); g.fillRect(tx, horizon - th, tw, 0.5);
+      for (let wy = horizon - th + 4; wy < horizon - 4; wy += 6)
+        for (let wx = tx + 3; wx < tx + tw - 2; wx += 5)
+          if (rnd() < 0.45) { g.globalAlpha = 0.35 + rnd() * 0.4; g.fillStyle = rgba(1); g.fillRect(wx + 0.25, wy, 1.5, 1.5); }
+      tx += tw + 5 + Math.floor(rnd() * 10);
+    }
+    const zg = g.createLinearGradient(0, horizon - 10, 0, horizon);        // záře nad obzorem
+    zg.addColorStop(0, rgba(0)); zg.addColorStop(1, rgba(0.16));
+    g.globalAlpha = 1; g.fillStyle = zg; g.fillRect(0, horizon - 10, w, 10);
+    g.globalAlpha = 0.8; g.fillStyle = rgba(1); g.fillRect(0, horizon - 1, w, 0.75);
+    const dg = g.createLinearGradient(0, horizon, 0, horizon + 5);         // pás pod obzorem jako původní (0,12), jen měkce
+    dg.addColorStop(0, rgba(0.14)); dg.addColorStop(1, rgba(0));
+    g.globalAlpha = 1; g.fillStyle = dg; g.fillRect(0, horizon, w, 5);
+    g.strokeStyle = rgba(0.3); g.lineWidth = 0.6;                         // perspektivní paprsky
+    for (let gx = -6; gx <= 6; gx++) { g.beginPath(); g.moveTo(w * 0.5, horizon); g.lineTo(w / 2 + gx * (w / 9), h); g.stroke(); }
+  }
+  function paintAnimHD(g, env) {
+    const { w, h, horizon, now, rgba, rnd } = env;
+    g.save();
+    g.strokeStyle = rgba(0.32); g.lineWidth = 0.6;
+    const scroll = (now / 1400) % 1;                                       // ubíhající mřížka
+    for (let r = 0; r < 8; r++) {
+      const t = (r + scroll) / 8, y = horizon + t * t * (h - horizon);
+      g.globalAlpha = 0.08 + 0.3 * t; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 9; i++) {                                          // datový déšť: tenké pruhy, hlava jasná, ocas slábne
+      const x = Math.floor((i / 9) * w) + Math.floor(rnd() * 8);
+      const yy = ((now / 1000 * (36 + rnd() * 60)) + rnd() * h) % (horizon + 18);
+      const lg = g.createLinearGradient(0, yy - 22, 0, yy + 2);
+      lg.addColorStop(0, rgba(0)); lg.addColorStop(1, rgba(0.55));
+      g.fillStyle = lg; g.fillRect(x, yy - 22, 0.8, 24);
+      g.fillStyle = rgba(0.8); g.fillRect(x - 0.2, yy, 1.2, 1.2);
+    }
+    g.restore();
+  }
+
   const backdrop = {
     horizon: 0.46,
     paintStatic(g, env) {
@@ -319,7 +374,9 @@
         }
       }
       g.globalAlpha = 1;
-    }
+    },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
   };
 
   /* ══════════════ popis světa ══════════════ */

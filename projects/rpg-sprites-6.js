@@ -563,6 +563,65 @@
     g.globalAlpha = 1;
   }
 
+  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+     Stejný vesmír jako původní malíř (hvězdy na stejných místech, planeta z G6_PLANETS), ale měkká mlhovina, kulaté hvězdy
+     a nasvícená planeta s atmosférou; statická vrstva jednou do keše, pohyblivá (třpyt hvězd, občas meteor) každý snímek.
+     Plátno zůstává průhledné jako dřív — podklad dává CSS boje, za postavami se nic nezesvětlí. */
+  const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
+  function hvezdy6(env) {                                                  // stejné losy jako původní malíř: x, y, jas, barva, velikost
+    const rnd = env.rnd, out = [];
+    for (let i = 0; i < 48; i++) {
+      const x = Math.floor(rnd() * env.w), y = Math.floor(rnd() * (env.h - 26)), base = 0.30 + rnd() * 0.5;
+      out.push([x, y, base, rnd() < 0.28 ? '#aee0ff' : '#ffffff', rnd() < 0.16 ? 2 : 1]);
+    }
+    return out;
+  }
+  function paintStaticHD(g, env) {
+    const W = env.w, pl = G6_PLANETS[env.area] || G6_PLANETS[1], TAU = Math.PI * 2;
+    HP.zare(g, Math.round(W * 0.30), 78, 8, 70, pl.neb, 0.16);            // mlhovina: dvě měkké záře (jako dva kotouče původní)
+    HP.zare(g, Math.round(W * 0.62), 50, 6, 52, pl.neb, 0.11);
+    hvezdy6(env).forEach(([x, y, base, c, s]) => {
+      g.globalAlpha = base * 0.85; g.fillStyle = c; g.beginPath(); g.arc(x + 0.5, y + 0.5, s === 2 ? 0.95 : 0.55, 0, TAU); g.fill();
+    });
+    g.globalAlpha = 1;
+    const pcx = Math.round(W * 0.82), pcy = 50, pr = 28;
+    const prsten = (od, do_) => {
+      g.strokeStyle = HP.rgba(pl.h, 0.55); g.lineWidth = 2.2;
+      g.beginPath(); g.ellipse(pcx, pcy, pr + 17, 7, -0.42, od, do_); g.stroke();
+      g.strokeStyle = HP.rgba(pl.c, 0.45); g.lineWidth = 0.8;
+      g.beginPath(); g.ellipse(pcx, pcy, pr + 12, 5, -0.42, od, do_); g.stroke();
+    };
+    if (pl.ring) prsten(Math.PI - 0.35, TAU + 0.35);                     // zadní půlka prstence za planetou
+    HP.zare(g, pcx, pcy, pr * 0.95, pr * 1.45, pl.h, 0.22);               // atmosféra
+    HP.koule(g, pcx, pcy, pr, pl.h, pl.c, HP.mix(pl.c, '#000000', 0.6));
+    g.save(); g.beginPath(); g.arc(pcx, pcy, pr, 0, TAU); g.clip();       // pruhy plynu a krátery podle typu planety
+    g.globalAlpha = 0.16; g.strokeStyle = HP.mix(pl.c, '#000000', 0.35); g.lineWidth = 2.5;
+    for (const dy of [-12, -3, 7, 16]) { g.beginPath(); g.ellipse(pcx, pcy + dy, pr * 1.1, 3.2, -0.12, 0, TAU); g.stroke(); }
+    g.globalAlpha = 1; g.restore();
+    if (pl.ring) prsten(0.35, Math.PI - 0.35);                            // přední půlka prstence
+  }
+  function paintAnimHD(g, env) {
+    const W = env.w, now = env.now;
+    g.save();
+    hvezdy6(env).forEach(([x, y, base, c, s], i) => {                      // třpyt: jasnější hvězdy občas zablikají křížkem
+      if (s < 2 && i % 3) return;
+      const tw = Math.sin(now / 600 + i * 1.7);
+      if (tw < 0.55) return;
+      const a = (tw - 0.55) * 1.6 * base, d = s === 2 ? 3.2 : 2.2;
+      g.globalAlpha = a; g.fillStyle = c;
+      g.fillRect(x + 0.5 - d, y + 0.25, d * 2, 0.5); g.fillRect(x + 0.25, y + 0.5 - d, 0.5, d * 2);
+    });
+    const per = 7000, t = (now % per) / per;                               // meteor jednou za 7 s, letí 0,6 s
+    if (t < 0.086) {
+      const p = t / 0.086, sx = W * (0.15 + 0.5 * ((Math.floor(now / per) * 0.37) % 1)), sy = 18, x = sx + p * 90, y = sy + p * 40;
+      const lg = g.createLinearGradient(x - 26, y - 11.5, x, y);
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(230,240,255,' + (0.8 * (1 - p)) + ')');
+      g.globalAlpha = 1; g.strokeStyle = lg; g.lineWidth = 1; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x - 26, y - 11.5); g.lineTo(x, y); g.stroke();
+    }
+    g.restore();
+  }
+
   const backdrop = {
     /* vesmír horizont nemá; 0.85 = kde začíná podlaha arény z CSS. Krok A sem zkopíroval 0.46 z devítky —
        dnes to nikdo nečte, ale fáze 04 by podle toho vrstvila. */
@@ -575,7 +634,9 @@
        „opar+planeta staticky, hvězdy pohyblivě“, změnilo by se pořadí
        kreslení (planeta dnes hvězdy překrývá) a pozadí by nebylo shodné. */
     paintStatic(g, env) { paintSky(g, env, false); },
-    paintAnim(g, env)   { paintSky(g, env, env.animOK); }
+    paintAnim(g, env)   { paintSky(g, env, env.animOK); },
+    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    paintStaticHD, paintAnimHD
 
   };
 

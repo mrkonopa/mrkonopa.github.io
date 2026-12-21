@@ -659,7 +659,8 @@
     // orb: záře, kotouč a světlo vlevo nahoře
     const ox = Math.round(W * 0.82), oy = 32, orr = 17;
     let rg = g.createRadialGradient(ox, oy, orr * 0.5, ox, oy, orr * 4.5);
-    rg.addColorStop(0, rgbaHex(den.orb, 0.32)); rg.addColorStop(1, rgbaHex(den.orb, 0));
+    // slabá záře: sahá až za bosse (0,32 mu v oblasti 5 snížila kontrast obrysu o 13 %, 21. 12. 2026)
+    rg.addColorStop(0, rgbaHex(den.orb, 0.12)); rg.addColorStop(1, rgbaHex(den.orb, 0));
     g.fillStyle = rg; g.fillRect(0, 0, W, skyH);
     g.globalAlpha = 0.9; g.fillStyle = den.orb; g.beginPath(); g.arc(ox, oy, orr, 0, TAU); g.fill(); g.globalAlpha = 1;
     rg = g.createRadialGradient(ox - 6, oy - 6, 1, ox - 5, oy - 5, orr * 0.9);

@@ -124,6 +124,19 @@ const mimoParam = sRocnikem.filter(f => !vParam.has(f) && !BEZ_PARAM[f]);
 ok('každý test s ročníkem v argumentu je v PARAM (' + sRocnikem.length + ' takových, v PARAM ' + vParam.size + ')',
   mimoParam.length === 0 && sRocnikem.length >= 10, mimoParam.join(', '));
 
+/* ── 7. test musí ročník z PARAM opravdu PŘIJMOUT ─────────────────────
+   Do 21. 12. 2026 bral rpg-sprite-core ročník přes /^[6-9]$/: brána ho pouštěla i s 3, 4 a 5, on je tiše
+   zahodil a otestoval devítku — tři „zelené“ běhy, které 1. stupeň nikdy neviděly. Tady se u každého testu
+   v PARAM zkusí regulární výrazy z řádků s `process.argv` na každém z jeho argumentů. */
+const parSrc = rc.slice(rc.indexOf('{', iP), rc.indexOf('\n};', iP) + 2), PAR = new Function('return ' + parSrc)();
+const odmita = zdroj => (t, args) => zdroj(t).split('\n').filter(l => /process\.argv/.test(l))
+  .flatMap(l => [...l.matchAll(/\/(\^[^\/\n]+\$)\/\.test\(/g)].map(m => new RegExp(m[1]))).flatMap(re => args.map(String).filter(x => !re.test(x)).map(x => t + ' ✗ ' + x));
+const cti = t => fs.readFileSync(path.join(TESTY, t), 'utf8');
+const nepr = Object.entries(PAR).flatMap(([t, a]) => odmita(cti)(t, a));
+ok('každý test přijme všechny své ročníky z PARAM (' + Object.keys(PAR).length + ' testů)', nepr.length === 0 && Object.keys(PAR).length >= 10, nepr.join(', '));
+const stary = odmita(() => "const G = (process.argv.find(a => /^[6-9]$/.test(a)) || '9');")('rpg-sprite-core.test.cjs', PAR['rpg-sprite-core.test.cjs']);
+ok('sabotáž „test tiše zahodí 3.–5. ročník“ je chycena', stary.length === 3, stary.join(', '));
+
 console.log('\n══════════════════════════════════════════');
 console.log('  Úplnost brány: ' + pass + ' ✅ / ' + fail + ' ❌');
 console.log('  v bráně ' + vBrane.size + ' souborů · v tests/ ' + vsechny.length +

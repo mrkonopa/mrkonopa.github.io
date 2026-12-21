@@ -336,7 +336,7 @@ async function proverPohyb(br, base, V) {
     ok(n.length > 0 && n.some(t => hledane.test(t)), 'sabotáž „' + jmeno + '“ je chycena', n.length ? n[0] : 'prošla bez nálezu');
   }
   const kratce = { temata: ['matrix', 'leto'], trvani: false };
-  await sab('hub bez modulu témat', 'rpg-matematika.html', t => t.replace('<script src="./rpg-temata.js?v=20261031"></script>\n', ''), /nenačetly|plátno tématu není/, [[proverZapojeni, kratce]]);
+  await sab('hub bez modulu témat', 'rpg-matematika.html', t => t.replace('<script src="./rpg-temata.js?v=20261221"></script>\n', ''), /nenačetly|plátno tématu není/, [[proverZapojeni, kratce]]);
   await sab('hub bez modulu efektů', 'rpg-matematika.html', t => t.replace('<script src="./rpg-vitezstvi.js?v=20261030"></script>\n', ''), /nenačetly|tlačítek ukázky/, [[proverObchod, { cas: false, napisy: false }]]);
   await sab('renderGlobalProfile nevolá hubTema', 'rpg-matematika.html', t => t.replace('paintAvatars();\n // téma z obchodu: barvy panelů a pixelové pozadí stránky\n hubTema();', 'paintAvatars();'), /plátno tématu není/, [[proverZapojeni, { temata: ['matrix'], trvani: false }]]);
   await sab('přepínač pohybu nepřepočítá pozadí', 'rpg-matematika.html', t => t.replace(' hubTema();   // přepínač se zapisuje', ' // přepínač se zapisuje'), /pořád hýbe|nezapnul|v pohybu/, [[proverPohyb]]);

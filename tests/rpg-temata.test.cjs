@@ -13,7 +13,8 @@
      5. pohyb: snímky v různých časech se liší (u každého tématu, stránka i aréna)
      6. odlišnost: žádná dvě témata nevykreslí stejný snímek
      7. neprůstřelnost: neznámé téma nic nenakreslí a nespadne
-   Sabotáže (6): náhoda ve snímku, průhlednost nad 1, výbuch počtu volání, zmrzlý čas, dvě totožná témata, chybějící nános v aréně.
+   Sabotáže (7): náhoda ve snímku, průhlednost nad 1, výbuch počtu volání, zmrzlý čas, dvě totožná témata, chybějící nános v aréně,
+   HD aréna stejně hrubá jako běžná (od 21. 12. 2026: s ?hd=1 se nános kreslí na poloviční mřížce bodu — jemnější částice, stejné rozvržení).
    Spusť: node tests/rpg-temata.test.cjs
    ═════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -70,7 +71,7 @@ function kontroly(src) {
   /* 2.–5. kresba */
   const sada = {};     // otisky pro porovnání témat
   for (const k of klice) {
-    let maxS = 0, maxA = 0, pohybS = new Set(), pohybA = new Set();
+    let maxS = 0, maxA = 0, pohybS = new Set(), pohybA = new Set(), nHd = 0, jemnejsi = 0;
     for (const [nm, W, H] of ROZMERY) {
       for (const t of CASY) {
         const z = zaznam(); T.frame(z.c, k, t, W, H);
@@ -86,9 +87,10 @@ function kontroly(src) {
         if (nm === 'tablet na šířku') pohybS.add(otisk(z.log));
       }
     }
-    for (const [W, H, hz, u] of ARENY) {
+    for (const [W, H, hz, u] of ARENY) for (const hd of [false, true]) {   // hd: aréna s ?hd=1 — částice na poloviční mřížce bodu
       for (const t of CASY) {
-        const z = zaznam(); T.arenaFrame(z.c, k, t, W, H, hz, u);
+        const z = zaznam(); T.arenaFrame(z.c, k, t, W, H, hz, u, hd);
+        if (hd) { nHd += z.log.length; for (const r of z.log) if (r.slice(0, 4).some(v => Math.abs(v * 2 - Math.round(v * 2)) > 1e-9)) f(k + ' HD aréna ' + W + ' t=' + t + ': bod mimo poloviční mřížku ' + r); }
         maxA = Math.max(maxA, z.log.length);
         for (const r of z.log) {
           if (!r.slice(0, 5).every(Number.isFinite)) f(k + ' aréna ' + W + ' t=' + t + ': neukončené číslo ' + r);
@@ -96,9 +98,10 @@ function kontroly(src) {
           if (!/^#[0-9a-f]{6}$/.test(r[5])) f(k + ' aréna ' + W + ' t=' + t + ': barva ' + r[5]);
           if (r[2] > W * 2 || r[3] > H * 2) f(k + ' aréna ' + W + ' t=' + t + ': obří obdélník ' + r);
         }
-        const z2 = zaznam(); T.arenaFrame(z2.c, k, t, W, H, hz, u);
+        const z2 = zaznam(); T.arenaFrame(z2.c, k, t, W, H, hz, u, hd);
         if (otisk(z.log) !== otisk(z2.log)) f(k + ' aréna ' + W + ' t=' + t + ': snímek není deterministický');
-        if (W === 638) pohybA.add(otisk(z.log));
+        if (W === 638 && !hd) pohybA.add(otisk(z.log));
+        if (W === 638 && hd) { const z3 = zaznam(); T.arenaFrame(z3.c, k, t, W, H, hz, u, false); if (otisk(z3.log) !== otisk(z.log)) jemnejsi++; }
       }
     }
     if (maxS > STROP_STRANKA) f(k + ': stránka má ' + maxS + ' volání (strop ' + STROP_STRANKA + ')');
@@ -107,6 +110,8 @@ function kontroly(src) {
     if (maxA < 5) f(k + ': aréna nekreslí skoro nic (' + maxA + ' volání)');
     if (pohybS.size < CASY.length - 2) f(k + ': pozadí stránky se skoro nehýbe (' + pohybS.size + ' různých snímků z ' + CASY.length + ')');
     if (pohybA.size < CASY.length - 2) f(k + ': nános v aréně se skoro nehýbe (' + pohybA.size + ' různých snímků z ' + CASY.length + ')');
+    if (!nHd) f(k + ': HD aréna nic nenakreslila');
+    if (jemnejsi < CASY.length - 1) f(k + ': HD aréna se neliší od běžné (' + jemnejsi + ' z ' + CASY.length + ' snímků) — částice nejsou jemnější');
     const zs = zaznam(); T.frame(zs.c, k, T.STILL, 197, 137);
     const za = zaznam(); T.arenaFrame(za.c, k, T.STILL, 638, 380, 175, 4);
     sada[k] = [otisk(zs.log), otisk(za.log)];
@@ -147,7 +152,8 @@ sabotaz('průhlednost nad 1', s => s.replace('c.globalAlpha = a == null ? 1 : a;
 sabotaz('výbuch počtu volání', s => s.replace('rain(c, W, H, s, 10, 3, 0.55, 0, 1);', 'rain(c, W, H, s, 10, 1, 1, 0, 1);'), /volání/);
 sabotaz('zmrzlý čas', s => s.split('const s = t / 1000;').join('const s = 0;'), /nehýbe/);
 sabotaz('dvě totožná témata', s => s.replace('    violet(c, t, W, H) {', '    violet(c, t, W, H) { return PAGE.matrix(c, t, W, H);'), /vykreslí totéž/);
-sabotaz('chybějící nános v aréně', s => s.replace('    leto(c, t, W, H, hz, u) {', '    letoX(c, t, W, H, hz, u) {'), /chybí nános/);
+sabotaz('HD aréna stejně hrubá jako běžná', s => s.replace('ARENA[key](ctx, t, W, H, hz, u, hd ? u / 2 : u)', 'ARENA[key](ctx, t, W, H, hz, u, u)').replace('P = hd ? 0.5 : 1;', 'P = 1;'), /neliší od běžné/);
+sabotaz('chybějící nános v aréně', s => s.replace('    leto(c, t, W, H, hz, u, px) {', '    letoX(c, t, W, H, hz, u, px) {'), /chybí nános/);
 
 console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);
 process.exit(fail ? 1 : 0);
