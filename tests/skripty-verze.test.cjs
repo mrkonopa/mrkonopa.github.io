@@ -30,7 +30,7 @@ ok('všech sedm her nese tutéž verzi (' + [...jedinecne].join(', ') + ')', jed
    (peněženka i v hubu) a každý odkaz nese verzi. Bez ní by po nasazení mohla deset minut běžet nová stránka se starým modulem
    (např. nová hra, která hlásí mazlíčka v aréně, se starou peněženkou, jež sponku v boji neschová). */
 console.log('\n── Verze modulů kosmetiky ──\n');
-const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js'];
+const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js', 'rpg-ikony.js'];
 const HUB_NACITA = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js'];
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const mod of MODULY) {
@@ -89,6 +89,11 @@ console.log('\n── Pixelový hrdina v učitelské konzoli ──\n');
   ok(`konzole: portréty mají stejnou verzi jako hub (${kp.v} / ${hp.v})`, !!kp.v && kp.v === hp.v);
   ok('konzole: pořadí kosmetika → portréty → modul hrdinů', km.i > 0 && km.i < kp.i && kp.i < kh.i, JSON.stringify([km.i, kp.i, kh.i]));
   ok('konzole: peněženka se v učitelské konzoli nenačítá', !/rpg-wallet\.js/.test(kz));
+}
+/* Obrázky oblastí (21. 12. 2026): stránka Teorie načítá tentýž modul jako hry, takže i tutéž verzi. */
+{
+  const v = f => (new RegExp('src="\\./rpg-ikony\\.js\\?v=([A-Za-z0-9._-]+)"').exec(fs.readFileSync(path.join(ROOT, 'projects', f), 'utf8')) || [])[1];
+  ok(`stránka Teorie: rpg-ikony.js má stejnou verzi jako hry (${v('teorie.html')} / ${v('rpg-mat-6.html')})`, !!v('teorie.html') && v('teorie.html') === v('rpg-mat-6.html'));
 }
 console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);
 process.exit(fail ? 1 : 0);

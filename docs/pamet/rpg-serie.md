@@ -156,4 +156,4 @@ Plné znění odrážek, které byly do 15. 12. 2026 přímo v `CLAUDE.md` (tam 
   - **Bez fáze 34 seznam funguje dál:** `pzAllReadiness` vrátí `null` a konzole ho složí z aktivních tříd (bez opakování a bez učitelů) a napíše, že v něm chybí žáci bez třídy.
   - **Závod dvou výběrů:** pomalá odpověď na dřív vybranou třídu nesmí přepsat později vybraný seznam (`pzBeh`, u okruhů kontrola `csel.value`); test ji zdržuje o 500 ms.
   - Poznámka pod seznamem říkala „odhad z nejlepšího testu“, ale odhad je medián posledních tří testů a bez testu úspěšnost procvičování (P-107) — přepsáno.
-  - Hlídá `sql-phase34.test.cjs` (skutečný PostgreSQL, 35 kontrol, 5 sabotáží) a `rpg-prijimacky-console.test.cjs` (29 kontrol, 4 sabotáže). **V produkci zatím NENÍ** — čeká na Vojtův pokyn.
+  - Hlídá `sql-phase34.test.cjs` (skutečný PostgreSQL, 35 kontrol, 5 sabotáží) a `rpg-prijimacky-console.test.cjs` (29 kontrol, 4 sabotáže). **V produkci od 21. 12. 2026** (na Vojtův pokyn; ověřeno: učitel vidí 11 žáků, z toho 2 počítají a 1 je bez třídy, bez role 0 řádků, `anon` nemá execute, otisk těla funkce = soubor v repu).

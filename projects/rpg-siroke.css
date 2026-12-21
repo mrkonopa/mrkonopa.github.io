@@ -16,7 +16,7 @@
   #s-map #map-cloud{grid-column:1/-1;grid-row:2}
   #s-map .map-banner{grid-column:1/-1;grid-row:3}
   #s-map #map-grid{grid-column:1;grid-row:4/12;margin:0;gap:12px;grid-template-columns:repeat(3,1fr)}
-  #s-map .map-node{padding:22px 8px}
+  #s-map .map-node{padding:14px 8px}
   #s-map .map-hrdina,#s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive,#s-map .map-actions,#s-map .map-actions-note{grid-column:2}
   #s-map .map-hrdina,#s-map .map-xppanel,#s-map #map-leaderboard,#s-map #map-recommend,#s-map #map-revive{margin-bottom:12px}
   /* karta hrdiny nahoře, pod ní zkušenosti, tlačítka (Trénink, Věž, Živý souboj…), doporučení a žebříček */
@@ -111,3 +111,17 @@
 @media (max-width:599px){.map-mini{display:none}}
 @media (min-width:900px) and (min-height:640px) and (orientation:landscape){.map-mini{display:none}}
 @media not all and (min-width:900px) and (min-height:640px) and (orientation:landscape){#s-map .map-hrdina{display:none}}
+
+/* OBRÁZKY OBLASTÍ (21. 12. 2026, rpg-ikony.js): barevné vektory místo jednobarevných ikon 12 × 12 bodů. Platí na všech šířkách; velikost
+   určuje CSS, atributy width/height jsou jen záloha bez stylů. Na široké mapě se o kolik obrázek vyrostl, o tolik se zmenšilo
+   odsazení karty (22 → 14 px), aby se tři řady dlaždic vešly na iPad na šířku. Zamčená oblast: obrázek zešedne a ztmavne a místo
+   šrafování (dva odstíny po 6 px, vypadalo jako další pixely) má karta hladký závoj. */
+.ik-obl{display:block;flex:none}
+.ik-rad{display:inline-block;vertical-align:middle;line-height:0;margin-right:4px}
+#s-map .map-node .ni{display:flex;justify-content:center}
+#s-map .map-node .ik-obl{width:54px;height:54px}
+#s-map .map-node.locked .ni{opacity:1}
+#s-map .map-node.locked .ik-obl{filter:grayscale(.85) brightness(var(--ik-jas,.75))}
+#s-map .map-node.locked::after{background:linear-gradient(#070a1455,#070a14aa)}
+@media (min-width:900px) and (orientation:landscape){#s-map .map-node .ik-obl{width:64px;height:64px}}
+@media (min-width:1400px) and (min-height:861px) and (orientation:landscape){#s-map .map-node .ik-obl{width:84px;height:84px}}

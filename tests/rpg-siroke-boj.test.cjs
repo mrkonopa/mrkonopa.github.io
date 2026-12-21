@@ -39,6 +39,7 @@ const PLAN_VELKE = [[HRY_VSE(), [[1920, 1080, true], [1536, 864, false]]], [[3, 
 const PLAN_BEZ_ZMENY = [[HRY_VSE(), [[1180, 820]], false], [[3, 9], [[1400, 860], [1399, 900]], false], [[3, 9], [[1024, 1366], [390, 844]], true]];
 function HRY_VSE() { return [3, 4, 5, 6, 7, 8, 9]; }
 const CSS = 'rpg-siroke.css', JADRO = 'rpg-sprite-core.js';
+const { zaklad } = require('./siroke-zaklad.cjs');
 const PODLAHA_VELKE = 190, PODLAHA_BEZ = 34;                               // naměřeno (jedno měření plánu je deterministické, plán je pevný)
 const ZNACKA = '/* BOJ na velké obrazovce';                                  // od ní dál jsou nová pravidla (boj + obchod)
 
@@ -188,7 +189,7 @@ async function bezZmeny(br, srvS, srvPrazdny, plan, f) {
 async function hlavni() {
   const br = await chromium.launch(LAUNCH);
   const srv = await server();
-  const bezNovych = s => s.slice(0, s.indexOf(ZNACKA));
+  const bezNovych = s => zaklad(s, ZNACKA);
   const prazdny = await server({ [CSS]: bezNovych });
   const nalezy = [];
   const f = (c, m, d) => { if (!c) nalezy.push(m + (d ? ' — ' + d : '')); };
