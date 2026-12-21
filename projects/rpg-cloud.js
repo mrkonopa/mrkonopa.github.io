@@ -707,6 +707,16 @@ window.RPGCloud = (function () {
       return data || [];
     } catch (e) { console.warn('[RPGCloud] pzClassReadiness selhal:', e); return []; }
   }
+  // STAFF: připravenost VŠECH žáků bez ohledu na třídu (Fáze 34). `null` = databáze funkci
+  // nemá (fáze není spuštěná) nebo dotaz selhal → konzole složí seznam po třídách.
+  async function pzAllReadiness() {
+    if (!client || !user) return null;
+    try {
+      const { data, error } = await client.rpc('pz_all_readiness');
+      if (error) throw error;
+      return Array.isArray(data) ? data : null;
+    } catch (e) { console.warn('[RPGCloud] pzAllReadiness selhal:', e); return null; }
+  }
   // Diagnostika okruhů celé třídy (Fáze 22). Graceful: bez spuštěného
   // phase22.sql RPC neexistuje → prázdné pole → konzole heatmapu skryje.
   async function pzClassTopics(classId) {
@@ -1900,5 +1910,5 @@ window.RPGCloud = (function () {
            // Fáze 20 — úkoly s termínem
            listAssignments, createAssignment, deleteAssignment, assignmentProgress, pullMyAssignments,
            // Fáze 21 — přijímačky: cloud sync pokroku
-           pzGetStats, pzSaveStats, pzClassReadiness, pzClassTopics, pzEvent };
+           pzGetStats, pzSaveStats, pzClassReadiness, pzAllReadiness, pzClassTopics, pzEvent };
 })();

@@ -139,6 +139,7 @@
 - **Vzhled spolužáků ve Věži legend (4. 11. 2026, PR 4 plánu „spolužáci uvidí kosmetiku“): rámeček s iniciálou, barva jména, titul a mazlíček u řádků žebříčku sezóny v `rpg-mat-6..9.html`.** (T-056)
 - **Trénink, teorie a věž legend na velké obrazovce (1. 11. 2026, krok 6): `rpg-siroke.css?v=20261105` ve všech 7 hrách + zvětšení věže v `twDrawCanvas` (`rpg-mat-6..9.html`); jen od 900 px na šířku, telefon a tablet na výšku beze změny (test porovnává rozměry proti stylům bez nových pravidel).** (T-057)
 - **Profil čerstvé hry a úvod na velké obrazovce (1. 11. 2026): `profilZhust()` a `introHrdina()` v `rpg-shared.js?v=20261106` (volání na konci `renderProfile` všech 7 her), úvod v `rpg-siroke.css?v=20261106`.** (T-058)
+- **Plovoucí mazlíček je jen na mapě (vedle hrdiny v kartě) a v tréninku na volném místě (21. 12. 2026, Vojta: „překrývá text a je tam pořád, ten má být jen někde“); nikdy přes text, obrázek ani kartu.** (T-059)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*
@@ -373,6 +374,7 @@
 - **Onboarding overlay a testy (od #172):** testy, které řídí boj přes UI (`page.fill`/`page.click`), MUSÍ po `startGame` nastavit `S.tutorialDone=true` (jinak je onboarding overlay zablokuje).… (R-042)
 - **Známé křehké / dev-only skripty MIMO CI bránu** (nepočítat mezi regrese): `tests/verify-qol.cjs` a `tests/shot-*.cjs` čekají ručně spuštěný dev server na `localhost:8765` (spustit `python -m…` (R-043)
 - **HD aréna — pilot za příznakem `?hd=1` (16. 12. 2026, Vojtovo zadání „obrázky u misí jednotlivých tříd jsou moc pixelované“; výchozí VYPNUTO): bitmapa arény ve fyzických pixelech, sprity kreslené ostře v celých bodech displeje i při měřítku Windows 125/150 % (střely a částice ve stejné jemnosti, 17. 12. 2026), 3.–9. ročník z ručně dokreslených mřížek 2× jemnějších (Scale2x zrušen 17. 12. 2026, vypadal uměle; 3., 4., 6. a 7. ročník 19. 12., 8. a 9. ročník 20. 12. 2026; oči a detaily přesně 2× originálu; ruce s dlaní u rekvizity a zdvižená paže v nápřahu 20. 12. 2026), bohatší HD pozadí 5. ročníku, od 21. 12. 2026 všech 7 světů a jemnější motivy z obchodu včetně sezónních; kreslení z ≈ 1 038 na ≈ 52 volání na snímek; k tomu nová kresba hrdiny 5. ročníku (16. 12. 2026); od 19. 12. 2026 HD i mimo arénu — úvod, mapa, Věž, žebříčky, hub a konzole v bodech displeje, volba `?hd=1` se pamatuje (`RPG_HD`).** (R-044)
+- **Přijímačky v konzoli: bez vybrané třídy seznam VŠECH žáků (21. 12. 2026, SQL fáze 34 `pz_all_readiness`; bez ní se složí z tříd).** (R-045)
 
 ## Autorství commitů (DŮLEŽITÉ — Vojtova preference)
 - **Commity patří Vojtovi — je autorem kódu.** Autor commitu MUSÍ být `Vojtěch Konopa <vojtech.konopa@gmail.com>`. Na začátku každé session (čerstvý clone) nastav: `git config user.name "Vojtěch Konopa" && git config user.email "vojtech.konopa@gmail.com"`.

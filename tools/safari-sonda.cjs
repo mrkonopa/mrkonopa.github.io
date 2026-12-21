@@ -214,6 +214,14 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
           await klik(sid, SB); await sleep(500);
           ok(await js(sid, 'return document.getElementById("s-map").classList.contains("active")&&document.querySelectorAll(".screen.active").length===1'), hra + ': start otevře mapu (jedna aktivní obrazovka)');
           await js(sid, 'S.tutorialDone=true;saveS();');            // úvodní návod by u skutečného dítěte překryl ovládání; tady se měří hra, ne návod
+          if (MAZ) {   // plovoucí mazlíček: na mapě vidět (na šířku v kartě hrdiny), v teorii ne (rozhoduje jednou za 12 snímků, proto čekání)
+            await sleep(700);
+            const pm = await js(sid, 'const s=document.getElementById("rw-sponka");return s?{vidi:s.style.visibility==="visible",karta:!!s.closest("#map-hrdina"),sirka:innerWidth>innerHeight}:null');
+            ok(pm && pm.vidi && pm.karta === pm.sirka, hra + ': plovoucí mazlíček je na mapě vidět, na šířku v kartě hrdiny', JSON.stringify(pm));
+            await js(sid, 'startLearn(AREAS[0].missions[0].id)'); await sleep(700);
+            ok(await js(sid, 'return document.getElementById("rw-sponka").style.visibility==="hidden"&&document.getElementById("s-learn").classList.contains("active")'), hra + ': v teorii mazlíček není');
+            await js(sid, 'go("map");renderMap();'); await sleep(400);
+          }
           // mapa → oblast → mise → boj skutečnými kliky
           const uzel = await js(sid, 'return [...document.querySelectorAll("#map-grid .map-node")].findIndex(n=>/VSTUP/.test(n.textContent))');
           ok(uzel >= 0, hra + ': na mapě je odemčená oblast');
@@ -237,7 +245,7 @@ const STRANKY = ['index', 'test', 'procvicovani', 'diagnostika', 'statistiky', '
           await snimek(sid, vp + '-g' + g + '-boj');
           // odpověď: text do pole + ÚTOK, volbou, nebo ANO/NE; správná, aby šlo pokračovat
           if (boj.mc) {
-            await js(sid, 'const t=BT.tasks[BT.idx];const b=[...document.querySelectorAll("#mc-grid .mc-btn")].find(x=>checkAns(x.textContent.replace(/^\\s*[A-D]\\s*/,""),t.ans));if(b)b.setAttribute("data-sonda","1")');
+            await js(sid, 'const t=BT.tasks[BT.idx];const b=[...document.querySelectorAll("#mc-grid .mc-btn")].find(x=>[x.textContent,x.textContent.replace(/^\\s*[A-D](?=[\\s\\d−-])\\s*/,"")].some(v=>checkAns(v,t.ans)));if(b)b.setAttribute("data-sonda","1")');
             await klik(sid, '#mc-grid [data-sonda="1"]');
           } else if (boj.yn) {
             await js(sid, 'answerYN(BT.tasks[BT.idx].ans.toUpperCase())');

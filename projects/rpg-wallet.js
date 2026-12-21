@@ -492,7 +492,11 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
 #rw-sponka-bubble::before{content:'';position:absolute;left:17.5px;bottom:-6.5px;width:0;height:0;border:7.5px solid transparent;border-top-color:#f4ecd8;border-bottom:0;z-index:1}
 #rw-sponka{position:fixed;z-index:9997;left:14px;bottom:14px}
 @media(max-width:899px){body:has(#rpg-asg-btn) #rw-sponka{bottom:64px}}
-@media(min-width:900px){#rw-sponka{left:max(14px,calc(50% - 400px));top:50%;bottom:auto;transform:translateY(-50%)}}`;
+@media(min-width:900px){#rw-sponka{left:max(14px,calc(50% - 400px));top:50%;bottom:auto;transform:translateY(-50%)}}
+#map-hrdina .mh-txt{position:relative;flex:1}
+#map-hrdina #rw-sponka{position:static;transform:none;margin:4px 0 0 -6px}
+#map-hrdina #rw-sponka-bubble{position:absolute!important;left:0;bottom:82px;width:max-content;max-width:100%!important;box-sizing:border-box}
+#map-hrdina .mh-txt.mluvi>:not(#rw-sponka){visibility:hidden}`;
     (document.head || document.documentElement).appendChild(st);
   }
   try { _injectCss(); } catch (e) {}
@@ -552,9 +556,13 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
   }
 
   /* ════════ SPONKA — plovoucí pixel-art společník (pilot: RPG_MAT_9) ════════
-     Když má žák aktivního mazlíčka (cat:'pet'), ukáže se jako malý sprite
-     dole vlevo na VŠECH obrazovkách hry (mapa/boj/trénink/věž/cermat) —
-     jediná injektáž tady v peněžence, žádné per-obrazovkové zásahy.
+     Když má žák aktivního mazlíčka (cat:'pet'), stojí NA MAPĚ vedle svého
+     hrdiny (karta hrdiny na široké obrazovce, jinak volný roh) a V TRÉNINKU
+     na volném místě; v boji je v aréně. Nikde jinde (teorie, oblast, obchod,
+     profil, věž) plovoucí není a nikdy nestojí přes text, obrázek ani
+     ovládání — Vojtův pokyn 21. 12. 2026: „překrývá text a je tam pořád,
+     ten má být jen někde". Do té doby byl na všech obrazovkách kromě věže.
+     Jediná injektáž tady v peněžence, žádné per-obrazovkové zásahy.
      Poll-based (žádné hooky do enginu): každé 4 s přečte S/TR/BT globály
      dané hry a podle nálady ukáže bublinu. Respektuje reduced-motion
      (bez bobu) a settings.sponkaEnabled (výchozí zapnuto, jde vypnout
@@ -595,8 +603,8 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
   const SPONKA_COOLDOWN_MS = 100000;
   let _spEl = null, _spCanvas = null, _spBubble = null, _spLastShown = 0, _spDismissCount = 0, _spRaf = null, _spPollId = null;
   let _spMood = null, _spMoodSince = 0, _spPulseStart = 0, _spPulseFrom = 1, _spPulseDur = 0;
-  let _spHintedTask = null, _spFrame = 0;   // _spHintedTask: hint jen 1× na úkol; _spFrame: throttle kontroly obrazovky
-  const SPONKA_HIDE_SCREENS = ['s-cermat', 's-tower'];   // vážné časované režimy — sponka se schová
+  let _spFrame = 0;   // throttle kontroly obrazovky
+  const SPONKA_SCREENS = ['s-map', 's-train'];   // jen tady smí být plovoucí mazlíček vidět (v boji stojí v aréně, viz `RPGMazlicci`)
 
   /* Mazlíček pro sponku: přednostně AKTIVNÍ pet, ale stačí JAKÝKOLI
      VLASTNĚNÝ (koupený) — „jakmile mám mazlíčka, mám k ní přístup".
@@ -645,7 +653,7 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     ctx.scale(pulseScale, pulseScale);
     ctx.translate(-cx, -cy);
     if (MZ) {
-      const S3 = 3, tS = Math.max(0, t - _spMoodSince);
+      const S3 = _spUHrdiny ? 4 : 3, tS = Math.max(0, t - _spMoodSince);
       const stav = (_spMood === 'good' && tS < 1500) ? 'victory' : (_spMood === 'struggle' && tS < 2500) ? 'worry' : 'idle';
       MZ.frame(ctx, pid, { x: Math.round((_spCanvas.width - MZ.size(pid).cols * S3) / 2), feet: _spCanvas.height - 4, S: S3, t, state: stav, tS, rm });
       ctx.restore();
@@ -678,34 +686,63 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     }
     ctx.restore();
   }
-  // schová sponku na vážných časovaných obrazovkách (CERMAT test, Věž legend)
-  /* Mazlíček nikdy nezakrývá ovládání: na telefonu by ležel přes volby C a D a ťuknutí na ně by trefilo
-     jeho. Když by se (i s bublinou) protnul s viditelným tlačítkem nebo polem, schová se, dokud se mu
-     neuvolní místo. Plovoucí tlačítka Úkoly a Vzkazy se nepočítají — mazlíček stojí nad nimi. */
-  const _SP_JINE_WIDGETY = ['rpg-asg-btn', 'rpg-notes-btn', 'rpg-asg-panel', 'rpg-notes-panel'];
-  function _spKryjeOvladani() {
+  /* Mazlíček nikdy nezakrývá obsah: na telefonu by ležel přes volby C a D a ťuknutí na ně by trefilo jeho, v teorii
+     a na mapě stál přes text a karty. Když by se (i s bublinou) protnul s viditelným ovládáním, textem, obrázkem nebo
+     kartou (cokoli s pozadím či rámečkem), schová se, dokud se mu neuvolní místo. Plovoucí tlačítka Úkoly a Vzkazy
+     se nepočítají — mazlíček stojí nad nimi. */
+  const _SP_JINE_WIDGETY = '#rpg-asg-btn,#rpg-notes-btn,#rpg-asg-panel,#rpg-notes-panel,#rpg-widget-mezera,.ach-toast';
+  function _spKryjeObsah() {
     if (!_spEl) return false;
     const r = _spEl.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;
+    const cizi = el => _spEl.contains(el) || el.closest(_SP_JINE_WIDGETY);
     const els = document.querySelectorAll('button,input,select,textarea,a[href],[onclick]');
     for (let i = 0; i < els.length; i++) {
       const el = els[i];
-      if (_spEl.contains(el) || (el.id && _SP_JINE_WIDGETY.indexOf(el.id) !== -1) || el.closest('#rpg-asg-panel,#rpg-notes-panel')) continue;
+      if (cizi(el)) continue;
       const q = el.getBoundingClientRect();
       if (q.width < 2 || q.height < 2) continue;
       const ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
       if (ix > 4 && iy > 4) return true;
     }
+    /* text, obrázky a karty: mřížka bodů po nejvýš 14 px (řádek textu je nejméně 14 px vysoký) */
+    const scr = document.querySelector('.screen.active'); if (!scr) return false;
+    const nx = Math.max(2, Math.ceil(r.width / 14)), ny = Math.max(2, Math.ceil(r.height / 14)), videno = new Set();
+    for (let a = 0; a <= nx; a++) for (let b = 0; b <= ny; b++) {
+      const x = Math.min(r.right - 1, Math.max(r.left + 1, r.left + r.width * a / nx)), y = Math.min(r.bottom - 1, Math.max(r.top + 1, r.top + r.height * b / ny));
+      const pod = document.elementsFromPoint(x, y);
+      for (let i = 0; i < pod.length; i++) {
+        const el = pod[i];
+        if (el === scr) break;            // pod obrazovkou už je jen stránka
+        if (videno.has(el)) continue;
+        videno.add(el);
+        if (!scr.contains(el) || cizi(el)) continue;
+        if (/^(canvas|svg|img|video)$/i.test(el.tagName) || (el.ownerSVGElement)) return true;
+        for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.data.trim()) return true;
+        const cs = getComputedStyle(el);
+        if (cs.backgroundImage !== 'none' || !/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0) return true;
+      }
+    }
     return false;
+  }
+  /* Na široké mapě stojí mazlíček v kartě hrdiny vedle něj, pod jménem (`mapaHrdina()` v rpg-shared.js), jinde je přišpendlený k oknu. */
+  let _spUHrdiny = false;
+  function _spUmisti(scr) {
+    const karta = scr === 's-map' ? document.querySelector('#map-hrdina .mh-txt') : null;
+    const u = !!karta && karta.offsetParent !== null;
+    const kam = u ? karta : document.body;
+    if (_spEl.parentNode !== kam) kam.appendChild(_spEl);
+    /* bublina stojí na místě jména a úrovně (jsou i v horní liště), takže nic nezakryje */
+    if (u) karta.classList.toggle('mluvi', _spBubble.style.display === 'block');
+    if (u !== _spUHrdiny) { _spUHrdiny = u; _spCanvas.width = _spCanvas.height = u ? 76 : 56; }
   }
   function _spUpdateVisibility() {
     if (!_spEl) return;
     let scr = '';
     try { const a = document.querySelector('.screen.active'); scr = a ? a.id : ''; } catch (e) {}
-    let skryt = SPONKA_HIDE_SCREENS.indexOf(scr) !== -1;
-    /* V boji stojí mazlíček v aréně (`RPGMazlicci`); plovoucí sponka by byla druhý — hra to oznámí příznakem */
-    if (!skryt && scr === 's-battle' && window.__petVArene === true) skryt = true;
-    if (!skryt) { try { skryt = _spKryjeOvladani(); } catch (e) {} }
+    try { _spUmisti(scr); } catch (e) {}
+    let skryt = SPONKA_SCREENS.indexOf(scr) === -1;
+    if (!skryt && !_spUHrdiny) { try { skryt = _spKryjeObsah(); } catch (e) {} }
     _spEl.style.visibility = skryt ? 'hidden' : 'visible';
   }
   function _spLoop(t) {
@@ -751,18 +788,9 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     try {
       const activeScr = document.querySelector('.screen.active');
       const scr = activeScr ? activeScr.id : '';
-      if (SPONKA_HIDE_SCREENS.indexOf(scr) !== -1) return;   // na vážných časovaných obrazovkách mlč
-      let mood = null, hintText = null;
-      if (scr === 's-battle' && typeof BT !== 'undefined' && BT && BT.curTask) {
-        // při HP=1 pošeptá NÁPOVĚDU jen ve své bublině — nesahá na herní stav (žádné
-        // BT.hl/missionHinted, tedy nepřipraví žáka o odznak „bez nápovědy"). Max 1× na úkol.
-        if (BT.hp === 1 && BT.curTask !== _spHintedTask) {
-          mood = 'struggle';
-          const h = BT.curTask.hints;
-          hintText = (h && h[0] && String(h[0]).trim()) ? String(h[0]).replace(/\n/g, ' ') : null;
-          _spHintedTask = BT.curTask;
-        } else if (BT.combo >= 3) mood = 'good';
-      } else if (scr === 's-train' && typeof TR !== 'undefined' && TR && TR.task) {
+      if (SPONKA_SCREENS.indexOf(scr) === -1) return;   // kde mazlíček není vidět, tam mlčí
+      let mood = null;
+      if (scr === 's-train' && typeof TR !== 'undefined' && TR && TR.task) {
         if (TR.streak >= 5) mood = 'good';
         else if (TR.total >= 3 && TR.correct === 0) mood = 'struggle';
       } else if (scr === 's-map' && typeof dueRevives === 'function' && dueRevives().length) {
@@ -772,7 +800,7 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
       }
       if (!mood) return;
       const line = SPONKA_LINES[mood][Math.floor(Math.random() * SPONKA_LINES[mood].length)];
-      _spShowBubble(hintText ? line + ' 💡 ' + hintText : line, mood);
+      _spShowBubble(line, mood);
       _spLastShown = Date.now();
     } catch (e) {}
   }
@@ -796,7 +824,8 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     wrap.appendChild(bubble); wrap.appendChild(canvas);
     document.body.appendChild(wrap);
     _spEl = wrap; _spCanvas = canvas; _spBubble = bubble;
-    _spMood = null; _spDismissCount = 0; _spHintedTask = null; _spFrame = 0;
+    _spMood = null; _spDismissCount = 0; _spFrame = 0; _spUHrdiny = false;
+    wrap.style.visibility = 'hidden';   // ukáže ho až první kontrola obrazovky
     _spPulse(0.2, 380);
     _spLoop(0);
     _spPollId = setInterval(_spCheckTriggers, 4000);
@@ -805,7 +834,7 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     if (_spRaf) cancelAnimationFrame(_spRaf);
     if (_spPollId) clearInterval(_spPollId);
     _spRaf = null; _spPollId = null;
-    if (_spEl && _spEl.parentNode) _spEl.parentNode.removeChild(_spEl);
+    if (_spEl && _spEl.parentNode) { _spEl.parentNode.classList.remove('mluvi'); _spEl.parentNode.removeChild(_spEl); }
     _spEl = _spCanvas = _spBubble = null;
   }
   function _spSync() { if (_spEligible()) _spMount(); else _spUnmount(); }

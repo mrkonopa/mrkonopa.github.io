@@ -106,4 +106,12 @@ union all select 'fáze 33 · spolužáci uvidí i skin hrdiny (_look_z_penezenk
                      where n.nspname = 'public' and p.proname = '_look_z_penezenky' limit 1), true)
        and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
                      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-                     where n.nspname = 'public' and p.proname = '_look_z_penezenky' limit 1), true);
+                     where n.nspname = 'public' and p.proname = '_look_z_penezenky' limit 1), true)
+union all select 'fáze 34 · připravenost na přijímačky pro všechny žáky (pz_all_readiness: bez učitelských účtů, jen pro přihlášené)',
+       exists(select 1 from f where proname = 'pz_all_readiness' and def like '%my_role()%' and def like '%public.roles%')
+       and coalesce((select has_function_privilege('authenticated', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = 'pz_all_readiness' limit 1), false)
+       and not coalesce((select has_function_privilege('anon', p.oid, 'execute')
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                     where n.nspname = 'public' and p.proname = 'pz_all_readiness' limit 1), true);
