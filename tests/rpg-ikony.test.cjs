@@ -17,11 +17,12 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const ROZMERY = [['telefon', 390, 844, 54], ['iPad na výšku', 820, 1180, 54], ['iPad na šířku', 1080, 810, 64], ['počítač', 1440, 900, 84]];
 let pass = 0, fail = 0;
 const ok = (n, c, d) => { if (c) { pass++; console.log('  ✅ ' + n); } else { fail++; console.log('  ❌ ' + n + (d ? ' — ' + d : '')); } };
-const server = (prepis = {}) => new Promise(res => { const s = http.createServer((q, r) => {
+const server = (prepis = {}) => new Promise(res => { const upravy = Object.entries(prepis), s = http.createServer((q, r) => {
   const f = path.normalize(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])));
   if (q.url === '/prazdna') { r.writeHead(200, { 'Content-Type': 'text/html' }); return r.end('<!doctype html><meta charset="utf-8"><title>x</title><body style="margin:0;background:#1b1c3c">'); }
   if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  let b = fs.readFileSync(f); const z = prepis[path.basename(f)]; if (z) b = z(String(b));
+  /* úprava se hledá porovnáním jména, ne čtením `prepis[jméno]`: jméno je z adresy a `constructor` by našlo funkci objektu (CodeQL: unvalidated dynamic method call) */
+  let b = fs.readFileSync(f); for (const [jmeno, uprav] of upravy) if (jmeno === path.basename(f)) b = uprav(String(b));
   r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }).listen(0, () => res(s)); });
 const adr = s => 'http://localhost:' + s.address().port;
 
