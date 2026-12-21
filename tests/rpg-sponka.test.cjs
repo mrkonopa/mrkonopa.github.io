@@ -1,7 +1,7 @@
 // Sponka (plovoucí pixel-art společník) — běží ve VŠECH ročnících 3.–9.
 // Ověří: bez mazlíčka nic, s aktivním i jen VLASTNĚNÝM mazlíčkem se objeví,
 // toggle vypne/zapne, nálada (struggle/good) v boji a tréninku,
-// auto-nápověda při HP=1, klik na sponku, žádné JS chyby.
+// v boji schovaná (mazlíček stojí v aréně), klik na sponku, žádné JS chyby.
 // Parametrizováno ročníkem: `node ... [3|4|5|6|7|8|9]` (default 9).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -36,7 +36,7 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
   await page.evaluate(() => { RPGWallet.earn(5000); RPGWallet.buy('pet-sova'); });
   await page.waitForTimeout(200);
   ok(await page.evaluate(() => !!document.getElementById('rw-sponka')), 'po koupi+aktivaci mazlíčka se sponka objeví');
-  ok(await page.evaluate(() => document.getElementById('rw-sponka-canvas').width === 56), 'canvas se vykreslí');
+  ok(await page.evaluate(() => { const c = document.getElementById('rw-sponka-canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return (c.width === 56 || c.width === 76) && n > 200; }), 'canvas se vykreslí (56 px volně, 76 px v kartě hrdiny na mapě)');
 
   // VLASTNĚNÝ, ale NEAKTIVNÍ pet stále zobrazí sponku (owning ⇒ přístup)
   await page.evaluate(() => { const w = RPGWallet.get(); w.cosmetics.active.pet = null; localStorage.setItem(RPGWallet.KEY, JSON.stringify(w)); });
@@ -79,7 +79,7 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
   await page.waitForTimeout(4300);
   ok(await page.evaluate(() => document.getElementById('rw-sponka-bubble').style.display === 'none'), 'cooldown brání okamžitému dalšímu popupu');
 
-  // boj: HP=1 → auto-nápověda (showHint se zavolá, BT.hl se nastaví na 1) + struggle bublina
+  // boj: plovoucí mazlíček tam není ani při HP=1 (stojí v aréně) a herního stavu se nedotkne
   await page.evaluate(() => { window.__SPONKA_COOLDOWN_MS = 0; go('map'); });
   await page.waitForTimeout(200);
   await page.evaluate(() => {
@@ -89,9 +89,8 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
   await page.waitForFunction(() => typeof BT !== 'undefined' && BT.curTask, null, { timeout: 5000 });
   await page.evaluate(() => { BT.hp = 1; BT.hl = 0; BT.missionHinted = false; });
   await page.waitForTimeout(4300);
-  // sponka pošeptá nápovědu ve SVÉ bublině — nesahá na herní stav (BT.hl/missionHinted zůstávají)
-  ok(await page.evaluate(() => { const b = document.getElementById('rw-sponka-bubble'); return b.style.display === 'block' && b.textContent.includes('💡'); }), 'HP=1: sponka ukáže nápovědu ve své bublině (💡)');
-  ok(await page.evaluate(() => BT.hl === 0 && BT.missionHinted === false), 'auto-nápověda NEsahá na herní stav (BT.hl=0, missionHinted=false — odznak „bez nápovědy" zůstává)');
+  ok(await page.evaluate(() => getComputedStyle(document.getElementById('rw-sponka')).visibility === 'hidden' && document.getElementById('rw-sponka-bubble').style.display !== 'block'), 'boj při HP=1: plovoucí mazlíček není vidět a nic neříká');
+  ok(await page.evaluate(() => BT.hl === 0 && BT.missionHinted === false), 'herní stav zůstal nedotčený (BT.hl=0, missionHinted=false)');
 
   /* ── vypnutí mazlíčka v obchodu sponku SKUTEČNĚ schová ──────────────
      Vojtovo zadání: kliknu na mazlíčka, kterého mám, vypnu ho — a sponka

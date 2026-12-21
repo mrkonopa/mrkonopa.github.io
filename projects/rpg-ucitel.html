@@ -603,7 +603,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
    <div id="diag-wrap"><div class="empty">Načítám…</div></div>
   </div>
 
-  <!-- PŘIJÍMAČKY — připravenost třídy (Fáze 21) -->
+  <!-- PŘIJÍMAČKY — připravenost všech žáků (Fáze 34) nebo vybrané třídy (Fáze 21) -->
   <div id="t-prijimacky" class="hidden">
    <div class="info-box"><b>📝 Připravenost na přijímačky</b> — odhad z přijímačkového hubu
     (test nanečisto + procvičování po tématech). Žák se musí přihlásit školním účtem na hubu.
@@ -612,7 +612,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
     <select id="pz-class" aria-label="Přijímačky: výběr třídy"></select>
     <button class="mini" onclick="renderPrijimacky()">↻ Obnovit</button>
    </div>
-   <div id="pz-wrap"><div class="empty">Vyber třídu.</div></div>
+   <div id="pz-wrap"><div class="empty">Načítám…</div></div>
    <!-- Fáze 22: kde třída tápe po okruzích (graceful — bez phase22.sql skryté) -->
    <div id="pz-topics-box" class="hidden" style="margin-top:18px">
     <div class="info-box"><b>🎯 Kde třída tápe</b> — úspěšnost po okruzích přes celou třídu.
@@ -2241,33 +2241,58 @@ function renderLeaderboardTab(){
   '<p style="color:var(--muted);font-size:12px;margin-top:8px">Celkem '+rows.length+' žáků. 🟢/🟡 = nedávno online. Skutečné jméno (v závorce) vidíš jen ty — žáci ve hře jen herní přezdívky.</p>';
 }
 
-/* ── PŘIJÍMAČKY: připravenost třídy (Fáze 21) ── */
+/* ── PŘIJÍMAČKY: připravenost třídy (Fáze 21) nebo všech žáků (Fáze 34) ── */
+let pzBeh=0;   // pořadí dotazu: pomalejší odpověď na dřívější výběr nepřepíše novější
+/* Všichni žáci: jedním dotazem (fáze 34). Bez ní se seznam složí z tříd — a chybí v něm žáci, kteří v žádné třídě nejsou. */
+async function pzVsichni(){
+ const vse=RPGCloud.pzAllReadiness?await RPGCloud.pzAllReadiness():null;
+ if(vse)return {rows:vse,cela:true};
+ const ucitele=new Set(ROWS.filter(r=>r.email&&STAFF_EMAILS.has(String(r.email).toLowerCase())).map(r=>r.user_id));
+ const po=await Promise.all(activeClasses().map(c=>RPGCloud.pzClassReadiness(c.id)));
+ const m=new Map();
+ po.forEach(rr=>(rr||[]).forEach(r=>{if(r&&!m.has(r.user_id)&&!ucitele.has(r.user_id))m.set(r.user_id,r);}));
+ return {rows:[...m.values()].sort((a,b)=>(b.readiness|0)-(a.readiness|0)||String(a.display_name).localeCompare(String(b.display_name),'cs')),cela:false};
+}
+/* Kdo opravdu něco vyřešil; ostatní se na hubu jen přihlásili. */
+function pzPocita(r){return (r.readiness|0)>0||(r.attempts|0)>0||(r.tasks|0)>0||r.diag===true;}
+function pzRadek(r,tridy){
+ const pct=Math.max(0,Math.min(100,r.readiness|0)),col=pct>=80?'#2fbf71':pct>=50?'#3b82f6':pct>=25?'#e0a020':'#e5484d';
+ const kde=tridy?[...classesOfUser(r.user_id)].map(id=>CLASSES.find(c=>c.id===id)).filter(c=>c&&!c.archived).map(classLabel).join(', ')||'bez třídy':'';
+ return '<div class="pz-radek" style="display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px">'+
+  '<span style="flex:0 0 42%;font-weight:600;min-width:0;overflow-wrap:anywhere">'+onlineDot(r.updated_at)+esc(r.display_name)+
+   (kde?' <span style="color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap">'+esc(kde)+'</span>':'')+'</span>'+
+  '<div style="flex:1;height:12px;background:var(--panel);border-radius:6px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+col+'"></div></div>'+
+  '<span style="flex:0 0 44px;text-align:right;font-weight:700">'+pct+' %</span>'+
+  '<span style="flex:0 0 66px;text-align:right;color:var(--muted);font-size:12px">'+(r.attempts|0)+'× test'+
+   (r.tasks!=null?'<br>'+(Number(r.tasks)||0)+' '+skl(Number(r.tasks)||0,'úloha','úlohy','úloh'):'')+'</span></div>';
+}
 async function renderPrijimacky(){
  const csel=document.getElementById('pz-class');
  if(csel&&!csel.dataset.filled){
-  csel.innerHTML='<option value="">— vyber třídu —</option>'+
+  csel.innerHTML='<option value="">Všichni žáci</option>'+
    activeClasses().map(c=>'<option value="'+esc(c.id)+'">🏫 '+esc(classLabel(c))+'</option>').join('');
   csel.dataset.filled='1'; csel.onchange=renderPrijimacky;
  }
  const wrap=document.getElementById('pz-wrap');
  const cid=csel?csel.value:'';
  const tbox=document.getElementById('pz-topics-box');
- if(!cid){wrap.innerHTML='<div class="empty">Vyber třídu — uvidíš připravenost jejích žáků na přijímačky.</div>';
-  if(tbox)tbox.classList.add('hidden'); return;}
+ const beh=++pzBeh;
  wrap.innerHTML='<div class="empty">Načítám…</div>';
- const rows=await RPGCloud.pzClassReadiness(cid);
- if(!rows||!rows.length){wrap.innerHTML='<div class="empty">Zatím žádná data — žáci se musí přihlásit na přijímačkovém hubu a něco vyřešit.</div>';
+ let rows,cela=true;
+ if(cid)rows=await RPGCloud.pzClassReadiness(cid);
+ else{const v=await pzVsichni();rows=v.rows;cela=v.cela;}
+ if(beh!==pzBeh)return;
+ if(tbox&&!cid)tbox.classList.add('hidden');   // okruhy se sčítají po třídách
+ const neuplne=cela?'':'<p style="color:var(--gold);font-size:12px;margin-top:8px">Seznam je složený z tříd: chybí v něm žáci, kteří v žádné třídě nejsou (databáze zatím nemá fázi 34).</p>';
+ if(!rows||!rows.length){wrap.innerHTML='<div class="empty">Zatím žádná data — žáci se musí přihlásit na přijímačkovém hubu a něco vyřešit.</div>'+neuplne;
   if(tbox)tbox.classList.add('hidden'); return;}
- const bar=pct=>{const col=pct>=80?'#2fbf71':pct>=50?'#3b82f6':pct>=25?'#e0a020':'#e5484d';
-  return '<div style="flex:1;height:12px;background:var(--panel2);border-radius:6px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+col+'"></div></div>';};
- wrap.innerHTML=rows.map(r=>{const pct=(r.readiness|0);
-  return '<div style="display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px">'+
-   '<span style="flex:0 0 42%;font-weight:600;min-width:0">'+onlineDot(r.updated_at)+esc(r.display_name)+'</span>'+
-   bar(pct)+
-   '<span style="flex:0 0 44px;text-align:right;font-weight:700">'+pct+' %</span>'+
-   '<span style="flex:0 0 66px;text-align:right;color:var(--muted);font-size:12px">'+(r.attempts|0)+'× test</span></div>';}).join('')+
-  '<p style="color:var(--muted);font-size:12px;margin-top:8px">Připravenost = odhad z nejlepšího testu nanečisto a přesnosti procvičování (počítá se u žáka v prohlížeči). 🟢/🟡 = nedávno aktivní.</p>';
- renderPzTopics(cid);
+ const pata='<p style="color:var(--muted);font-size:12px;margin-top:8px">Připravenost = odhad z posledních testů nanečisto; kdo test ještě nepsal, má úspěšnost v procvičování (počítá se u žáka v prohlížeči). 🟢/🟡 = nedávno aktivní.</p>';
+ if(cid){wrap.innerHTML=rows.map(r=>pzRadek(r,false)).join('')+pata; renderPzTopics(cid); return;}
+ const pocitaji=rows.filter(pzPocita),jen=rows.filter(r=>!pzPocita(r));
+ wrap.innerHTML=(pocitaji.length?'<p style="font-size:13px;margin:0 0 8px">Přijímačky vyplňuje: <b>'+pocitaji.length+'</b></p>'+pocitaji.map(r=>pzRadek(r,true)).join('')
+   :'<div class="empty">Zatím nikdo nic nevyřešil.</div>')+
+  (jen.length?'<details id="pz-jen" style="margin-top:12px"><summary style="cursor:pointer;color:var(--muted);font-size:13px;padding:8px 0">Jen se přihlásili, zatím nic nevyřešili: '+jen.length+'</summary>'+
+   jen.map(r=>pzRadek(r,true)).join('')+'</details>':'')+pata+neuplne;
 }
 
 /* ── PŘIJÍMAČKY: kde třída tápe po okruzích (Fáze 22) ── */
@@ -2291,6 +2316,8 @@ async function renderPzTopics(cid){
  if(!cid || !RPGCloud.pzClassTopics){ box.classList.add('hidden'); return; }
  let rows=[];
  try { rows = await RPGCloud.pzClassTopics(cid) || []; } catch(e) { rows=[]; }
+ const csel=document.getElementById('pz-class');
+ if(csel&&csel.value!==cid)return;   // mezitím se vybrala jiná třída nebo všichni žáci
  // jen známé okruhy, které mají aspoň nějaká data
  rows = rows.filter(r=>r && PZ_TOPIC_NAMES[r.topic] && ((r.prac_total|0)+(r.test_total|0))>0);
  if(!rows.length){ box.classList.add('hidden'); return; }   // graceful: bez phase22.sql / bez dat
@@ -2531,7 +2558,9 @@ const NAPOVEDA = [
 
  { id:'prijimacky', nadpis:'Přijímačky', kdo:'týká se 9. ročníku', text:
    '<p>Připravenost na CERMAT z přijímačkového hubu: jak si třída stojí a <b>ve kterých okruzích</b> tápe. '+
-   'Naplňuje se z testů nanečisto, které žáci dělají na stránce přijímaček.</p>' },
+   'Naplňuje se z testů nanečisto a procvičování na stránce přijímaček, u žáka přihlášeného školním účtem.</p>'+
+   '<p>Bez vybrané třídy vidíš <b>všechny žáky</b>, kteří přijímačky vyplňují, i ty mimo třídy (u jména je třída). Kdo se jen přihlásil '+
+   'a nic nevyřešil, je pod sbaleným řádkem. Rozbor po okruzích se ukáže po výběru třídy.</p>' },
 
  { id:'infocentrum', nadpis:'Infocentrum', kdo:'učitel i superadmin', text:
    '<p>Obrazovka pro <b>dataprojektor při hodině</b>: žáci vidí, kdo kolik splnil, kdo je v týmu a kam třída postoupila. '+

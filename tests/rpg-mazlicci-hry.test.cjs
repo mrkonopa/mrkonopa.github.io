@@ -15,7 +15,7 @@
         (`elementFromPoint`), žádná chyba na stránce
      D) obchod a profil: každá karta mazlíčka má živé plátno (neprázdné) a „▶ UKÁZKA“, po kliknutí mazlíček vyskočí; profil
         a hub mají pixelového mazlíčka, ne emoji; pod reduced-motion se plátna nehýbou
-     E) bez modulu `rpg-mazlicci.js` hra běží po starém: parťák v aréně, sponka v boji vidět, v profilu emoji, žádná chyba
+     E) bez modulu `rpg-mazlicci.js` hra běží po starém: parťák v aréně, sponka v boji taky ne, v profilu emoji, žádná chyba
       F) plovoucí mazlíček na mapě kreslí tytéž sprity (RPGMazlicci.frame), při dobré náladě poskakuje
    Sabotáže (6): hra bez zapojení, jádro bez háčku, sponka se v boji neschová, chyba v mazlíčkovi shodí boj, obchod bez ukázky,
    plovoucí mazlíček kreslí původní sprity.
@@ -221,7 +221,7 @@ async function castE(br, base, g, f) {
   const { ctx, pg, errs } = await otevri(br, base, g, { pet: P });
   await spust(pg); await sleep(1500);
   f(await pg.evaluate(() => window.__petVArene !== true), kde + ': hra nehlásí mazlíčka v aréně');
-  f(await sponkaVid(pg, true), kde + ': sponka je v boji vidět (jako dřív)');
+  f(await sponkaVid(pg, false), kde + ': plovoucí mazlíček v boji není ani bez modulu');
   await pg.evaluate(() => go('profile')); await sleep(600);
   const prof = await pg.evaluate(() => ({ px: document.querySelectorAll('canvas.rw-pet-px').length, emoji: document.querySelectorAll('span.rw-pet').length }));
   f(prof.px === 0 && prof.emoji === 1, kde + ': v profilu zůstalo emoji', JSON.stringify(prof));
@@ -294,7 +294,7 @@ async function hlavni() {
   }
   await sabotaz('hra bez zapojení', { 'rpg-mat-9.html': s => s.replace('window.__petVArene=!!(_ok&&_pid&&RPGMazlicci.has(_pid));', 'window.__petVArene=false;') }, 9, /hra oznámila mazlíčka/);
   await sabotaz('jádro bez háčku', { 'rpg-sprite-core.js': s => s.replace('        if (PET) {\n          try {', '        if (false) {\n          try {') }, 9, /kreslí se/);
-  await sabotaz('sponka se v boji neschová', { 'rpg-wallet.js': s => s.replace("window.__petVArene === true) skryt = true;", "window.__petVArene === 'nikdy') skryt = true;") }, 9, /sponka je v boji schovaná/);
+  await sabotaz('sponka se v boji neschová', { 'rpg-wallet.js': s => s.replace("['s-map', 's-train']", "['s-map', 's-train', 's-battle']").replace('skryt = _spKryjeObsah();', '') }, 9, /sponka je v boji schovaná/);
   await sabotaz('chyba v mazlíčkovi shodí boj', { 'rpg-sprite-core.js': s => s.replace('} catch (e) { PET = null; ctx.restore(); }', '} catch (e) { throw e; }') }, 3, /vrátí parťák|bez chyb|běží dál/);
   await sabotaz('plovoucí mazlíček kreslí původní sprity', { 'rpg-wallet.js': s => s.replace("&& window.RPGMazlicci.has(pid)) ? window.RPGMazlicci : null;", "&& false) ? window.RPGMazlicci : null;") }, 9, /RPGMazlicci\.frame/);
   await sabotaz('obchod bez ukázky', { 'rpg-kosmetika.js': s => s.replace("b.addEventListener('click', () => { if (h) h.ukazka(); });", "b.addEventListener('click', () => {});") }, 3, /UKÁZKA/);

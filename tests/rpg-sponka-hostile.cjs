@@ -1,7 +1,7 @@
 // „Neprůstřelný" nepřátelský test sponky — snaží se ji rozbít a odhalit „kraviny".
 // Pokrývá: gating vlastnictvím, cooldown proti spamu, umlčení po 3 zavřeních,
-// auto-nápověda BEZ vedlejších efektů na herní stav, hint jen 1× na úkol,
-// schování na časovaných obrazovkách (CERMAT/Věž), reduced-motion, XSS v bublině,
+// v boji schovaná a bez zásahu do herního stavu, schování na časovaných
+// obrazovkách (CERMAT/Věž), reduced-motion, v bublině nikdy text úlohy,
 // žádné překrytí herních tlačítek na mobilu, žádné memory-leaky při toggle, 0 JS chyb.
 // Parametrizováno ročníkem: `node ... [3-9]` (default 9).
 const { chromium } = require('playwright');
@@ -46,27 +46,18 @@ function overlap(a, b) { return a && b && a.width > 0 && b.width > 0 && !(a.x + 
     await page.waitForTimeout(800); // ať se scéna a tlačítka ustálí
   }
 
-  // ═══ A) auto-nápověda BEZ vedlejších efektů + jen 1× na úkol ═══
+  // ═══ A) boj: plovoucí mazlíček tam není (stojí v aréně), nesahá na stav a do bubliny nedá text úlohy ═══
   {
     const { ctx, page } = await newPage();
     await bootWithPet(page);
     await enterBattle(page);
-    await page.evaluate(() => { BT.hp = 1; BT.hl = 0; BT.missionHinted = false; });
+    await page.evaluate(() => { BT.curTask = { text: 'x', ans: '1', hints: ['<img src=x onerror="window.__xss=1"> Zkus rozklad.'], skill: 'calc' }; BT.hp = 1; BT.hl = 0; BT.missionHinted = false; });
     await page.waitForTimeout(4300);
-    const st = await page.evaluate(() => ({ disp: document.getElementById('rw-sponka-bubble').style.display, txt: document.getElementById('rw-sponka-bubble').textContent, hl: BT.hl, hinted: !!BT.missionHinted, hintBoxShown: document.getElementById('hint-box') ? document.getElementById('hint-box').classList.contains('show') : false }));
-    ok(st.disp === 'block' && st.txt.includes('💡'), 'A1 auto-nápověda v bublině (💡)');
-    ok(st.hl === 0 && st.hinted === false, 'A2 auto-nápověda NEsahá na BT.hl ani missionHinted (odznak zachován)');
-    ok(st.hintBoxShown === false, 'A3 herní nápovědový box se NEotevře (sponka nekradne showHint)');
-    // stejný úkol → hint se NEopakuje (skryj bublinu, zopakuj poll)
-    await page.evaluate(() => { const b = document.getElementById('rw-sponka-bubble'); b.style.display = 'none'; });
-    await page.waitForTimeout(4300);
-    const again = await page.evaluate(() => { const b = document.getElementById('rw-sponka-bubble'); return b.style.display === 'block' && b.textContent.includes('💡'); });
-    ok(!again, 'A4 stejný úkol při HP=1 se nehintuje podruhé (žádné otravování)');
-    // nový úkol → hint zase jednou
-    await page.evaluate(() => { BT.curTask = { text: 'x', ans: '1', hints: ['Zkus rozklad.'], skill: 'calc' }; BT.hp = 1; BT.hl = 0; });
-    await page.waitForTimeout(4300);
-    const fresh = await page.evaluate(() => { const b = document.getElementById('rw-sponka-bubble'); return b.style.display === 'block' && b.textContent.includes('Zkus rozklad'); });
-    ok(fresh, 'A5 nový úkol → nápověda se zase ukáže (1× na úkol)');
+    const st = await page.evaluate(() => ({ vis: getComputedStyle(document.getElementById('rw-sponka')).visibility, disp: document.getElementById('rw-sponka-bubble').style.display, html: document.getElementById('rw-sponka-bubble').innerHTML, hl: BT.hl, hinted: !!BT.missionHinted, hintBoxShown: document.getElementById('hint-box') ? document.getElementById('hint-box').classList.contains('show') : false, xss: window.__xss }));
+    ok(st.vis === 'hidden' && st.disp !== 'block', 'A1 v boji (HP=1) plovoucí mazlíček není vidět a mlčí');
+    ok(st.hl === 0 && st.hinted === false, 'A2 nesahá na BT.hl ani missionHinted (odznak zachován)');
+    ok(st.hintBoxShown === false, 'A3 herní nápovědový box se NEotevře');
+    ok(!/rozklad|img/i.test(st.html) && st.xss !== 1, 'A4 do bubliny se nedostane text úlohy ani škodlivý hint');
     await ctx.close();
   }
 
@@ -120,18 +111,6 @@ function overlap(a, b) { return a && b && a.width > 0 && b.width > 0 && !(a.x + 
       await page.waitForTimeout(500);
       ok(await page.evaluate(() => getComputedStyle(document.getElementById('rw-sponka')).visibility !== 'hidden'), `C3 zpět na mapě je sponka zase viditelná (po s-${scr})`);
     }
-    await ctx.close();
-  }
-
-  // ═══ D) XSS: škodlivý hint se nespustí a je escapovaný ═══
-  {
-    const { ctx, page } = await newPage();
-    await bootWithPet(page);
-    await enterBattle(page);
-    await page.evaluate(() => { BT.curTask = { text: 'x', ans: '1', hints: ['<img src=x onerror="window.__xss=1">'], skill: 'calc' }; BT.hp = 1; BT.hl = 0; });
-    await page.waitForTimeout(4300);
-    ok(await page.evaluate(() => window.__xss !== 1), 'D1 škodlivý hint se NEspustí');
-    ok(await page.evaluate(() => { const h = document.getElementById('rw-sponka-bubble').innerHTML; return h.includes('&lt;img'); }), 'D2 hint je v bublině escapovaný (textContent)');
     await ctx.close();
   }
 
