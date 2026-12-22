@@ -362,7 +362,7 @@ async function mer(b, base, jen) {
   }
   if (chci('kontrast')) {
     const ctx = await b.newContext(), pg = await ctx.newPage(); await pg.setContent('<html><body></body></html>');
-    for (const f of [CORE, SPR3, ...SV.soubory(4).map(f => '/projects/' + f), SPR5, '/projects/rpg-sprites-6.js', '/projects/rpg-sprites-7.js', '/projects/rpg-sprites-8.js', '/projects/rpg-sprites-9.js']) await pg.addScriptTag({ url: base + f });
+    for (const f of [CORE].concat(...[3, 4, 5, 6, 7, 8, 9].map(n => SV.soubory(n).map(f => '/projects/' + f)))) await pg.addScriptTag({ url: base + f });
     R.kontrast = await pg.evaluate(KONTRAST + '()'); await ctx.close();
   }
   if (chci('pozadi')) {                    // HD pozadí všech světů: statická vrstva jednou (keš), pohyblivá každý snímek, pod reduced-motion žádná
@@ -487,17 +487,17 @@ const SAB = [
   { const w = JSON.parse(JSON.stringify(W4)); w.bosses.hd['5-1'][1] = w.bosses.hd['5-1'][0]; ok(JSON.stringify(w.bosses.hd['5-1']) !== JSON.stringify(W4.bosses.hd['5-1']), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ se aplikovala'); ok(hdKontroly(w, [32, 35], [5, 6, 8], 4).some(([, c]) => !c), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ je chycena'); }
   const kopie = () => JSON.parse(JSON.stringify(W5));
   const sabA = [
-    ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd[3][0] = w.bosses.hd[3][0].slice(0, -1); }],
+    ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd['3-1'][0] = w.bosses.hd['3-1'][0].slice(0, -1); }],
     ['cizí znak v HD hrdinovi', w => { w.hero.hd.idle[0][12] = 'Q' + w.hero.hd.idle[0][12].slice(1); }],
-    ['HD kresba bosse posunutá o 2 buňky', w => { w.bosses.hd[3] = w.bosses.hd[3].map(g => g.map(r => ('....' + r).slice(0, r.length))); }],
+    ['HD kresba bosse posunutá o 2 buňky', w => { w.bosses.hd['3-1'] = w.bosses.hd['3-1'].map(g => g.map(r => ('....' + r).slice(0, r.length))); }],
   ];
   for (const [n, fn] of sabA) { const w = kopie(), pred = JSON.stringify(w); fn(w); ok(JSON.stringify(w) !== pred, `sabotáž „${n}“ se aplikovala`); ok(hdKontroly(w).some(([, c]) => !c), `sabotáž „${n}“ je chycena`); }
   /* oči: každá sabotáž musí shodit PRÁVĚ kontrolu očí/detailů (ne jinou) */
   const radek = (g, y, x, z) => { g[y] = g[y].slice(0, x) + z + g[y].slice(x + 1); };
   const prvni = (g, z) => { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(z); if (x >= 0) return [y, x]; } return null; };
   const sabO = [
-    ['oko bosse obtažené černou', 5, null, w => { const g = w.bosses.hd[4][0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
-    ['bílá tam, kde v původní kresbě bílá není', 5, null, w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
+    ['oko bosse obtažené černou', 8, [4, 6, 9], w => { const g = w.bosses.hd[5][0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
+    ['bílá tam, kde v původní kresbě bílá není', 8, [4, 6, 9], w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
     ['zornice 2 × 2 zúžená leskem do „L“', 3, [9, 6, 9], w => { const g = w.bosses.hd[7][0]; for (let y = 1; y < g.length - 2; y++) for (let x = 1; x < g[y].length - 2; x++) if (g[y].slice(x, x + 2) === 'KK' && g[y + 1].slice(x, x + 2) === 'KK' && g[y - 1][x] === 'W' && g[y][x - 1] === 'W' && g[y + 2][x] !== 'K') { radek(g, y, x, 'W'); return; } }, 'oči a detaily'],
     ['hrdina 4. roč. s páskou přes oko', 4, [5, 6, 8], w => { const g = w.hero.hd.idle[0]; radek(g, 10, 16, 'K'); radek(g, 10, 18, 'K'); radek(g, 11, 18, 'K'); }, 'obě oči stejné'],
     ['hrdina 7. roč. šilhá (zornice k nosu)', 7, [6, 6, 9], w => { const g = w.hero.hd.idle[0]; radek(g, 12, 18, 'K'); radek(g, 12, 19, 'e'); radek(g, 13, 18, 'K'); radek(g, 13, 19, 'e'); }, 'obě oči stejné'],
