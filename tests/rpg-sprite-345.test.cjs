@@ -45,7 +45,7 @@ const skip = m => console.log('  – ' + m);
 function loadWorld(g) {
   const file = path.join(ROOT, 'projects', `rpg-sprites-${g}.js`);
   if (!fs.existsSync(file)) return { state: 'missing' };
-  const src = fs.readFileSync(file, 'utf8');
+  const src = require('./svet-sprity.cjs').zdroj(g);
   const onCore = src.includes('RPGSpriteCore');
 
   /* Sprite soubory se věší na `window` už při načtení (resize listener),

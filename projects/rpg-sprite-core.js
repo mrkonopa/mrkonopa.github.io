@@ -88,7 +88,7 @@ window.RPGSpriteCore = (function () {
 
     let cv = null, ctx = null, raf = 0, lastT = 0, lastNow = 0, tick = 0, hold = 0;
     let bgc = null, bgx = null, bgKey = '';
-    let curArea = 1, hiddenEmoji = null, activeSkin = null;
+    let curArea = 1, curBoss = null, hiddenEmoji = null, activeSkin = null;   // curBoss = klíč kresby bosse (viz bossKey)
 
     /* ── HD režim (pilot, 16. 12. 2026) ──
        Plátno arény má 359×200 bodů a prohlížeč ho na Retině jen zdvojí; sprity mají buňku 5 px (10 bodů displeje), takže je
@@ -277,7 +277,6 @@ window.RPGSpriteCore = (function () {
       else Object.keys(base).forEach(k => pair(base[k], hd[k]));
     })(HS.grids, HS.hd);
     if (AL) (function pairAl() { (AL.grids || []).forEach((b, i) => { if (AL.hd && AL.hd[i]) HDART.set(b, AL.hd[i]); }); })();
-    if (BS.hd) Object.keys(BS.grids || {}).forEach(a => (Array.isArray(BS.grids[a]) ? BS.grids[a] : []).forEach((b, i) => { const h = BS.hd[a] && BS.hd[a][i]; if (h) HDART.set(b, h); }));
     const hdBake = new WeakMap();                 // mřížka → Map(klíč → plátno)
     function palSig(pal) { let s = ''; for (const k in pal) s += k + pal[k]; return s; }
     function bakeHD(grid, pal, flip, flash, rim) {
@@ -426,7 +425,22 @@ window.RPGSpriteCore = (function () {
     function heroPos() {
       return { x: layoutX(lw(), bossGrids()[0][0].length).heroX, y: (AR.h - AR.groundPad) - HERO_ANCHOR * HS.scale };
     }
-    function bossGrids() { return BS.grids[curArea] || BS.grids[1]; }
+    /* Čí kresba bosse se použije: vlastní kresba mise ('4-1', světy s `rpg-bossove-<ročník>.js`), jinak kresba oblasti ('4'),
+       jinak první mise oblasti. Kresby misí se skládají až při čtení, proto se klíč hledá přes `in` a HD dvojice se zapíše
+       teprve teď (`spawn`), ne pro všechny naráz při startu. */
+    function bossKey(mid) {
+      const k = [mid, curArea, curArea + '-1', 1].find(x => x != null && x in (BS.grids || {}));
+      return k === undefined ? null : k;
+    }
+    const BEZ_BOSSE = [['.']];
+    function bossGrids() {
+      if (curBoss === null) curBoss = bossKey();
+      if (curBoss === null) return BEZ_BOSSE;
+      const g = BS.grids[curBoss], h = BS.hd && BS.hd[curBoss];
+      if (h && !HDART.has(g[0])) g.forEach((b, i) => { if (h[i]) HDART.set(b, h[i]); });
+      return g;
+    }
+    function bossPal() { bossGrids(); return (BS.pals || {})[curBoss] || {}; }
     function bossPos() {
       const fr = bossGrids(), rows = fr[0].length, sc = BS.scale;
       /* Základna bosse je vlastní hodnota, ne odvozená od hrdinovy.
@@ -473,7 +487,7 @@ window.RPGSpriteCore = (function () {
       }
       drawBackdrop(now);
       const hp = heroPos(), bp = bossPos();
-      const bpal = Object.assign({}, COMMON, BS.pals[curArea] || BS.pals[1]);
+      const bpal = Object.assign({}, COMMON, bossPal());
       const rim = LOOK.rim ? areaRim(curArea) : null;
       const b = ST.boss, h = ST.hero;
 
@@ -801,8 +815,9 @@ window.RPGSpriteCore = (function () {
       const f = +frac;
       ST.hero.hpFrac = isFinite(f) ? Math.max(0, Math.min(1, f)) : 1;
     }
-    function spawn(areaId, startDmg) {
+    function spawn(areaId, startDmg, mid) {                    // mid = mise ('4-1'); bez ní kresba oblasti
       curArea = Math.max(1, Math.min(AREA_MAX, areaId | 0));
+      curBoss = bossKey(mid);
       resize();
       ST.boss.mode = rm() ? 'idle' : 'enter';
       ST.boss.t = 0; ST.boss.flash = 0; ST.boss.kb = 0;
@@ -873,7 +888,7 @@ window.RPGSpriteCore = (function () {
       if (!active()) return;
       const bp = bossPos();
       ST.boss.mode = 'defeat'; ST.boss.t = 0;
-      const pal = BS.pals[curArea] || BS.pals[1];
+      const pal = bossPal();
       const rgb = rgbTriple(pal.A || areaNeon(curArea));
       const cx = bp.x + bp.cols * bp.sc / 2, cy = bp.y + 9 * bp.sc;
       push({ kind: 'boom', x: cx, y: cy, t: 0, rgb });
@@ -960,6 +975,8 @@ window.RPGSpriteCore = (function () {
       heroSize: () => ({ cols: HS.cols, rows: HS.rows, painted: HERO_PAINT, scale: HS.scale, legacyRows: HS.legacyRows || HS.rows }),
       fxCount: () => ST.fx.length,
       world: () => world,
+      hasBoss: mid => [mid, String(mid).split('-')[0]].some(k => k in (BS.grids || {})),   // false = hra nechá emoji
+      bossKey: () => curBoss,
       layoutX, narrowW: NARROW_W,
       version: VERSION
     };

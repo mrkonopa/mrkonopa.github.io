@@ -37,6 +37,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), http = req
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const CORE = '/projects/rpg-sprite-core.js', SPR5 = '/projects/rpg-sprites-5.js', SPR3 = '/projects/rpg-sprites-3.js', SPR4 = '/projects/rpg-sprites-4.js';
+const SV = require('./svet-sprity.cjs');         // kresby bossů, které musí běžet před světem (4. ročník: vlastní boss pro každou misi)
 const MERENI = !!process.env.MERENI;
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
@@ -47,7 +48,7 @@ function svet(zJadro, zSvet, n = 5) {
   const win = { addEventListener() {}, removeEventListener() {} }; win.window = win;
   const c = Object.assign(win, { document: { createElement: () => ({ getContext: () => null }), documentElement: { classList: { contains: () => false } } },
     location: { search: '' }, console, Math, Date, Object, Array, String, Number, JSON, performance: { now: () => 0 } });
-  vm.createContext(c); vm.runInContext(zJadro, c); vm.runInContext(zSvet, c);
+  vm.createContext(c); vm.runInContext(zJadro, c); if (SV.maBosse(n)) vm.runInContext(SV.bosse(n), c); vm.runInContext(zSvet, c);
   return win['RPGSpriteWorld' + n];
 }
 function pary(W) {                         // [název, původní mřížka, HD mřížka]
@@ -70,11 +71,13 @@ function shoda(b, h) {                     // podíl buněk, kde „buňka pokre
    červená R a obrys nebo zornice K přímo u nich PŘESNĚ 2× původní buňky — strojové zjemnění je dřív obtáhlo černou, zúžilo
    zornici do „L“ nebo z oka udělalo pusu se zuby. Povolený je jen lesk: W v levém horním rohu zornice (nad ním i vlevo bělmo,
    vpravo i pod ním K). A bílá smí v HD být jen tam, kde je bílá i v původní kresbě. Vrací seznam odchylek [postava, řádek, sloupec]. */
+const poMisich = W => Object.keys(W.bosses.grids).every(k => k.includes('-'));   // klíče '4-1' = vlastní boss pro každou misi
 function detailyHD(W) {
   const FE = 'WR', vad = [];
   const pary2 = [];
   (W.ally.grids || []).forEach((g, i) => pary2.push(['ally' + i, g, (W.ally.hd || [])[i]]));
-  for (const a of Object.keys(W.bosses.grids)) W.bosses.grids[a].forEach((g, i) => pary2.push(['boss' + a + '.' + i, g, ((W.bosses.hd || {})[a] || [])[i]]));
+  /* bossové po misích mají hrubou verzi odvozenou z HD (ne naopak) a obličej v ní nakreslený zvlášť; hlídá je `rpg-bossove` */
+  if (!poMisich(W)) for (const a of Object.keys(W.bosses.grids)) W.bosses.grids[a].forEach((g, i) => pary2.push(['boss' + a + '.' + i, g, ((W.bosses.hd || {})[a] || [])[i]]));
   for (const [n, b, h] of pary2) {
     if (!h) continue;
     const ch = (y, x) => (b[y] || '')[x] || '.', hh = (y, x) => (h[y] || '')[x] || '.';
@@ -138,11 +141,12 @@ function velkeKusy(g) {                   // souvislé kusy (8-sousedství) aspo
 const bodu = (g, z, r0, r1, c0, c1) => { let n = 0; for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) if ((g[y] || '')[x] === z) n++; return n; };
 function hdKontroly(W, nad = [26, 29], oci = [6, 6, 9], roc = 5) {   // nad = řádky HD hrdiny, které nádech vypouští (musí být shodné); oci = oči hrdiny
   const R = [], P = pary(W);
-  R.push(['23 dvojic mřížka → HD mřížka (hrdina 7, parťák 2, bossové 14)', P.length === 23 && P.every(([, , h]) => h.length > 0)]);
+  const kresebB = poMisich(W) ? 42 : 14;                    // 21 misí nebo 7 oblastí × 2 snímky
+  R.push([`${9 + kresebB} dvojic mřížka → HD mřížka (hrdina 7, parťák 2, bossové ${kresebB})`, P.length === 9 + kresebB && P.every(([, , h]) => h.length > 0)]);
   R.push(['každá HD mřížka má přesně 2× řádků i sloupců', P.every(([, b, h]) => h.length === 2 * b.length && h.every(r => r.length === 2 * b[0].length))]);
   const zn = pal => new Set(Object.keys(pal).concat(Object.keys(W.bosses.common || {}), ['.']));
   const zH = zn(W.hero.pal); zH.add('O');
-  const cizi = P.map(([n, , h]) => { const z = n.startsWith('hero') ? zH : n.startsWith('ally') ? zn(W.ally.pal) : zn(W.bosses.pals[n.slice(4, 5)]); return [n, [...new Set(h.join(''))].filter(ch => !z.has(ch))]; }).filter(x => x[1].length);
+  const cizi = P.map(([n, , h]) => { const z = n.startsWith('hero') ? zH : n.startsWith('ally') ? zn(W.ally.pal) : zn(W.bosses.pals[n.slice(4, n.indexOf('.'))]); return [n, [...new Set(h.join(''))].filter(ch => !z.has(ch))]; }).filter(x => x[1].length);
   R.push(['HD mřížky mají jen znaky své palety (hrdina jen ty, které přebarví skin)', !cizi.length]);
   const hrd = P.filter(([n]) => n.startsWith('hero')), min = Math.min(...P.filter(([n]) => !n.startsWith('hero')).map(([, b, h]) => shoda(b, h)));
   R.push([`silueta HD kresby parťáka a bossů sedí na původní mřížku (nejmenší shoda ${min.toFixed(3)} ≥ 0,82; naměřeno 3.–9. roč. 0,840–0,979)`, min >= 0.82]);
@@ -248,8 +252,9 @@ const KONTRAST = `(() => {
   const last = g => { let l = 0; g.forEach((r, i) => { if (/[^.]/.test(r)) l = i + 1; }); return l; };
   for (const n of [3, 4, 5, 6, 7, 8, 9]) for (let a = 1; a <= 7; a++) {
     const W = window['RPGSpriteWorld' + n], B = W.backdrop, w = 359, h = 200, neon = W.areas[a].neon, rim = C.rimColor(neon), t = [1, 3, 5].map(i => parseInt(neon.slice(i, i + 2), 16)).join(',');
-    const hg = W.hero.grids.idle[0], hs = W.hero.scale || 5, bg0 = W.bosses.grids[a][0], bs = W.bosses.scale, X = window['RPGSprites' + n].layoutX(w, bg0[0].length);
-    const F = [['hrdina', hg, W.hero.pal, hs, X.heroX, 186 - last(hg) * hs], ['boss', bg0, Object.assign({}, W.bosses.common, W.bosses.pals[a]), bs, X.bossX, 200 - (typeof W.arena.bossPad === 'number' ? W.arena.bossPad : 16) - bg0.length * bs]];
+    const hg = W.hero.grids.idle[0], hs = W.hero.scale || 5, bs = W.bosses.scale, X = window['RPGSprites' + n].layoutX(w, 18);
+    const klice = a in W.bosses.grids ? [a] : Object.keys(W.bosses.grids).filter(m => m.startsWith(a + '-'));
+    const F = [['hrdina', hg, W.hero.pal, hs, X.heroX, 186 - last(hg) * hs]].concat(klice.map(m => ['boss' + (m === a ? '' : ' ' + m), W.bosses.grids[m][0], Object.assign({}, W.bosses.common, W.bosses.pals[m]), bs, X.bossX, 200 - (typeof W.arena.bossPad === 'number' ? W.arena.bossPad : 16) - W.bosses.grids[m][0].length * bs]));
     const M = {};
     for (const hd of [false, true]) {
       const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
@@ -265,7 +270,7 @@ const KONTRAST = `(() => {
         (M[kdo] = M[kdo] || []).push([Math.exp(ln / vse), 100 * splyva / vse, vse]);
       }
     }
-    for (const kdo of ['hrdina', 'boss']) { const [p, q] = M[kdo]; out.push({ kde: n + '/' + a + ' ' + kdo, pomer: q[0] / p[0], splyva: q[1] - p[1], bodu: p[2] }); }
+    for (const kdo of Object.keys(M)) { const [p, q] = M[kdo]; out.push({ kde: n + '/' + a + ' ' + kdo, pomer: q[0] / p[0], splyva: q[1] - p[1], bodu: p[2] }); }
   }
   return out;
 })`;
@@ -357,7 +362,7 @@ async function mer(b, base, jen) {
   }
   if (chci('kontrast')) {
     const ctx = await b.newContext(), pg = await ctx.newPage(); await pg.setContent('<html><body></body></html>');
-    for (const f of [CORE, SPR3, SPR4, SPR5, '/projects/rpg-sprites-6.js', '/projects/rpg-sprites-7.js', '/projects/rpg-sprites-8.js', '/projects/rpg-sprites-9.js']) await pg.addScriptTag({ url: base + f });
+    for (const f of [CORE].concat(...[3, 4, 5, 6, 7, 8, 9].map(n => SV.soubory(n).map(f => '/projects/' + f)))) await pg.addScriptTag({ url: base + f });
     R.kontrast = await pg.evaluate(KONTRAST + '()'); await ctx.close();
   }
   if (chci('pozadi')) {                    // HD pozadí všech světů: statická vrstva jednou (keš), pohyblivá každý snímek, pod reduced-motion žádná
@@ -438,8 +443,9 @@ function kontroly(R) {
     for (const o of ['hrdina', 'boss']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8`, d.toFixed(1)); }
   }
   if (R.kontrast) {
+    const cekano = 49 + [3, 4, 5, 6, 7, 8, 9].reduce((s, n) => s + (SV.maBosse(n) ? 21 : 7), 0);   // hrdina v každé scéně + boss oblasti, nebo každé mise
     const T = R.kontrast, w = T.filter(r => r.pomer < 0.90 || r.splyva > 10), mn = T.reduce((p, q) => q.pomer < p.pomer ? q : p), mx = T.reduce((p, q) => q.splyva > p.splyva ? q : p);
-    p('kontrast', T.length === 98 && T.every(r => r.bodu > 60) && !w.length, `HD pozadí nezhorší čitelnost hrdiny ani bosse v žádné ze ${T.length / 2} scén: průměrný kontrast obrysu ≥ 0,90 původního (nejhorší ${mn.pomer.toFixed(3)} ${mn.kde}), splývá nejvýš o 10 bodů víc (nejhorší ${mx.splyva.toFixed(1)} ${mx.kde})`, JSON.stringify(w.map(r => [r.kde, +r.pomer.toFixed(3), +r.splyva.toFixed(1)])));
+    p('kontrast', T.length === cekano && T.every(r => r.bodu > 60) && !w.length, `HD pozadí nezhorší čitelnost hrdiny ani bosse v žádné ze 49 scén (${T.length} postav): průměrný kontrast obrysu ≥ 0,90 původního (nejhorší ${mn.pomer.toFixed(3)} ${mn.kde}), splývá nejvýš o 10 bodů víc (nejhorší ${mx.splyva.toFixed(1)} ${mx.kde})`, JSON.stringify(w.map(r => [r.kde, +r.pomer.toFixed(3), +r.splyva.toFixed(1)])));
   }
   return K;
 }
@@ -478,20 +484,20 @@ const SAB = [
   hdKontroly(W4, [32, 35], [5, 6, 8], 4).forEach(([t, c]) => ok(c, 'HD kresby 4. roč.: ' + t));
   for (const [n, nad, oci] of [[8, [39, 41], [4, 6, 9]], [9, null, [4, 7, 10]]]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, nad, oci, n).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
   for (const n of [6, 7]) { const W = svet(zJ, fs.readFileSync(path.join(ROOT, '/projects/rpg-sprites-' + n + '.js'), 'utf8'), n); hdKontroly(W, [40, 43], [6, 6, 9], n).forEach(([t, c]) => ok(c, `HD kresby ${n}. roč.: ` + t)); }
-  { const w = JSON.parse(JSON.stringify(W4)); w.bosses.hd[5][1] = w.bosses.hd[5][0]; ok(JSON.stringify(w.bosses.hd[5]) !== JSON.stringify(W4.bosses.hd[5]), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ se aplikovala'); ok(hdKontroly(w, [32, 35], [5, 6, 8], 4).some(([, c]) => !c), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ je chycena'); }
+  { const w = JSON.parse(JSON.stringify(W4)); w.bosses.hd['5-1'][1] = w.bosses.hd['5-1'][0]; ok(JSON.stringify(w.bosses.hd['5-1']) !== JSON.stringify(W4.bosses.hd['5-1']), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ se aplikovala'); ok(hdKontroly(w, [32, 35], [5, 6, 8], 4).some(([, c]) => !c), 'sabotáž „4. roč.: oba HD snímky bosse 5 stejné“ je chycena'); }
   const kopie = () => JSON.parse(JSON.stringify(W5));
   const sabA = [
-    ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd[3][0] = w.bosses.hd[3][0].slice(0, -1); }],
+    ['HD mřížka bosse o řádek kratší', w => { w.bosses.hd['3-1'][0] = w.bosses.hd['3-1'][0].slice(0, -1); }],
     ['cizí znak v HD hrdinovi', w => { w.hero.hd.idle[0][12] = 'Q' + w.hero.hd.idle[0][12].slice(1); }],
-    ['HD kresba bosse posunutá o 2 buňky', w => { w.bosses.hd[3] = w.bosses.hd[3].map(g => g.map(r => ('....' + r).slice(0, r.length))); }],
+    ['HD kresba bosse posunutá o 2 buňky', w => { w.bosses.hd['3-1'] = w.bosses.hd['3-1'].map(g => g.map(r => ('....' + r).slice(0, r.length))); }],
   ];
   for (const [n, fn] of sabA) { const w = kopie(), pred = JSON.stringify(w); fn(w); ok(JSON.stringify(w) !== pred, `sabotáž „${n}“ se aplikovala`); ok(hdKontroly(w).some(([, c]) => !c), `sabotáž „${n}“ je chycena`); }
   /* oči: každá sabotáž musí shodit PRÁVĚ kontrolu očí/detailů (ne jinou) */
   const radek = (g, y, x, z) => { g[y] = g[y].slice(0, x) + z + g[y].slice(x + 1); };
   const prvni = (g, z) => { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(z); if (x >= 0) return [y, x]; } return null; };
   const sabO = [
-    ['oko bosse obtažené černou', 5, null, w => { const g = w.bosses.hd[4][0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
-    ['bílá tam, kde v původní kresbě bílá není', 5, null, w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
+    ['oko bosse obtažené černou', 8, [4, 6, 9], w => { const g = w.bosses.hd[5][0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
+    ['bílá tam, kde v původní kresbě bílá není', 8, [4, 6, 9], w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
     ['zornice 2 × 2 zúžená leskem do „L“', 3, [9, 6, 9], w => { const g = w.bosses.hd[7][0]; for (let y = 1; y < g.length - 2; y++) for (let x = 1; x < g[y].length - 2; x++) if (g[y].slice(x, x + 2) === 'KK' && g[y + 1].slice(x, x + 2) === 'KK' && g[y - 1][x] === 'W' && g[y][x - 1] === 'W' && g[y + 2][x] !== 'K') { radek(g, y, x, 'W'); return; } }, 'oči a detaily'],
     ['hrdina 4. roč. s páskou přes oko', 4, [5, 6, 8], w => { const g = w.hero.hd.idle[0]; radek(g, 10, 16, 'K'); radek(g, 10, 18, 'K'); radek(g, 11, 18, 'K'); }, 'obě oči stejné'],
     ['hrdina 7. roč. šilhá (zornice k nosu)', 7, [6, 6, 9], w => { const g = w.hero.hd.idle[0]; radek(g, 12, 18, 'K'); radek(g, 12, 19, 'e'); radek(g, 13, 18, 'K'); radek(g, 13, 19, 'e'); }, 'obě oči stejné'],

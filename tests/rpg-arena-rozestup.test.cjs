@@ -44,7 +44,7 @@ function nactiSvet(g, jadro) {
   const ctx = Object.assign(win, { console, Math, Date, Object, Array, String, Number, JSON, performance: { now: () => 0 } });
   vm.createContext(ctx);
   vm.runInContext(jadro, ctx);                                       // jádro nastaví window.RPGSpriteCore
-  vm.runInContext(fs.readFileSync(P('rpg-sprites-' + g + '.js'), 'utf8'), ctx);
+  vm.runInContext(require('./svet-sprity.cjs').zdroj(g), ctx);
   return { svet: win['RPGSpriteWorld' + g], api: win['RPGSprites' + g] };
 }
 
