@@ -56,13 +56,14 @@ window.__hm = (function () {
     const cv = document.querySelector(sel); if (!cv) return { chyba: 'plátno ' + sel + ' nenalezeno' };
     const sl = silueta(o.zdroj, o.g, o.S, o.skin); if (!sl) return { chyba: 'silueta hrdiny se nevykreslila' };
     const W = cv.width, H = cv.height, cd = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
-    let rozdil = 0, nakreslene = 0;
+    let rozdil = 0, nakreslene = 0, polopruhledne = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const sx = sl.ox + x, sy = sl.bbox[2] + y, q = (y * W + x) * 4, uvnitr = sx < sl.W && sy < sl.H, p = uvnitr ? (sy * sl.W + sx) * 4 : -1;
       for (let k = 0; k < 4; k++) if (cd[q + k] !== (p >= 0 ? sl.d[p + k] : 0)) { rozdil++; break; }
       if (cd[q + 3] > 0) nakreslene++;
+      if (cd[q + 3] > 0 && cd[q + 3] < 255) polopruhledne++;
     }
-    return { rozdil, nakreslene, W, H };
+    return { rozdil, nakreslene, W, H, polopruhledne };
   }
   function najdi(sel, o) {
     const cv = document.querySelector(sel); if (!cv) return { chyba: 'plátno ' + sel + ' nenalezeno' };

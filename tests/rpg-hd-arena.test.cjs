@@ -2,7 +2,7 @@
    HD aréna (pilot 16. 12. 2026, Vojtovo zadání „obrázky u misí jsou moc pixelované“) — `?hd=1`.
    Změřeno před úpravou (iPad 10,2″ na šířku): bitmapa arény 359×200 (3.–5. ročník 351×200) = CSS rozměr, na Retině ji prohlížeč
    jen zdvojí; buňka spritu 5 px (parťák 4 px) = 10 bodů displeje; kreslení stálo ≈ 1 038 volání plátna na snímek (5. ročník, klid).
-   HD režim (výchozí VYPNUTO, zapíná ho jen `?hd=1`): bitmapa ve fyzických pixelech, sprity upečené do bitmapy a kreslené OSTŘE;
+   HD režim (od 22. 12. 2026 výchozí ZAPNUTO, vypíná ho `?hd=0`): bitmapa ve fyzických pixelech, sprity upečené do bitmapy a kreslené OSTŘE;
    5. ročník má ručně dokreslené mřížky ve 2× jemnějším rozlišení (od 17. 12. 2026 místo strojového vyhlazení Scale2x, které
    vypadalo uměle) a bohatší pozadí (`paintStaticHD` + `paintAnimHD`). Naměřeno: ≈ 51–54 volání na snímek.
 
@@ -16,7 +16,7 @@
         Od 20. 12. 2026 i ruce hrdiny: dlaň u rekvizity v klidu, nápřahu, seku, výstřelu a kouzlu, žádná póza se nerozpadá na kusy
         (meč nevisí), u hrdiny pokrytí původní siluety místo shody (přidané paže shodu snižují); 3 sabotáže rukou.
      B) Prohlížeč (5. a 9. ročník, iPad na šířku, DPR 1 a 2):
-        1. mimo HD se NIC nemění: ve všech 7 hrách je bitmapa = CSS rozměr i na DPR 2 (`hd: false`, `k: 1`); `?hd=0` HD vypne,
+        1. bez parametru je HD zapnuté ve všech 7 hrách; s `?hd=0` se NIC nemění proti původní aréně: bitmapa = CSS rozměr i na DPR 2,
         2. s `?hd=1`: bitmapa = CSS × DPR, logické souřadnice hrdiny a bosse (`pos()`) jsou STEJNÉ jako mimo HD,
         3. kreslení je levné: ≤ ¼ volání na snímek proti režimu bez HD a žádné nové plátno za snímek (ani s aktivním skinem),
         4. HD pozadí všech 7 světů (od 21. 12. 2026, dřív jen 5. ročník): statická vrstva jednou, pohyblivá každý snímek,
@@ -276,21 +276,25 @@ async function mer(b, base, jen) {
   const vyber = (jen || []).filter(j => j.startsWith('ostre@')).map(j => j.slice(6));   // sabotáž pustí jen měřítko, které má chytit
   if (chci('vel')) {
     R.vel = {};
-    for (const [nm, q, dsf] of [['bez', '', 2], ['hd1', '?hd=1', 1], ['hd2', '?hd=1', 2], ['hd0', '?hd=0', 2]]) {
+    for (const [nm, q, dsf] of [['bez', '?hd=0', 2], ['hd1', '?hd=1', 1], ['hd2', '?hd=1', 2], ['vych', '', 2]]) {
       const { pg, ctx } = await otevri(b, base, { g: 5, q, dsf, rm: true });
       R.vel[nm] = await pg.evaluate(infoFn(5)); R.vel[nm].chyby = pg.chyby.length; await ctx.close();
     }
   }
   if (chci('nic')) {                       // mimo HD se nic nemění: všech 7 her, DPR 2
     R.nic = {};
-    for (const g of [3, 4, 5, 6, 7, 8, 9]) { const { pg, ctx } = await otevri(b, base, { g, dsf: 2 }); R.nic[g] = await pg.evaluate(infoFn(g)); await ctx.close(); }
+    for (const g of [3, 4, 5, 6, 7, 8, 9]) { const { pg, ctx } = await otevri(b, base, { g, q: '?hd=0', dsf: 2 }); R.nic[g] = await pg.evaluate(infoFn(g)); await ctx.close(); }
+  }
+  if (chci('vychozi')) {                   // bez parametru a bez uložené volby je HD zapnuté ve všech 7 hrách (22. 12. 2026)
+    R.vychozi = {};
+    for (const g of [3, 4, 5, 6, 7, 8, 9]) { const { pg, ctx } = await otevri(b, base, { g, dsf: 2 }); R.vychozi[g] = await pg.evaluate(infoFn(g)); await ctx.close(); }
   }
   if (chci('volani') || chci('skin') || chci('toggle')) {
     const { pg, ctx } = await otevri(b, base, { g: 5, q: '?hd=1', dsf: 2 });
     if (chci('volani')) {
       await ustalit(pg);                       // sprity se pečou při prvním zobrazení každého snímku animace; měří se až v ustáleném stavu
       R.volaniHd = await volani(pg, 1500);
-      const o = await otevri(b, base, { g: 5, dsf: 2 }); R.volaniBez = await volani(o.pg, 1500); await o.ctx.close();
+      const o = await otevri(b, base, { g: 5, q: '?hd=0', dsf: 2 }); R.volaniBez = await volani(o.pg, 1500); await o.ctx.close();
     }
     if (chci('skin')) {
       await pg.evaluate(() => document.documentElement.classList.add('reduced-motion')); await klid(pg);
@@ -349,7 +353,7 @@ async function mer(b, base, jen) {
   }
   if (chci('strany')) {
     R.strany = {};
-    for (const [nm, q] of [['bez', ''], ['hd', '?hd=1']]) { const { pg, ctx } = await otevri(b, base, { g: 9, q, dsf: 2, rm: true }); R.strany[nm] = await pg.evaluate(oknoFn(9)); await ctx.close(); }
+    for (const [nm, q] of [['bez', '?hd=0'], ['hd', '?hd=1']]) { const { pg, ctx } = await otevri(b, base, { g: 9, q, dsf: 2, rm: true }); R.strany[nm] = await pg.evaluate(oknoFn(9)); await ctx.close(); }
   }
   if (chci('kontrast')) {
     const ctx = await b.newContext(), pg = await ctx.newPage(); await pg.setContent('<html><body></body></html>');
@@ -381,14 +385,15 @@ function kontroly(R) {
   const K = [], p = (id, c, t, d) => K.push([id, !!c, t, d]);
   if (R.vel) {
     const v = R.vel;
-    p('vel', !v.bez.hd && JSON.stringify(v.bez.bitmap) === JSON.stringify(v.bez.css) && v.bez.k === 1, 'bez HD je bitmapa = CSS rozměr i na DPR 2', JSON.stringify(v.bez));
-    p('vel', !v.hd0.hd && JSON.stringify(v.hd0.bitmap) === JSON.stringify(v.hd0.css), '?hd=0 HD vypne', JSON.stringify(v.hd0));
+    p('vel', !v.bez.hd && JSON.stringify(v.bez.bitmap) === JSON.stringify(v.bez.css) && v.bez.k === 1, '?hd=0 HD vypne: bitmapa = CSS rozměr i na DPR 2', JSON.stringify(v.bez));
+    p('vel', v.vych.hd && JSON.stringify([v.vych.bitmap, v.vych.k, v.vych.pos]) === JSON.stringify([v.hd2.bitmap, v.hd2.k, v.hd2.pos]), 'bez parametru je HD zapnuté a stejné jako s ?hd=1', JSON.stringify(v.vych));
     p('vel', v.hd1.hd && JSON.stringify(v.hd1.bitmap) === JSON.stringify(v.hd1.css) && v.hd1.k === 1, '?hd=1 na DPR 1: bitmapa = CSS, k = 1', JSON.stringify(v.hd1));
     p('vel', v.hd2.hd && v.hd2.k === 2 && v.hd2.bitmap[0] === v.hd2.css[0] * 2 && v.hd2.bitmap[1] === v.hd2.css[1] * 2, '?hd=1 na DPR 2: bitmapa = 2× CSS rozměr', JSON.stringify(v.hd2));
     p('pos', JSON.stringify(v.bez.pos) === JSON.stringify(v.hd2.pos) && JSON.stringify(v.bez.pos) === JSON.stringify(v.hd1.pos), 'logické souřadnice hrdiny a bosse jsou v HD stejné jako mimo HD', JSON.stringify([v.bez.pos, v.hd2.pos]));
     p('vel', v.hd2.obr === 'pixelated', 'celé násobky se zvětšují bez rozmazání (image-rendering: pixelated)', v.hd2.obr);
-    p('chyby', !v.bez.chyby && !v.hd1.chyby && !v.hd2.chyby && !v.hd0.chyby, 'žádná chyba stránky při otevření');
+    p('chyby', !v.bez.chyby && !v.hd1.chyby && !v.hd2.chyby && !v.vych.chyby, 'žádná chyba stránky při otevření');
   }
+  if (R.vychozi) { const bad = Object.entries(R.vychozi).filter(([g, i]) => !i.hd || i.k !== 2 || i.bitmap[0] !== i.css[0] * 2 || i.bitmap[1] !== i.css[1] * 2); p('vychozi', Object.keys(R.vychozi).length === 7 && !bad.length, 'bez parametru je HD zapnuté ve všech 7 hrách (bitmapa = 2× CSS na DPR 2)', JSON.stringify(bad)); }
   if (R.nic) { const bad = Object.entries(R.nic).filter(([g, i]) => i.hd || i.k !== 1 || JSON.stringify(i.bitmap) !== JSON.stringify(i.css)); p('nic', Object.keys(R.nic).length === 7 && !bad.length, 'mimo HD se ve všech 7 hrách nic nemění (bitmapa = CSS rozměr, k = 1)', JSON.stringify(bad)); }
   if (R.volaniHd) {
     p('volani', R.volaniHd.snimku >= 20 && R.volaniBez.snimku >= 20, 'měření proběhlo nad dostatkem snímků', JSON.stringify([R.volaniHd.snimku, R.volaniBez.snimku]));
@@ -453,7 +458,8 @@ const SAB = [
   ['8. ročník bez HD kresby hrdiny', '/projects/rpg-sprites-8.js', t => t.replace('hit: HIT },\n      hd: { idle: [IDLE0_HD, IDLE1_HD],', 'hit: HIT },\n      hdX: { idle: [IDLE0_HD, IDLE1_HD],'), ['ostre@g8'], ['ostre']],
   ['9. ročník bez HD kresby androida', '/projects/rpg-sprites-9.js', t => t.replace('grids: ANDROID, hd: ANDROID_HD,', 'grids: ANDROID,'), ['ostre@g9'], ['ostre']],
   ['3. ročník bez HD kreseb bossů', SPR3, t => t.replace('grids: BOSS_SPRITES, hd: BOSS_HD }', 'grids: BOSS_SPRITES }'), ['ostre@g3'], ['ostre']],
-  ['příznak ?hd=1 se ignoruje', CORE, t => t.replace("return m[1] === '1'; }", 'return null; }'), ['vel'], ['vel']],
+  ['příznak v adrese se ignoruje', CORE, t => t.replace("return m[1] === '1'; }", 'return null; }'), ['vel'], ['vel']],
+  ['výchozí zase vypnuto', CORE, t => t.replace('HD0 : AR.hd !== false;', 'HD0 : !!AR.hd;'), ['vychozi'], ['vychozi']],
   ['rozložení čte šířku bitmapy místo logické', CORE, t => t.replace('const lw = () => (HD ? LW : cv.width);', 'const lw = () => cv.width;'), ['vel'], ['pos']],
   ['chybí transformace do bodů bitmapy', CORE, t => t.replace('ctx.setTransform(KX, 0, 0, KX, 0, 0);', ';'), ['ostre@g5_150'], ['ostre']],
   ['chybí podpis palety v klíči (skin se nepřebarví)', CORE, t => t.replace("'|' + palSig(pal);", "'|';"), ['skin'], ['skin']],
@@ -514,7 +520,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 6000));
   const K = kontroly(R);
-  ok(K.length >= 37, 'kontrola vyhodnotila všech 37 bodů (naměřeno 37)', String(K.length));
+  ok(K.length >= 38, 'kontrola vyhodnotila všech 38 bodů (naměřeno 38)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 

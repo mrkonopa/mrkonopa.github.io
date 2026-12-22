@@ -625,7 +625,7 @@
     }
   }
 
-  /* ════════ HD pozadí (pilot, jen s ?hd=1 — viz rpg-sprite-core.js, „HD režim“) ════════
+  /* ════════ HD pozadí (HD režim — viz rpg-sprite-core.js, „HD režim“) ════════
      Původní malíř kreslí pruhy po celých pixelech a CELÉ pozadí každý snímek. HD pozadí má plynulé přechody, hladké siluety
      a dvě vrstvy: statickou (jednou do keše) a pohyblivou (záře prasklin, jiskry). Barvy bere z G5_DRAGON stejně jako původní
      malíř, takže se všech 7 oblastí pozná. Dno zůstává tmavé, aby neklesl kontrast spritů (rim light je navržený na tmu). */
@@ -730,7 +730,7 @@
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
     paintAnim(g, env)   { paintSky(g, env, env.animOK); },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
@@ -745,7 +745,7 @@
     7: { neon: '#e0b038' },
   };
 
-  /* ══ HD kresby (jen za ?hd=1; 16.–17. 12. 2026, Vojtova výtka „HD vypadá strašně uměle“) ══
+  /* ══ HD kresby (HD režim; 16.–17. 12. 2026, Vojtova výtka „HD vypadá strašně uměle“) ══
      Strojové vyhlazení (Scale2x + filtr) si u malých postav tvary domýšlelo: z úst udělalo zubatou tlamu,
      z opasku ovál, světelný lem rozteklo. Místo něj jsou tady RUČNĚ dokreslené mřížky ve 2× jemnějším
      rozlišení (každá buňka původní kresby = 2 × 2 body). Jádro je v HD kreslí ostře (bez rozmazání) přes

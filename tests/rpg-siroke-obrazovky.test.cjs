@@ -238,13 +238,14 @@ async function vez(p, g, w, h, f, strict) {
   const MER = () => {
     const R = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(x => Math.round(x * 10) / 10); };
     const cv = document.getElementById('tw-canvas');
-    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, cx = Math.round(W / 2), od = Math.min(W - 1, cx + 72 + 4);
+    /* `kx` = bodů bitmapy na logický px (HD, výchozí od 22. 12. 2026: bod na bod displeje); rozměry věže i hrdiny platí v logických px */
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, kx = H / 230, cx = Math.round(W / kx / 2), od = Math.min(W - 1, (cx + 72 + 4) * kx);
     const jasnych = (x0, sirka) => { const d = ctx.getImageData(x0, 0, Math.max(1, sirka), H).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) > 140) n++; return n; };
     return {
       zoom: getComputedStyle(document.getElementById('s-tower')).getPropertyValue('--tw-zoom').trim(),
-      cv: R('#tw-canvas'), bmp: [W, H], panel: R('#s-tower .wrap > .panel:has(> #tw-canvas)'),
+      cv: R('#tw-canvas'), bmp: [W, H], kx, log: [W / kx, H / kx], panel: R('#s-tower .wrap > .panel:has(> #tw-canvas)'),
       prava: ['#tw-gate', '#tw-play', '#tw-end'].map(s => { const e = document.querySelector(s); return e && e.offsetParent !== null ? R(s) : null; }).find(x => x),
-      okraj: jasnych(W - 3, 3), hrdina: jasnych(od, W - od),
+      okraj: jasnych(W - 3 * kx, 3 * kx), hrdina: jasnych(od, W - od),
       sw: document.documentElement.scrollWidth, iw: innerWidth, aktivni: document.querySelectorAll('.screen.active').length,
     };
   };
@@ -252,8 +253,9 @@ async function vez(p, g, w, h, f, strict) {
   const zoom = w >= 1400 ? '2' : '';
   f(m.zoom === zoom, jm + ': --tw-zoom je „' + zoom + '“', 'je „' + m.zoom + '“'); k++;
   const z = zoom ? 2 : 1;
-  f(!!m.cv && Math.abs(m.cv[2] - z * m.bmp[0]) <= z + 0.5 && Math.abs(m.cv[3] - 230 * z) <= 1 && m.bmp[1] === 230, jm + ': plátno je přesně ' + z + '× bitmapa (výška ' + 230 * z + ')', 'css ' + (m.cv || []).slice(2) + ', bitmapa ' + m.bmp); k++;
-  f(m.bmp[0] >= 300, jm + ': bitmapa věže je ≥ 300 px (užší by uřízla hrdinu na římse)', String(m.bmp[0])); k++;
+  f(!!m.cv && Math.abs(m.cv[2] - z * m.log[0]) <= z + 0.5 && Math.abs(m.cv[3] - 230 * z) <= 1 && m.log[1] === 230, jm + ': plátno je přesně ' + z + '× logický rozměr (výška ' + 230 * z + ')', 'css ' + (m.cv || []).slice(2) + ', logicky ' + m.log); k++;
+  f(m.kx === z && Number.isInteger(m.log[0]), jm + ': bitmapa věže má bod na bod displeje (' + z + '× logický rozměr)', 'bitmapa ' + m.bmp + ', kx ' + m.kx); k++;
+  f(m.log[0] >= 300, jm + ': věž je široká ≥ 300 logických px (užší by uřízla hrdinu na římse)', String(m.log[0])); k++;
   f(m.hrdina > 20, jm + ': hrdina na římse je vidět (' + m.hrdina + ' jasných pixelů vpravo od věže)'); k++;
   f(m.okraj === 0, jm + ': hrdina nevyčnívá z plátna (poslední 3 sloupce bitmapy nemají jasný pixel)', m.okraj + ' jasných'); k++;
   f(!!m.panel && !!m.prava && m.panel[0] + m.panel[2] + 16 <= m.prava[0] + 0.5, jm + ': věž vlevo, obsah vpravo (mezera ≥ 16 px)', JSON.stringify(m.panel) + ' / ' + JSON.stringify(m.prava)); k++;
@@ -381,8 +383,8 @@ async function hlavni() {
   await sabotaz('teorie v jednom sloupci', CSS, s => s.replace('#learn-content{column-count:2;', '#learn-content{'), /teorií ve dvou sloupcích|skutečně ve dvou sloupcích/, ['teorie']);
   await sabotaz('nadpis teorie v jednom sloupci', CSS, s => s.replace('#learn-content>.panel,#learn-content>.learn-intro{column-span:all}', ''), /nadpis není přes obě sloupce/, ['teorie']);
   await sabotaz('věž ×2 už od 900 px', CSS, s => s.replace('#s-tower .wrap>.topnav{grid-column:1/-1}', '#s-tower{--tw-zoom:2}\n  #s-tower .wrap>.topnav{grid-column:1/-1}'), /bitmapa věže je ≥ 300|hrdina nevyčnívá|--tw-zoom je/, ['vez'], [[[9], [[1180, 820, false]]]]);
-  await sabotaz('věž bez zvětšení ve skriptu hry', 'rpg-mat-9.html', s => s.replace("parseFloat(getComputedStyle(cv).getPropertyValue('--tw-zoom'))>=2)?2:1;", "parseFloat(getComputedStyle(cv).getPropertyValue('--tw-zoom'))>=2)?1:1;"), /plátno je přesně 2× bitmapa/, ['vez']);
-  await sabotaz('věž bez minimální šířky sloupce', CSS, s => s.replace('grid-template-columns:minmax(610px,1fr) minmax(0,1.2fr)', 'grid-template-columns:minmax(300px,1fr) minmax(0,1.2fr)'), /bitmapa věže je ≥ 300|hrdina nevyčnívá/, ['vez'], [[[9], [[1440, 900, false]]]]);
+  await sabotaz('věž bez zvětšení ve skriptu hry', 'rpg-mat-9.html', s => s.replace("parseFloat(getComputedStyle(cv).getPropertyValue('--tw-zoom'))>=2)?2:1;", "parseFloat(getComputedStyle(cv).getPropertyValue('--tw-zoom'))>=2)?1:1;"), /plátno je přesně 2× logický/, ['vez']);
+  await sabotaz('věž bez minimální šířky sloupce', CSS, s => s.replace('grid-template-columns:minmax(610px,1fr) minmax(0,1.2fr)', 'grid-template-columns:minmax(300px,1fr) minmax(0,1.2fr)'), /věž je široká ≥ 300|hrdina nevyčnívá/, ['vez'], [[[9], [[1440, 900, false]]]]);
   await sabotaz('trénink bez sloupců', CSS, s => s.replace('grid-template-columns:minmax(300px,.75fr) minmax(0,1.5fr);column-gap:24px;', ''), /stav vlevo, úloha vpravo/, ['trenink']);
 
   await br.close();

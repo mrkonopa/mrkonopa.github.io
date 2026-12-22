@@ -95,18 +95,21 @@ window.RPGSpriteCore = (function () {
        aréna hrubá. V HD režimu má bitmapa tolik bodů, kolik má displej (KX bodů na logický px) a sprity se kreslí ostře,
        a kde je svět má, z ručně dokreslených mřížek ve 2× jemnějším rozlišení (`drawSpriteHD`). Logické souřadnice (šířka LW × výška AR.h v CSS px, rozmístění, kolize) se NEMĚNÍ,
        takže všechno, co kreslí v logických px (pozadí, aura, mazlíček, efekty), funguje beze změny — jen ostřeji.
-       Výchozí je VYPNUTO: zapne ho `?hd=1` v adrese (`?hd=0` vynutí vypnutí) nebo `world.arena.hd`. Mimo HD je chování
-       původní (KX = 1, lw() = cv.width). */
+       Od 22. 12. 2026 je výchozí ZAPNUTO (Vojtův pokyn „až budou všechny hotové, zapnout automaticky“); `?hd=0` v adrese ho vypne,
+       `?hd=1` zase zapne, svět ho může odmítnout přes `world.arena.hd = false`. Mimo HD je chování původní (KX = 1, lw() = cv.width);
+       v Node (bez `location`, testy původních kreseb) je vypnuto. */
     /* `?hd=1` / `?hd=0` se v zařízení PAMATUJE (localStorage `RPG_HD`), aby HD platilo i na dalších stránkách — hub, jiný ročník,
-       návrat z mapy (19. 12. 2026, Vojta: „rozšířit všude“). Bez parametru se čte uložená volba; bez úložiště (Node, soukromé okno) nic. */
+       návrat z mapy (19. 12. 2026, Vojta: „rozšířit všude“). Bez parametru se čte uložená volba; bez ní (i když úložiště nejde číst) platí výchozí.
+       Stejné pravidlo má `rpg-hero-portraits.js` pro hub a konzoli — měň obě místa. */
     const HD0 = (function () {
+      if (typeof location === 'undefined') return false;
       try {
         const m = /[?&]hd=([01])(?:&|$)/.exec(location.search);
         if (m) { try { localStorage.setItem('RPG_HD', m[1]); } catch (e) {} return m[1] === '1'; }
         const s = localStorage.getItem('RPG_HD'); return s === '1' ? true : s === '0' ? false : null;
       } catch (e) { return null; }
     })();
-    let HD = HD0 !== null ? HD0 : !!AR.hd;
+    let HD = HD0 !== null ? HD0 : AR.hd !== false;
     let KX = 1, LW = 0;
     const lw = () => (HD ? LW : cv.width);
     function hdK(z) {
@@ -962,7 +965,7 @@ window.RPGSpriteCore = (function () {
     };
   }
 
-  /* Pomocníci HD pozadí světů (jen ?hd=1; 21. 12. 2026): míchání barev, průhledná barva, hladký hřeben, záře.
+  /* Pomocníci HD pozadí světů (HD režim; 21. 12. 2026): míchání barev, průhledná barva, hladký hřeben, záře.
      Jedna implementace pro 3., 4. a 6.–9. ročník (5. ročník má od pilotu vlastní kopie). Barvy jsou #rrggbb. */
   function hexRgb(h) { const n = parseInt(String(h).slice(1, 7), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   const hdPaint = {

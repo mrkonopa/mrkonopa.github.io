@@ -565,7 +565,7 @@
     pillar(4); pillar(W - 20);
   }
 
-  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+  /* ════════ HD pozadí (HD režim; 21. 12. 2026, po vzoru 5. ročníku) ════════
      Stejný chrám jako původní malíř (hvězdy na stejných místech, slunce, pyramidy a sloupy, barvy z G7_TH), ale měkká záře,
      pyramidy s osvětlenou a stinnou stěnou, kanelované sloupy; statická vrstva jednou do keše, pohyblivá (třpyt hvězd,
      zlatý prach) každý snímek. Plátno zůstává průhledné jako dřív, podklad dává CSS boje. */
@@ -636,7 +636,7 @@
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
     paintAnim(g, env)   { paintSky(g, env, env.animOK); },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
@@ -651,7 +651,7 @@
     7: { neon: '#f0c830' },
   };
 
-  /* ══ HD kresby (jen za ?hd=1; 19. 12. 2026, stejný postup jako 3.–5. ročník) ══
+  /* ══ HD kresby (HD režim; 19. 12. 2026, stejný postup jako 3.–5. ročník) ══
      Ručně dokreslené mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená
      silueta s obrysem 1 bod, průzkumník s kloboukem, pochodní a bičem, skarabeus. Jádro je v HD kreslí ostře v celých bodech displeje;
      kde HD kresba chybí, kreslí ostře původní. Hrdina jen ve znacích, které skiny přebarví (2, 3, 4, A, a)

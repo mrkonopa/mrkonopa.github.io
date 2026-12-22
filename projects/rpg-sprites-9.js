@@ -271,7 +271,7 @@
   /* ══════════════ POZADÍ ══════════════
      Rozdělené na statické (jednou do off-screen plátna) a pohyblivé
      (jen dvě vrstvy, ať to na Chromebooku neskáče). Žádné filtry ani blur. */
-  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+  /* ════════ HD pozadí (HD režim; 21. 12. 2026, po vzoru 5. ročníku) ════════
      Stejné město jako původní malíř (věže a okna na stejných místech, neon oblasti), ale tenké čáry v bodech displeje,
      věže se střechou v neonu, měkká záře obzoru; statická vrstva jednou do keše, pohyblivá (ubíhající mřížka a datový déšť)
      každý snímek. Plátno zůstává průhledné jako dřív a pod obzorem nic nesvítí víc než v původní kresbě. */
@@ -375,12 +375,12 @@
       }
       g.globalAlpha = 1;
     },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
   /* ══════════════ popis světa ══════════════ */
-  /* ══ HD kresby (jen za ?hd=1; 20. 12. 2026, stejný postup jako 3.–7. ročník) ══
+  /* ══ HD kresby (HD režim; 20. 12. 2026, stejný postup jako 3.–7. ročník) ══
      Mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená silueta s obrysem 1 bod,
      světlo nahoře a stín dole, hacker v kápi s hledím a mečem, android jako parťák. Oči a ostatní detaily (bělmo, červená, obrys či zornice u nich, drobné samostatné
      kousky) jsou PŘESNĚ 2× původní kresby — strojové zjemnění je jinak kazí (KONTROLY #184). Jádro je v HD kreslí ostře

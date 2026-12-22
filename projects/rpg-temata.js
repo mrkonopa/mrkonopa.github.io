@@ -316,7 +316,7 @@ window.RPGTemata = (function () {
   /* ── veřejné čisté funkce (testy, ukázky) ── */
   const ma = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);   // `__proto__`, `constructor`… nejsou téma
   function frame(ctx, key, t, W, H) { if (ma(PAGE, key)) PAGE[key](ctx, t, W, H); }
-  /* `hd` = aréna v HD (?hd=1): stejné rozvržení, ale částice a čáry na poloviční mřížce bodu (jemnější, jako HD postavy) */
+  /* `hd` = aréna v HD: stejné rozvržení, ale částice a čáry na poloviční mřížce bodu (jemnější, jako HD postavy) */
   function arenaFrame(ctx, key, t, W, H, hz, u, hd) {
     if (!ma(ARENA, key)) return;
     u = u || Math.max(2, Math.round(W / 160));

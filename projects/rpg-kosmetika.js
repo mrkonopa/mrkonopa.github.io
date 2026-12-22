@@ -310,6 +310,9 @@ window.RPGKosmetika = (function () {
   /* Plátno mimo obrazovku se nekreslí: v obchodě je až 11 podií s rámy a ta pod okrajem okna nikdo nevidí (naměřeno při zpomalení CPU 4×: vytížení
      vlákna v obchodě her 37 % → viz tests/KONTROLY.md #172). Rezerva 60 px, aby se plátno stihlo vykreslit dřív, než se při rolování ukáže. */
   function naObrazovce(cv) {
+    /* Prvek na SKRYTÉ obrazovce (`display:none`) má obdélník 0,0,0,0, takže níž vypadal jako viditelný v levém horním rohu a rámy z obchodu a profilu
+       se překreslovaly i v boji (22. 12. 2026: 3.–8. ročník ≈ 5 ms každých 80 ms; na telefonu s 6× zpomalením 36–50 místo 60 snímků/s). */
+    if (!cv.getClientRects().length) return false;
     const r = cv.getBoundingClientRect(), w = window.innerWidth || document.documentElement.clientWidth || 0, h = window.innerHeight || document.documentElement.clientHeight || 0;
     return r.bottom > -60 && r.top < h + 60 && r.right > -60 && r.left < w + 60;
   }

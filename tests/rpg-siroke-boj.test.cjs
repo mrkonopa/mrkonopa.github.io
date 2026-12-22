@@ -4,13 +4,13 @@
    Dřív byl boj na monitoru a dataprojektoru úzký sloupec (680 px = 35 % šířky na 1920, 27 % na 2560) s arénou 638 × 200 px
    a obchod měl dvě karty vedle sebe. Teď:
      - boj od 1400 px šířky a výšky NAD 860 px (na šířku): dva sloupce jako na tabletu, aréna přesně dvakrát větší
-       (`--bt-zoom: 2` čte jádro; bitmapa zůstává stejně velká, prohlížeč ji zvětší celočíselně, pixely jsou celé),
+       (`--bt-zoom: 2` čte jádro; logická šířka zůstává stejná a s HD, výchozím od 22. 12. 2026, má bitmapa bod na bod displeje),
      - obchod od 900 px na šířku: karty vedle sebe (`auto-fill`, min. 240 px).
    Tablet na šířku (výška ≤ 860 px), telefon a tablet na výšku zůstávají beze změny.
 
    Ověřuje se:
-     1. ZVĚTŠENÍ (1440×900, 1536×864, 1920×1080, 2560×1440 × 7 her): `--bt-zoom` = 2, plátno je přesně 2× bitmapa (ne 1,5×, ne protažené),
-        výška 400 = 2 × 200, šířka bitmapy 340–700 px (rozmístění hrdiny a bosse je navržené pro tuto šířku)
+     1. ZVĚTŠENÍ (1440×900, 1536×864, 1920×1080, 2560×1440 × 7 her): `--bt-zoom` = 2, plátno je přesně 2× logická šířka (ne 1,5×, ne protažené),
+        výška 400 = 2 × 200, logická šířka 340–700 px (rozmístění hrdiny a bosse je navržené pro tuto šířku)
      2. DVA SLOUPCE: aréna vlevo, úloha vpravo (aspoň 420 px), mezi nimi mezera ≥ 16 px, začínají u sebe
      3. nic nepřetéká do šířky ani do výšky (stránka se v boji nerolují), ÚTĚK / ÚTOK / NÁPOVĚDA jsou v okně a nic je nezakrývá (`elementFromPoint`)
      4. SKUTEČNÁ HRA: správná odpověď → ÚTOK (skutečný klik myší) → DÁLE je vidět, jde stisknout a posune úlohu
@@ -40,7 +40,7 @@ const PLAN_BEZ_ZMENY = [[HRY_VSE(), [[1180, 820]], false], [[3, 9], [[1400, 860]
 function HRY_VSE() { return [3, 4, 5, 6, 7, 8, 9]; }
 const CSS = 'rpg-siroke.css', JADRO = 'rpg-sprite-core.js';
 const { zaklad } = require('./siroke-zaklad.cjs');
-const PODLAHA_VELKE = 190, PODLAHA_BEZ = 34;                               // naměřeno (jedno měření plánu je deterministické, plán je pevný)
+const PODLAHA_VELKE = 208, PODLAHA_BEZ = 34;                               // naměřeno (jedno měření plánu je deterministické, plán je pevný)
 const ZNACKA = '/* BOJ na velké obrazovce';                                  // od ní dál jsou nová pravidla (boj + obchod)
 
 function server(prepis) {
@@ -96,7 +96,7 @@ const MER_BOJ = () => {
   const cv = document.getElementById('bt-arena');
   return {
     zoom: getComputedStyle(document.getElementById('s-battle')).getPropertyValue('--bt-zoom').trim(),
-    cv: R('#bt-arena'), bmp: cv ? [cv.width, cv.height] : null, top: R('#bt-top'), ca: R('#s-battle .bt-col-arena'), ct: R('#s-battle .bt-col-task'),
+    cv: R('#bt-arena'), bmp: cv ? [cv.width, cv.height] : null, ...(() => { const k = Object.keys(window).find(x => /^RPGSprites\d$/.test(x)), i = k && window[k].hdInfo(); return i ? { lw: i.lw, k: i.k } : {}; })(), top: R('#bt-top'), ca: R('#s-battle .bt-col-arena'), ct: R('#s-battle .bt-col-task'),
     prob: R('#bt-prob'), atk: R('#attack-btn'), hint: R('#hint-btn'), esc: R('#s-battle .topnav .btn'),
     sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight,
     aktivni: document.querySelectorAll('.screen.active').length,
@@ -124,8 +124,9 @@ async function velke(br, base, plan, f, smyckaBitmapy) {
     await spustBoj(p);
     const m = await p.evaluate(MER_BOJ), jm = 'g' + g + ' ' + w + '×' + h;
     f(m.zoom === '2', jm + ': --bt-zoom je 2', 'je „' + m.zoom + '“'); kontrol++;
-    f(!!m.cv && !!m.bmp && Math.abs(m.cv[2] - 2 * m.bmp[0]) <= 2 && m.cv[3] === 400 && m.bmp[1] === 200, jm + ': plátno je přesně 2× bitmapa (výška 400 = 2 × 200)', 'css ' + (m.cv || []).slice(2) + ', bitmapa ' + m.bmp); kontrol++;
-    f(!!m.bmp && m.bmp[0] >= 340 && m.bmp[0] <= 700, jm + ': bitmapa arény je 340–700 px široká (pro tuto šířku je navržené rozmístění)', 'je ' + (m.bmp || [])[0]); kontrol++;
+    f(!!m.cv && !!m.bmp && Math.abs(m.cv[2] - 2 * m.lw) <= 2 && m.cv[3] === 400, jm + ': plátno je přesně 2× logická šířka (výška 400 = 2 × 200)', 'css ' + (m.cv || []).slice(2) + ', logická šířka ' + m.lw); kontrol++;
+    f(!!m.bmp && m.k === 2 && m.bmp[0] === 2 * m.lw && m.bmp[1] === 400, jm + ': bitmapa v HD má bod na bod displeje (2 × logická šířka)', 'bitmapa ' + m.bmp + ', k ' + m.k); kontrol++;
+    f(m.lw >= 340 && m.lw <= 700, jm + ': logická šířka arény je 340–700 px (pro tuto šířku je navržené rozmístění)', 'je ' + m.lw); kontrol++;
     f(!!m.ca && !!m.ct && m.ca[0] + m.ca[2] + 16 <= m.ct[0] + 0.5 && m.ct[2] >= 420 && Math.abs(m.ca[1] - m.ct[1]) <= 30, jm + ': aréna vlevo, úloha vpravo (≥ 420 px), mezera ≥ 16 px, začínají u sebe', 'aréna ' + m.ca + ', úloha ' + m.ct); kontrol++;
     f(m.sw <= m.iw && m.sh <= m.ih + 1, jm + ': boj nepřetéká a nerolují (' + m.sw + '×' + m.sh + ' v ' + m.iw + '×' + m.ih + ')'); kontrol++;
     f(m.aktivni === 1, jm + ': právě jedna aktivní obrazovka', String(m.aktivni)); kontrol++;
@@ -224,7 +225,7 @@ async function hlavni() {
   await sabotaz('bez zvětšení', CSS, s => s.replace('#s-battle{--bt-zoom:2}', ''), /--bt-zoom je 2|přesně 2×/);
   await sabotaz('jeden sloupec', CSS, s => s.replace('#s-battle .bt-cols{display:grid;', '#s-battle .bt-cols{'), /aréna vlevo, úloha vpravo/);
   await sabotaz('jádro bez zvětšení', JADRO, s => s.replace('return z >= 2 ? 2 : 1;', 'return 1;'), /přesně 2×/);
-  await sabotaz('jádro přepisuje bitmapu každý snímek', JADRO, s => s.replace('cv.width !== Math.round(cv.clientWidth / zoom())', 'cv.width !== cv.clientWidth'), /bitmapa arény se za sekundu/, 'vykon');
+  await sabotaz('jádro přepisuje bitmapu každý snímek', JADRO, s => s.replace('LW !== Math.round(cv.clientWidth / zoom())', 'LW !== cv.clientWidth'), /bitmapa arény se za sekundu/, 'vykon');
   await sabotaz('obchod dva sloupce', CSS, s => s.replace('repeat(auto-fill,minmax(240px,1fr))', 'repeat(2,1fr)'), /obchod má/);
   await sabotaz('obchod bez orientace', CSS, s => s.replace('@media (min-width:900px) and (orientation:landscape){\n  #s-shop', '@media (min-width:900px){\n  #s-shop'), /rozměry obchodu jsou stejné/, 'bez zmeny');
 

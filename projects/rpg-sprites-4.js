@@ -579,17 +579,20 @@
     g.globalAlpha = 1;
   }
 
-  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+  /* ════════ HD pozadí (HD režim; 21. 12. 2026, po vzoru 5. ročníku) ════════
      Stejné moře jako původní malíř (barvy z G4_SEAS), ale plynulé přechody, měkké mraky a hladké vlny; statická vrstva
      jednou do keše, pohyblivá (vlny a třpyt) každý snímek. Denní obloha k obzoru SVĚTLÁ (sky2), protože postavy
      jsou tmavší než ona: kontrast siluety hrdiny i bosse nesmí klesnout pod původní kresbu (hlídá rpg-hd-arena). */
   const HP = (window.RPGSpriteCore || {}).hdPaint;   // jen při kreslení; soubor ročníku se musí načíst i bez jádra
   function mrak(g, x, y, r, c, a) {                                       // měkký mrak z pěti kopečků
-    g.globalAlpha = a; g.fillStyle = c;
+    /* JEDNA cesta a jedno vyplnění: každý kopeček zvlášť průhledně se v překryvech sčítal a mrak vypadal jako bubliny (22. 12. 2026) */
+    const m = g.createLinearGradient(0, y - r, 0, y + r);
+    m.addColorStop(0, HP.rgba(c, Math.min(1, a * 1.6))); m.addColorStop(1, HP.rgba(c, a * 0.75));
+    g.fillStyle = m; g.beginPath();
     [[0, 0, 1], [-0.9, 0.25, 0.7], [0.9, 0.3, 0.65], [-0.4, -0.35, 0.7], [0.45, -0.25, 0.6]].forEach(([dx, dy, rr]) => {
-      g.beginPath(); g.arc(x + dx * r, y + dy * r, rr * r, 0, Math.PI * 2); g.fill();
+      g.moveTo(x + dx * r + rr * r, y + dy * r); g.arc(x + dx * r, y + dy * r, rr * r, 0, Math.PI * 2);
     });
-    g.globalAlpha = 1;
+    g.fill();
   }
   function paintStaticHD(g, env) {
     const W = env.w, H = env.h, sea = G4_SEAS[env.area] || G4_SEAS[1], rnd = env.rnd;
@@ -654,7 +657,7 @@
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
     paintAnim(g, env)   { paintSky(g, env, env.animOK); },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
@@ -669,7 +672,7 @@
     7: { neon: '#881144' },
   };
 
-  /* ══ HD kresby (jen za ?hd=1; 19. 12. 2026, stejný postup jako 5. a 3. ročník) ══
+  /* ══ HD kresby (HD režim; 19. 12. 2026, stejný postup jako 5. a 3. ročník) ══
      Ručně dokreslené mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená
      silueta s obrysem 1 bod; pirát má oko s leskem, pásku přes druhé oko, ústa, sponu opasku a lucernu se
      svíčkou, papoušek zornici s leskem. Jádro je v HD kreslí ostře v celých bodech displeje; kde HD kresba
