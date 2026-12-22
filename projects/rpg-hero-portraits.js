@@ -642,16 +642,16 @@ window.RPGHeroPortrait = (function () {
         '....OO4444444444444433222K..............',
         '.....O4444444444444433222K..............',
         '......K333333333333333222K........KKKK..',
-        '......KA333333333333332222K.KKKKKKKKKK..',
-        '.....O443333333333333333222KeeeeAKWWWW..',
-        '....OO443333333333333333222KeKKKAKWWWW..',
-        '....OO443333333333333333222KeeeeAKWWwK..',
-        '...KOO443333333333333333222KAKKKAKWWwK..',
-        '...O44333333333333333333332KAAAAAKWWwK..',
-        '..OO443333333333333333333322KKKKKKWWwK..',
-        '..OO44333333333333333333222K....KKWWWW..',
-        '..OO44333333333333333333222K....KKWWWW..',
-        '..OO443333333333333333333322K....KKKKK..',
+        '......KA333333333333332222K.KKKKKKKKKKK.',
+        '.....O443333333333333333222KeeeeAKWWWWK.',
+        '....OO443333333333333333222KeKKKAKWWWWK.',
+        '....OO443333333333333333222KeeeeAKWWggK.',
+        '...KOO443333333333333333222KAKKKAKWWggK.',
+        '...O44333333333333333333332KAAAAAKWWggK.',
+        '..OO443333333333333333333322KKKKKKWWggK.',
+        '..OO44333333333333333333222K....KKWWWWK.',
+        '..OO44333333333333333333222K....KKWWWWK.',
+        '..OO443333333333333333333322K....KKKKKK.',
         '..OO4433333333333333333333222K....KKKK..',
         '..OO4433333333333333333333222K..........',
         '.KOO44333333333333333333332222K.........',
@@ -857,15 +857,15 @@ window.RPGHeroPortrait = (function () {
 
   /* ── HD (19. 12. 2026, Vojta: „rozšířit všude“) ───────────────────────
      Zapíná se stejně jako v aréně: `?hd=1` / `?hd=0` v adrese se v zařízení pamatuje (localStorage `RPG_HD`), jinak platí uložená
-     volba; výchozí je vypnuto a bez HD se nic nemění. Hub a konzole nenačítají sprite moduly, proto má každý ročník v HERO_ART i KOPII
+     volba; bez ní je od 22. 12. 2026 ZAPNUTO (stejné pravidlo jako `HD0` v rpg-sprite-core.js — měň obě místa). Hub a konzole nenačítají sprite moduly, proto má každý ročník v HERO_ART i KOPII
      ručně dokreslené 2× mřížky klidové pózy (`hd`, = `hero.hd.idle[0]` světa; shodu hlídá tests/rpg-portrait-sync.test.cjs).
      V HD se kreslí v BODECH DISPLEJE (bitmapa `kx`× větší, CSS rozměr stejný), takže se pixely při měřítku Windows 125/150 % nerozmažou. */
   var HD = (function () {
     try {
       var m = /[?&]hd=([01])(?:&|$)/.exec(location.search);
       if (m) { try { localStorage.setItem('RPG_HD', m[1]); } catch (e) {} return m[1] === '1'; }
-      return localStorage.getItem('RPG_HD') === '1';
-    } catch (e) { return false; }
+      return localStorage.getItem('RPG_HD') !== '0';
+    } catch (e) { return typeof location !== 'undefined'; }
   })();
   /* body displeje na CSS px (jako `hdK` v jádře: poměr pixelů displeje včetně lupy prohlížeče, nejvýš 3); bez HD 1 */
   function hdKX() {

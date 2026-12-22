@@ -569,7 +569,7 @@
     g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
 
-  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+  /* ════════ HD pozadí (HD režim; 21. 12. 2026, po vzoru 5. ročníku) ════════
      Stejná síň akademie jako původní malíř (okno, sloupy, arkánový kruh, symboly; barvy z G8_TH), ale klenuté okno se
      svitem a příčlemi, oblé sloupy, tenký kruh s runami; statická vrstva jednou do keše, pohyblivá (dech kruhu a plovoucí
      symboly) každý snímek. Plátno zůstává průhledné jako dřív a okno svítí stejně slabě, za bossem nic nezesvětlí. */
@@ -636,7 +636,7 @@
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
     paintAnim(g, env)   { paintSky(g, env, env.animOK); },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
@@ -651,7 +651,7 @@
     7: { neon: '#bb99ff' },
   };
 
-  /* ══ HD kresby (jen za ?hd=1; 20. 12. 2026, stejný postup jako 3.–7. ročník) ══
+  /* ══ HD kresby (HD režim; 20. 12. 2026, stejný postup jako 3.–7. ročník) ══
      Mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená silueta s obrysem 1 bod,
      světlo nahoře a stín dole, mág v kápi se znakem místo tváře a se svitkem, kniha jako parťák. Oči a ostatní detaily (bělmo, červená, obrys či zornice u nich, drobné samostatné
      kousky) jsou PŘESNĚ 2× původní kresby — strojové zjemnění je jinak kazí (KONTROLY #184). Jádro je v HD kreslí ostře
@@ -660,6 +660,7 @@
      Bossové i parťák mají dva různé snímky, proto i dva HD snímky. */
   const padHD = (rows, n, w) => rows.concat(Array(n - rows.length).fill('.'.repeat(w)));
   const W2 = 40;
+  /* tabulka (sloupce 34–37) má od 22. 12. 2026 vpravo obrys a šedou obrazovku 2× podle původní kresby; dřív končila rovnou hranou bez obrysu */
   const IDLE0_HD = padHD([
     '............KKKKKKKK....................',
     '...........K33AAAA33K...................',
@@ -686,16 +687,16 @@
     '....OO4444444444444433222K..............',
     '.....O4444444444444433222K..............',
     '......K333333333333333222K........KKKK..',
-    '......KA333333333333332222K......KKKKK..',
-    '.....O443333333333333333222KKKKKKKWWWW..',
-    '....OO443333333333333333222GKKKGKKWWWW..',
-    '....OO443333333333333333222K...KKKWWwK..',
-    '...KOO443333333333333333222K....KKWWwK..',
-    '...O443333333333333333333322KK..KKWWwK..',
-    '..OO443333333333333333333322KK..KKWWwK..',
-    '..OO44333333333333333333222K....KKWWWW..',
-    '..OO44333333333333333333222K....KKWWWW..',
-    '..OO443333333333333333333322K....KKKKK..',
+    '......KA333333333333332222K......KKKKKK.',
+    '.....O443333333333333333222KKKKKKKWWWWK.',
+    '....OO443333333333333333222GKKKGKKWWWWK.',
+    '....OO443333333333333333222K...KKKWWggK.',
+    '...KOO443333333333333333222K....KKWWggK.',
+    '...O443333333333333333333322KK..KKWWggK.',
+    '..OO443333333333333333333322KK..KKWWggK.',
+    '..OO44333333333333333333222K....KKWWWWK.',
+    '..OO44333333333333333333222K....KKWWWWK.',
+    '..OO443333333333333333333322K....KKKKKK.',
     '..OO4433333333333333333333222K....KKKK..',
     '..OO4433333333333333333333222K..........',
     '.KOO44333333333333333333332222K.........',

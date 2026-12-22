@@ -21,6 +21,13 @@
    screenshot skládá poloprůhledné plátno přes CSS pozadí a Skia u toho
    kolísá o ±2 v kanálu, což by test rozhoupalo. Čtení plátna je přesné.
 
+   Otisky patří PŮVODNÍ kresbě, proto `?hd=0`: od 22. 12. 2026 je výchozí HD, které hlídá `rpg-hd-arena` (přechody a hladké
+   tvary HD pozadí se mezi verzemi Chromia liší o jednotky, takže na otisk se nehodí). Vypnuté HD musí vypadat přesně jako dřív.
+
+   ⚠️ 8. ročník (hladké tvary na zdi akademie) může v obnoveném sandboxu nesedět, i když je kresba beze změny: 22. 12. 2026 spadlo
+   6 otisků i na čistém `main`, na CI prošlo 70/70; příčina nezjištěná, systémové písmo to není (ověřeno). Než uvěříš vadě, pusť test
+   nad kopií `main` na TÉMŽE stroji a porovnej „nové“ otisky; při sporu platí CI. Otisky kvůli tomu nepřepisuj.
+
    Spusť:  node tests/rpg-sprite-golden.test.cjs           (kontrola)
            node tests/rpg-sprite-golden.test.cjs --update   (přepis otisků)
    ══════════════════════════════════════════════════════════════════════ */
@@ -74,7 +81,7 @@ const ZMRAZ = () => {
       const pg = await ctx.newPage();
       const chyby = [];
       pg.on('pageerror', e => chyby.push(e.message));
-      await pg.goto(`http://localhost:${PORT}/projects/rpg-mat-${g}.html`, { waitUntil: 'domcontentloaded' });
+      await pg.goto(`http://localhost:${PORT}/projects/rpg-mat-${g}.html?hd=0`, { waitUntil: 'domcontentloaded' });
       await pg.waitForFunction(() => typeof startGame === 'function', null, { timeout: 20000 });
       await pg.evaluate(([anim, zmrazSrc]) => {
         localStorage.clear(); startGame('T'); S.tutorialDone = true;

@@ -158,7 +158,13 @@ async function hub(br, base, chyby) {
     const hd = await pg.evaluate(() => { const c = document.getElementById('hd-avatar'), b = c.getBoundingClientRect(); return { w: c.width, h: c.height, cw: b.width, ch: b.height }; });
     t(hd.w === 40 && hd.h === 58 && Math.abs(hd.cw - 40) < 0.01 && Math.abs(hd.ch - 58) < 0.01, pre + ', hlavička: plátno ' + hd.w + '×' + hd.h + ' se zobrazuje ' + hd.cw + '×' + hd.ch + ' px (čekáno 40×58 v poměru 1 : 1, tedy 2× mřížka)');
     const vh = await HM.vyrez(pg, '#hd-avatar', { zdroj: 'hub', g: 0, S: 2, skin: SKIN });
-    t(!vh.chyba && vh.rozdil === 0 && vh.nakreslene > 800, pre + ', hlavička: plátno se liší od mřížky avataru ve skinu (' + (vh.chyba || vh.rozdil + ' pixelů z ' + vh.nakreslene) + ')');
+    const vh2 = await HM.najdi(pg, '#hd-avatar', { zdroj: 'hub', g: 0, S: 2, skin: SKIN });   // HD: táž postava pixel po pixelu, jen vystředěná (zlatý avatar HD kresbu nemá)
+    t(vh2.nalezeno === 1 && vh2.okraje[0] === vh2.okraje[2] && vh2.okraje.every(x => x >= 0) && vh.polopruhledne === 0, pre + ', hlavička v HD: postava ve skinu na plátně není právě jednou, není vystředěná nebo je rozmazaná (' + JSON.stringify(vh2) + ')');
+    {   // vypnuté HD (`?hd=0`): hlavička je pixel po pixelu původní mřížka avataru ve skinu
+      const z = await otevri(br, base, '/projects/rpg-matematika.html?hd=0', { width: w, height: h }, initHub, chyby); await HM.meritSiluetu(z.pg, 'hub', 0, SKIN);
+      const v0 = await HM.vyrez(z.pg, '#hd-avatar', { zdroj: 'hub', g: 0, S: 2, skin: SKIN }); await z.ctx.close();
+      t(!v0.chyba && v0.rozdil === 0 && v0.nakreslene > 800, pre + ', hlavička bez HD: plátno se liší od mřížky avataru ve skinu (' + (v0.chyba || v0.rozdil + ' pixelů z ' + v0.nakreslene) + ')');
+    }
     // sdílený obchod: pruh a karta s hrdinou v každém rámu
     await pg.evaluate(() => { toggleShop(); setShopCat('border', document.querySelector('.shop-tab')); });
     await pg.waitForTimeout(250);

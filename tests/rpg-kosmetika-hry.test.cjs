@@ -11,7 +11,9 @@
         „VYZKOUŠET“ přepíše název v pruhu, „ZPĚT“ ho vrátí; v jiné kategorii pruh zmizí
      5. hub: avatar globálního profilu má rám a sdílený obchod má stejné karty
      6. hrdina spolužáka v řádcích žebříčků (`RPGKosmetika.rowAvatar`): na skutečné stránce každé hry i hubu vrací plátno 32 × 32
-   Sabotáže: stránka bez modulu; stránka bez napojení obchodu.
+     7. rámy na skryté obrazovce (profil a obchod během boje) se nepřekreslují a po návratu se zase hýbou (22. 12. 2026: prvek s `display:none`
+        má obdélník 0,0,0,0, takže prošel jako viditelný a na telefonu to stálo až třetinu snímků)
+   Sabotáže: stránka bez modulu; stránka bez napojení obchodu; skryté rámy se kreslí.
    Spusť: node tests/rpg-kosmetika-hry.test.cjs
    ═══════════════════════════════════════════════════════════════════════ */
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -182,6 +184,21 @@ async function proverStranku(br, base, g) {
     await page.waitForTimeout(300);
     c(await page.evaluate(() => document.getElementById('kos-try').hidden), g + '. ročník: pruh náhledu zůstal i v jiné kategorii');
   }
+  /* 7. skryté rámy se nepřekreslují: profil a obchod zůstávají ve stránce, ale v boji jsou `display:none` (viz naObrazovce v rpg-kosmetika.js) */
+  if (g !== 'hub') {
+    const sk = await page.evaluate(async () => {
+      const P = CanvasRenderingContext2D.prototype, o = P.putImageData; let skryte = 0, videt = 0;
+      P.putImageData = function () { if (this.canvas.classList.contains('kos-frame')) { if (this.canvas.getClientRects().length) videt++; else skryte++; } return o.apply(this, arguments); };
+      const cekej = ms => new Promise(r => setTimeout(r, ms));
+      go('shop'); if (typeof renderShop === 'function') renderShop(); try { shopCat('border'); } catch (e) { setShopCat('border', document.querySelectorAll('.shop-tab')[0]); } await cekej(300); skryte = videt = 0; await cekej(500);
+      const r = { obchod: videt, ramu: document.querySelectorAll('.kos-frame').length };
+      launchBattle(1, '1-1'); await cekej(300); skryte = videt = 0; await cekej(700); r.boj = skryte; r.vBoji = [...document.querySelectorAll('.kos-frame')].filter(c => !c.getClientRects().length).length;
+      go('shop'); await cekej(300); skryte = videt = 0; await cekej(500); r.zpet = videt; P.putImageData = o; return r;
+    });
+    c(sk.obchod > 0 && sk.ramu >= 5, g + '. ročník: v otevřeném obchodě se rámy nehýbou (měření by nic neměřilo): ' + JSON.stringify(sk));
+    c(sk.vBoji >= 5 && sk.boj === 0, g + '. ročník: v boji se překreslují skryté rámy: ' + JSON.stringify(sk));
+    c(sk.zpet > 0, g + '. ročník: po návratu do obchodu rámy stojí: ' + JSON.stringify(sk));
+  }
   const skut = chyby.filter(e => !/ERR_|CERT_|net::|supabase|jsdelivr/i.test(e));
   c(skut.length === 0, g + ': JS chyby: ' + skut.join(' | '));
   await ctx.close();
@@ -216,6 +233,7 @@ async function proverStranku(br, base, g) {
   await sab('9. ročník s dřívějším okrajem podia (2 px: záře rámu zalévá hrdinu)', 9, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 4, PODIUM_PAD = 2,'));
   await sab('4. ročník s dřívějším měřítkem podia 5×', 4, 'rpg-kosmetika.js', t => t.replace('const PODIUM_S = 4, PODIUM_PAD = 5,', 'const PODIUM_S = 5, PODIUM_PAD = 5,'));
   await sab('3. ročník bez napojení obchodu', 3, 'rpg-mat-3.html', t => t.replace('if(window.RPGKosmetika&&RPGKosmetika.shopRendered){', 'if(false){'));
+  await sab('skryté rámy se kreslí i v boji', 7, 'rpg-kosmetika.js', t => t.replace('if (!cv.getClientRects().length) return false;', ''));
   await sab('hub bez napojení avatara', 'hub', 'rpg-matematika.html', t => t.replace('podium=RPGKosmetika.podium(cv,border,{S:avatarS()});', 'podium=null;'));
   await br.close();
 

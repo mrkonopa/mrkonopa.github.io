@@ -609,7 +609,7 @@
     }
   }
 
-  /* ════════ HD pozadí (jen ?hd=1; 21. 12. 2026, po vzoru 5. ročníku) ════════
+  /* ════════ HD pozadí (HD režim; 21. 12. 2026, po vzoru 5. ročníku) ════════
      Stejný les jako původní malíř (stromy na stejných místech, barvy z G3_WOOD), ale plynulé přechody a hladké tvary;
      statická vrstva jednou do keše, pohyblivá (světlušky, padající listí) každý snímek. Kontrast siluety hrdiny i bosse
      proti pozadí nesmí klesnout pod původní kresbu (hlídá rpg-hd-arena): denní obloha proto k obzoru SVĚTLÁ, netmavne. */
@@ -706,7 +706,7 @@
     fullAnim: true,
     paintStatic(g, env) { paintSky(g, env, false); },
     paintAnim(g, env)   { paintSky(g, env, env.animOK); },
-    /* jen v HD režimu jádra (?hd=1); bez nich nebo mimo HD platí původní malíř výše */
+    /* jen v HD režimu jádra; bez nich nebo mimo HD platí původní malíř výše */
     paintStaticHD, paintAnimHD
   };
 
@@ -721,7 +721,7 @@
     7: { neon: '#94a0b4' },
   };
 
-  /* ══ HD kresby (jen za ?hd=1; 19. 12. 2026, stejný postup jako 5. ročník) ══
+  /* ══ HD kresby (HD režim; 19. 12. 2026, stejný postup jako 5. ročník) ══
      Ručně dokreslené mřížky ve 2× jemnějším rozlišení (každá buňka původní kresby = 2 × 2 body): zaoblená
      silueta s obrysem 1 bod, oči s leskem, tenká hůlka s lístky, lem hábitu se zoubky. Jádro je v HD kreslí
      ostře v celých bodech displeje; kde HD kresba chybí, kreslí ostře původní. Hrdina jen ve znacích, které

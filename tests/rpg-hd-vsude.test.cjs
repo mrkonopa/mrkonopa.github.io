@@ -16,10 +16,12 @@
             nedotkne boku ani vršku, karta je nejvýš o 5 px vyšší; při 1,25 původní mřížka ostře v bodě 3; hlavička a podium profilu
             v bodech displeje
      řádky  avatar v řádku (žebříček, čekárna, konzole) ze zdroje portrétů při poměru 2: bitmapa 64 × 64, zrnko 1 (HD kresba)
-     vypnuto bez `?hd` a bez uložené volby se nic nemění: bitmapy = CSS rozměr, karty bez `data-hd`, řádek 32 × 32
+     výchozí bez `?hd` je HD ZAPNUTÉ (22. 12. 2026) ve hře, hubu i řádcích stejně jako s `?hd=1`; uložené vypnutí platí i bez parametru;
+             když úložiště nejde číst, platí výchozí
+     vypnuto s `?hd=0` se nic nemění proti původní kresbě: bitmapy = CSS rozměr, karty bez `data-hd`, řádek 32 × 32
    Sabotáže (v paměti serveru, soubory se nemění; každá se musí aplikovat a chytit): HD kresba se mimo arénu nepoužije, bod přeroste
    cíl, mini kotví u chodidel, úvod bez bodů displeje, řádek bez bodů displeje, podium bez bodů displeje, hub bez `drawPx`, portréty
-   bez HD kreseb, HD v hubu zapnuté samo, Věž bez bodů displeje, karta kreslená před vložením do stránky, kresba na kartě nevystředěná,
+   bez HD kreseb, výchozí HD jen ve hře / jen v hubu, uložené vypnutí ignorované, `?hd=0` v hubu bez účinku, Věž bez bodů displeje, karta kreslená před vložením do stránky, kresba na kartě nevystředěná,
    karta nesmí povyrůst.
    Spusť: node tests/rpg-hd-vsude.test.cjs   (MERENI=1 vypíše naměřené hodnoty)
    ════════════════════════════════════════════════════════════════════════ */
@@ -148,10 +150,11 @@ async function mer(b, base, jen) {
     R.radky = await pg.evaluate(`[...document.querySelectorAll('#o canvas')].map(c => Object.assign({ k: c.dataset.k }, (${ROZBOR})(c, 0.6)))`);
     R.radkyChyby = pg.chyby.slice(); await ctx.close();
   }
-  if (chce('vyp')) {                       // bez ?hd a bez uložené volby: vše jako dřív
+  /* Hra, hub a řádky s daným parametrem; `priprava` běží před skripty stránky (uložená volba, úložiště, které nejde číst). */
+  const stranky = async (q, priprava) => {
     const z = {};
-    { const { ctx, pg } = await kontext(b, 2);
-      await pg.goto(`${base}/projects/rpg-mat-5.html`, { waitUntil: 'load' });
+    { const { ctx, pg } = await kontext(b, 2); if (priprava) await pg.addInitScript(priprava);
+      await pg.goto(`${base}/projects/rpg-mat-5.html${q}`, { waitUntil: 'load' });
       await cekej(pg, () => document.querySelector('.intro-hrdina'), "document.querySelector('.intro-hrdina')");
       z.uvod = await pg.evaluate(`(${ROZBOR})(document.querySelector('.intro-hrdina'), 0.6)`);
       await pg.evaluate(`document.getElementById('ni').value='Test'; startGame(); S.tutorialDone=true; go('map');`);
@@ -159,20 +162,26 @@ async function mer(b, base, jen) {
       z.mini = await pg.evaluate(`[document.getElementById('map-mini').width, document.getElementById('map-mini').height]`);
       z.podium = await pg.evaluate(`(() => { const c = document.getElementById('map-hrdina-cv'); return { w: c.width, cw: c.clientWidth }; })()`);
       await ctx.close(); }
-    { const { ctx, pg } = await kontext(b, 2);
+    { const { ctx, pg } = await kontext(b, 2); if (priprava) await pg.addInitScript(priprava);
       await pg.addInitScript(() => { try { localStorage.setItem('RPG_MAT_5', JSON.stringify({ name: 'Test', xp: 120, level: 2, attrs: { calc: 2, geo: 1, anal: 1, craft: 1 }, done: {}, inv: [] })); } catch (e) {} });
-      await pg.goto(`${base}${HUB}`, { waitUntil: 'load' });
+      await pg.goto(`${base}${HUB}${q}`, { waitUntil: 'load' });
       await cekej(pg, () => document.querySelectorAll('.cpor canvas').length >= 3, 'karty ročníků v hubu');
       z.karty = [];
       for (const st of [1, 2]) { await pg.evaluate(n => setStupen(n), st); z.karty.push(...await pg.evaluate(`[...document.querySelectorAll('.cpor canvas')].filter(c => c.offsetParent).map(c => [c.width, c.height, c.getAttribute('data-hd')])`)); }
       z.hlavicka = await pg.evaluate(`[document.getElementById('hd-avatar').width, document.getElementById('hd-avatar').height]`);
       z.profil = await pg.evaluate(`(() => { const c = document.getElementById('gp-av-cv'); return { w: c.width, cw: c.clientWidth }; })()`);
       await ctx.close(); }
-    { const { ctx, pg } = await kontext(b, 2, 600);
-      await pg.goto(`${base}/__radky.html`, { waitUntil: 'load' });
+    { const { ctx, pg } = await kontext(b, 2, 600); if (priprava) await pg.addInitScript(priprava);
+      await pg.goto(`${base}/__radky.html${q}`, { waitUntil: 'load' });
       z.radky = await pg.evaluate(`[...document.querySelectorAll('#o canvas')].map(c => c.width)`);
       await ctx.close(); }
-    R.vyp = z;
+    return z;
+  };
+  if (chce('vyp')) R.vyp = await stranky('?hd=0');                                                         // vypnuté HD: vše jako dřív
+  if (chce('vych')) {                                                                                       // výchozí (od 22. 12. 2026): zapnuto
+    R.vych = await stranky(''); R.zap = await stranky('?hd=1');
+    R.ulozeno = await stranky('', () => { try { localStorage.setItem('RPG_HD', '0'); } catch (e) {} });     // vypnutí si zařízení pamatuje
+    R.bezUloziste = await stranky('', () => { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { if (k === 'RPG_HD') throw new Error('nejde číst'); return g.call(this, k); }; });
   }
   return R;
 }
@@ -219,6 +228,14 @@ function kontroly(R) {
     }
     p('radky', !R.radkyChyby.length, 'řádky: žádná chyba stránky', R.radkyChyby.join(' | '));
   }
+  if (R.vych) {
+    const j = z => JSON.stringify([z.uvod.w, z.uvod.h, z.mini, z.podium, z.karty, z.hlavicka, z.profil, z.radky]), v = R.vych;
+    p('vych', v.uvod.w === 296 && v.uvod.h === 422 && v.podium.w === v.podium.cw * 2, 'výchozí: hra kreslí v HD bez parametru (poměr 2)', `${v.uvod.w}×${v.uvod.h}`);
+    p('vych', v.karty.length >= 7 && v.karty.every(c => c[2] !== null && c[0] > 110) && v.hlavicka[0] === 80 && v.radky.every(w => w === 64), 'výchozí: hub a řádky (konzole) kreslí v HD bez parametru', JSON.stringify([v.karty, v.hlavicka, v.radky]));
+    p('vych', j(v) === j(R.zap), 'výchozí = totéž co ?hd=1 na všech místech', j(v) + ' ≠ ' + j(R.zap));
+    p('vych', R.ulozeno.uvod.w === 148 && R.ulozeno.karty.every(c => c[2] === null) && R.ulozeno.radky.every(w => w === 32), 'uložené vypnutí platí i bez parametru (hra, hub, řádky)', j(R.ulozeno));
+    p('vych', j(R.bezUloziste) === j(v), 'když uloženou volbu nejde číst, platí výchozí = HD', j(R.bezUloziste));
+  }
   if (R.vyp) {
     const v = R.vyp;
     p('vyp', v.uvod.w === 148 && v.uvod.h === 211, 'vypnuto: úvod 148 × 211 jako dřív', `${v.uvod.w}×${v.uvod.h}`);
@@ -241,7 +258,10 @@ const SAB = [
   ['podium bez bodů displeje', KOS, t => t.replace('h = (v.rows + 2 * PODIUM_PAD) * S, kx = kxOf(sp, v);', 'h = (v.rows + 2 * PODIUM_PAD) * S, kx = 1;'), ['hra'], ['podium']],
   ['zdroj portrétů bez drawPx (hub, konzole)', KOS, t => t.replace('drawPx: typeof sp.drawPx === \'function\' ? (ctx, x, y, S, kx, skin) => sp.drawPx(ctx, x, y, S, kx, skin) : null };', 'drawPx: null };'), ['radky'], ['radky']],
   ['portréty bez HD kreseb', POR, t => t.replace('if (HERO_ART[k].hd) HDG.set(', 'if (false) HDG.set('), ['hub', 'radky'], ['hub', 'radky']],
-  ['HD v hubu zapnuté samo', POR, t => t.replace("return localStorage.getItem('RPG_HD') === '1';", "return localStorage.getItem('RPG_HD') !== '0';"), ['vyp'], ['vyp']],
+  ['výchozí HD jen ve hře, hub a konzole bez něj', POR, t => t.replace("return localStorage.getItem('RPG_HD') !== '0';", "return localStorage.getItem('RPG_HD') === '1';"), ['vych'], ['vych']],
+  ['výchozí HD jen v hubu, hra bez něj', CORE, t => t.replace('HD0 : AR.hd !== false;', 'HD0 : !!AR.hd;'), ['vych'], ['vych']],
+  ['uložené vypnutí se ve hře ignoruje', CORE, t => t.replace("s === '0' ? false : null;", 'null;'), ['vych'], ['vych']],
+  ['?hd=0 v hubu nic nedělá', POR, t => t.replace("return m[1] === '1'; }", 'return true; }'), ['vyp'], ['vyp']],
   ['Věž bez bodů displeje', G7, t => t.replace('_k=Number.isInteger(_kk)&&_kk>1?_kk:1;', '_k=1;'), ['hra'], ['vez']],
   ['karta se kreslí před vložením do stránky', HUB, t => t.replace("  grid.appendChild(div);\n  paintCard(div.querySelector('.cpor canvas'),g.pk,!!S);", "  paintCard(div.querySelector('.cpor canvas'),g.pk,!!S);\n  grid.appendChild(div);"), ['hub'], ['hub']],
   ['kresba na kartě nevystředěná', POR, t => t.replace('bunky(ctx, b.hd ? hd : g, pal, b.p, W / 2, by, o.silhouette, true);', 'bunky(ctx, b.hd ? hd : g, pal, b.p, W / 2, by, o.silhouette, false);'), ['hub'], ['hub']],
@@ -255,7 +275,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 12000));
   const K = kontroly(R);
-  ok(K.length >= 125, 'kontrola vyhodnotila všech 125 bodů (naměřeno 125)', String(K.length));
+  ok(K.length >= 130, 'kontrola vyhodnotila všech 130 bodů (naměřeno 130)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 

@@ -574,3 +574,6 @@ Plné znění odrážek, které byly do 15. 12. 2026 přímo v `CLAUDE.md` (tam 
 
 <a id="P-184"></a>
 - **Some allowlisted domains:** `github.com`, `npmjs.org`, `pypi.org`, `cdn.playwright.dev`, `*.anthropic.com`, `*.claude.com`. NOT allowlisted: `*.github.io`, most `*.gov.cz`. Czech educational sites work selectively (umimematiku.cz, fgdoskol.cz are usually OK; financnigramotnost.gov.cz blocked).
+
+<a id="P-185"></a>
+- **🔴 Prvek na skryté obrazovce má `getBoundingClientRect()` = 0,0,0,0, takže test „je v okně?“ ho pustí jako VIDITELNÝ v levém horním rohu (22. 12. 2026, `naObrazovce()` v `rpg-kosmetika.js`).** Optimalizace z KONTROLY #172 měla přeskakovat rámy avatara mimo okno, ale `r.bottom > -60 && r.top < h + 60` platí i pro samé nuly. Rámy z profilu a obchodu se tak ve 3.–8. ročníku překreslovaly i během boje: asi 5 ms každých 80 ms, na telefonu se zpomalením 6× zbylo 36–50 snímků/s místo 60. Druhý časovač v témže souboru (podia) měl správně navíc `offsetParent === null`. **Pravidlo:** viditelnost začni otázkou, jestli prvek vůbec má krabici (`getClientRects().length`, `offsetParent`), a teprve pak se ptej na polohu. Našlo se to až rozborem, co běží MIMO smyčku arény (obalené `setInterval` s měřením času), ne měřením arény samotné. Hlídá `rpg-kosmetika-hry` (počítá `putImageData` na skrytých rámech v boji, 7 her, sabotáž).
