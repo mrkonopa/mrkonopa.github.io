@@ -170,7 +170,8 @@ function serve() {
       const C = RPGSpriteCore, W = window['RPGSpriteWorld' + n], B = W.backdrop, w = 359, h = 200, g = W.hero.grids.idle[0], sc = W.hero.scale || 5, out = [];
       const hex = v => '#' + v.map(z => z.toString(16).padStart(2, '0')).join(''), pr = (r, q) => !g[r] || !g[r][q] || g[r][q] === '.';
       let last = 0; g.forEach((r, i) => { if (/[^.]/.test(r)) last = i + 1; });
-      const x0 = window['RPGSprites' + n].layoutX(w, W.bosses.grids[1][0][0].length).heroX, y0 = 186 - last * sc;
+      /* šířka kresby bosse je u všech stejná; klíče jsou oblasti ('1'), nebo mise ('1-1', 4. a 5. ročník) */
+      const x0 = window['RPGSprites' + n].layoutX(w, Object.values(W.bosses.grids)[0][0][0].length).heroX, y0 = 186 - last * sc;
       for (let a = 1; a <= 7; a++) {
         const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
         B.paintStatic(x, { w, h, area: a, neon: W.areas[a].neon, horizon: Math.round(h * B.horizon), ground: 186, rnd: C.srnd(B.seed(a)), now: 0, animOK: false, hd: false, k: 1, rgba: () => '#000' });
