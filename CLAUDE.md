@@ -330,6 +330,7 @@
 - **Navigation "zpět na projekty" href rule:** - Files directly in `/projects/` (e.g. `unikovka_procenta.html`, `cesta_penez.html`) → use `href="./"` → resolves to `/projects/`   - Files in a… (P-183)
 - **Some allowlisted domains:** `github.com`, `npmjs.org`, `pypi.org`, `cdn.playwright.dev`, `*.anthropic.com`, `*.claude.com`. NOT allowlisted: `*.github.io`, most `*.gov.cz`.… (P-184)
 - **🔴 Prvek na skryté obrazovce má `getBoundingClientRect()` samé nuly, takže podmínka „je v okně?“ ho pustí jako viditelný (22. 12. 2026): rámy z obchodu se překreslovaly i v boji, na telefonu 36–50 místo 60 snímků/s.** **Pravidlo: nejdřív `getClientRects().length`, pak poloha.** (P-185)
+- **🔴 Smyčka přes oblasti, která oblast nikam nepředá, projde sedmkrát totéž (22. 12. 2026): audit magenta pixelů kreslil jen bosse 1. oblasti.** **Pravidlo: u průchodu přes varianty ověř, KTERÁ varianta se použila (`bossKey()`), ne jen že se něco kreslilo.** (P-186)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*
@@ -378,6 +379,7 @@
 - **Známé křehké / dev-only skripty MIMO CI bránu** (nepočítat mezi regrese): `tests/verify-qol.cjs` a `tests/shot-*.cjs` čekají ručně spuštěný dev server na `localhost:8765` (spustit `python -m…` (R-043)
 - **HD vzhled arény, pozadí a hrdinů (3.–9. ročník, hub i konzole) je od 22. 12. 2026 ZAPNUTÝ všem (Vojtův pokyn); vypne ho `?hd=0`, volba se pamatuje (`RPG_HD`). Výchozí hodnota je na DVOU místech: `HD0` v `rpg-sprite-core.js` a `HD` v `rpg-hero-portraits.js`. HD kresby jsou ručně dokreslené 2× jemnější mřížky (detaily přesně 2× původní kresby), kreslí se v celých bodech displeje; původní kresbu za `?hd=0` hlídá `rpg-sprite-golden`.** (R-044)
 - **Přijímačky v konzoli: bez vybrané třídy seznam VŠECH žáků (21. 12. 2026, SQL fáze 34 `pz_all_readiness`; bez ní se složí z tříd).** (R-045)
+- **Bossové podle jmen (22. 12. 2026): každá mise má vlastního protivníka v `projects/rpg-bossove-<ročník>.js` (malíř `rpg-bossove.js`, musí běžet před světem); hotový je 4. ročník, ostatní mají zatím jednu kresbu na oblast.** Náhled `tools/bossove-velke.cjs`, pak VŽDY i snímek ze hry (znak `O` jádro přebarví). (R-046)
 
 ## Autorství commitů (DŮLEŽITÉ — Vojtova preference)
 - **Commity patří Vojtovi — je autorem kódu.** Autor commitu MUSÍ být `Vojtěch Konopa <vojtech.konopa@gmail.com>`. Na začátku každé session (čerstvý clone) nastav: `git config user.name "Vojtěch Konopa" && git config user.email "vojtech.konopa@gmail.com"`.

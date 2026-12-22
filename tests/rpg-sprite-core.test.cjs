@@ -43,13 +43,13 @@ function serve() {
 {
   const g = {}; g.window = g;
   let spadlo = null;
-  try { new Function(fs.readFileSync(path.join(ROOT, 'projects/rpg-sprites-' + G + '.js'), 'utf8')).call(g); }
+  try { new Function(require('./svet-sprity.cjs').zdroj(G)).call(g); }
   catch (e) { spadlo = e.message; }
   // (spouštíme v čistém kontextu bez window.RPGSpriteCore)
   const gg = { window: {} };
   const vm = require('vm'); vm.createContext(gg);
   let pad2 = null;
-  try { vm.runInContext(fs.readFileSync(path.join(ROOT, 'projects/rpg-sprites-' + G + '.js'), 'utf8'), gg); }
+  try { vm.runInContext(require('./svet-sprity.cjs').zdroj(G), gg); }
   catch (e) { pad2 = e.message; }
   ok(!pad2, 'bez jádra soubor ročníku nespadne', pad2 || '');
   ok(gg.window['RPGSprites' + G] === undefined,
