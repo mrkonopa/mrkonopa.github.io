@@ -998,6 +998,14 @@ function profilZhust(){
  if(document.readyState==='complete')introHrdina();else if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('load',introHrdina);
 })();
 
+/* Obrázek oblasti (21. 12. 2026): barevný z `rpg-ikony.js` podle ročníku hry a čísla oblasti; bez modulu stará pixelová ikona.
+   `ar.icon` je jen NÁZEV ikony („pine“) — do stránky se nikdy nevypisuje přímo (panel „Dnes k oživení“ ho dřív ukazoval jako slovo). */
+function ikonaOblasti(ar,px){
+ const g=(String(typeof SAVE_KEY==='undefined'?'':SAVE_KEY).match(/^RPG_MAT_(\d)$/)||[])[1];
+ if(g&&ar&&window.RPGIkony&&RPGIkony.has(g,ar.id))return RPGIkony.svg(g,ar.id,px);
+ return typeof RPGIcons!=='undefined'&&ar?RPGIcons.svg(ar.icon,px):'';
+}
+
 /* ═══ Hrdina na mapě (11. 12. 2026) ═══════════════════════════════════════════
    Mapa her neměla žádného hrdinu (0 plátének, naměřeno na 9. ročníku) a na široké obrazovce zůstávala pod dlaždicemi oblastí a vpravo pod
    tlačítky prázdná plocha. `mapaHrdina()` (volá ji na konci `renderMap()` každá hra) postaví KARTU HRDINY — podium se zapnutým skinem,

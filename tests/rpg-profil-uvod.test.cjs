@@ -68,6 +68,9 @@ async function otevri(browser, base, g, vp, extra) {
   await page.waitForFunction(() => typeof startGame === 'function' && typeof ACH !== 'undefined', null, { timeout: 8000 });
   await nactiPisma(page);
   await page.waitForTimeout(250);
+  /* Nájezd obrazovky (`screen-in`, posun a zvětšení) trvá 320 ms, takže po 250 ms ještě jel: patička úvodu končí na 435,469 px a měřená za jízdy
+     se zaokrouhlila jednou na 435 a jednou na 436 (21. 12. 2026, 7 falešných nálezů). Proto se tu DOKONČÍ; nekonečné animace finish() odmítne a jedou dál. */
+  await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* nekonečná */ } }));
   return { ctx, page, chyby };
 }
 
@@ -281,7 +284,7 @@ async function bezi(browser, prepis, volby) {
     if (volby.profil) await profil(browser, base, ok, volby.profil, volby.profilVp || PROFIL_VP);
     if (volby.siroky) await uvodSiroky(browser, base, ok, volby.siroky, volby.sirokeVp || SIROKE, volby.zivo);
     if (volby.uzky) {
-      const bez = server({ 'rpg-siroke.css': t => { const i = t.indexOf(ZNACKA_UVOD); if (i < 0) throw new Error('chybí značka úvodu v rpg-siroke.css'); return t.slice(0, i); } });
+      const bez = server({ 'rpg-siroke.css': t => require('./siroke-zaklad.cjs').zaklad(t, ZNACKA_UVOD) });
       const baseBez = await listen(bez);
       try { await uvodBezZmeny(browser, base, baseBez, ok, volby.uzky, volby.uzkeVp || UZKE); } finally { bez.close(); }
     }

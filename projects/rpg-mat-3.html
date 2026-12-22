@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RPG Matematika 3 — Kouzelný les</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="./rpg-siroke.css?v=20261211">
+<link rel="stylesheet" href="./rpg-siroke.css?v=20261221">
 <style>
 :root{--bg:#0c1a0f;--panel:#143019;--panel2:#1c4026;--line:#2a5232;--gold:#f0c040;--blue:#4ab0e0;--red:#cc3333;--red-t:#ff7b7b;--green:#3ecc66;--purple:#9966cc;--text:#e8ecd8;--muted:#8fae89;--px:'Roboto Mono','VT323',monospace;--vt:'VT323',monospace;--read:'Lexend','Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -64,7 +64,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--px);font-weight:70
 .map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .map-node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border:4px solid transparent;padding:18px 10px;cursor:not-allowed;transition:transform .15s,box-shadow .15s,border-color .15s;min-height:110px;box-shadow:4px 4px 0 #000a;overflow:hidden}
 .map-node::before{content:'';position:absolute;inset:0;background:var(--tint,#333);opacity:.18;pointer-events:none}
-/* Ikona oblasti je pixelová grafika (rpg-icons.js), ne emoji. */
+/* Obrázek oblasti: rpg-ikony.js, velikosti v rpg-siroke.css. */
 .map-node .ni{margin-bottom:6px;display:block;line-height:0;color:var(--blue)}
 .map-node.active .ni{color:var(--gold)}
 .map-node.done .ni{color:var(--green)}
@@ -80,7 +80,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--px);font-weight:70
 .map-node.active{border-color:var(--gold);cursor:pointer;animation:node-pulse 2s ease-in-out infinite}
 @keyframes node-pulse{0%,100%{box-shadow:4px 4px 0 #7a5c00}50%{box-shadow:4px 4px 0 #7a5c00,0 0 18px #f0c04055}}
 .map-node.active:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #7a5c00}
-.map-node.locked{opacity:.55}
+.map-node.locked{opacity:.55;--ik-jas:1.1} /* zašednutí obrázku řeší rpg-siroke.css; ztmavení tu dělá průhlednost karty */
 /* ── MISSION LIST ── */
 .ms-item{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);padding:12px 14px;margin-bottom:8px;cursor:not-allowed;transition:transform .12s,border-color .12s}
 .ms-item.avail{cursor:pointer;border-color:var(--blue)}
@@ -1012,7 +1012,7 @@ function dueRevives(){
  const out=[];
  AREAS.forEach(ar=>ar.missions.forEach(m=>{
   const rv=reviveState(m.id);
-  if(rv.due)out.push({mid:m.id,name:m.name,icon:ar.icon||'',stars:rv.stars,daysSince:rv.daysSince,over:rv.daysSince-rv.nextGap});
+  if(rv.due)out.push({mid:m.id,name:m.name,icon:ikonaOblasti(ar,22),stars:rv.stars,daysSince:rv.daysSince,over:rv.daysSince-rv.nextGap});
  }));
  out.sort((a,b)=>b.over-a.over);
  return out.slice(0,REVIVE_PANEL_MAX);
@@ -1027,7 +1027,7 @@ function renderRevive(){
   due.map(d=>{
    const stars='⭐'.repeat(d.stars)+'☆'.repeat(3-d.stars);
    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:5px 0;border-top:1px solid #ffffff12">'+
-    '<div style="font-family:var(--px);font-size:12px;color:var(--text)">'+d.icon+' <b>'+d.name+'</b> <span style="color:#ffd06a">'+stars+'</span> <span style="color:var(--muted)">· naposledy před '+d.daysSince+' '+(d.daysSince===1?'dnem':'dny')+'</span></div>'+
+    '<div style="font-family:var(--px);font-size:12px;color:var(--text)"><span class="ik-rad">'+d.icon+'</span> <b>'+d.name+'</b> <span style="color:#ffd06a">'+stars+'</span> <span style="color:var(--muted)">· naposledy před '+d.daysSince+' '+(d.daysSince===1?'dnem':'dny')+'</span></div>'+
     '<button class="btn b sm" style="flex:none" onclick="goPractice(\''+d.mid+'\')">⭐ Oživit</button></div>';
   }).join('');
 }
@@ -1061,7 +1061,7 @@ function renderMap(){
   nd.className='map-node '+(done?'done':unl?'active':'locked');
   nd.style.setProperty('--tint',TINT[ar.id]||'#333');
   nd.style.animationDelay=(i*0.05)+'s';
-  nd.innerHTML=`<span class="ni">${RPGIcons.svg(ar.icon,36)}</span><div class="nn">${ar.name}</div><div class="ns">${done?RPGIcons.svg('check',12)+' SPLNĚNO':unl?'▶ VSTUP':RPGIcons.svg('lock',12)+' ZAMČENO'}</div>`;
+  nd.innerHTML=`<span class="ni">${ikonaOblasti(ar,64)}</span><div class="nn">${ar.name}</div><div class="ns">${done?RPGIcons.svg('check',12)+' SPLNĚNO':unl?'▶ VSTUP':RPGIcons.svg('lock',12)+' ZAMČENO'}</div>`;
   if(unl)nd.onclick=()=>openArea(ar.id);
   g.appendChild(nd);
  });
@@ -1075,7 +1075,7 @@ function openArea(aid){
  document.getElementById('area-title-sm').textContent=ar.name.replace(/\n/g,' ');
  const hd=document.getElementById('area-head');
  const artHave=S.inv.includes(ar.art.id);
- hd.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class="ni" style="color:var(--gold)">${RPGIcons.svg(ar.icon,48)}</div><div>
+ hd.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class="ni" style="color:var(--gold)">${ikonaOblasti(ar,64)}</div><div>
   <div style="font-family:var(--px);font-weight:700;font-size:17px;color:var(--gold);letter-spacing:.5px">${ar.name.replace(/\n/g,' ')}</div>
   <div style="font-family:var(--vt);font-size:21px;color:var(--muted);margin-top:4px;line-height:1.3">${ar.desc}</div>
  </div></div>
@@ -1688,7 +1688,7 @@ function renderTrainPicker(){
  const list=document.getElementById('train-list');list.innerHTML='';
  AREAS.forEach(ar=>{
   const grp=document.createElement('div');grp.className='train-area';list.appendChild(grp);   /* obal oblasti (jako .panel ve 2. stupni): na velké obrazovce se oblasti řadí vedle sebe */
-  const hdr=document.createElement('div');hdr.style.cssText='font-family:var(--px);font-size:12px;color:var(--muted);letter-spacing:1px;padding:10px 0 4px;';hdr.textContent=ar.name.replace(/\n/g,' ');grp.appendChild(hdr);
+  const hdr=document.createElement('div');hdr.style.cssText='font-family:var(--px);font-size:12px;color:var(--muted);letter-spacing:1px;padding:10px 0 4px;';hdr.innerHTML='<span class="ik-rad">'+ikonaOblasti(ar,24)+'</span> ';hdr.append(ar.name.replace(/\n/g,' '));grp.appendChild(hdr);
   ar.missions.forEach(m=>{
    const ms=masteryOf(m.id);const it=document.createElement('div');it.className='train-item'+(ms.mastered?' mastered':'');
    const hasLearn=window.RPG_LEARN_3&&window.RPG_LEARN_3[m.id];
@@ -2042,6 +2042,7 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script defer src="./rpg-icons.js"></script>
+<script defer src="./rpg-ikony.js?v=20261221"></script>
 <script defer src="./rpg-sprite-core.js"></script>
 <script defer src="./rpg-sprites-3.js"></script>
 <script defer src="./rpg-tasks-3.js"></script>
@@ -2057,7 +2058,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-3.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261219"></script>
+<script defer src="./rpg-shared.js?v=20261221"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>

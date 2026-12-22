@@ -93,7 +93,11 @@ function serve() {
             }
           });
         };
+        /* Panel „Dnes k oživení“ se ukáže až se zvládnutým tématem, které čeká na opakování. Bez něj test panel nikdy
+           neviděl, a ten přitom ve všech 7 hrách vypisoval `d.icon` jako slovo („pine Čísla do 1000“, 21. 12. 2026). */
+        S.mastery = S.mastery || {}; S.mastery['1-1'] = { score: 15, mastered: true, stars: 0, lastOk: '2026-01-05' };
         zkus('mapa', () => renderMap());
+        if (!document.querySelector('#map-revive button')) uniky.push('panel oživení se nevykreslil (test by ho neviděl)');
         zkus('oblast', () => renderArea(AREAS[0].id));
         zkus('profil', () => renderProfile());
         if (typeof renderTrainPicker === 'function') zkus('trénink', () => renderTrainPicker());

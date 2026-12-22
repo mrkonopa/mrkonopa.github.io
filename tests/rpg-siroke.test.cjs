@@ -14,7 +14,7 @@
      5. ovladače jdou stisknout: každé tlačítko i oblast aspoň 44 px a nic je nezakrývá (`elementFromPoint` ve středu)
      6. oblast: karta vlevo, mise vpravo, nepřekrývají se; první mise jde stisknout
      7. TELEFON A TABLET NA VÝŠKU BEZE ZMĚNY: snímek mapy i oblasti na 390×844, 844×390, 899×600 a 1024×1366 je bajt po bajtu stejný jako se styly
-        vypnutými (prázdný `rpg-siroke.css`); na hranici 900×600 už je dvousloupcové
+        vypnutými (z `rpg-siroke.css` zbyde jen oddíl obrázků oblastí, viz `siroke-zaklad.cjs`); na hranici 900×600 už je dvousloupcové
    Sabotáže (6): pravidlo bez hranice šířky, bez orientace, úzký obsah, levá mřížka bez rozpětí řádků, karta oblasti ve sloupci misí,
    hra bez odkazu na styl.
    Spusť: node tests/rpg-siroke.test.cjs
@@ -32,6 +32,7 @@ const HRY = [3, 4, 5, 6, 7, 8, 9];
 const TABLETY = [[1024, 768], [1180, 820], [1366, 1024]];
 const POCITAC = [[1440, 900], [1920, 1080]];
 const CSS = 'rpg-siroke.css';
+const { zaklad } = require('./siroke-zaklad.cjs');
 
 function server(prepis) {
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -197,7 +198,7 @@ async function hranice(br, base, g, f) {
 
 async function hlavni() {
   const br = await chromium.launch(LAUNCH);
-  const srv = await server(), prazdny = await server({ [CSS]: () => '' });
+  const srv = await server(), prazdny = await server({ [CSS]: s => zaklad(s) });
   const nalezy = [];
   const f = (c, m, d) => { if (!c) nalezy.push(m + (d ? ' — ' + d : '')); };
 
@@ -220,7 +221,7 @@ async function hlavni() {
     const zmeneno = pr[1](orig) !== orig;
     ok(zmeneno, 'sabotáž „' + jm + '“ se aplikovala');
     if (!zmeneno) return;
-    const sS = await server(prepis), sP = await server({ [CSS]: () => '' });
+    const sS = await server(prepis), sP = await server({ [CSS]: s => zaklad(s) });
     const n = [], ff = (c, m, d) => { if (!c) n.push(m + (d ? ' — ' + d : '')); };
     if (jenBezZmeny) await bezZmeny(br, sS, sP, hry, ff); else await meri(br, baseOf(sS), hry, velikosti, ff);
     ok(n.length > 0 && n.some(t => rx.test(t)), 'sabotáž „' + jm + '“ je chycena', n.length ? n[0] : 'prošla bez nálezu');

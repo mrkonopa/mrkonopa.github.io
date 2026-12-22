@@ -38,6 +38,7 @@ const PLAN = [[VSE, [[1920, 1080, true], [1180, 820, true]]], [[3, 9], [[1366, 7
 /* beze změny: telefon na výšku a na šířku, tablet na výšku, hranice 899 px (na šířku) */
 const BEZ = [[3, 6, 9], [[390, 844], [844, 390], [820, 1180], [1024, 1366], [899, 700]]];
 const CSS = 'rpg-siroke.css';
+const { zaklad } = require('./siroke-zaklad.cjs');
 const ZNACKA = '/* TRÉNINK, TEORIE a VĚŽ LEGEND';              // od ní dál jsou nová pravidla (obě media query)
 const MESIC = '2026-05-15T10:00:00';                         // věž je o prázdninách zavřená — pevné datum
 
@@ -344,7 +345,7 @@ async function hlavni() {
   const t0 = Date.now();
   const br = await chromium.launch(LAUNCH);
   const srv = await server();
-  const bezNovych = s => s.slice(0, s.indexOf(ZNACKA));
+  const bezNovych = s => zaklad(s, ZNACKA);
   const prazdny = await server({ [CSS]: bezNovych });
   const nalezy = [];
   const f = (c, m, d) => { if (!c) nalezy.push(m + (d ? ' — ' + d : '')); };

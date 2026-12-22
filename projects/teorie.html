@@ -54,7 +54,8 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.15;font-weight:700;letter-spacin
 #vypis{margin-top:8px}
 .oblasti{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
 .oblast{background:var(--panel);border:2px solid var(--line);border-top:4px solid var(--akc);border-radius:6px;padding:14px 14px 8px;min-width:0}
-.oblast h2{font-family:var(--px);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;overflow-wrap:anywhere}
+.oblast h2{font-family:var(--px);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
+.oblast h2 .obr{flex:none;line-height:0}
 .skup{margin-top:26px;font-size:18px;font-weight:700}
 .skup small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
 .temata{list-style:none;display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
@@ -122,6 +123,7 @@ html.projektor .kde{display:block}
  <div id="vypis"></div>
  <noscript><p>Seznam témat potřebuje JavaScript.</p></noscript>
 </main>
+<script src="./rpg-ikony.js?v=20261221"></script>
 <script src="rpg-teorie-rejstrik.js"></script>
 <script src="rpg-teorie-hledani.js?v=20261210"></script>
 <script>
@@ -182,7 +184,11 @@ html.projektor .kde{display:block}
     let n = 0;
     x.oblasti.forEach(o => {
       const s = el('section', { class: 'oblast', 'aria-label': o.nazev }, mriz);
-      el('h2', {}, s, o.nazev);
+      const nadpis = el('h2', {}, s);
+      /* stejný obrázek oblasti jako na mapě hry (rpg-ikony.js; vlastní kresba bez cizích dat, bez modulu jen název) */
+      const cislo = o.mise[0] && String(o.mise[0].id).split('-')[0];
+      if (window.RPGIkony && RPGIkony.has(rocnik, cislo)) el('span', { class: 'obr', 'aria-hidden': 'true' }, nadpis).innerHTML = RPGIkony.svg(rocnik, cislo, 34);
+      el('span', {}, nadpis, o.nazev);
       const ul = el('ul', { class: 'temata' }, s);
       o.mise.forEach(m => { tema(ul, rocnik, m); n++; });
     });
