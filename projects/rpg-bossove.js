@@ -64,6 +64,25 @@
     /* detail nakreslený až na hotové tělo může vyčnívat přes jeho obrys — tady se obrys dokreslí kolem něj */
     uzavri() { const o = this.g.map(r => r.slice()), je = (x, y) => { const c = (o[y] || [])[x]; return !!c && c !== '.' && c !== 'K'; };
       return this.kazdy((x, y, c) => c === '.' && (je(x + 1, y) || je(x - 1, y) || je(x, y + 1) || je(x, y - 1)) ? 'K' : 0); }
+    /* zbytky barev (nejvýš n bodů) uvězněné mezi obrysy dvou částí → obrys */
+    uklid(barvy, n) {
+      const bylo = new Set();
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (bylo.has(y * W + x) || !barvy.includes(this.get(x, y))) continue;
+        const kus = [[x, y]]; bylo.add(y * W + x); let volny = false;
+        for (let i = 0; i < kus.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const u = kus[i][0] + a, v = kus[i][1] + b, c = this.get(u, v);
+          if (barvy.includes(c)) { if (!bylo.has(v * W + u)) { bylo.add(v * W + u); kus.push([u, v]); } } else if (c !== 'K') volny = true;
+        }
+        if (!volny && kus.length <= (n || 3)) for (const [u, v] of kus) this.set(u, v, 'K');
+      }
+      return this;
+    }
+    /* na pravém skloněném okraji dělá stínování osamělé světlé body `h` → základní barva `A` */
+    pravyOkraj() {
+      const o = this.radky(), z = (x, y) => (o[y] || '')[x] || '.';
+      return this.kazdy((x, y, c) => c === 'h' && 'Kn'.includes(z(x, y - 1)) && 'Kn'.includes(z(x + 1, y)) && !'Kh'.includes(z(x - 1, y)) ? 'A' : 0);
+    }
     /* celou kresbu o n řádků výš (létající boss musí dole nechat 6 prázdných řádků) */
     nahoru(n) { this.g = this.g.slice(n).concat(Array.from({ length: n }, () => Array(W).fill('.'))); return this; }
     /* oči: přímo na kůži (4 × 3) / kulaté s obrysem a leskem */
@@ -120,5 +139,10 @@
     return { grids, hd, pals };
   }
 
-  window.RPGBossove = { Platno, zhrub, sestav, svet, pridej: (rocnik, sada) => { SADY[rocnik] = sada; }, sada: rocnik => SADY[rocnik] || null };
+  window.RPGBossove = { Platno, zhrub, sestav, svet, zr: p => p.map(([x, y]) => [W - 1 - x, y]),       // zrcadlení bodů pro pravou stranu
+    /* `po(g)` = dokončení společné všem kresbám ročníku */
+    pridej: (rocnik, sada, po) => {
+      if (po) for (const m in sada) { const kresli = sada[m].kresli; sada[m].kresli = (g, d) => { kresli(g, d); po(g); }; }
+      SADY[rocnik] = sada;
+    }, sada: rocnik => SADY[rocnik] || null };
 })();

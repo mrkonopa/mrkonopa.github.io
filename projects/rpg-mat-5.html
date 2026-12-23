@@ -2009,11 +2009,7 @@ window.addEventListener('load',()=>{
   [['RPGSprites5','rpg-sprites-5.js'],['RPG_TASK_EXTRA_5','rpg-tasks-5.js'],['RPG_LEARN_5','rpg-learn-5.js'],['RPG_BATTLE_5','rpg-battle-5.js']].forEach(([g,f])=>{
    if(typeof window[g]==='undefined'){var s=document.createElement('script');s.src='./'+f+'?cb='+Date.now();document.head.appendChild(s);}
   });
-  /* Kresby bossů si svět 5. ročníku bere při svém načtení, takže po nich musí proběhnout znovu i on (do té doby drží boj emoji). */
-  if(!window.RPGBossove||!RPGBossove.sada(5)){
-   var dalsi=function(f){if(!f.length)return;var sb=document.createElement('script');sb.src='./'+f[0]+'?cb='+Date.now();sb.onload=function(){dalsi(f.slice(1));};document.head.appendChild(sb);};
-   dalsi(['rpg-bossove.js','rpg-bossove-5.js','rpg-sprites-5.js']);
-  }
+  doplnKresbyBossu(5);   // kresby bossů, sdílené v rpg-shared.js
   /* Modul diagramů je zvláštní případ: když chybí ON, výklad se načte (má náhradu),
      takže by kontrola výše mlčela — jen by v teorii nebyl jediný obrázek. A přenačíst
      sám modul nestačí, protože řetězce diagramů už vznikly prázdné; musí po něm
@@ -2029,8 +2025,8 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261221"></script>
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
-<script defer src="./rpg-bossove.js?v=20261222"></script>
-<script defer src="./rpg-bossove-5.js?v=20261222"></script>
+<script defer src="./rpg-bossove.js?v=20261224"></script>
+<script defer src="./rpg-bossove-5.js?v=20261224"></script>
 <script defer src="./rpg-sprites-5.js?v=20261222"></script>
 <script defer src="./rpg-tasks-5.js"></script>
 <script defer src="./rpg-learn-svg.js"></script>
@@ -2045,7 +2041,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-5.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261221"></script>
+<script defer src="./rpg-shared.js?v=20261224"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
