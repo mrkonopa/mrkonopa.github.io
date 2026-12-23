@@ -24,9 +24,9 @@
    Otisky patří PŮVODNÍ kresbě, proto `?hd=0`: od 22. 12. 2026 je výchozí HD, které hlídá `rpg-hd-arena` (přechody a hladké
    tvary HD pozadí se mezi verzemi Chromia liší o jednotky, takže na otisk se nehodí). Vypnuté HD musí vypadat přesně jako dřív.
 
-   ⚠️ 8. ročník (hladké tvary na zdi akademie) může v obnoveném sandboxu nesedět, i když je kresba beze změny: 22. 12. 2026 spadlo
-   6 otisků i na čistém `main`, na CI prošlo 70/70; příčina nezjištěná, systémové písmo to není (ověřeno). Než uvěříš vadě, pusť test
-   nad kopií `main` na TÉMŽE stroji a porovnej „nové“ otisky; při sporu platí CI. Otisky kvůli tomu nepřepisuj.
+   ⚠️ 8. ročník má na zdi hladké průsvitné tvary a jejich body vycházejí na různých strojích o jednotky jinak (KONTROLY #195:
+   6 rozdílů i na nezměněném `main`, na CI 70/70). Od 23. 12. 2026 se proto jeho otisk bere jen z PLNĚ krycích bodů (postavy —
+   kreslí se obdélníky plné barvy, vyjdou všude stejně) a pozadí se hlídá zvlášť: průměr jasu × krytí v 60 políčkách, ± 2.
 
    Spusť:  node tests/rpg-sprite-golden.test.cjs           (kontrola)
            node tests/rpg-sprite-golden.test.cjs --update   (přepis otisků)
@@ -41,6 +41,8 @@ const GRADES = process.argv.filter(a => /^\d$/.test(a)).map(Number);
 const ROCNIKY = GRADES.length ? GRADES : [3, 4, 5, 6, 7, 8, 9];
 const OBLASTI = [1, 4, 7];
 const UPDATE = process.argv.includes('--update');
+const HLADKE = [8];          // ročníky s hladkým průsvitným pozadím: otisk z krycích bodů + průměry políček
+const TOLERANCE = 2;
 
 let pass = 0, fail = 0;
 const ok = (c, m, d = '') => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
@@ -94,15 +96,30 @@ const ZMRAZ = () => {
         await pg.evaluate(a => { const ar = AREAS.find(x => x.id === a); launchBattle(a, ar.missions[0].id); }, aid);
         if (rezim === 'pohyb') await pg.evaluate(() => window.__step(40, 5000));
         else await pg.waitForTimeout(1200);
-        const url = await pg.evaluate(() => {
+        const m = await pg.evaluate(async hladke => {
           const cv = document.querySelector('#bt-top canvas');
-          return cv ? cv.toDataURL() : null;
-        });
+          if (!cv) return null;
+          if (!hladke) return { data: cv.toDataURL() };
+          const W = cv.width, H = cv.height, d = cv.getContext('2d').getImageData(0, 0, W, H).data;
+          const kryci = [], soucet = Array(60).fill(0), n = Array(60).fill(0);
+          for (let i = 0; i < W * H; i++) {
+            const a = d[i * 4 + 3], c = (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2];
+            if (a === 255) kryci.push(i + ':' + c);
+            else { const p = Math.floor((i % W) * 12 / W) + 12 * Math.floor(Math.floor(i / W) * 5 / H); n[p]++; soucet[p] += (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3 * a / 255; }
+          }
+          return { data: W + 'x' + H + '|' + kryci.join(','), krycich: kryci.length, pozadi: soucet.map((s, p) => n[p] ? Math.round(s / n[p] * 10) / 10 : 0) };
+        }, HLADKE.includes(g));
         const klic = `g${g}.${rezim}.a${aid}`;
-        if (!url) { ok(false, klic + ': plátno arény nenalezeno'); }
+        if (!m) { ok(false, klic + ': plátno arény nenalezeno'); }
         else {
-          const h = crypto.createHash('sha256').update(url).digest('hex').slice(0, 16);
-          if (UPDATE) { nove[klic] = h; console.log('  · ' + klic + ' = ' + h); }
+          const h = crypto.createHash('sha256').update(m.data).digest('hex').slice(0, 16);
+          if (m.pozadi) {                                  // prázdné plátno ani plátno bez pozadí nesmí projít
+            ok(m.krycich > 5000 && m.pozadi.filter(x => x > 0).length >= 20, klic + ': postavy i pozadí se kreslily', `krycích bodů ${m.krycich}, políček s pozadím ${m.pozadi.filter(x => x > 0).length}`);
+            const z = zlate[klic + '.pozadi'];
+            if (UPDATE) nove[klic + '.pozadi'] = m.pozadi.join(' ');
+            else { const r = z ? Math.max(...z.split(' ').map((x, i) => Math.abs(x - m.pozadi[i]))) : 99; ok(r <= TOLERANCE, klic + ': pozadí se nezměnilo', 'největší rozdíl políčka ' + r.toFixed(1)); }
+          }
+          if (UPDATE) { nove[klic] = h; console.log('  · ' + klic + ' = ' + h + (m.pozadi ? ' · krycích ' + m.krycich + ' · pozadí ' + m.pozadi.filter(x => x > 0).length + '/60, nejvýš ' + Math.max(...m.pozadi) : '')); }
           else if (!zlate[klic]) ok(false, klic + ': otisk chybí (spusť s --update)');
           else ok(zlate[klic] === h, klic + ': scéna se nezměnila', `${zlate[klic]} → ${h}`);
         }
