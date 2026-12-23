@@ -210,9 +210,9 @@ async function otevri(b, base, o) {
   if (o.rm) await klid(pg);
   return { pg, ctx };
 }
-async function klid(pg) {                // čeká na PODMÍNKU: dva po sobě jdoucí snímky plátna jsou stejné (jen pod reduced-motion)
+async function klid(pg) {                // čeká na PODMÍNKU: plátno už není prázdné a dva snímky po sobě jsou stejné (jen pod reduced-motion); dvě prázdná plátna jsou taky „stejná“ (KONTROLY #207)
   await pg.evaluate(() => { window.__ld = null; });
-  await pg.waitForFunction(() => { const c = document.getElementById('bt-arena'); if (!c) return false; const d = c.toDataURL(); const stejne = window.__ld === d; window.__ld = d; return stejne; }, null, { timeout: 10000, polling: 300 });
+  await pg.waitForFunction(() => { const c = document.getElementById('bt-arena'); if (!c || !c.width) return false; const b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let plno = false; for (let i = 3; i < b.length && !plno; i += 4) plno = b[i] > 0; const d = c.toDataURL(); const stejne = window.__ld === d; window.__ld = d; return plno && stejne; }, null, { timeout: 10000, polling: 300 });
 }
 /* CSS rozměr z `clientWidth/Height` (rozložení), NE z getBoundingClientRect: ten počítá i běžící CSS animaci vstupu boje (zmenšený box 354×197 místo 359×200 ve 2. stupni) */
 const infoFn = g => `(() => { const c = document.getElementById('bt-arena'), A = window.RPGSprites${g}; return { hd: A.isHd(), k: A.hdInfo().k, bitmap: A.hdInfo().bitmap, css: [c.clientWidth, c.clientHeight], pos: A.pos(), obr: getComputedStyle(c).imageRendering }; })()`;
