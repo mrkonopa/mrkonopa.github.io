@@ -3,25 +3,7 @@
 (function () {
   'use strict';
   if (!window.RPGBossove) return;
-  const zr = window.RPGBossove.zr;
-
-  /* krystal: mnohoúhelník se světlou levou a tmavou pravou ploškou a hranou odshora dolů */
-  const krystal = (g, p, [svetlo, barva, stin]) => {
-    const xs = p.map(q => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, w = (Math.max(...xs) - Math.min(...xs)) / 6;
-    g.cast(l => { l.poly(p, barva); l.kazdy((x, y, c) => c !== barva ? 0 : x < cx - w ? svetlo : x > cx + w ? stin : 0); });
-  };
-  /* tučné znaky (tah 2 body, na sudých souřadnicích vydrží i v hrubé verzi) */
-  const ZNAK = {
-    '-': ['......', '......', '......', '......', 'KKKK..', 'KKKK..'],
-    '2': ['KKKKKK', 'KKKKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK'],
-    '3': ['KKKKKK', 'KKKKKK', '....KK', '....KK', '..KKKK', '..KKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK'],
-    '4': ['KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK', '....KK', '....KK', '....KK', '....KK'],
-    '5': ['KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK'],
-    '6': ['KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK'],
-    x: ['KK..KK', 'KK..KK', '.KKKK.', '..KK..', '..KK..', '.KKKK.', 'KK..KK', 'KK..KK']
-  };
-  const ZNAK2 = ['KKKKKK', 'KKKKKK', '....KK', 'KKKKKK', 'KKKKKK', 'KK....', 'KKKKKK', 'KKKKKK'];      // malá dvojka = mocnina
-  const znak = (g, x, y, co, barva) => g.px(x, y, ZNAK[co].map(r => r.replace(/K/g, barva || 'K')));
+  const { zr, krystal, znak, ZNAK2 } = window.RPGBossove;
 
   window.RPGBossove.pridej(8, {
     '1-1': {   // STRÁŽCE ČÍSEL

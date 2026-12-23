@@ -114,6 +114,26 @@
     return o;
   }
 
+  /* krystal: mnohoúhelník se světlou levou a tmavou pravou ploškou a hranou odshora dolů */
+  const krystal = (g, p, [svetlo, barva, stin]) => {
+    const xs = p.map(q => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, w = (Math.max(...xs) - Math.min(...xs)) / 6;
+    g.cast(l => { l.poly(p, barva); l.kazdy((x, y, c) => c !== barva ? 0 : x < cx - w ? svetlo : x > cx + w ? stin : 0); });
+  };
+  /* tučné znaky (tah 2 body, na sudých souřadnicích vydrží i v hrubé verzi) */
+  const ZNAK = {
+    '-': ['......', '......', '......', '......', 'KKKK..', 'KKKK..'],
+    '2': ['KKKKKK', 'KKKKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK'],
+    '3': ['KKKKKK', 'KKKKKK', '....KK', '....KK', '..KKKK', '..KKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK'],
+    '4': ['KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK', '....KK', '....KK', '....KK', '....KK'],
+    '5': ['KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK'],
+    '6': ['KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK'],
+    '7': ['KKKKKK', 'KKKKKK', '....KK', '....KK', '..KK..', '..KK..', '..KK..', '..KK..', '..KK..', '..KK..'],
+    ',': ['KK', 'KK', '.K', 'K.'],
+    x: ['KK..KK', 'KK..KK', '.KKKK.', '..KK..', '..KK..', '.KKKK.', 'KK..KK', 'KK..KK']
+  };
+  const ZNAK2 = ['KKKKKK', 'KKKKKK', '....KK', 'KKKKKK', 'KKKKKK', 'KK....', 'KKKKKK', 'KKKKKK'];      // malá dvojka = mocnina
+  const znak = (g, x, y, co, barva) => g.px(x, y, ZNAK[co].map(r => r.replace(/K/g, barva || 'K')));
+
   const SADY = {};      // ročník → { mise: { pal, kresli(g, d), lo } }
   /* lo = [[x, y, řádky], …] na mřížce 18 × 24; `lo1` = totéž navíc pro druhý snímek */
   function sestav(b) {
@@ -139,7 +159,7 @@
     return { grids, hd, pals };
   }
 
-  window.RPGBossove = { Platno, zhrub, sestav, svet, zr: p => p.map(([x, y]) => [W - 1 - x, y]),       // zrcadlení bodů pro pravou stranu
+  window.RPGBossove = { Platno, zhrub, sestav, svet, krystal, znak, ZNAK2, zr: p => p.map(([x, y]) => [W - 1 - x, y]),       // zrcadlení bodů pro pravou stranu
     /* `po(g)` = dokončení společné všem kresbám ročníku */
     pridej: (rocnik, sada, po) => {
       if (po) for (const m in sada) { const kresli = sada[m].kresli; sada[m].kresli = (g, d) => { kresli(g, d); po(g); }; }

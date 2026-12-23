@@ -3,13 +3,8 @@
 (function () {
   'use strict';
   if (!window.RPGBossove) return;
-  const zr = window.RPGBossove.zr;
+  const { zr, krystal } = window.RPGBossove;
 
-  /* krystal: mnohoúhelník se světlou levou a tmavou pravou ploškou a hranou odshora dolů */
-  const krystal = (g, p, [svetlo, barva, stin]) => {
-    const xs = p.map(q => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, w = (Math.max(...xs) - Math.min(...xs)) / 6;
-    g.cast(l => { l.poly(p, barva); l.kazdy((x, y, c) => c !== barva ? 0 : x < cx - w ? svetlo : x > cx + w ? stin : 0); });
-  };
   /* kapka vody špičkou nahoru */
   const kapka = (g, x, y, [c, w]) => g.cast(l => l.px(x, y, ['.' + c + '.', '.' + c + '.', c + w + c, c + c + c, '.' + c + '.']));
 
