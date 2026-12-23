@@ -30,7 +30,7 @@ ok('všech sedm her nese tutéž verzi (' + [...jedinecne].join(', ') + ')', jed
    (peněženka i v hubu) a každý odkaz nese verzi. Bez ní by po nasazení mohla deset minut běžet nová stránka se starým modulem
    (např. nová hra, která hlásí mazlíčka v aréně, se starou peněženkou, jež sponku v boji neschová). */
 console.log('\n── Verze modulů kosmetiky ──\n');
-const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js', 'rpg-ikony.js'];
+const MODULY = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js', 'rpg-teorie.js', 'rpg-ikony.js', 'rpg-sprite-core.js'];
 const HUB_NACITA = ['rpg-wallet.js', 'rpg-kosmetika.js', 'rpg-mazlicci.js', 'rpg-temata.js', 'rpg-vitezstvi.js'];
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const mod of MODULY) {
@@ -45,6 +45,21 @@ for (const mod of MODULY) {
   }
   const jed = new Set(Object.values(v));
   ok(`${mod}: všude tatáž verze (${[...jed].join(', ')})`, jed.size === 1);
+}
+/* Kresby bossů (R-046): hra, která má soubor `rpg-bossove-<ročník>.js`, načítá malíře, kresby a svět právě jednou, v tomhle pořadí a s verzí;
+   malíř má ve všech takových hrách tutéž verzi a hra volá sdílenou samoopravu. */
+console.log('\n── Kresby bossů ──\n');
+{
+  const hry = [3, 4, 5, 6, 7, 8, 9].filter(g => fs.existsSync(path.join(ROOT, 'projects', `rpg-bossove-${g}.js`))), malir = new Set();
+  ok('je co kontrolovat', hry.length >= 4, hry.join(','));
+  for (const g of hry) {
+    const html = fs.readFileSync(path.join(ROOT, 'projects', `rpg-mat-${g}.html`), 'utf8');
+    const m = ['rpg-bossove.js', `rpg-bossove-${g}.js`, `rpg-sprites-${g}.js`].map(f => [...html.matchAll(new RegExp('<script[^>]*\\bsrc="\\./' + esc(f) + '(\\?v=([A-Za-z0-9._-]+))?"', 'g'))]);
+    ok(`g${g}: malíř → kresby → svět, každý právě jednou a s verzí`, m.every(x => x.length === 1 && !!x[0][2]) && m[0][0].index < m[1][0].index && m[1][0].index < m[2][0].index, JSON.stringify(m.map(x => x.map(y => [y.index, y[2]]))));
+    ok(`g${g}: volá sdílenou samoopravu doplnKresbyBossu(${g})`, html.split(`doplnKresbyBossu(${g})`).length === 2);
+    if (m[0][0]) malir.add(m[0][0][2]);
+  }
+  ok(`malíř rpg-bossove.js: všude tatáž verze (${[...malir].join(', ')})`, malir.size === 1);
 }
 /* Teorie v učitelské konzoli (E5): modul záložky je v rpg-ucitel.html právě jednou a nese verzi; rejstřík témat (generovaný,
    bez verze — mění se jen s teorií) je tamtéž právě jednou a PŘED modulem, který ho čte. */

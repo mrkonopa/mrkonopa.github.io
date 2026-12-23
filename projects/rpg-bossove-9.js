@@ -4,8 +4,7 @@
   'use strict';
   if (!window.RPGBossove) return;
 
-  /* zrcadlení bodů pro pravou stranu */
-  const zr = p => p.map(([x, y]) => [35 - x, y]);
+  const zr = window.RPGBossove.zr;
   /* neonový blesk s bílým jádrem */
   const blesk = (g, p, c) => { g.cast(l => l.line(p, c, 2)); g.line(p, 'W'); };
   /* čočka = oko strojů: kovový kroužek, duhovka, zornice posunutá doleva a odlesk */
@@ -15,27 +14,7 @@
     const u = Math.round(x - r * 0.42), v = Math.round(y - r * 0.42); g.box(u, v, u + 1, v + 1, 'W'); g.box(Math.round(x + r * 0.2), Math.round(y + r * 0.3), Math.round(x + r * 0.2) + 1, Math.round(y + r * 0.3), svetlo);
   };
 
-  /* zbytky barev (nejvýš n bodů) uvězněné mezi obrysy dvou částí → obrys */
-  const uklid = (g, barvy, n) => {
-    const bylo = new Set();
-    for (let y = 0; y < 48; y++) for (let x = 0; x < 36; x++) {
-      if (bylo.has(y * 36 + x) || !barvy.includes(g.get(x, y))) continue;
-      const kus = [[x, y]]; bylo.add(y * 36 + x); let volny = false;
-      for (let i = 0; i < kus.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const u = kus[i][0] + a, v = kus[i][1] + b, c = g.get(u, v);
-        if (barvy.includes(c)) { if (!bylo.has(v * 36 + u)) { bylo.add(v * 36 + u); kus.push([u, v]); } } else if (c !== 'K') volny = true;
-      }
-      if (!volny && kus.length <= (n || 3)) for (const [u, v] of kus) g.set(u, v, 'K');
-    }
-  };
-
-  /* na pravém skloněném okraji dělá stínování osamělé světlé body → základní barva */
-  const pravyOkraj = g => {
-    const o = g.radky(), z = (x, y) => (o[y] || '')[x] || '.';
-    g.kazdy((x, y, c) => c === 'h' && 'Kn'.includes(z(x, y - 1)) && 'Kn'.includes(z(x + 1, y)) && !'Kh'.includes(z(x - 1, y)) ? 'A' : 0);
-  };
-
-  const SADA = {
+  window.RPGBossove.pridej(9, {
     '1-1': {   // STRÁŽNÍ BOT
       pal: {A:'#4d638c',h:'#93abd4',a:'#2c3b5c',B:'#36456a',b:'#222c46',C:'#19e6e6',c:'#0d8a8f',S:'#f03246',s:'#ff9aa4',D:'#a3b0c8',d:'#5b6780',Y:'#ffd84a'},
       kresli(g, d) {
@@ -58,7 +37,7 @@
         g.cast(l=>l.box(14,2,19,6,'S'));g.box(d?14:17,2,d?16:19,5,'s').box(d?15:18,3,d?15:18,4,'W');
         g.cast(l=>l.poly([[10,6],[23,6],[25,9],[25,17],[22,20.4],[11,20.4],[8,17],[8,9]],'A'),{A:['h','a',1]});
         g.box(8,10,22,15,'K');g.poly([[9,11],[14,12.4],[14,15],[9,15]],'C').poly([[21,11],[16,12.4],[16,15],[21,15]],'C');g.box(9,13,10,14,'W').box(16,13,17,14,'W');
-        g.box(12,17,20,17,'b').box(12,19,20,19,'b');uklid(g,'ABhab',4);
+        g.box(12,17,20,17,'b').box(12,19,20,19,'b');g.uklid('ABhab',4);
       },
       lo: [[9, 12, ['C']]]
     },
@@ -78,7 +57,7 @@
         g.cast(l=>l.poly([[12,5],[33,5],[34.6,8],[34.6,16],[33,18.6],[12,18.6]],'A'),{A:['h','a',1]});
         g.cast(l=>l.box(9,2,32,5,'B'),{B:['A','b']});
         g.box(22,9,31,9,'a').box(22,11,31,11,'a').box(22,13,31,13,'a');g.box(30,15,31,16,d?'S':'Y').box(27,15,28,16,'C');
-        cocka(g,12.5,12.5,6.2,['D','d','S','s']);g.cast(l=>l.poly([[7,5],[19,5],[20,9.6],[14,9.6],[7,7.6]],'B'),{B:['B','b']});uklid(g,'ABDhabd',3);
+        cocka(g,12.5,12.5,6.2,['D','d','S','s']);g.cast(l=>l.poly([[7,5],[19,5],[20,9.6],[14,9.6],[7,7.6]],'B'),{B:['B','b']});g.uklid('ABDhabd',3);
       },
       lo: [[3, 5, ['DSSSSd', 'DWKSSd', 'DSKSSd', 'KdSSdK']], [7, 12, ['CCvvvC', 'CCvvCv', 'vvvCvv', 'vCvvCC', 'CvvvCC']]]
     },
@@ -166,7 +145,7 @@
         g.cast(l=>l.poly([[29,12],[29,31],[10,31]],'v'),{},'a');
         for(let x=6;x<31;x+=3)g.box(x,34-(x%2?1:0),x,35,'K');for(let y=9;y<31;y+=3)g.box(32-(y%2?1:0),y,34,y,'K');
         // čočka uprostřed a značka pravého úhlu
-        cocka(g,22.4,23.6,5.6,['D','d','C','c']);g.cast(l=>l.poly([[19,16],[21,16],[28,18.6],[28,20.6],[22,20.4],[18,18.6]],'B'),{B:['B','b']});uklid(g,'Dd',3);
+        cocka(g,22.4,23.6,5.6,['D','d','C','c']);g.cast(l=>l.poly([[19,16],[21,16],[28,18.6],[28,20.6],[22,20.4],[18,18.6]],'B'),{B:['B','b']});g.uklid('Dd',3);
         g.line([[26,30],[26,28],[28,28]],'h');
         // kontrolka na špičce
         g.cast(l=>l.box(29,3,34,6,'B'),{B:['H','b']});g.cast(l=>l.box(30,1,33,2,d?'G':'C'));
@@ -268,7 +247,7 @@
         // tubus s okem a okuláry
         g.cast(l=>l.box(9,3,13,8,'B').box(17,3,21,8,'B'),{B:['A','b']});g.cast(l=>l.box(8,1,14,3,'D').box(16,1,22,3,'D'),{D:['D','d']});
         g.cast(l=>l.poly([[7,6],[24,6],[26,8],[26,20],[24,22],[7,22],[5,20],[5,8]],'A'),{A:['h','a',1]});
-        cocka(g,14,14,6.8,['D','d','N','s']);g.cast(l=>l.poly([[7,6],[14,6],[21,8],[21,10.6],[14,10.4],[7,8.6]],'B'),{B:['B','b']});uklid(g,'ADdh',3);
+        cocka(g,14,14,6.8,['D','d','N','s']);g.cast(l=>l.poly([[7,6],[14,6],[21,8],[21,10.6],[14,10.4],[7,8.6]],'B'),{B:['B','b']});g.uklid('ADdh',3);
         g.box(23,10,24,11,'C').box(23,14,24,15,d?'C':'N');
         g.cast(l=>l.el(30,25,3.4,3.4,'D'),{D:['D','d']});g.box(d?29:30,24,d?29:30,26,'K');
       },
@@ -333,7 +312,7 @@
         g.cast(l=>l.poly([[8,32],[28,32],[32,46.6],[4,46.6]],'A'),{A:['h','a',1]});
         g.poly([[9,33],[17,36.4],[17,40],[8,40]],'K').poly([[27,33],[19,36.4],[19,40],[28,40]],'K');g.box(10,37,15,39,'W').box(20,37,25,39,'W').set(10,36,'W').set(25,36,'W');g.box(10,38,11,39,'K').box(20,38,21,39,'K');
         g.box(9,42,26,45,'K');['S','Y','E','N'].forEach((c,i)=>g.box(10+i*4+(i>1?1:0),43,12+i*4+(i>1?1:0),44,(i+d)%2?c:'v').box(10+i*4+(i>1?1:0),43,10+i*4+(i>1?1:0),43,c));
-        uklid(g,'hAa',3);
+        g.uklid('hAa',3);
       }
     },
     '5-3': {   // RYCHLOSTNÍ PROTOKOL
@@ -358,7 +337,7 @@
         g.poly([[7,9],[12,5],[19,4.4],[19,10],[7,11]],'K');g.poly([[9,8],[12,8.4],[12,10],[8,10]],'N').poly([[17.8,6.4],[14,8.4],[14,10],[17.8,10]],'N');
         g.box(2,12,4,13,'Y').set(2,12,'W');
         // ruka s datovým paketem
-        g.cast(l=>l.line([[16,19],[10,22],[6,21+d]],'A',4),{A:['h','a']});g.cast(l=>l.box(0,18+d,8,24+d,'P'),{P:['P','p']});g.line([[0,18+d],[4,21+d],[8,18+d]],'S');uklid(g,'N',1);uklid(g,'Bbh',3);
+        g.cast(l=>l.line([[16,19],[10,22],[6,21+d]],'A',4),{A:['h','a']});g.cast(l=>l.box(0,18+d,8,24+d,'P'),{P:['P','p']});g.line([[0,18+d],[4,21+d],[8,18+d]],'S');g.uklid('N',1);g.uklid('Bbh',3);
       }
     },
     '6-1': {   // GRAFOVÝ GENERÁTOR
@@ -436,7 +415,7 @@
         // velký trojúhelník
         g.cast(l=>l.poly([[17.5,-1],[19,1],[34.6,27],[34,28.4],[2,28.4],[1,27],[16.6,1]],'A'),{A:['h','a',1]});
         g.cast(l=>l.poly([[17.8,7],[29,25.4],[6.6,25.4]],'v'),{},'n');
-        cocka(g,17.5,19,5.8,['D','d','N','s']);g.cast(l=>l.poly([[13,12],[22,12],[23,15],[17.6,16.6],[12,14.4]],'A'),{A:['h','a']});uklid(g,'DdA',2);
+        cocka(g,17.5,19,5.8,['D','d','N','s']);g.cast(l=>l.poly([[13,12],[22,12],[23,15],[17.6,16.6],[12,14.4]],'A'),{A:['h','a']});g.uklid('DdA',2);
         g.box(8,23,9,24,'C').box(26,23,27,24,d?'C':'n');
       },
       lo: [[6, 8, ['DNNNNd', 'DWKNNd', 'DNKNNd', '.dNNd.']]]
@@ -485,12 +464,10 @@
         // koruna správce
         g.cast(l=>l.poly([[8.6,9.4],[7,1.6],[12.6,5],[17.5,-0.6],[18.4,-0.6],[23.4,5],[29,1.6],[27.4,9.4]],'Y'),{Y:['W','y']});
         g.box(12,6,13,7,d?'N':'n').box(17,5,18,7,d?'n':'N').box(22,6,23,7,d?'N':'n');
-        uklid(g,'AahWN',2);
+        g.uklid('AahWN',2);
       },
       lo: [[6, 14, ['vNvvvv', 'vvNvvv', 'vNvNNv', 'vvvvvv']]],
       lo1: [[9, 15, ['NN']]]
     }
-  };
-  for (const m in SADA) { const kresli = SADA[m].kresli; SADA[m].kresli = (g, d) => { kresli(g, d); pravyOkraj(g); }; }
-  window.RPGBossove.pridej(9, SADA);
+  }, g => g.pravyOkraj());
 })();

@@ -1167,3 +1167,11 @@ function bojProfil(){
   fillIcons(inner);
  },()=>{});
 }
+
+/* Samooprava kreseb bossů (R-046): svět ročníku si je bere při svém načtení, takže když se soubor nenačetl (např. 404 v mezipaměti),
+   donačte se malíř, kresby a po nich znovu svět. Do té doby drží boj emoji protivníka. Volá ji každá hra 1 s po načtení. */
+function doplnKresbyBossu(g){
+ if(window.RPGBossove&&RPGBossove.sada(g))return;
+ const dalsi=f=>{if(!f.length)return;const s=document.createElement('script');s.src='./'+f[0]+'?cb='+Date.now();s.onload=()=>dalsi(f.slice(1));document.head.appendChild(s);};
+ dalsi(['rpg-bossove.js','rpg-bossove-'+g+'.js','rpg-sprites-'+g+'.js']);
+}

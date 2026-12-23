@@ -142,7 +142,7 @@ function hodnot(R, q) {
     ['jádro misi ignoruje', ['rpg-sprite-core.js', t => t.replace('curBoss = bossKey(mid);', 'curBoss = bossKey();')]],
   ];
   await Promise.all(sabB.map(async ([n, u]) => { const t = cti(u[0]); ok(u[1](t) !== t, `sabotáž „${n}“ se aplikovala`); ok(hodnot(await hra(b, 4, u), 'x').some(([, c]) => !c), `sabotáž „${n}“ je chycena`); }));
-  { const u = ['rpg-mat-4.html', t => t.replace("dalsi(['rpg-bossove.js','rpg-bossove-4.js','rpg-sprites-4.js']);", '')]; const t = cti(u[0]); ok(u[1](t) !== t, 'sabotáž „bez samoopravy“ se aplikovala');
+  { const u = ['rpg-mat-4.html', t => t.replace('doplnKresbyBossu(4);', '')]; const t = cti(u[0]); ok(u[1](t) !== t, 'sabotáž „bez samoopravy“ se aplikovala');
     const srvR = await hra(b, 4, u, { bezKreseb: true, kratce: true }); ok(!srvR.potom.platno, 'sabotáž „bez samoopravy“ je chycena', JSON.stringify(srvR.potom)); }
   await b.close();
   console.log(`\nVÝSLEDEK: ${pass} ✅ / ${fail} ❌`); process.exit(fail ? 1 : 0);

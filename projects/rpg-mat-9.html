@@ -1027,8 +1027,8 @@ html[data-theme="violet"]{--gold:#b06cff;--panel:#100a20;--panel2:#18103a;--blue
      posunulo před ostatní odložené skripty — a na pořadí `defer` se
      repo už jednou spálilo, viz CLAUDE.md.) -->
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
-<script defer src="./rpg-bossove.js?v=20261222"></script>
-<script defer src="./rpg-bossove-9.js?v=20261223"></script>
+<script defer src="./rpg-bossove.js?v=20261224"></script>
+<script defer src="./rpg-bossove-9.js?v=20261224"></script>
 <script defer src="./rpg-sprites-9.js?v=20261223"></script>
 <script defer src="./rpg-learn-9.js"></script>
 <script defer src="./rpg-teorie.js?v=20261209"></script>
@@ -3395,13 +3395,7 @@ window.addEventListener('load',()=>{
   startGame();
   launchBattle(_aid,_mid);
  }
- /* Kresby bossů si svět 9. ročníku bere při svém načtení: když se soubor nenačetl, donačte se a svět po něm proběhne znovu (do té doby drží boj emoji). */
- setTimeout(()=>{
-  if(!window.RPGBossove||!RPGBossove.sada(9)){
-   var dalsi=function(f){if(!f.length)return;var sb=document.createElement('script');sb.src='./'+f[0]+'?cb='+Date.now();sb.onload=function(){dalsi(f.slice(1));};document.head.appendChild(sb);};
-   dalsi(['rpg-bossove.js','rpg-bossove-9.js','rpg-sprites-9.js']);
-  }
- },1000);
+ setTimeout(()=>doplnKresbyBossu(9),1000);   // kresby bossů, sdílené v rpg-shared.js
 });
 </script>
 <script defer src="./rpg-wallet.js?v=20261221"></script>
@@ -3413,7 +3407,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-9.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261221"></script>
+<script defer src="./rpg-shared.js?v=20261224"></script>
 <script defer src="./rpg-2stupen.js"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>

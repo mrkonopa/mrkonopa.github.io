@@ -9,8 +9,7 @@
     const k = s => p.map(([x, y]) => [cx + (x - cx) * s, cy + (y - cy) * s]);
     g.cast(l => l.poly(p, a), null, obrys); g.poly(k(0.66), b); if (c) g.poly(k(0.34), c);
   };
-  /* zrcadlení bodů pro pravou stranu */
-  const zr = p => p.map(([x, y]) => [35 - x, y]);
+  const zr = window.RPGBossove.zr;
 
   window.RPGBossove.pridej(5, {
     '1-1': {   // MLÁDĚ DRAKA
