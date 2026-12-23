@@ -499,8 +499,8 @@ const SAB = [
   const radek = (g, y, x, z) => { g[y] = g[y].slice(0, x) + z + g[y].slice(x + 1); };
   const prvni = (g, z) => { for (let y = 0; y < g.length; y++) { const x = g[y].indexOf(z); if (x >= 0) return [y, x]; } return null; };
   const sabO = [
-    ['oko bosse obtažené černou', 8, [4, 6, 9], w => { const g = w.bosses.hd[5][0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
-    ['bílá tam, kde v původní kresbě bílá není', 8, [4, 6, 9], w => { const g = w.bosses.hd[2][0], p = prvni(g.slice(20), 'A'); radek(g, p[0] + 20, p[1], 'W'); }, 'oči a detaily'],
+    ['bělmo parťáka přetažené černou', 8, [4, 6, 9], w => { const g = w.ally.hd[0], p = prvni(g, 'W'); radek(g, p[0], p[1], 'K'); }, 'oči a detaily'],
+    ['bílá tam, kde v původní kresbě bílá není', 8, [4, 6, 9], w => { const g = w.ally.hd[0], p = prvni(g, 'B'); radek(g, p[0], p[1], 'W'); }, 'oči a detaily'],
     ['zornice 2 × 2 zúžená leskem do „L“', 3, [9, 6, 9], w => { const g = w.bosses.hd[7][0]; for (let y = 1; y < g.length - 2; y++) for (let x = 1; x < g[y].length - 2; x++) if (g[y].slice(x, x + 2) === 'KK' && g[y + 1].slice(x, x + 2) === 'KK' && g[y - 1][x] === 'W' && g[y][x - 1] === 'W' && g[y + 2][x] !== 'K') { radek(g, y, x, 'W'); return; } }, 'oči a detaily'],
     ['hrdina 4. roč. s páskou přes oko', 4, [5, 6, 8], w => { const g = w.hero.hd.idle[0]; radek(g, 10, 16, 'K'); radek(g, 10, 18, 'K'); radek(g, 11, 18, 'K'); }, 'obě oči stejné'],
     ['hrdina 7. roč. šilhá (zornice k nosu)', 7, [6, 6, 9], w => { const g = w.hero.hd.idle[0]; radek(g, 12, 18, 'K'); radek(g, 12, 19, 'e'); radek(g, 13, 18, 'K'); radek(g, 13, 19, 'e'); }, 'obě oči stejné'],

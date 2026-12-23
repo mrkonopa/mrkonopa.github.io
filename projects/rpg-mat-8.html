@@ -2311,9 +2311,9 @@ function launchBattle(aid,mid){
  mon.style.fontSize='';
  document.getElementById('bt-mname').textContent=m.mname;
  updateBossHpBar();
- if(window.RPGSprites8){
+ if(window.RPGSprites8&&RPGSprites8.hasBoss(mid)){
   RPGSprites8.attach(top);
-  RPGSprites8.spawn(aid,BT._bossStartDamage);
+  RPGSprites8.spawn(aid,BT._bossStartDamage,mid);
   setTimeout(()=>{top.classList.add('shake');setTimeout(()=>top.classList.remove('shake'),400);},560);
  }else{
   mon.className='bt-monster';
@@ -3615,12 +3615,15 @@ window.addEventListener('load',()=>{
   startGame();
   launchBattle(_aid,_mid);
  }
+ setTimeout(()=>doplnKresbyBossu(8),1000);   // kresby bossů, sdílené v rpg-shared.js
 });
 </script>
 <script defer src="./rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261221"></script>
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
-<script defer src="./rpg-sprites-8.js"></script>
+<script defer src="./rpg-bossove.js?v=20261224"></script>
+<script defer src="./rpg-bossove-8.js?v=20261224"></script>
+<script defer src="./rpg-sprites-8.js?v=20261224"></script>
 <script defer src="./rpg-tasks-8.js"></script>
 <script defer src="./rpg-learn-8.js"></script>
 <script defer src="./rpg-teorie.js?v=20261209"></script>
