@@ -440,7 +440,10 @@ function kontroly(R) {
   }
   if (R.strany) {
     /* jen okna postav: od 21. 12. 2026 má 9. ročník vlastní HD pozadí, to hlídá kontrola „kontrast“ */
-    for (const o of ['hrdina', 'boss']) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= 8, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ 8`, d.toFixed(1)); }
+    /* Boss po misích má hrubou kresbu odvozenou: odlesk oblasti v ní je dvakrát širší a okno jím má jinou průměrnou barvu. Naměřeno 22. 12. 2026
+       na 63 bossech (4., 5. a 9. ročník): tatáž kresba 1,3–22,3, okno bez bosse 62–128 → mez 40. Že je to TEN boss, z průměru poznat nejde
+       (cizí boss téže oblasti dá i 2,9), to hlídá `rpg-bossove`. */
+    for (const [o, mez] of [['hrdina', 8], ['boss', 40]]) { const d = rozdil(R.strany.bez[o].m, R.strany.hd[o].m); p('strany', d <= mez, `9. ročník: průměrná barva okna „${o}“ se v HD liší o ≤ ${mez}`, d.toFixed(1)); }
   }
   if (R.kontrast) {
     const cekano = 49 + [3, 4, 5, 6, 7, 8, 9].reduce((s, n) => s + (SV.maBosse(n) ? 21 : 7), 0);   // hrdina v každé scéně + boss oblasti, nebo každé mise

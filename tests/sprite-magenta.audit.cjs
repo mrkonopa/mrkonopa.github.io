@@ -105,11 +105,13 @@ for (const n of [3, 4, 5, 6, 7, 8, 9]) {
   else console.log(`sprites-${n}: OK — žádné magenta pixely (${fills.n} kreslicích operací)`);
 }
 
-/* Sabotáže: neznámý znak v PRVNÍM i DRUHÉM snímku bosse 5. oblasti (9. ročník) a v parťákovi. Dřívější podoba auditu je pustila. */
+/* Sabotáže: neznámý znak v PRVNÍM i DRUHÉM snímku bosse mise 5-2 (9. ročník) a v parťákovi. Dřívější podoba auditu je pustila.
+   Kresba bosse se skládá až při prvním boji, takže stačí přikreslit ji na konci zdrojáku. */
 const vlozQ = (z, od, kolikaty) => { let i = z.indexOf(od); for (let k = 0; k < kolikaty; k++) i = z.indexOf('KK', i + 2); return i < 0 ? z : z.slice(0, i) + 'Q' + z.slice(i + 1); };
+const bossQ = snimek => z => z.includes("'5-2': {") ? `${z}\n;{const s=window.RPGBossove.sada(9)['5-2'],k=s.kresli;s.kresli=(g,d)=>{k(g,d);if(d===${snimek})g.box(16,20,19,23,'Q');};}` : z;
 for (const [nazev, uprav] of [
-  ['1. snímek bosse 5', z => vlozQ(z, '5: [[  // síťový pavouk', 1)],
-  ['2. snímek bosse 5', z => { const i = z.indexOf('5: [[  // síťový pavouk'), j = z.indexOf('], [', i); return j < 0 || j > z.indexOf('6: [[', i) ? z : z.slice(0, j) + vlozQ(z.slice(j), '], [', 1); }],
+  ['1. snímek bosse 5-2', bossQ(0)],
+  ['2. snímek bosse 5-2', bossQ(1)],
   ['1. snímek parťáka', z => vlozQ(z, 'const ANDROID = [', 1)],
 ]) {
   let zmena = false; const r = projed(9, z => { const v = uprav(z); zmena = v !== z; return v; });
