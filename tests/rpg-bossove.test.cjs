@@ -67,10 +67,11 @@ const server = uprav => http.createServer((q, r) => {
   if (uprav && uprav[0] === path.basename(f)) t = uprav[1](t.toString('utf8'));
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(t);
 });
-async function hra(b, g, uprav, o = {}) {              // o.kratce: sabotáž „bez samoopravy“ čeká 4 s místo 15 (samooprava běží 1 s po načtení)
+async function hra(b, g, uprav, o = {}) {              // o.kratce: sabotáž „bez samoopravy“ čeká 4 s místo 15 (samooprava běží 1 s po načtení); o.pomalu: snímky se zpozdí o tolik ms
   const srv = server(uprav); await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const ctx = await b.newContext({ viewport: { width: 1080, height: 810 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }), pg = await ctx.newPage(), chyby = [];
   pg.on('pageerror', e => chyby.push(e.message));
+  if (o.pomalu) await ctx.addInitScript(ms => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => setTimeout(() => raf(cb), ms); }, o.pomalu);
   let blok = !!o.bezKreseb;
   await ctx.route('**/*', r => { const u = r.request().url(); if (!u.startsWith('http://127.0.0.1')) return r.abort(); if (blok && u.includes(`rpg-bossove-${g}.js`)) { blok = false; return r.abort(); } return r.continue(); });
   await pg.goto(`http://127.0.0.1:${srv.address().port}/projects/rpg-mat-${g}.html${o.q || ''}`);
@@ -86,9 +87,17 @@ async function hra(b, g, uprav, o = {}) {              // o.kratce: sabotáž �
   } else {
     R.mise = await pg.evaluate(() => AREAS.flatMap(a => a.missions.map(m => m.id)));
     R.boss = {}; R.obraz = {};
+    if (o.jen) R.mise = R.mise.filter(m => o.jen.includes(m));
     for (const m of R.mise) {
       await boj(m);
-      await pg.waitForFunction(g => { const c = document.querySelector('#bt-top canvas'); if (!c) return false; const d = c.toDataURL(), s = window.__ld === d; window.__ld = d; return s; }, g, { timeout: 10000, polling: 120 });
+      /* Hotovo = na místě bosse už něco je A dva snímky po sobě jsou stejné. Samotné „dva stejné snímky“ splní i dvě ještě prázdná
+         plátna: na vytíženém stroji (18 stránek naráz) spadl 23. 12. 2026 běh na CI s otiskem 0 (KONTROLY #207). */
+      await pg.waitForFunction(g => {
+        const c = document.querySelector('#bt-top canvas'), A = window['RPGSprites' + g]; if (!c || !A) return false;
+        const k = A.hdInfo().k, p = A.pos().boss, s = A.world().bosses.scale, d = c.getContext('2d').getImageData(Math.round(p.x * k), Math.round(p.y * k), Math.round(p.cols * s * k), Math.round(p.rows * s * k)).data;
+        let plno = false; for (let i = 3; i < d.length && !plno; i += 4) plno = d[i] === 255;
+        const u = c.toDataURL(), stejne = window.__ld === u; window.__ld = u; return plno && stejne;
+      }, g, { timeout: 10000, polling: 120 });
       const r = await pg.evaluate(g => {               // výřez bosse bez pozadí nejde, proto se porovnávají mise TÉŽE oblasti (stejné pozadí)
         const c = document.querySelector('#bt-top canvas'), A = window['RPGSprites' + g], k = A.hdInfo().k, p = A.pos().boss, s = A.world().bosses.scale;
         const d = c.getContext('2d').getImageData(Math.round(p.x * k), Math.round(p.y * k), Math.round(p.cols * s * k), Math.round(p.rows * s * k)).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 65536 + d[i + 1] * 256 + d[i + 2]) >>> 0;
@@ -123,6 +132,8 @@ function hodnot(R, q) {
     ok(nouze.potom.platno && nouze.potom.boss === '4-1', `${g}. ročník: stránka si kresby donačte a další boj už je má`, JSON.stringify(nouze.potom));
     ok(!nouze.chyby.length, `${g}. ročník: výpadek souboru kreseb nevyvolá chybu`, nouze.chyby.join(' | '));
   }));
+
+  { const h = await hra(b, 4, null, { pomalu: 400, jen: ['2-1', '2-2', '2-3'] }), v = Object.values(h.obraz); ok(v.length === 3 && v.every(x => x) && new Set(v).size === 3, 'pomalý stroj (první snímek až za 0,4 s): plátno se čte, až když je na něm boss', JSON.stringify(h.obraz)); }
 
   console.log('C) sabotáže');
   const Z = cti('rpg-bossove-4.js'), blok = (z, k) => { const i = z.indexOf(`    '${k}': {`), j = z.indexOf("\n    },\n", i); return [i, j]; };
