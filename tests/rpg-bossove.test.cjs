@@ -30,6 +30,13 @@ const jmenaKreseb = z => { const o = {}; for (const m of z.matchAll(/^    '(\d-\
 const prazdnych = g => { let e = 0; for (let r = g.length - 1; r >= 0 && /^\.+$/.test(g[r]); r--) e++; return e; };
 const rozdil = (a, b) => { let n = 0; a.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== b[y][x]) n++; }); return n; };
 const bezObrysu = g => { let n = 0; g.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.' && r[x] !== 'K' && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => (g[y + a] || '')[x + b] === '.')) n++; }); return n; };
+/* Z jaké předlohy má boss oči: šablona po bodech (`oko(g, x, y, ['.vv.', …])`), nebo společná funkce malíře (`g.oko`, `g.okoKulate`).
+   Vojta 23. 12. 2026: ve 3. ročníku „mají všichni úplně stejný model očí“ — z jedné předlohy jich tehdy mělo oči 16 z 21. */
+function predlohyOci(z) {
+  const kdo = {}, casti = z.split(/^    '(\d-\d)': \{\s+\/\/ /m).slice(1);
+  for (let i = 0; i < casti.length; i += 2) for (const m of casti[i + 1].matchAll(/\b(oko|oci|okoKulate)\(([^[\n;]*?)(?:(\[[^\]]*\])|\))/g)) (kdo[m[3] || m[1]] = kdo[m[3] || m[1]] || new Set()).add(casti[i]);
+  return Object.values(kdo).map(s => [...s]).sort((a, b) => b.length - a.length);
+}
 function kontroly(g, zdroj) {
   const K = [], z = zdroj || cti(`rpg-bossove-${g}.js`); let s, m;
   try { s = kresby(g, z); m = Object.keys(s.grids); m.forEach(k => { void s.hd[k]; }); } catch (e) { return [['pad', false, 'kresby se složí bez chyby', e.message]]; }
@@ -55,6 +62,8 @@ function kontroly(g, zdroj) {
   let min = 1e9, kdo = '';
   for (let i = 0; i < m.length; i++) for (let j = 0; j < i; j++) { const r = Math.min(rozdil(s.hd[m[i]][0], s.hd[m[j]][0]) / 1728, rozdil(s.grids[m[i]][0], s.grids[m[j]][0]) / 432); if (r < min) { min = r; kdo = m[j] + ' × ' + m[i]; } }
   K.push(['ruzni', min >= 0.35, `žádní dva bossové nejsou stejní (nejpodobnější ${kdo} se liší ve ${(min * 100).toFixed(0)} % plochy, práh 35 %)`, kdo]);
+  const pr = predlohyOci(z), nej = pr[0] || [];
+  K.push(['oci', nej.length <= 4, `oči ze stejné předlohy má nejvýš pár bossů (${nej.length} z 21, ≤ 4; naměřeno 4 ve 4. ročníku, jinde 0–1)`, nej.join(', ')]);
   return K;
 }
 
@@ -146,6 +155,8 @@ function hodnot(R, q) {
     ['boss bez pohybu', z => { const [i, j] = blok(z, '6-3'); return z.slice(0, i) + z.slice(i, j).replace('kresli(g, d) {', 'kresli(g, d) { d = 0;') + z.slice(j); }, 'pohyb'],
   ];
   for (const [n, fn, co] of sabA) { const t = fn(Z); ok(t !== Z, `sabotáž „${n}“ se aplikovala`); const p = kontroly(4, t).filter(([, c]) => !c).map(([k]) => k); ok(p.length === 1 && p[0] === co, `sabotáž „${n}“ shodí právě kontrolu „${co}“`, p.join(', ')); }
+  { const z = cti('rpg-bossove-3.js'), t = z.replace(/(\bo(?:ko|ci)\(g,[^[\n;]*?)\[[^\]]*\]/g, "$1['WWWW', 'vvWW']"); ok(t !== z, 'sabotáž „všichni stejné oči“ se aplikovala');
+    const p = kontroly(3, t).filter(([, c]) => !c).map(([k]) => k); ok(p.length === 1 && p[0] === 'oci' && predlohyOci(z).length >= 16, 'sabotáž „všichni stejné oči“ je chycena právě kontrolou očí', p.join(',') + ' předloh ' + predlohyOci(z).length); }
   { const t = cti('rpg-bossove.js'), t2 = t.replace('b.kresli(p, d); const h = p.uzavri().radky();', 'b.kresli(p, d); const h = p.radky();'); ok(t2 !== t, 'sabotáž „obrys se neuzavře“ se aplikovala');
     const w = {}; w.window = w; vm.createContext(w); vm.runInContext(t2 + '\n;\n' + Z, w); const s = w.RPGBossove.svet(4); ok(Object.keys(s.hd).some(k => s.hd[k].some(q => bezObrysu(q) > 0)), 'sabotáž „obrys se neuzavře“ je vidět v kontrole obrysu'); }
   const sabB = [
