@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), vm = r
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), P = f => path.join(ROOT, 'projects', f), cti = f => fs.readFileSync(P(f), 'utf8');
 const SV = require('./svet-sprity.cjs');
-const ROCNIKY = [3, 4, 5, 6, 7, 8, 9].filter(SV.maBosse);
+const ROCNIKY = [3, 4, 5, 6, 7, 8, 9];
 let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
 

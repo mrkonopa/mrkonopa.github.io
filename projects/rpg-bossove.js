@@ -122,6 +122,8 @@
   /* tučné znaky (tah 2 body, na sudých souřadnicích vydrží i v hrubé verzi) */
   const ZNAK = {
     '-': ['......', '......', '......', '......', 'KKKK..', 'KKKK..'],
+    '0': ['KKKKKK', 'KKKKKK', 'KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK'],
+    '1': ['..KK..', '..KK..', 'KKKK..', 'KKKK..', '..KK..', '..KK..', '..KK..', '..KK..', '..KK..', '..KK..'],
     '2': ['KKKKKK', 'KKKKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK', 'KK....', 'KK....', 'KKKKKK', 'KKKKKK'],
     '3': ['KKKKKK', 'KKKKKK', '....KK', '....KK', '..KKKK', '..KKKK', '....KK', '....KK', 'KKKKKK', 'KKKKKK'],
     '4': ['KK..KK', 'KK..KK', 'KK..KK', 'KK..KK', 'KKKKKK', 'KKKKKK', '....KK', '....KK', '....KK', '....KK'],
