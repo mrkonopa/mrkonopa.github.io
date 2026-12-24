@@ -17,6 +17,7 @@
    vykresleném výsledku — proto se stránka opravdu vyrenderuje a hledají
    se textové uzly, jejichž obsah je přesně názvem některé ikony ze sady.
 
+   Okno odměny po dokončení oblasti sem nepatří (otevře ho až výhra), měří ho `rpg-artefakty.test.cjs` skutečnou cestou.
    Spusť: node tests/rpg-icon-text.test.cjs
    ══════════════════════════════════════════════════════════════════════ */
 const { chromium } = require('playwright');
