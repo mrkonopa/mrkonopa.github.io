@@ -1199,8 +1199,8 @@ function launchBattle(aid,mid){
  const mon=document.getElementById('bt-mon');mon.textContent=m.mon;mon.style.filter='';mon.style.fontSize='';
  document.getElementById('bt-mname').textContent=m.mname;
  updateBossHpBar();
- if(window.RPGSprites3){
-  RPGSprites3.attach(top);RPGSprites3.spawn(aid,BT._bossStartDamage);
+ if(window.RPGSprites3&&RPGSprites3.hasBoss(mid)){
+  RPGSprites3.attach(top);RPGSprites3.spawn(aid,BT._bossStartDamage,mid);
   setTimeout(()=>{top.classList.add('shake');setTimeout(()=>top.classList.remove('shake'),400);},560);
  }else{
   mon.className='bt-monster';void mon.offsetWidth;mon.classList.add('enter');
@@ -2029,6 +2029,7 @@ window.addEventListener('load',()=>{
   [['RPGSprites3','rpg-sprites-3.js'],['RPG_TASK_EXTRA_3','rpg-tasks-3.js'],['RPG_LEARN_3','rpg-learn-3.js'],['RPG_BATTLE_3','rpg-battle-3.js']].forEach(([g,f])=>{
    if(typeof window[g]==='undefined'){var s=document.createElement('script');s.src='./'+f+'?cb='+Date.now();document.head.appendChild(s);}
   });
+  doplnKresbyBossu(3);   // kresby bossů, sdílené v rpg-shared.js
   /* Modul diagramů je zvláštní případ: když chybí ON, výklad se načte (má náhradu),
      takže by kontrola výše mlčela — jen by v teorii nebyl jediný obrázek. A přenačíst
      sám modul nestačí, protože řetězce diagramů už vznikly prázdné; musí po něm
@@ -2044,7 +2045,9 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261221"></script>
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
-<script defer src="./rpg-sprites-3.js"></script>
+<script defer src="./rpg-bossove.js?v=20261226"></script>
+<script defer src="./rpg-bossove-3.js?v=20261226"></script>
+<script defer src="./rpg-sprites-3.js?v=20261226"></script>
 <script defer src="./rpg-tasks-3.js"></script>
 <script defer src="./rpg-learn-svg.js"></script>
 <script defer src="./rpg-learn-3.js"></script>
