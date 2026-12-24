@@ -122,6 +122,16 @@
 #s-map .map-node .ik-obl{width:54px;height:54px}
 #s-map .map-node.locked .ni{opacity:1}
 #s-map .map-node.locked .ik-obl{filter:grayscale(.85) brightness(var(--ik-jas,.75))}
+#pr-inv .inv-slot:not(.have) .ik-obl{filter:grayscale(1) brightness(.7)}   /* artefakt, který dítě ještě nemá (3.–5. ročník ho ukazuje jménem) */
 #s-map .map-node.locked::after{background:linear-gradient(#070a1455,#070a14aa)}
 @media (min-width:900px) and (orientation:landscape){#s-map .map-node .ik-obl{width:64px;height:64px}}
 @media (min-width:1400px) and (min-height:861px) and (orientation:landscape){#s-map .map-node .ik-obl{width:84px;height:84px}}
+
+/* ŘÁDEK MISE NA TELEFONU (24. 12. 2026): název, tlačítko Teorie i hvězdičky byly v jedné řadě, takže u delších názvů hvězdičky vyjely
+   z karty (změřeno na splněných misích všech 7 her: 360 px 15 řádků ze 147, 320 px 110 ze 147). Teorie a hvězdičky jsou teď pod názvem. */
+@media (max-width:480px){
+#mission-list .ms-item{flex-wrap:wrap;row-gap:10px}
+#mission-list .ms-item>div:nth-child(2){flex:1 1 calc(100% - 60px)!important;min-width:0}
+#mission-list .ms-item>.learn-btn{margin-left:44px}
+#mission-list .ms-item>div:last-child{margin-left:auto}
+}

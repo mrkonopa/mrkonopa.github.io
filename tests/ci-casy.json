@@ -99,6 +99,7 @@
     "most-rpg-prijimacky.test.cjs": 7,
     "rpg-1stupen-console.test.cjs": 5,
     "rpg-ach.test.cjs": 4,
+    "rpg-artefakty.test.cjs": 40,
     "rpg-answer-parity.test.cjs": 3,
     "rpg-assignments.test.cjs": 2,
     "rpg-attr-radar.test.cjs": 2,

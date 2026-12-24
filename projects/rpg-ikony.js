@@ -306,11 +306,14 @@ ${t(kr(32, 32, 8), `url(#${p}b)`, pl('#5a0f34', 'M36 22c5 6 5 14-1 20h8V22z', .2
 
   let n = 0;
   const klic = (g, a) => Number(g) + '-' + Number(a);
-  const has = (g, a) => Object.prototype.hasOwnProperty.call(I, klic(g, a));
-  function svg(g, a, px) {
-    if (!has(g, a)) return '';
-    const v = Math.max(8, Math.min(512, Math.round(Number(px)) || 64)), k = klic(g, a);
-    return `<svg class="ik-obl" viewBox="0 0 64 64" width="${v}" height="${v}" aria-hidden="true" focusable="false">${I[k]('ik' + (n = (n + 1) % 1e6) + '_', OBR[Number(g)])}</svg>`;
-  }
-  window.RPGIkony = { svg, has, klice: () => Object.keys(I) };
+  /* Obal jedné sady kreseb { '6-2': (předpona, obrys) => svg… }; druhou sadu (artefakty) přidává `rpg-artefakty.js`. */
+  const sada = K => {
+    const has = (g, a) => Object.prototype.hasOwnProperty.call(K, klic(g, a));
+    return { has, klice: () => Object.keys(K), svg(g, a, px) {
+      if (!has(g, a)) return '';
+      const v = Math.max(8, Math.min(512, Math.round(Number(px)) || 64));
+      return `<svg class="ik-obl" viewBox="0 0 64 64" width="${v}" height="${v}" aria-hidden="true" focusable="false">${K[klic(g, a)]('ik' + (n = (n + 1) % 1e6) + '_', OBR[Number(g)])}</svg>`;
+    } };
+  };
+  window.RPGIkony = Object.assign(sada(I), { sada, stetce: { lg, rg, ca, te, pl, kr, el, hv, TV } });
 })();

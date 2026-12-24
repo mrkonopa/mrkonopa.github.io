@@ -142,6 +142,7 @@
 - **Profil čerstvé hry a úvod na velké obrazovce (1. 11. 2026): `profilZhust()` a `introHrdina()` v `rpg-shared.js?v=20261106` (volání na konci `renderProfile` všech 7 her), úvod v `rpg-siroke.css?v=20261106`.** (T-058)
 - **Plovoucí mazlíček je jen na mapě (vedle hrdiny v kartě) a v tréninku na volném místě (21. 12. 2026, Vojta: „překrývá text a je tam pořád, ten má být jen někde“); nikdy přes text, obrázek ani kartu.** (T-059)
 - **Obrázky oblastí: 49 barevných vektorů v `projects/rpg-ikony.js` (21. 12. 2026), ve hře jen přes `ikonaOblasti(ar, px)`; kresli přes `TV()` (stíny oříznuté tvarem) a před „hotovo“ prohlédni každý zvlášť: `tools/ikony-velke.cjs` na 480 px i ve skutečné velikosti.** (T-060)
+- **Artefakty (odměna za oblast) jsou barevné vektory v `projects/rpg-artefakty.js` (24. 12. 2026), ve hře jen přes `obrazArtefaktu(ar, px)`; hotový 5. ročník (pilot), ostatní zatím pixelová ikona. Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*
@@ -331,6 +332,8 @@
 - **Some allowlisted domains:** `github.com`, `npmjs.org`, `pypi.org`, `cdn.playwright.dev`, `*.anthropic.com`, `*.claude.com`. NOT allowlisted: `*.github.io`, most `*.gov.cz`.… (P-184)
 - **🔴 Prvek na skryté obrazovce má `getBoundingClientRect()` samé nuly, takže podmínka „je v okně?“ ho pustí jako viditelný (22. 12. 2026): rámy z obchodu se překreslovaly i v boji, na telefonu 36–50 místo 60 snímků/s.** **Pravidlo: nejdřív `getClientRects().length`, pak poloha.** (P-185)
 - **🔴 Smyčka přes oblasti, která oblast nikam nepředá, projde sedmkrát totéž (22. 12. 2026): audit magenta pixelů kreslil jen bosse 1. oblasti.** **Pravidlo: u průchodu přes varianty ověř, KTERÁ varianta se použila (`bossKey()`), ne jen že se něco kreslilo.** (P-186)
+- **🔴 Průchod obrazovkami nevidí OKNO, které se otevře až po výhře (24. 12. 2026): „OBLAST SPLNĚNA!“ ukazovalo ve všech 7 hrách slovo „egg“ místo obrázku.** **Pravidlo: k obrazovkám v testu patří i okna po události, vyvolaná skutečnou cestou.** (P-187)
+- **🔴 Splněný stav seznamu misí se na telefonu neměřil a hvězdičky vyjížděly z karty (24. 12. 2026).** **Pravidlo: změř i stav „všechno hotovo“ a přetečení vůči kartě, ne jen vůči oknu.** (P-188)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*

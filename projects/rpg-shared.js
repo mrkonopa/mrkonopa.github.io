@@ -1000,10 +1000,21 @@ function profilZhust(){
 
 /* Obrázek oblasti (21. 12. 2026): barevný z `rpg-ikony.js` podle ročníku hry a čísla oblasti; bez modulu stará pixelová ikona.
    `ar.icon` je jen NÁZEV ikony („pine“) — do stránky se nikdy nevypisuje přímo (panel „Dnes k oživení“ ho dřív ukazoval jako slovo). */
-function ikonaOblasti(ar,px){
+function ikonaOblasti(ar,px){return obrazHry(window.RPGIkony,ar,px,ar&&ar.icon);}
+/* Obrázek artefaktu = odměny za oblast (24. 12. 2026, `rpg-artefakty.js`); bez modulu nebo bez kresby stará pixelová ikona. */
+function obrazArtefaktu(ar,px){return obrazHry(window.RPGArtefakty,ar,px,ar&&ar.art&&ar.art.ic);}
+function obrazHry(sada,ar,px,ikona){
  const g=(String(typeof SAVE_KEY==='undefined'?'':SAVE_KEY).match(/^RPG_MAT_(\d)$/)||[])[1];
- if(g&&ar&&window.RPGIkony&&RPGIkony.has(g,ar.id))return RPGIkony.svg(g,ar.id,px);
- return typeof RPGIcons!=='undefined'&&ar?RPGIcons.svg(ar.icon,px):'';
+ if(g&&ar&&sada&&sada.has(g,ar.id))return sada.svg(g,ar.id,px);
+ return typeof RPGIcons!=='undefined'&&ikona?RPGIcons.svg(ikona,px):'';
+}
+/* Okno „OBLAST SPLNĚNA!“. První argument je hotový obrázek (řetězec z `obrazArtefaktu`), ne název ikony: do 24. 12. 2026 měla každá
+   ze sedmi her vlastní kopii s `textContent=ic` a dítě po dokončení oblasti vidělo přes půl okna slovo „egg“, „map“ nebo „key“. */
+function showModal(obrazek,title,txt){
+ document.getElementById('modal-ic').innerHTML=obrazek;
+ document.getElementById('modal-title').textContent=title;
+ document.getElementById('modal-txt').textContent=txt;
+ document.getElementById('modal').classList.add('show');
 }
 
 /* ═══ Hrdina na mapě (11. 12. 2026) ═══════════════════════════════════════════
