@@ -142,7 +142,7 @@
 - **Profil čerstvé hry a úvod na velké obrazovce (1. 11. 2026): `profilZhust()` a `introHrdina()` v `rpg-shared.js?v=20261106` (volání na konci `renderProfile` všech 7 her), úvod v `rpg-siroke.css?v=20261106`.** (T-058)
 - **Plovoucí mazlíček je jen na mapě (vedle hrdiny v kartě) a v tréninku na volném místě (21. 12. 2026, Vojta: „překrývá text a je tam pořád, ten má být jen někde“); nikdy přes text, obrázek ani kartu.** (T-059)
 - **Obrázky oblastí: 49 barevných vektorů v `projects/rpg-ikony.js` (21. 12. 2026), ve hře jen přes `ikonaOblasti(ar, px)`; kresli přes `TV()` (stíny oříznuté tvarem) a před „hotovo“ prohlédni každý zvlášť: `tools/ikony-velke.cjs` na 480 px i ve skutečné velikosti.** (T-060)
-- **Artefakty (odměna za oblast) jsou barevné vektory v `projects/rpg-artefakty.js` (24. 12. 2026), ve hře jen přes `obrazArtefaktu(ar, px)`; hotový 5. ročník (pilot), ostatní zatím pixelová ikona. Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
+- **Artefakty (odměna za oblast) jsou barevné vektory v `projects/rpg-artefakty.js` (24. 12. 2026), ve hře jen přes `obrazArtefaktu(ar, px)`; hotových všech 49 (7 ročníků × 7 oblastí). Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*
