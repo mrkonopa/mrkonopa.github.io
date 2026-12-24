@@ -12,7 +12,7 @@
 'use strict';
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), { merSadu } = require('./ikony-mer.cjs');
 const ROOT = path.join(__dirname, '..'), OK = '/opt/pw-browsers/chromium', EXEC = fs.existsSync(OK) ? OK : undefined, HRY = [3, 4, 5, 6, 7, 8, 9];
-const HOTOVE = [5];   // ročníky s barevnými artefakty; ostatní zatím ukazují pixelovou ikonu z rpg-icons.js
+const HOTOVE = [3, 4, 5, 6, 7, 8, 9];   // ročníky s barevnými artefakty (od 24. 12. 2026 všechny)
 const KLICE = HOTOVE.flatMap(g => [1, 2, 3, 4, 5, 6, 7].map(a => g + '-' + a));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 let pass = 0, fail = 0;
