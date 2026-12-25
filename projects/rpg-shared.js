@@ -344,7 +344,8 @@ const RPGTutorial = (function () {
     // Toasty (odznak, nabídka věže) jezdí SHORA. Dole leží ovládání: po splnění mise nabídka věže (6,5 s, s tlačítkem)
     // přistála přesně na DÁLE (naměřeno náhodným průchodem 8. 10. 2026 i na telefonu 360×740) a toast odznaku
     // ho vizuálně zakrýval, i když dotyk propouštěl. Nahoře je jen aréna.
-    '.ach-toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;transform:translate(-50%,-170%)}' +
+    // `left:50%` bez šířky pustí hlášku jen na polovinu okna, takže se na telefonu „ODZNAK ODEMČEN“ lámal; max-width 90vw mají hry.
+    '.ach-toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;transform:translate(-50%,-170%);width:max-content}' +
     '.ach-toast.show{transform:translate(-50%,0)}' +
     // Obrazovka PORAŽEN po druhé prohře nese víc tlačítek (Procvičit, Teorie, Znovu, Mapa): na nízké obrazovce na šířku
     // by se vycentrovaný sloupec uřízl nahoře i dole, proto roluje a svisle se centruje jen, když je místo (auto okraje).
@@ -512,7 +513,7 @@ function _achNext(){
  if(!_achQ.length){_achBusy=false;return;}
  _achBusy=true;const a=_achQ.shift();
  const t=document.createElement('div');t.className='ach-toast';
- t.innerHTML=`<div class="ach-toast-ic">${RPGIcons.svg(a.ic,24)}</div><div><div class="ach-toast-h">ODZNAK ODEMČEN</div><div class="ach-toast-n">${a.nm}</div></div>`;
+ t.innerHTML=`<div class="ach-toast-ic">${obrazOdznaku(a,true,48)}</div><div><div class="ach-toast-h">ODZNAK ODEMČEN</div><div class="ach-toast-n">${a.nm}</div></div>`;
  document.body.appendChild(t);void t.offsetWidth;t.classList.add('show');
  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>{t.remove();_achNext();},360);},2200);
 }
@@ -899,11 +900,11 @@ function trNext(){trDraw();}
    ══════════════════════════════════════════════════════════════════ */
 let _pzGachOtevreno=false;
 function pzSklon(n,jedn,dva,pet){return n===1?jedn:(n>=2&&n<=4?dva:pet);}
-function pzRada(n,ikona,popisHtml){
+function pzRada(n,ikona,popisHtml,obrazky){
  const r=document.createElement('div');r.className='pz-rada';
  for(let i=0;i<Math.min(n,30);i++){
-  const c=document.createElement('span');c.className='pz-cip';c.setAttribute('aria-hidden','true');
-  c.innerHTML=(typeof RPGIcons!=='undefined'&&RPGIcons.svg)?RPGIcons.svg(ikona,24):'';
+  const c=document.createElement('span');c.className='pz-cip'+(obrazky?' pz-med':'');c.setAttribute('aria-hidden','true');
+  c.innerHTML=obrazky?obrazky[i]:(typeof RPGIcons!=='undefined'&&RPGIcons.svg)?RPGIcons.svg(ikona,24):'';
   r.appendChild(c);
  }
  const p=document.createElement('div');p.className='pz-popis';p.innerHTML=popisHtml;r.appendChild(p);
@@ -925,7 +926,8 @@ function profilZhust(){
    const n=sbal.length;
    ag.after(pzRada(n,'lock',tajne
     ?'<b>'+n+'</b> '+pzSklon(n,'skrytý odznak','skryté odznaky','skrytých odznaků')+' – splňuj mise a objevíš '+pzSklon(n,'ho','je','je')+'.'
-    :'<b>+'+n+'</b> '+pzSklon(n,'další odznak','další odznaky','dalších odznaků')+' čeká – splňuj mise a odemkneš '+pzSklon(n,'ho','je','je')+'.'));
+    :'<b>+'+n+'</b> '+pzSklon(n,'další odznak','další odznaky','dalších odznaků')+' čeká – splňuj mise a odemkneš '+pzSklon(n,'ho','je','je')+'.',
+    window.RPGOdznaky&&sbal.every(e=>e.dataset.ach&&RPGOdznaky.druh(e.dataset.ach))?sbal.map(e=>RPGOdznaky.zamek(e.dataset.ach,36)):null));
   }
  }
  /* artefakty: jen tam, kde jsou tajné (6.–9. ročník) */
@@ -961,6 +963,8 @@ function profilZhust(){
  st.textContent='.pz-skryto{display:none!important}'+
   '.pz-rada{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}'+
   '.pz-cip{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid #2a2a2a;color:var(--muted);opacity:.7;line-height:0}'+
+  '.pz-cip.pz-med{width:36px;height:36px;background:none;border:0;opacity:.85}'+
+  '.ach-slot:not(.have){opacity:.8}.ach-slot{padding-top:7px;padding-bottom:7px}'+
   '.pz-popis{flex-basis:100%;font-family:var(--px);font-weight:400;font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px}'+
   '.pz-popis b{color:var(--gold);font-weight:700}'+
   '.pz-vice{margin-top:10px}'+
@@ -1003,8 +1007,15 @@ function profilZhust(){
 function ikonaOblasti(ar,px){return obrazHry(window.RPGIkony,ar,px,ar&&ar.icon);}
 /* Obrázek artefaktu = odměny za oblast (24. 12. 2026, `rpg-artefakty.js`); bez modulu nebo bez kresby stará pixelová ikona. */
 function obrazArtefaktu(ar,px){return obrazHry(window.RPGArtefakty,ar,px,ar&&ar.art&&ar.art.ic);}
+/* Obrázek odznaku (25. 12. 2026, `rpg-odznaky.js`): barevný medailon, zamčený v šedé se zámkem. Toast umí i hlášku, která odznak není
+   (odměna za souboj nemá `id`), a stránka bez modulu — obojí dostane starou pixelovou ikonu. Životní úspěchy mají v `ic` emoji
+   („📚“), pro které `RPGIcons` nic nemá: hláška proto do 25. 12. 2026 vyjížděla bez obrázku. Emoji se vypíše, NÁZEV ikony nikdy. */
+function obrazOdznaku(a,mam,px){
+ return window.RPGOdznaky&&a&&a.id&&RPGOdznaky.obraz(a.id,rocnikHry(),mam,px)||(typeof RPGIcons!=='undefined'?RPGIcons.svg(mam?a.ic:'lock',24):'')||(mam&&a&&/^[^\x00-\x7f]/.test(a.ic||'')?a.ic:'');
+}
+function rocnikHry(){return (String(typeof SAVE_KEY==='undefined'?'':SAVE_KEY).match(/^RPG_MAT_(\d)$/)||[])[1];}
 function obrazHry(sada,ar,px,ikona){
- const g=(String(typeof SAVE_KEY==='undefined'?'':SAVE_KEY).match(/^RPG_MAT_(\d)$/)||[])[1];
+ const g=rocnikHry();
  if(g&&ar&&sada&&sada.has(g,ar.id))return sada.svg(g,ar.id,px);
  return typeof RPGIcons!=='undefined'&&ikona?RPGIcons.svg(ikona,px):'';
 }
