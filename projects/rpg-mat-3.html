@@ -1953,7 +1953,7 @@ function renderProfile(){
  const achEl=document.getElementById('pr-ach');
  const earned=Object.keys(S.ach||{}).length;
  document.getElementById('pr-ach-n').textContent=earned;document.getElementById('pr-ach-t').textContent=ACH.length;
- achEl.innerHTML=ACH.map(a=>`<div class="ach-slot${(S.ach&&S.ach[a.id])?' have':''}"><div class="ach-ic">${RPGIcons.svg((S.ach&&S.ach[a.id])?a.ic:'lock',24)}</div><div class="ach-nm">${a.nm}</div><div class="ach-desc">${a.desc}</div></div>`).join('');
+ achEl.innerHTML=ACH.map(a=>`<div class="ach-slot${(S.ach&&S.ach[a.id])?' have':''}" data-ach="${a.id}"><div class="ach-ic">${obrazOdznaku(a,!!(S.ach&&S.ach[a.id]),48)}</div><div class="ach-nm">${a.nm}</div><div class="ach-desc">${a.desc}</div></div>`).join('');
  _updateCreditsUI();renderCrossGames();updateBattleStats();
  if(typeof profilZhust==='function')profilZhust();
 }
@@ -2044,6 +2044,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261229"></script>
 <script defer src="./rpg-artefakty.js?v=20261228"></script>
+<script defer src="./rpg-odznaky.js?v=20261230"></script>
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
 <script defer src="./rpg-bossove.js?v=20261226"></script>
 <script defer src="./rpg-bossove-3.js?v=20261226"></script>
@@ -2061,7 +2062,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-3.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261227"></script>
+<script defer src="./rpg-shared.js?v=20261230"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>

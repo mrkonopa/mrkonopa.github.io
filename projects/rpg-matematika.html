@@ -21,6 +21,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script src="rpg-icons.js"></script>
+<script defer src="./rpg-ikony.js?v=20261229"></script>
+<script defer src="./rpg-odznaky.js?v=20261230"></script>
 <script src="./rpg-badwords.js"></script>
 <script src="./rpg-wallet.js?v=20261221"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
@@ -255,8 +257,9 @@ body::before{
 /* Patnáct odznaků po 20 px se na úzkém displeji do řádku nevejde —
    bez zalomení vyteče „6/15 ODZNAKŮ" ven z panelu. */
 .gp-badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
-.gp-badges .row{display:flex;gap:4px;align-items:center;min-height:20px;flex-wrap:wrap}
-.gp-badges .row span{width:20px;height:20px;display:flex;align-items:center;justify-content:center;line-height:0}
+.gp-badges .row{display:flex;gap:6px;align-items:center;min-height:36px;flex-wrap:wrap}
+.gp-badges .row span{width:36px;height:36px;display:flex;align-items:center;justify-content:center;line-height:0}
+.gp-badges .row span.ne{opacity:.75}
 .gp-badges .cnt{font-size:12px;color:var(--fg-muted);letter-spacing:1px}
 .gp-av.av-silver{filter:drop-shadow(0 0 7px silver)}
 .gp-av.av-cyan{filter:drop-shadow(0 0 9px #4d9fff) drop-shadow(0 0 3px #4d9fff)}
@@ -368,10 +371,11 @@ body::before{
  /* čtyři atributy: 2×2 mřížka */
  .gp-rowb{gap:12px;margin-top:12px;padding-top:12px}
  .gp-ats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px;width:100%}
- /* odznaky: pravidelná mřížka 8 sloupců, počet pod ní */
+ /* odznaky: pravidelná mřížka 6 sloupců, počet pod ní */
  .gp-badges{width:100%;flex-direction:column;align-items:flex-start;gap:7px}
- .gp-badges .row{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;width:100%}
- .gp-badges .row span{width:auto;height:20px}
+ .gp-badges .row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 5px;width:100%}
+ .gp-badges .row span{width:auto;height:40px}
+ .gp-badges .row svg{width:40px;height:40px}
  /* akce: tlačítka přes celou šířku, přepínač efektů pod nimi */
  .gp-actions{gap:8px}
  .gp-actions .gp-btn{flex:1 1 100%;text-align:center}
@@ -900,9 +904,11 @@ function renderGlobalProfile(){
  ).join('');
  // odznaky z všech her dohromady
  const allAch={};
- GAMES.forEach(g=>{ const S=load(g.key); if(S&&S.ach) Object.assign(allAch,S.ach); });
- /* Odznaky kreslí VÝHRADNĚ RPGIcons.svg(). Když modul není načtený,
-    nekreslí se nic — nikdy se nevypisuje NÁZEV ikony jako text ani se
+ let prvni='';
+ GAMES.forEach(g=>{ const S=load(g.key); if(S&&S.ach){ Object.assign(allAch,S.ach); if(!prvni&&S.ach.boot)prvni=g.key.slice(-1); } });
+ /* Odznaky kreslí `rpg-odznaky.js` (barevné medailony, 25. 12. 2026), bez něj RPGIcons.svg(). Kresby jsou `defer`, takže první vykreslení
+    profilu ukáže staré ikony a barevné přijdou s překreslením na konci načítání stránky (`setStupen` v `load`). „První úkol“ má kresbu podle ročníku, kde ho dítě získalo
+    (nejnižšího). Když není načtené ani jedno, nekreslí se nic — nikdy se nevypisuje NÁZEV ikony jako text ani se
     nedělá náhradní čtvereček (past „egg místo vejce", viz CLAUDE.md). */
  const achBox=document.getElementById('gp-ach'), achCnt=document.getElementById('gp-ach-cnt');
  const ziskano=ACH.filter(a=>allAch[a.id]).length;
@@ -912,7 +918,8 @@ function renderGlobalProfile(){
    setTimeout(()=>{renderGlobalProfile._ikonyCekaji=false;renderGlobalProfile();},400); }
  }else{
   achBox.innerHTML=ACH.map(a=>
-   `<span title="${esc(a.nm)}" style="color:${allAch[a.id]?'var(--gold)':'#39445e'}">${RPGIcons.svg(a.ic,16)}</span>`).join('');
+   {const mam=!!allAch[a.id],p=a.nm+(mam?'':' (zatím zamčeno)');
+   return `<span role="img" aria-label="${esc(p)}" title="${esc(p)}"${mam?'':' class="ne"'} style="color:${mam?'var(--gold)':'#39445e'}">${window.RPGOdznaky&&RPGOdznaky.obraz(a.id,prvni,mam,36)||RPGIcons.svg(a.ic,24)}</span>`;}).join('');
   if(achCnt)achCnt.textContent=ziskano+'/'+ACH.length+' ODZNAKŮ';
  }
  // avatar: pixelová postava ve zlatém rampu, v zapnutém skinu z obchodu (profil není vázaný na svět)
