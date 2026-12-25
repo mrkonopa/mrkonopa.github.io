@@ -927,7 +927,7 @@ function profilZhust(){
    ag.after(pzRada(n,'lock',tajne
     ?'<b>'+n+'</b> '+pzSklon(n,'skrytý odznak','skryté odznaky','skrytých odznaků')+' – splňuj mise a objevíš '+pzSklon(n,'ho','je','je')+'.'
     :'<b>+'+n+'</b> '+pzSklon(n,'další odznak','další odznaky','dalších odznaků')+' čeká – splňuj mise a odemkneš '+pzSklon(n,'ho','je','je')+'.',
-    window.RPGOdznaky&&sbal.every(e=>e.dataset.ach&&RPGOdznaky.druh(e.dataset.ach))?sbal.map(e=>RPGOdznaky.zamek(e.dataset.ach,36)):null));
+    window.RPGOdznaky&&sbal.every(e=>e.dataset.ach&&RPGOdznaky.druh(e.dataset.ach))?sbal.map(e=>RPGOdznaky.zamek(e.dataset.ach,32)):null));
   }
  }
  /* artefakty: jen tam, kde jsou tajné (6.–9. ročník) */
@@ -963,8 +963,8 @@ function profilZhust(){
  st.textContent='.pz-skryto{display:none!important}'+
   '.pz-rada{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}'+
   '.pz-cip{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid #2a2a2a;color:var(--muted);opacity:.7;line-height:0}'+
-  '.pz-cip.pz-med{width:36px;height:36px;background:none;border:0;opacity:.85}'+
-  '.ach-slot:not(.have){opacity:.8}.ach-slot{padding-top:7px;padding-bottom:7px}'+
+  '.pz-cip.pz-med{width:auto;height:auto;background:none;border:0;opacity:.85}'+
+  '.ach-slot:not(.have){opacity:.8}.ach-slot,#pr-inv .inv-slot{padding-top:5px;padding-bottom:5px}'+
   '.pz-popis{flex-basis:100%;font-family:var(--px);font-weight:400;font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px}'+
   '.pz-popis b{color:var(--gold);font-weight:700}'+
   '.pz-vice{margin-top:10px}'+

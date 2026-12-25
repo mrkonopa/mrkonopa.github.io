@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RPG Matematika 3 — Kouzelný les</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="./rpg-siroke.css?v=20261227">
+<link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 :root{--bg:#0c1a0f;--panel:#143019;--panel2:#1c4026;--line:#2a5232;--gold:#f0c040;--blue:#4ab0e0;--red:#cc3333;--red-t:#ff7b7b;--green:#3ecc66;--purple:#9966cc;--text:#e8ecd8;--muted:#8fae89;--px:'Roboto Mono','VT323',monospace;--vt:'VT323',monospace;--read:'Lexend','Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1012,7 +1012,7 @@ function dueRevives(){
  const out=[];
  AREAS.forEach(ar=>ar.missions.forEach(m=>{
   const rv=reviveState(m.id);
-  if(rv.due)out.push({mid:m.id,name:m.name,icon:ikonaOblasti(ar,22),stars:rv.stars,daysSince:rv.daysSince,over:rv.daysSince-rv.nextGap});
+  if(rv.due)out.push({mid:m.id,name:m.name,icon:ikonaOblasti(ar,32),stars:rv.stars,daysSince:rv.daysSince,over:rv.daysSince-rv.nextGap});
  }));
  out.sort((a,b)=>b.over-a.over);
  return out.slice(0,REVIVE_PANEL_MAX);
@@ -1080,7 +1080,7 @@ function openArea(aid){
   <div style="font-family:var(--vt);font-size:21px;color:var(--muted);margin-top:4px;line-height:1.3">${ar.desc}</div>
  </div></div>
  <div style="margin-top:12px;display:flex;align-items:center;gap:10px;padding-top:10px;border-top:2px solid var(--panel2)">
-  <div style="line-height:0;color:var(--gold)">${obrazArtefaktu(ar,44)}</div>
+  <div style="line-height:0;color:var(--gold)">${obrazArtefaktu(ar,48)}</div>
   <div style="font-family:var(--px);font-weight:400;font-size:12px;color:var(--muted);line-height:1.3">Artefakt oblasti:<br><span style="color:var(--gold);font-weight:700">${ar.art.nm.replace(/\n/g,' ')}</span></div>
   ${artHave?'<div style="margin-left:auto;font-family:var(--px);font-weight:700;font-size:13px;color:var(--gold)">✓ ZÍSKÁNO</div>':''}
  </div>`;
@@ -1688,7 +1688,7 @@ function renderTrainPicker(){
  const list=document.getElementById('train-list');list.innerHTML='';
  AREAS.forEach(ar=>{
   const grp=document.createElement('div');grp.className='train-area';list.appendChild(grp);   /* obal oblasti (jako .panel ve 2. stupni): na velké obrazovce se oblasti řadí vedle sebe */
-  const hdr=document.createElement('div');hdr.style.cssText='font-family:var(--px);font-size:12px;color:var(--muted);letter-spacing:1px;padding:10px 0 4px;';hdr.innerHTML='<span class="ik-rad">'+ikonaOblasti(ar,24)+'</span> ';hdr.append(ar.name.replace(/\n/g,' '));grp.appendChild(hdr);
+  const hdr=document.createElement('div');hdr.style.cssText='font-family:var(--px);font-size:12px;color:var(--muted);letter-spacing:1px;padding:10px 0 4px;';hdr.innerHTML='<span class="ik-rad">'+ikonaOblasti(ar,32)+'</span> ';hdr.append(ar.name.replace(/\n/g,' '));grp.appendChild(hdr);
   ar.missions.forEach(m=>{
    const ms=masteryOf(m.id);const it=document.createElement('div');it.className='train-item'+(ms.mastered?' mastered':'');
    const hasLearn=window.RPG_LEARN_3&&window.RPG_LEARN_3[m.id];
@@ -2042,9 +2042,9 @@ window.addEventListener('load',()=>{
 });
 </script>
 <script defer src="./rpg-icons.js"></script>
-<script defer src="./rpg-ikony.js?v=20261229"></script>
-<script defer src="./rpg-artefakty.js?v=20261228"></script>
-<script defer src="./rpg-odznaky.js?v=20261230"></script>
+<script defer src="./rpg-ikony.js?v=20261231"></script>
+<script defer src="./rpg-artefakty.js?v=20261231"></script>
+<script defer src="./rpg-odznaky.js?v=20261231"></script>
 <script defer src="./rpg-sprite-core.js?v=20261222"></script>
 <script defer src="./rpg-bossove.js?v=20261226"></script>
 <script defer src="./rpg-bossove-3.js?v=20261226"></script>
@@ -2062,7 +2062,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-3.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261230"></script>
+<script defer src="./rpg-shared.js?v=20261231"></script>
 <script defer src="./rpg-tasktypes.js"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>

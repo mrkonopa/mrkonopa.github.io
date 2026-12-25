@@ -123,7 +123,7 @@ html.projektor .kde{display:block}
  <div id="vypis"></div>
  <noscript><p>Seznam témat potřebuje JavaScript.</p></noscript>
 </main>
-<script src="./rpg-ikony.js?v=20261229"></script>
+<script src="./rpg-ikony.js?v=20261231"></script>
 <script src="rpg-teorie-rejstrik.js"></script>
 <script src="rpg-teorie-hledani.js?v=20261210"></script>
 <script>
@@ -187,7 +187,7 @@ html.projektor .kde{display:block}
       const nadpis = el('h2', {}, s);
       /* stejný obrázek oblasti jako na mapě hry (rpg-ikony.js; vlastní kresba bez cizích dat, bez modulu jen název) */
       const cislo = o.mise[0] && String(o.mise[0].id).split('-')[0];
-      if (window.RPGIkony && RPGIkony.has(rocnik, cislo)) el('span', { class: 'obr', 'aria-hidden': 'true' }, nadpis).innerHTML = RPGIkony.svg(rocnik, cislo, 34);
+      if (window.RPGIkony && RPGIkony.has(rocnik, cislo)) el('span', { class: 'obr', 'aria-hidden': 'true' }, nadpis).innerHTML = RPGIkony.svg(rocnik, cislo, 32);
       el('span', {}, nadpis, o.nazev);
       const ul = el('ul', { class: 'temata' }, s);
       o.mise.forEach(m => { tema(ul, rocnik, m); n++; });
