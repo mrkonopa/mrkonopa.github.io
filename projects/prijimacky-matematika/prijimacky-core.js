@@ -654,7 +654,7 @@
      item.hint1/hint2 (přesnější). L3 je vždy samotný výsledek. */
   const TOPIC_HINTS = {
     'vyrazy-mocniny': ['Spočítej nejdřív mocniny a odmocniny, teprve pak zbytek (pořadí operací).', 'Mocnina = číslo krát sebe (a² = a·a). Odmocnina hledá číslo, které umocněné dá daný výsledek.'],
-    'zlomky': ['U stejného jmenovatele počítej jen s čitateli. „Část z celku" = celek vyděl jmenovatelem.', 'Část = (celek : jmenovatel) × čitatel. Celek zpět = díl × jmenovatel.'],
+    'zlomky': ['U stejného jmenovatele počítej jen s čitateli. „Část z celku“ = celek vyděl jmenovatelem.', 'Část = (celek : jmenovatel) × čitatel. Celek zpět = díl × jmenovatel.'],
     'procenta': ['Převeď procenta na díl: 1 % = celek : 100.', 'Část = procenta × (celek : 100). Základ (celek) = část : procenta × 100.'],
     'pomer': ['Zjisti koeficient — kolikrát se jedno číslo vejde do druhého.', 'Přímá úměra: víc → víc (násob). Nepřímá (víc dělníků → míň dní): víc → míň (poděl).'],
     'vyrazy-promenna': ['Za x dosaď dané číslo a spočítej výraz.', 'Dodrž pořadí: nejdřív mocniny a závorky, pak násobení, nakonec sčítání a odčítání.'],
@@ -685,7 +685,7 @@
     smisene: ['Smíšené číslo = celky převedené na díly plus zbývající díly.', 'Celky · jmenovatel + čitatel.'],
     zlomekRozsir: ['Rozšiřuješ: čitatel i jmenovatel násobíš stejným číslem.', 'Zjisti, kolikrát se zvětšil jmenovatel, a stejně zvětši čitatel.'],
     castJeCelek: ['Znáš jeden díl a hledáš celek — postupuješ obráceně.', 'Celek = velikost jednoho dílu · jmenovatel.'],
-    zlomekZCasti: ['Dvoukrokové: nejdřív část z celku, pak část z té části.', 'Spočítej první část, a tu pak ber jako nový „celek" pro druhý zlomek.'],
+    zlomekZCasti: ['Dvoukrokové: nejdřív část z celku, pak část z té části.', 'Spočítej první část, a tu pak ber jako nový „celek“ pro druhý zlomek.'],
     zlomekZbytekDvakrat: ['Po každém odběru si spočítej, co ZBYLO — druhý zlomek je ze zbytku.', 'Zbytek po prvním = celek − první část. Druhý zlomek počítej z tohoto zbytku.'],
     // ── výrazy s proměnnou ──
     dosazeniLin: ['Za x dosaď dané číslo a spočítej.', 'Nejdřív násobení a·x, teprve pak přičti b.'],
@@ -740,7 +740,7 @@
     obsahObd: ['Obsah obdélníku je součin stran.', 'S = a · b.'],
     obvodCtverec: ['Čtverec má čtyři stejné strany.', 'O = 4 · a.'],
     obsahCtverec: ['Čtverec má obě strany stejné.', 'S = a · a.'],
-    obsahTroj: ['Trojúhelník je „půlka" obdélníku.', 'S = (a · v) : 2 — strana krát příslušná výška, děleno dvěma.'],
+    obsahTroj: ['Trojúhelník je „půlka“ obdélníku.', 'S = (a · v) : 2 — strana krát příslušná výška, děleno dvěma.'],
     uhelVedlejsi: ['Vedlejší úhly dohromady dávají přímý úhel.', 'Druhý úhel = 180° − daný úhel.'],
     pythag: ['Pravoúhlý trojúhelník → Pythagorova věta.', 'c² = a² + b². Sečti druhé mocniny odvěsen a odmocni.'],
     lichobeznik: ['Potřebuješ obě základny a výšku.', 'S = (a + c) : 2 · v.'],

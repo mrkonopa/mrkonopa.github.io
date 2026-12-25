@@ -7,7 +7,7 @@
    © Vojtěch Konopa */
 (function (root) {
   'use strict';
-  const INDEX = 'rpg-teorie-index.js?v=20261210', MAX = 12;   // v rozbalovacím seznamu je nejvýš 12 výsledků, zbytek na stránce Teorie
+  const INDEX = 'rpg-teorie-index.js?v=20261225', MAX = 12;   // v rozbalovacím seznamu je nejvýš 12 výsledků, zbytek na stránce Teorie
   const q = id => document.getElementById(id);
   const slovoTema = n => (n === 1 ? 'téma' : n >= 2 && n <= 4 ? 'témata' : 'témat');
   let H = null, hl = null, vstup = null, panel = null, stavEl = null, bar = null, hotovo = false, nacitam = false, chyba = false;

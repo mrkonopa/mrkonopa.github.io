@@ -24,7 +24,7 @@
 <script defer src="./rpg-ikony.js?v=20261229"></script>
 <script defer src="./rpg-odznaky.js?v=20261230"></script>
 <script src="./rpg-badwords.js"></script>
-<script src="./rpg-wallet.js?v=20261221"></script>
+<script src="./rpg-wallet.js?v=20261225"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
 <script src="./rpg-kosmetika.js?v=20261222"></script>
 <script src="./rpg-temata.js?v=20261221"></script>
@@ -728,7 +728,7 @@ function render(){
 }
 function resetOne(key){
  const S=load(key);
- if(confirm(`Opravdu vymazat postavu „${(S&&S.name)||''}" z této hry? Tohle nejde vrátit.`)){
+ if(confirm(`Opravdu vymazat postavu „${(S&&S.name)||''}“ z této hry? Tohle nejde vrátit.`)){
   localStorage.removeItem(key); render();
  }
 }
