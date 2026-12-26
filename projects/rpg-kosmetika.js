@@ -457,6 +457,14 @@ window.RPGKosmetika = (function () {
   }
   /* Obchod, kategorie „Mazlíčci“: živý náhled (sprite z `rpg-mazlicci.js`, mrká a vrtí se), popis pohybu a tlačítko
      „▶ UKÁZKA“ (zaplesá, uhne, zaskáče). Plátno nemá obsluhu událostí, takže nic nechytá. */
+  /* Skin v obchodě ukazuje HRDINU v těch barvách, ne medaili nebo barevné kolečko (25. 12. 2026) — dítě vidí, co kupuje. */
+  function decorateSkin(card, item) {
+    if (!item || item.cat !== 'skin' || card.querySelector('.kos-skin')) return;
+    const ic = card.querySelector(SEL_IC); if (!ic) return;
+    const cv = document.createElement('canvas'); if (!podium(cv, null, { S: 2, skin: item.skinKey || null, stoji: true })) return;
+    const box = document.createElement('div'); box.className = 'kos-skin'; box.style.cssText = 'display:flex;justify-content:center;margin:4px auto 8px;line-height:0';
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Tvůj hrdina jako ' + item.name); ic.replaceWith(box); box.append(cv.closest('.kos-av') || cv);
+  }
   function decoratePet(card, item) {
     const M = window.RPGMazlicci;
     if (!M || !item || item.cat !== 'pet' || !M.has(item.id) || card.querySelector('.kos-pet')) return;
@@ -500,6 +508,7 @@ window.RPGKosmetika = (function () {
     if (cat === 'theme') { const kz = Array.from(grid.children); items.forEach((it, i) => { if (kz[i]) decorateTheme(kz[i], it); }); return; }
     if (cat === 'victory') { const kz = Array.from(grid.children); items.forEach((it, i) => { if (kz[i]) decorateVictory(kz[i], it); }); return; }
     if (cat === 'pet') { const kz = Array.from(grid.children); items.forEach((it, i) => { if (kz[i]) decoratePet(kz[i], it); }); return; }
+    if (cat === 'skin') { const kz = Array.from(grid.children); items.forEach((it, i) => { if (kz[i]) decorateSkin(kz[i], it); }); return; }
     if (cat !== 'border') return;
     tryOn(tryName && has(tryName) ? tryName : null);
     const cards = Array.from(grid.children);
@@ -511,7 +520,7 @@ window.RPGKosmetika = (function () {
     if (typeof document === 'undefined' || document.getElementById('kos-css')) return;
     const st = document.createElement('style'); st.id = 'kos-css';
     st.textContent = '.kos-try{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 14px;background:var(--panel,#0e1630);border:2px solid var(--gold,#f4d03f);margin:0 0 12px;padding:2px 14px 2px 2px;flex-wrap:wrap}' +
-      '.kos-try[hidden]{display:none}.kos-try-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px;font-size:13px}.kos-try-t b{font-size:15px;color:var(--gold,#f4d03f)}' +
+      '.kos-try[hidden],#kos-try-off[hidden]{display:none}.kos-try-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px;font-size:13px}.kos-try-t b{font-size:15px;color:var(--gold,#f4d03f)}' +
       '.kos-meta{display:flex;flex-direction:column;gap:2px;align-items:center;font-size:12px;opacity:.9;margin:2px 0 4px}' +
       '.kos-tier{font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px}.kos-tier-a{color:#b9c4d6}.kos-tier-b{color:#6ec6ff}.kos-tier-c{color:#c58bff}.kos-tier-d{color:#ffb23e}.kos-tier-e{color:#ff7ab8}' +
       '.kos-try-btn{margin-left:4px}' +
@@ -594,12 +603,12 @@ window.RPGKosmetika = (function () {
          chodidla zůstávají na spodku siluety (podium bitmapu kreslí s posunem `m.off`) */
       const mx = 2 * S, my = 4 * S; m.off = [mx, my];
       b.width = Math.round((HERO_COLS * S + 2 * mx) * m.kx); b.height = Math.round((v.rows * S + my) * m.kx);
-      try { v.drawPx(b.getContext('2d'), mx, my, S, m.kx); } catch (e) {}
+      try { v.drawPx(b.getContext('2d'), mx, my, S, m.kx, m.skin); } catch (e) {}
       return (m.bmp = b);
     }
     b.width = HERO_COLS * S; b.height = v.rows * S;
     const x = b.getContext('2d'); x.imageSmoothingEnabled = false;
-    try { v.draw(x, 0, 0, S); } catch (e) {}
+    try { if (m.skin === undefined) v.draw(x, 0, 0, S); else v.drawAs(x, 0, 0, S, m.skin); } catch (e) {}
     return (m.bmp = b);
   }
   function podiumPaint(m, now) {
@@ -635,11 +644,12 @@ window.RPGKosmetika = (function () {
     if (!(vidi.length > MNOHO && (podiumKrok++ & 1))) vidi.forEach(m => podiumPaint(m, now));
     if (!podia.size) { clearInterval(podiumTimer); podiumTimer = 0; }
   }
-  /* `o.S` = měřítko (výchozí PODIUM_S). Plátno je (20 + 2 okraje) × (výška siluety + 2 okraje) logických čtverců. */
+  /* `o.skin` = cizí skin (náhled v obchodě; bez něj hráčův), `o.stoji` = nic se nehýbe, takže se nepřekresluje.
+     `o.S` = měřítko (výchozí PODIUM_S). Plátno je (20 + 2 okraje) × (výška siluety + 2 okraje) logických čtverců. */
   function podium(cv, frameId, o) {
     const sp = heroSprite(), v = heroView(sp);
     if (!cv || !sp || !v || !cv.getContext) return null;
-    o = o || {};
+    o = o || {}; if (o.skin !== undefined && !v.drawAs) return null;
     const S = Math.max(1, Math.floor(o.S) || PODIUM_S);
     const w = (HERO_COLS + 2 * PODIUM_PAD) * S, h = (v.rows + 2 * PODIUM_PAD) * S, kx = kxOf(sp, v);
     if (cv.width !== Math.round(w * kx)) cv.width = Math.round(w * kx);   // HD: bitmapa kx× větší, CSS rozměr stejný
@@ -648,10 +658,12 @@ window.RPGKosmetika = (function () {
     cv.dataset.podium = '1';
     let m = null; podia.forEach(x => { if (x.cv === cv) m = x; });
     if (!m) { m = { cv: cv }; podia.add(m); }
-    m.sp = sp; m.v = v; m.S = S; m.kx = kx; m.bmp = null; m.aura = arenaAura(frameId || null);
-    const el = applyAvatar(cv, frameId || null, { u: S, flush: true });
-    podiumPaint(m, 0);
-    if (!podiumTimer && !reduced()) podiumTimer = setInterval(podiumTick, 40);
+    m.sp = sp; m.v = v; m.S = S; m.kx = kx; m.skin = o.skin; m.bmp = null; m.aura = arenaAura(frameId || null);
+    /* rozměr předáváme: plátno mimo stránku nebo na skryté obrazovce má clientWidth 0 a náhradní `cv.width` je bitmapa, na iPadu v HD
+       dvojnásobná — rámy v obchodě pak byly 204 px místo 114 px přes sousední karty (22.–26. 12. 2026) */
+    const el = applyAvatar(cv, frameId || null, { u: S, flush: true, aw: w / S, ah: h / S });
+    podiumPaint(m, 0); if (o.stoji) podia.delete(m);
+    if (podia.size && !podiumTimer && !reduced()) podiumTimer = setInterval(podiumTick, 40);
     return el;
   }
 

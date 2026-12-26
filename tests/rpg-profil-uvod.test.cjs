@@ -271,7 +271,8 @@ async function uvodBezZmeny(browser, base, baseBez, ok, hry, vpList) {
 }
 
 /* ───────────── běh ───────────── */
-const PROFIL_VP = [['telefon', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, 2600, 2200],
+/* telefon má hustotu displeje 3 jako skutečný (iPhone 390 × 844): pixelové odznaky 48 px se dorovnávají na celé body displeje a na 1× by z nich bylo 64 px */
+const PROFIL_VP = [['telefon', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 2600, 2200],
                    ['tablet na šířku', { viewport: { width: 1180, height: 820 }, hasTouch: true }, 0, 0]];
 const SIROKE = [[1920, 1080], [1366, 768], [1180, 820], [900, 700]];
 const UZKE = [[390, 844], [844, 390], [820, 1180], [1024, 1366], [899, 700]];

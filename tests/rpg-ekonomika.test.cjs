@@ -95,6 +95,10 @@ const G = Object.fromEntries(GACH.map(g => [g.id, g]));
 ok((G['gach-master-147'] || G['gach-master-42'] || {}).goal <= MISI * 2,
   'meta na mistrovství nechce víc než dva ročníky misí',
   'je ' + ((G['gach-master-147'] || G['gach-master-42'] || {}).goal));
+/* Text mety musí slibovat totéž číslo, jaké hra počítá: „Vydělej celkem 50 000 kreditů“ mělo cíl 12 000 a „všech 147 mistrovství“ 42 (25. 12. 2026) —
+   mety se zlevnily a věta zůstala. */
+const jineCislo = GACH.filter(g => !g.desc.replace(/\u00a0/g, ' ').includes(String(g.goal).replace(/\B(?=(\d{3})+$)/g, ' ')));
+ok(GACH.length >= 10 && jineCislo.length === 0, `popis každé z ${GACH.length} met obsahuje číslo, které se opravdu počítá`, jineCislo.map(g => g.nm + ' ' + g.goal + ': ' + g.desc).join(' | '));
 const earned = GACH.find(g => g.stat === 'earned');
 ok(earned && earned.goal <= ROZPOCET * 3,
   `meta na vydělané kredity je do tří let (${earned && earned.goal} kr)`,

@@ -196,6 +196,20 @@ async function proverKontrast(br, base, V, o) {
   return { nalezy, kontrol };
 }
 
+/* ── 2b. text při posouvání projede přes KAŽDÉ místo pozadí (25. 12. 2026) ──
+   Tři polohy výše jsou vzorek: měřidlo text mimo okno promítne podle zbytku po dělení výškou okna, takže stačilo, aby se panel odznaků
+   o pár px zvětšil, a „← zpět na projekty“ se změřil zrovna nad vánočním řetězem (3,94 : 1; na CI padlo, jinde ne). Proto 40 poloh po celé výšce okna. */
+async function proverPosuv(br, base, V, o) {
+  o = Object.assign({ temata: TEMATA }, o || {}); const nalezy = []; let kontrol = 0;
+  const { ctx, page, jm } = await otevri(br, base, V), H = await page.evaluate(() => innerHeight);
+  await page.evaluate(() => { document.querySelectorAll('details').forEach(d => { d.open = true; }); });
+  for (const k of o.temata) { await page.evaluate(k => activateItem('theme-' + k), k); const zle = {}; let mereno = 0;
+    for (let i = 0; i < 40; i++) { await page.evaluate(y => window.scrollTo(0, y), Math.round(i * H / 40)); const m = await page.evaluate(MER, { key: k, casy: CASY }); mereno += m.mereno;
+      for (const [kl, e] of Object.entries(m.prvky)) if (!e.plny && e.c < (e.velky ? 3 : 4.5)) zle[kl] = Math.min(zle[kl] || 9, e.c); }
+    kontrol++; if (Object.keys(zle).length || mereno < 80) nalezy.push(jm + ': posun ' + k + ': ve 40 polohách slabý kontrast ' + JSON.stringify(zle) + ' (měřeno ' + mereno + ')'); }
+  await ctx.close(); return { nalezy, kontrol };
+}
+
 /* ── 3. obchod: náhled tématu a ukázka efektu ── */
 async function proverObchod(br, base, V, o) {
   o = Object.assign({ cas: true, vitezstvi: true, napisy: true }, o || {});
@@ -314,7 +328,7 @@ async function proverPohyb(br, base, V) {
   let celkem = 0;
   for (const V of VELIKOSTI) {
     const tv = Date.now();
-    for (const f of [proverZapojeni, proverKontrast, proverObchod, proverPohyb]) {
+    for (const f of [proverZapojeni, proverKontrast, proverPosuv, proverObchod, proverPohyb]) {
       const r = await f(br, base, V); celkem += r.kontrol;
       r.nalezy.forEach(n => ok(false, n)); pass += r.kontrol - r.nalezy.length;
     }
@@ -336,11 +350,12 @@ async function proverPohyb(br, base, V) {
     ok(n.length > 0 && n.some(t => hledane.test(t)), 'sabotáž „' + jmeno + '“ je chycena', n.length ? n[0] : 'prošla bez nálezu');
   }
   const kratce = { temata: ['matrix', 'leto'], trvani: false };
-  await sab('hub bez modulu témat', 'rpg-matematika.html', t => t.replace('<script src="./rpg-temata.js?v=20261221"></script>\n', ''), /nenačetly|plátno tématu není/, [[proverZapojeni, kratce]]);
-  await sab('hub bez modulu efektů', 'rpg-matematika.html', t => t.replace('<script src="./rpg-vitezstvi.js?v=20261030"></script>\n', ''), /nenačetly|tlačítek ukázky/, [[proverObchod, { cas: false, napisy: false }]]);
+  await sab('hub bez modulu témat', 'rpg-matematika.html', t => t.replace(/<script src="\.\/rpg-temata\.js\?v=\d+"><\/script>\n/, ''), /nenačetly|plátno tématu není/, [[proverZapojeni, kratce]]);
+  await sab('hub bez modulu efektů', 'rpg-matematika.html', t => t.replace(/<script src="\.\/rpg-vitezstvi\.js\?v=\d+"><\/script>\n/, ''), /nenačetly|tlačítek ukázky/, [[proverObchod, { cas: false, napisy: false }]]);
   await sab('renderGlobalProfile nevolá hubTema', 'rpg-matematika.html', t => t.replace('paintAvatars();\n // téma z obchodu: barvy panelů a pixelové pozadí stránky\n hubTema();', 'paintAvatars();'), /plátno tématu není/, [[proverZapojeni, { temata: ['matrix'], trvani: false }]]);
   await sab('přepínač pohybu nepřepočítá pozadí', 'rpg-matematika.html', t => t.replace(' hubTema();   // přepínač se zapisuje', ' // přepínač se zapisuje'), /pořád hýbe|nezapnul|v pohybu/, [[proverPohyb]]);
   await sab('peněženka bez tří původních témat', 'rpg-wallet.js', t => ['matrix', 'blood', 'violet'].reduce((a, k) => a.replace('html[data-theme="' + k + '"]{', 'html[data-theme="' + k + 'x"]{'), t), /barvy panelů v hubu/, [[proverZapojeni, { temata: ['matrix', 'blood', 'violet'], trvani: false }]]);
+  await sab('Vánoční sníh dole zase jasný', 'rpg-temata.js', t => t.replace("'#eaf6ff', 0.08)", "'#eaf6ff', 0.3)"), /posun vanoce/, [[proverPosuv, { temata: ['vanoce'] }]]);
   await sab('Letní vlny se starým světlejším panelem', 'rpg-wallet.js', t => t.replace('--panel2:#082338', '--panel2:#0a2e4a'), /kontrast/, [[proverKontrast, { temata: ['leto'], polohy: [0] }]]);
   await sab('nápis efektu bez stylu', 'rpg-matematika.html', t => t.replace('.victory-banner{position:fixed;', '.victory-banner-x{position:fixed;'), /nápis má styl|nemá v hubu vlastní styl|nevejde/, [[proverObchod, { cas: false, vitezstvi: true, napisy: true }]]);
   await sab('plátno tématu nad stránkou', 'rpg-temata.js', t => t.replace('z-index:-1;pointer-events:none', 'z-index:5;pointer-events:auto'), /styl|zásah/, [[proverZapojeni, { temata: ['matrix'], trvani: false }]]);

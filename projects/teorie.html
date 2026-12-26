@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Výklad, videa a animace ke všem tématům matematiky pro 3.–9. ročník. Otevře se bez přihlášení a bez hry, nic se neukládá.">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -123,9 +124,9 @@ html.projektor .kde{display:block}
  <div id="vypis"></div>
  <noscript><p>Seznam témat potřebuje JavaScript.</p></noscript>
 </main>
-<script src="./rpg-ikony.js?v=20261229"></script>
+<script src="./rpg-ikony.js?v=20261231"></script>
 <script src="rpg-teorie-rejstrik.js"></script>
-<script src="rpg-teorie-hledani.js?v=20261225"></script>
+<script src="rpg-teorie-hledani.js?v=20261231"></script>
 <script>
 (function () {
   'use strict';
@@ -134,7 +135,7 @@ html.projektor .kde{display:block}
   // Barva a znak ročníku (stejné jako v rozcestníku RPG her)
   const HRY = { 3: ['🌳', '--g3'], 4: ['🏴‍☠️', '--g4'], 5: ['🐉', '--g5'], 6: ['🚀', '--g6'], 7: ['⛏️', '--g7'], 8: ['🎓', '--g8'], 9: ['💻', '--g9'] };
   const KLIC = 'RPG_TEORIE_ROCNIK';
-  const INDEX = 'rpg-teorie-index.js?v=20261225';      // celý text se stahuje až při hledání (≈ 87 kB zabaleno)
+  const INDEX = 'rpg-teorie-index.js?v=20261231';      // celý text se stahuje až při hledání (≈ 87 kB zabaleno)
   const PRIKLADY = ['zlomky', 'procenta', 'rovnice', 'Pythagoras', 'obvod a obsah', 'úhly', 'objem válce'];
   const el = (tag, attr, rodic, text) => {
     const e = document.createElement(tag);
@@ -187,7 +188,7 @@ html.projektor .kde{display:block}
       const nadpis = el('h2', {}, s);
       /* stejný obrázek oblasti jako na mapě hry (rpg-ikony.js; vlastní kresba bez cizích dat, bez modulu jen název) */
       const cislo = o.mise[0] && String(o.mise[0].id).split('-')[0];
-      if (window.RPGIkony && RPGIkony.has(rocnik, cislo)) el('span', { class: 'obr', 'aria-hidden': 'true' }, nadpis).innerHTML = RPGIkony.svg(rocnik, cislo, 34);
+      if (window.RPGIkony && RPGIkony.has(rocnik, cislo)) el('span', { class: 'obr', 'aria-hidden': 'true' }, nadpis).innerHTML = RPGIkony.svg(rocnik, cislo, 32);
       el('span', {}, nadpis, o.nazev);
       const ul = el('ul', { class: 'temata' }, s);
       o.mise.forEach(m => { tema(ul, rocnik, m); n++; });

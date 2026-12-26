@@ -203,14 +203,14 @@ window.RPGTemata = (function () {
     vanoce(c, t, W, H) {
       const s = t / 1000;
       bands(c, W, H, '#03100a', '#071b10', 16);
-      for (let x = 0, i = 0; x < W; x += 4, i++) { const h = 2 + Math.floor(rnd(190, i) * 3); R(c, x, H - h, 4, h, '#eaf6ff', 0.16); }
+      for (let x = 0, i = 0; x < W; x += 4, i++) { const h = 2 + Math.floor(rnd(190, i) * 3); R(c, x, H - h, 4, h, '#eaf6ff', 0.08); }
       snow(c, W, H, s, 56, 200, 0.55);
       const bulbs = ['#ff4a4a', '#ffd166', '#4adc7a', '#5cc9ff'];
-      for (let x = 0; x < W; x += 6) R(c, x, Math.round(1 + Math.sin(x / W * Math.PI * 4)), 6, 1, '#2f5a3a', 0.8);
+      for (let x = 0; x < W; x += 6) R(c, x, Math.round(1 + Math.sin(x / W * Math.PI * 4)), 6, 1, '#2f5a3a', 0.5);
       for (let x = 6, i = 0; x < W - 3; x += 12, i++) {
         const y = 1 + Math.round(1 + Math.sin(x / W * Math.PI * 4));
         const on = 0.5 + 0.5 * Math.sin(s * 2.2 + i * 1.7) > 0.25;
-        R(c, x - 1, y, 3, 3, bulbs[i % 4], on ? 0.2 : 0.06);
+        R(c, x - 1, y, 3, 3, bulbs[i % 4], on ? 0.1 : 0.04);   // záře slabší než světýlko: text, který pod řetězem projede, drží 4,5 : 1 (měřeno ve 40 polohách)
         R(c, x, y + 1, 1, 1, bulbs[i % 4], on ? 0.95 : 0.35);
       }
     },

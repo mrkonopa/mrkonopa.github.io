@@ -71,7 +71,7 @@
         {"id":"6-2","nazev":"Hmotnost a čas","pod":"kg, g, hod, min, s","teorie":true,"video":true,"anim":false,"inter":false},
         {"id":"6-3","nazev":"Peníze a míry","pod":"Kč, slovní úlohy","teorie":true,"video":true,"anim":false,"inter":false},
       ] },
-      { id: 7, nazev: "KRAKÉNŮV DUEL", mise: [
+      { id: 7, nazev: "KRAKENŮV DUEL", mise: [
         {"id":"7-1","nazev":"Čísla do 1 000 000","pod":"rychlovka · výběr ze 4","teorie":true,"video":true,"anim":false,"inter":false},
         {"id":"7-2","nazev":"Operace s velkými čísly","pod":"sčítání, odčítání, násobení","teorie":true,"video":true,"anim":false,"inter":false},
         {"id":"7-3","nazev":"Finální duel","pod":"opakování všech témat","teorie":true,"video":false,"anim":false,"inter":false},

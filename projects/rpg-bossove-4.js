@@ -409,7 +409,7 @@
       },
       lo: [[6, 7, ['vvAAvvA', 'FvAAFvA', 'vvAAvvA']], [6, 11, ['FvFvFv']]]
     },
-    '7-1': {   // KRAKÉN
+    '7-1': {   // KRAKEN
       pal: {A:'#a81f56',h:'#e8669a',a:'#5e0c30',Q:'#ffb9cf',F:'#ffd23f',f:'#fff2a8',v:'#2a0416',D:'#e8c890',e:'#a87a3a'},
       kresli(g, d) {
         // zadní chapadla zdvižená

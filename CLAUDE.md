@@ -141,9 +141,11 @@
 - **Trénink, teorie a věž legend na velké obrazovce (1. 11. 2026, krok 6): `rpg-siroke.css?v=20261105` ve všech 7 hrách + zvětšení věže v `twDrawCanvas` (`rpg-mat-6..9.html`); jen od 900 px na šířku, telefon a tablet na výšku beze změny (test porovnává rozměry proti stylům bez nových pravidel).** (T-057)
 - **Profil čerstvé hry a úvod na velké obrazovce (1. 11. 2026): `profilZhust()` a `introHrdina()` v `rpg-shared.js?v=20261106` (volání na konci `renderProfile` všech 7 her), úvod v `rpg-siroke.css?v=20261106`.** (T-058)
 - **Plovoucí mazlíček je jen na mapě (vedle hrdiny v kartě) a v tréninku na volném místě (21. 12. 2026, Vojta: „překrývá text a je tam pořád, ten má být jen někde“); nikdy přes text, obrázek ani kartu.** (T-059)
-- **Obrázky oblastí: 49 barevných vektorů v `projects/rpg-ikony.js` (21. 12. 2026), ve hře jen přes `ikonaOblasti(ar, px)`; kresli přes `TV()` (stíny oříznuté tvarem) a před „hotovo“ prohlédni každý zvlášť: `tools/ikony-velke.cjs` na 480 px i ve skutečné velikosti.** (T-060)
-- **Artefakty (odměna za oblast) jsou barevné vektory v `projects/rpg-artefakty.js` (24. 12. 2026), ve hře jen přes `obrazArtefaktu(ar, px)`; hotových všech 49 (7 ročníků × 7 oblastí). Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
-- **Odznaky jsou barevné medailony v `projects/rpg-odznaky.js` (25. 12. 2026), ve hře jen přes `obrazOdznaku(a, mám, px)`; tvar a barva = druh (boj, postup, trénink, souboj), znak nesmí ležet na rámu. Nový odznak = `ACH` 7 her + hub + `rpg-infocentrum.js` + kresba.** (T-062)
+- **🔴 Nová grafika v RPG se kreslí v PIXELOVÉ mřížce, ne hladce (25. 12. 2026, Vojta: „převést vše do pixelů“). Obrázky oblastí, artefakty a odznaky jsou mřížky 32 × 32 přímo v modulech (`rpg-ikony.js` má i společný malíř); ve hře jen přes `ikonaOblasti(ar, px)`; bod kresby musí mít celý počet bodů displeje (`RPGIkony.velikost`, v CSS `round(64px, var(--bod))`). Před „hotovo“ každý zvlášť: `tools/ikony-velke.cjs`.** (T-060)
+- **Artefakty (odměna za oblast) jsou mřížky 32 × 32 v `projects/rpg-artefakty.js`, ve hře jen přes `obrazArtefaktu(ar, px)`; všech 49 (7 ročníků × 7 oblastí). Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
+- **Odznaky jsou medailony (mřížky 32 × 32) v `projects/rpg-odznaky.js`, ve hře jen přes `obrazOdznaku(a, mám, px)`; tvar a barva = druh (boj, postup, trénink, souboj), znak nesmí ležet na rámu. Nový odznak = `ACH` 7 her + hub + `rpg-infocentrum.js` + kresba.** (T-062)
+- **Emoji v RPG kreslí pixelově `projects/rpg-emoji.js` (25. 12. 2026): do textů je piš dál normálně (znak v textu zůstává), nové jen nakresli do KRESBY — zapomenuté nahlásí `rpg-emoji`. Nesahá do `<option>`, `placeholder`, SVG ani `content:`. `round()` s `var()` v CSS jen v `@supports`.** (T-063)
+- **Pozadí arény je v mřížce hrdiny (jádro kreslí malíře světů do malého plátna a zvětší ho) a úvod her má na výšku živou scénu `scena()`; mimo HD beze změny (25. 12. 2026).** (T-064)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*
@@ -336,6 +338,7 @@
 - **🔴 Průchod obrazovkami nevidí OKNO, které se otevře až po výhře (24. 12. 2026): „OBLAST SPLNĚNA!“ ukazovalo ve všech 7 hrách slovo „egg“ místo obrázku.** **Pravidlo: k obrazovkám v testu patří i okna po události, vyvolaná skutečnou cestou.** (P-187)
 - **🔴 Splněný stav seznamu misí se na telefonu neměřil a hvězdičky vyjížděly z karty (24. 12. 2026).** **Pravidlo: změř i stav „všechno hotovo“ a přetečení vůči kartě, ne jen vůči oknu.** (P-188)
 - **Přímá řeč a citace končí “, ne rovnou " (25. 12. 2026): 290 míst na celém webu; v anglických zápiscích z cest “…”.** Hledej `node tests/uvozovky.cjs`, ne regulárním výrazem — ten počítá i komentáře. (P-189)
+- **🔴 Rozměr prvku neber z bitmapy plátna (`clientWidth || width`): na iPadu je dvojnásobná; rámečky v obchodě byly 4 dny na ostrém webu skoro dvakrát větší (26. 12. 2026).** **Pravidlo: rozměr předej v logických bodech a každou změnu kolem HD projdi na VŠECH obrazovkách při poměru 2.** (P-190)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*

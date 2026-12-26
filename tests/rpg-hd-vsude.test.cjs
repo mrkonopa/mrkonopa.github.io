@@ -15,6 +15,8 @@
      hub    karty ročníků při poměru 2: HD kresba v bodě 3 (všech 7 ročníků), zrnko to potvrzuje, hrdina se
             nedotkne boku ani vršku, karta je nejvýš o 5 px vyšší; při 1,25 původní mřížka ostře v bodě 3; hlavička a podium profilu
             v bodech displeje
+     rámy   rám z obchodu obepíná hrdinu stejně ze všech stran, nezasahuje do sousedního ani z okna (obchod, mapa a profil 7 her a obchod
+            hubu; poměr 2 na tabletu a 3 na telefonu) — od 22. do 26. 12. 2026 byl na iPadu skoro dvojnásobný a ležel přes sousední karty
      řádky  avatar v řádku (žebříček, čekárna, konzole) ze zdroje portrétů při poměru 2: bitmapa 64 × 64, zrnko 1 (HD kresba)
      výchozí bez `?hd` je HD ZAPNUTÉ (22. 12. 2026) ve hře, hubu i řádcích stejně jako s `?hd=1`; uložené vypnutí platí i bez parametru;
              když úložiště nejde číst, platí výchozí
@@ -144,6 +146,26 @@ async function mer(b, base, jen) {
       z.chyby = pg.chyby.slice(); R.hub.push(z); await ctx.close();
     }
   }
+  /* Rámy z obchodu proti hrdinovi, kterého obepínají: koupený a nasazený rám, pak obchod / mapa / profil (tablet i telefon). */
+  if (chce('ramy')) {
+    R.ramy = []; R.ramyChyby = [];
+    for (const [d, w] of jen ? [[2, 820]] : [[2, 820], [3, 390]]) for (const g of jen ? [9] : [3, 4, 5, 6, 7, 8, 9, 0]) {
+      const { ctx, pg } = await kontext(b, d, w);
+      if (!g) await pg.addInitScript(() => { try { localStorage.setItem('RPG_MAT_5', JSON.stringify({ name: 'Test', xp: 120, level: 2, attrs: { calc: 2, geo: 1, anal: 1, craft: 1 }, done: {}, inv: [] })); } catch (e) {} });
+      await pg.goto(base + (g ? `/projects/rpg-mat-${g}.html` : HUB) + '?hd=1', { waitUntil: 'load' });
+      if (g) { await cekej(pg, () => document.querySelector('.intro-hrdina'), 'hrdina na úvodu'); await pg.evaluate(`document.getElementById('ni').value='Test'; startGame(); S.tutorialDone=true;`); }
+      else await cekej(pg, () => document.querySelectorAll('.cpor canvas').length >= 3, 'karty ročníků v hubu');
+      const id = await pg.evaluate(() => { const r = RPGWallet.items().filter(i => i.cat === 'border' && RPGKosmetika.has(i.id)).sort((x, y) => x.price - y.price)[0]; RPGWallet.earn(r.price); RPGWallet.buy(r.id); RPGWallet.activate(r.id); return RPGWallet.activeId('border'); });
+      for (const ob of g ? ['shop', 'map', 'profile'] : ['shop']) {
+        await pg.evaluate(o => { if (typeof go === 'function') go(o); else { toggleShop(); [...document.querySelectorAll('#shop button')].find(b => /Rám/.test(b.textContent)).click(); } }, ob);
+        await pg.waitForTimeout(150);
+        R.ramy.push({ d, w, g, ob, id, m: await pg.evaluate(() => [...document.querySelectorAll('.kos-frame')].filter(c => c.getClientRects().length && c.width).map(c => {
+          const r = c.getBoundingClientRect(), h = c.parentElement.getBoundingClientRect(), z = v => Math.round(v * 10) / 10;
+          return { l: z(h.left - r.left), p: z(r.right - h.right), n: z(h.top - r.top), s: z(r.bottom - h.bottom), x: z(r.left), y: z(r.top + scrollY), w: z(r.width), v: z(r.height), h: z(h.width) }; })) });
+      }
+      R.ramyChyby.push(...pg.chyby); await ctx.close();
+    }
+  }
   if (chce('radky')) {
     const { ctx, pg } = await kontext(b, 2, 600);
     await pg.goto(`${base}/__radky.html?hd=1`, { waitUntil: 'load' });
@@ -220,6 +242,15 @@ function kontroly(R) {
     p('hub', Math.abs(z.profil.w - Math.round(z.profil.cw * k)) <= 1, `${tag}: podium profilu v bodech displeje`, `${z.profil.w} proti ${z.profil.cw}`);
     p('hub', !z.chyby.length, `${tag}: žádná chyba stránky`, z.chyby.join(' | '));
   }
+  if (R.ramy) {
+    for (const z of R.ramy) {
+      const kde = `${z.g ? z.g + '. roč.' : 'hub'} při ${z.d} (${z.w} px), ${z.ob}`, krivy = z.m.filter(f => Math.abs(f.l - f.p) > 1 || Math.abs(f.n - f.s) > 1 || f.l < 0 || f.l > 24 || f.n > 24), ven = z.m.filter(f => f.x < 0 || f.x + f.w > z.w);
+      const pres = z.m.some((a, i) => z.m.some((c, j) => j > i && a.x < c.x + c.w - 1 && c.x < a.x + a.w - 1 && a.y < c.y + c.v - 1 && c.y < a.y + a.v - 1));
+      p('ramy', !!z.id && z.m.length >= (z.ob === 'shop' ? 6 : z.ob === 'profile' ? 1 : z.w >= 900 ? 1 : 0), `${kde}: rámy jsou na obrazovce`, `${z.id}: ${z.m.length}`);
+      p('ramy', !krivy.length && !ven.length && !pres, `${kde}: rám obepíná hrdinu stejně ze všech stran, nepřesahuje přes jiný rám ani z okna`, JSON.stringify((krivy[0] || ven[0] || 'přes jiný rám')));
+    }
+    p('ramy', !R.ramyChyby.length, 'rámy: žádná chyba stránky', R.ramyChyby.join(' | '));
+  }
   if (R.radky) {
     p('radky', R.radky.length === 7, 'řádky: 7 avatarů (3.–9. ročník)', String(R.radky.length));
     for (const r of R.radky) {
@@ -256,6 +287,7 @@ const SAB = [
   ['úvod bez bodů displeje', SHARED, t => t.replace("const kx=typeof sp.hdKX==='function'&&typeof sp.drawHeroPx==='function'?Math.max(1,Number(sp.hdKX())||1):1;", 'const kx=1;'), ['hra'], ['uvod']],
   ['avatar v řádku bez bodů displeje', KOS, t => t.replace('const q = v.drawPx ? Math.round(kxOf(sp, v)) : 1;', 'const q = 1;'), ['radky'], ['radky']],
   ['podium bez bodů displeje', KOS, t => t.replace('h = (v.rows + 2 * PODIUM_PAD) * S, kx = kxOf(sp, v);', 'h = (v.rows + 2 * PODIUM_PAD) * S, kx = 1;'), ['hra'], ['podium']],
+  ['velikost rámu z bitmapy plátna (na iPadu dvojnásobná)', KOS, t => t.replace('{ u: S, flush: true, aw: w / S, ah: h / S }', '{ u: S, flush: true }'), ['ramy'], ['ramy']],
   ['zdroj portrétů bez drawPx (hub, konzole)', KOS, t => t.replace('drawPx: typeof sp.drawPx === \'function\' ? (ctx, x, y, S, kx, skin) => sp.drawPx(ctx, x, y, S, kx, skin) : null };', 'drawPx: null };'), ['radky'], ['radky']],
   ['portréty bez HD kreseb', POR, t => t.replace('if (HERO_ART[k].hd) HDG.set(', 'if (false) HDG.set('), ['hub', 'radky'], ['hub', 'radky']],
   ['výchozí HD jen ve hře, hub a konzole bez něj', POR, t => t.replace("return localStorage.getItem('RPG_HD') !== '0';", "return localStorage.getItem('RPG_HD') === '1';"), ['vych'], ['vych']],
@@ -275,7 +307,7 @@ const SAB = [
   const R = await mer(b, base);
   if (MERENI) console.log(JSON.stringify(R, null, 1).slice(0, 12000));
   const K = kontroly(R);
-  ok(K.length >= 130, 'kontrola vyhodnotila všech 130 bodů (naměřeno 130)', String(K.length));
+  ok(K.length >= 219, 'kontrola vyhodnotila všech 219 bodů (naměřeno 219)', String(K.length));
   K.forEach(([, c, t, d]) => ok(c, t, d));
   srv.close();
 

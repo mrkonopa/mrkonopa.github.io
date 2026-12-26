@@ -137,6 +137,16 @@ function twStats(){
   else el.textContent='❤️'.repeat(TW.lives)+'🖤'.repeat(3-TW.lives);
  }
 }
+/* nápis na zdi věže: na ceduli, protože přes holý text projížděla rozsvícená okna (26. 12. 2026) */
+function twNapis(x,cx,winter){
+ const nap=TW.holiday?'🧹 ÚKLID':(TW.on?'PATRO '+TW.floor:(winter?'❄️ ZIMNÍ TURNAJ':'VĚŽ LEGEND'));
+ x.font='700 20px "Roboto Mono",monospace';x.textAlign='center';
+ const s=2*Math.round(x.measureText(nap).width/2)+24;
+ x.fillStyle='#2b3a6b';x.fillRect(cx-s/2,16,s,36);
+ x.fillStyle='#0a0e1c';x.fillRect(cx-s/2+2,18,s-4,32);
+ x.fillStyle=winter?'#eaf2ff':'#f4d03f';
+ if(window.RPGEmoji)RPGEmoji.text(x,nap,cx,42);else x.fillText(nap,cx,42);
+}
 function twStopRun(){TW.on=false;twStopTimer();}
 function twStopTimer(){if(TW.timer){clearInterval(TW.timer);TW.timer=null;}}
 function twSubmit(){
