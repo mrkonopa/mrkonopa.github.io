@@ -13,12 +13,12 @@ var DIA = window.RPGDia || new Proxy({}, { get: () => () => '' });
 
 window.RPG_LEARN_5 = {
   '1-1': {
-    intro: '🐲 Mládě draka počítá poklad po milionech. „Přečteš to číslo nahlas?" syčí. Nauč se řády a zápis velkých čísel.',
+    intro: '🐲 Mládě draka počítá poklad po milionech. „Přečteš to číslo nahlas?“ syčí. Nauč se řády a zápis velkých čísel.',
     sections: [
       { title: 'Řády velkých čísel', body: 'Zprava: jednotky, desítky, stovky, tisíce, desetitisíce, statisíce, miliony. 1 000 000 = milion = 1000 tisíc.' },
       { title: 'Zápis velkých čísel', body: 'Píšeme s mezerou po každých třech cifrách zprava: 345 678 čteme tři sta čtyřicet pět tisíc šest set sedmdesát osm.' },
       { title: 'Trojice cifer mají jména', p: [
-        'Mezery dělí velké číslo na trojice a každá má své jméno. 4 305 218 přečteš jako „čtyři miliony — tři sta pět tisíc — dvě stě osmnáct". Nejdřív si číslo rozděl očima, teprve pak čti nahlas. Milion je tisíc tisíců.',
+        'Mezery dělí velké číslo na trojice a každá má své jméno. 4 305 218 přečteš jako „čtyři miliony — tři sta pět tisíc — dvě stě osmnáct“. Nejdřív si číslo rozděl očima, teprve pak čti nahlas. Milion je tisíc tisíců.',
         DIA.trojice('4 305 218')
       ] }
     ],
@@ -29,13 +29,13 @@ window.RPG_LEARN_5 = {
       { q: 'Přečti a zapiš: dvě stě čtyři tisíce sedm set', s: ['Tisíce: 204, tedy 204 000.', 'Přidáme sedm set: 204 700.'] },
     ],
     mistakes: [
-      { wrong: '230 tisíc = 23 000', right: '230 000', why: 'Za „tisíc" patří tři nuly, ne dvě. 230 × 1000 = 230 000.' },
+      { wrong: '230 tisíc = 23 000', right: '230 000', why: 'Za „tisíc“ patří tři nuly, ne dvě. 230 × 1000 = 230 000.' },
       { wrong: 'V čísle 472 935 je na místě tisíců 4', right: 'na místě tisíců je 2', why: 'Řády se čtou ZPRAVA. 4 je na místě statisíců, ne tisíců.' },
     ],
     video: { id: 'IZ2UpqdmEWY', title: 'Vyvození číselného oboru · 5. roč., 2. díl, s. 2' }
   },
   '1-2': {
-    intro: '🦎 Ještěr strážce klade vedle sebe dvě obrovská čísla. „Které je větší?" Nauč se porovnávat velká čísla po řádech.',
+    intro: '🦎 Ještěr strážce klade vedle sebe dvě obrovská čísla. „Které je větší?“ Nauč se porovnávat velká čísla po řádech.',
     sections: [
       { title: 'Postup porovnání', p: [
         'Nejprve porovnáme počet cifer — kdo má víc cifer, je větší. Při stejném počtu cifer porovnáváme od nejvyššího řádu vlevo.',
@@ -55,7 +55,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'nCN7cruIdYY', title: 'Zaokrouhlování a porovnávání čísel · 5. roč., 2. díl, s. 6' }
   },
   '1-3': {
-    intro: '🪨 Skalní golem odlamuje z čísel poslední kusy. „Co zbude?" duní. Nauč se zaokrouhlovat velká čísla.',
+    intro: '🪨 Skalní golem odlamuje z čísel poslední kusy. „Co zbude?“ duní. Nauč se zaokrouhlovat velká čísla.',
     sections: [
       { title: 'Pravidlo', p: [
         'Podíváme se na cifru o jeden řád níž, než na který zaokrouhlujeme. 0–4 dolů, 5–9 nahoru. Zbylé nižší řády nahradíme nulami.',
@@ -75,7 +75,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'nVbk8Z3BFb8', title: 'Zaokrouhlování čísel · 5. roč., 1. díl, s. 4' }
   },
   '2-1': {
-    intro: '🔥 Ohnivá ještěrka rozmnožuje plameny. „Kolik jich bude, když je vezmeš sedmkrát?" Nauč se písemné násobení jednociferným.',
+    intro: '🔥 Ohnivá ještěrka rozmnožuje plameny. „Kolik jich bude, když je vezmeš sedmkrát?“ Nauč se písemné násobení jednociferným.',
     sections: [
       { title: 'Postup', body: 'Násobíme každou cifru horního čísla zprava doleva. Přesáhne-li výsledek 9, přeneseme desítky do dalšího řádu a přičteme.' },
       { title: 'Přenos zapisuj, nepamatuj si ho', body: 'Při písemném násobení vzniká u každé cifry přenos do vyššího řádu. Piš si ho drobně nad další sloupec. Nejvíc chyb vzniká tím, že se přenos zapomene přičíst. Odhadni si výsledek dopředu: 4 × 2 145 je zhruba 4 × 2 000 = 8 000.' }
@@ -92,7 +92,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'gG3KC9eVicQ', title: 'Dělení se zbytkem, písemné násobení a dělení · 5. roč., 1. díl, s. 11' }
   },
   '2-2': {
-    intro: '🐊 Lávový krokodýl násobí dvěma čelistmi najednou. „Zvládneš dvojciferného činitele?" Nauč se násobit pod sebou.',
+    intro: '🐊 Lávový krokodýl násobí dvěma čelistmi najednou. „Zvládneš dvojciferného činitele?“ Nauč se násobit pod sebou.',
     sections: [
       { title: 'Dva řádky a součet', body: 'Násobíme nejprve jednotkami, pak desítkami (výsledek posuneme o jedno místo doleva). Oba řádky sečteme.' },
       { title: 'Druhý řádek se posouvá doleva', body: 'Při násobení dvojciferným číslem násobíš dvakrát: nejdřív jednotkami, pak desítkami. Druhý řádek musí začínat o jedno místo doleva, protože nenásobíš čtyřkou, ale čtyřiceti. Kdo posun zapomene, dostane výsledek zhruba desetkrát menší.' }
@@ -109,7 +109,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'k3oYow_JB88', title: 'Násobení a dělení · 5. roč., 2. díl, s. 12' }
   },
   '2-3': {
-    intro: '👺 Ohnivý skřet schoval násobení do příběhu. „Kolikrát se to má vzít?" Nauč se slovní úlohy s násobením.',
+    intro: '👺 Ohnivý skřet schoval násobení do příběhu. „Kolikrát se to má vzít?“ Nauč se slovní úlohy s násobením.',
     sections: [
       { title: 'Kdy násobíme?', body: 'Když máme více stejných skupin a hledáme celkový počet. Vždy odpovíme celou větou s jednotkou.' },
       { title: 'Kolik skupin a kolik v jedné', body: 'V úloze najdi dvě čísla: kolik je skupin a kolik je v jedné. Jejich součin je celkový počet. Odhadni výsledek zaokrouhlením, než začneš počítat — poznáš tím řádovou chybu. Odpověz celou větou s jednotkou.' }
@@ -121,12 +121,12 @@ window.RPG_LEARN_5 = {
     ],
     mistakes: [
       { wrong: '180 km za 6 dní → 180 + 6 = 186', right: '180 × 6 = 1 080 km', why: 'Šest stejných skupin po 180 = násobení, ne sčítání jedné hodnoty a počtu.' },
-      { wrong: 'Odpověď „1 080" bez jednotky', right: '1 080 km', why: 'Slovní úlohu vždy dokončíme celou větou s jednotkou.' },
+      { wrong: 'Odpověď „1 080“ bez jednotky', right: '1 080 km', why: 'Slovní úlohu vždy dokončíme celou větou s jednotkou.' },
     ],
     video: { id: '0-nwEEZYUhQ', title: 'Výpočet jednoho a více dílů, výpočet jedné a… · 5. roč., 1. díl, s. 34' }
   },
   '3-1': {
-    intro: '⚒️ Kovářský golem rozděluje žhavé železo na stejné díly. „Kolik na každý?" Nauč se písemné dělení jednociferným.',
+    intro: '⚒️ Kovářský golem rozděluje žhavé železo na stejné díly. „Kolik na každý?“ Nauč se písemné dělení jednociferným.',
     sections: [
       { title: 'Postup zleva', body: 'Dělíme postupně od nejvyššího řádu. Zjistíme, kolikrát se dělitel vejde, zapíšeme podíl, odečteme a snížíme další cifru.' },
       { title: 'Dělení jde zleva, ne zprava', body: 'Na rozdíl od sčítání a násobení se písemné dělení počítá od nejvyššího řádu, tedy zleva. V každém kroku zjistíš, kolikrát se dělitel vejde, zapíšeš cifru podílu, odečteš a snížíš další cifru. Když se dělitel nevejde ani jednou, píše se do podílu nula — nesmí se vynechat.' }
@@ -143,7 +143,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'TAdGMO6GpTw', title: 'Násobení a dělení, příklady s více početními… · 5. roč., 1. díl, s. 10' }
   },
   '3-2': {
-    intro: '🦂 Ohnivý škorpion nikdy nerozdělí všechno beze zbytku. „A co zbude?" Nauč se dělit se zbytkem.',
+    intro: '🦂 Ohnivý škorpion nikdy nerozdělí všechno beze zbytku. „A co zbude?“ Nauč se dělit se zbytkem.',
     sections: [
       { title: 'Zbytek', p: [
         'Když dělení nevyjde přesně, zbyde zbytek. Platí: dělenec = dělitel × podíl + zbytek. Zbytek je vždy menší než dělitel.',
@@ -163,10 +163,10 @@ window.RPG_LEARN_5 = {
     video: { id: 'bAO0tTajbkc', title: 'Pamětné dělení se zbytkem · 5. roč., 1. díl, s. 39' }
   },
   '3-3': {
-    intro: '🐗 Lávový kanec rozryl úlohu na kusy. „Poznáš, co se má dělit?" Nauč se slovní úlohy s dělením.',
+    intro: '🐗 Lávový kanec rozryl úlohu na kusy. „Poznáš, co se má dělit?“ Nauč se slovní úlohy s dělením.',
     sections: [
       { title: 'Kdy dělíme?', body: 'Když rozdělujeme rovnoměrně (kolik na jednoho?) nebo zjišťujeme, kolik skupin vznikne (po kolika?).' },
-      { title: 'Dvě různé otázky, totéž dělení', body: '„Kolik dostane každý ze 6?" i „Pro kolik lidí to vystačí po 6?" vedou na stejný výpočet. Liší se ale odpověď: v prvním případě mluvíš o množství, ve druhém o počtu skupin. Když vyjde zbytek, přečti si otázku znovu — ptá se na plné díly, nebo na zbytek?' }
+      { title: 'Dvě různé otázky, totéž dělení', body: '„Kolik dostane každý ze 6?“ i „Pro kolik lidí to vystačí po 6?“ vedou na stejný výpočet. Liší se ale odpověď: v prvním případě mluvíš o množství, ve druhém o počtu skupin. Když vyjde zbytek, přečti si otázku znovu — ptá se na plné díly, nebo na zbytek?' }
     ],
     formulas: ['celek : počet = na jednoho'],
     examples: [
@@ -175,12 +175,12 @@ window.RPG_LEARN_5 = {
     ],
     mistakes: [
       { wrong: '480 zlatých mezi 6 → 480 × 6', right: '480 : 6 = 80', why: 'Rozdělování rovnoměrně je dělení, ne násobení.' },
-      { wrong: 'Odpověď „50" bez jednotky', right: '50 toulců', why: 'Slovní úloha se dokončí celou větou s jednotkou.' },
+      { wrong: 'Odpověď „50“ bez jednotky', right: '50 toulců', why: 'Slovní úloha se dokončí celou větou s jednotkou.' },
     ],
     video: { id: 'hH6Ao2y1p14', title: 'Výpočet jednoho a více dílů, výpočet jedné a… · 5. roč., 1. díl, s. 33' }
   },
   '4-1': {
-    intro: '💎 Krystalový wyrm rozlomil krystal na díly. „Kolik z celku držíš?" Nauč se zlomky jako část celku.',
+    intro: '💎 Krystalový wyrm rozlomil krystal na díly. „Kolik z celku držíš?“ Nauč se zlomky jako část celku.',
     sections: [
       { title: 'Co je zlomek', p: [
         'Zlomek vyjadřuje část celku. Jmenovatel (dole) říká, na kolik dílů celek dělíme; čitatel (nahoře), kolik dílů bereme. 3/4 = celek rozdělím na 4 díly a vezmu 3.',
@@ -201,7 +201,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'I_-bRO9D-2M', title: 'Zlomky, výpočet částí z celku · 5. roč., 1. díl, s. 20' }
   },
   '4-2': {
-    intro: '🕷️ Křišťálový pavouk spřádá síť ze stejných dílků. „Sečti je," šeptá. Nauč se sčítat zlomky se stejným jmenovatelem.',
+    intro: '🕷️ Křišťálový pavouk spřádá síť ze stejných dílků. „Sečti je,“ šeptá. Nauč se sčítat zlomky se stejným jmenovatelem.',
     sections: [
       { title: 'Stejný jmenovatel', p: [
         'Mají-li zlomky stejného jmenovatele, sčítáme (nebo odčítáme) jen čitatele. Jmenovatel zůstává stejný.',
@@ -221,7 +221,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'zb1ntxKuhUE', title: 'Zlomky · 5. roč., 1. díl, s. 48' }
   },
   '4-3': {
-    intro: '👁️ Vševidoucí oko schovalo zlomek do příběhu. „Kolik to je doopravdy?" Nauč se slovní úlohy se zlomky.',
+    intro: '👁️ Vševidoucí oko schovalo zlomek do příběhu. „Kolik to je doopravdy?“ Nauč se slovní úlohy se zlomky.',
     sections: [
       { title: 'Najdi celek a část', p: [
         'V úloze najdeme celek (z čeho počítáme) a zlomek, který z něj bereme. Spočítáme část jako zlomek z čísla.',
@@ -241,9 +241,9 @@ window.RPG_LEARN_5 = {
     video: { id: 'fpbLmqLNDGc', title: 'Části z celku – čtvrt, půl, tři čtvrtě… · 5. roč., 2. díl, s. 30' }
   },
   '5-1': {
-    intro: '🌋 Lávová bestie měří teplotu na desetiny. „Které číslo je větší?" Nauč se číst a porovnávat desetinná čísla.',
+    intro: '🌋 Lávová bestie měří teplotu na desetiny. „Které číslo je větší?“ Nauč se číst a porovnávat desetinná čísla.',
     sections: [
-      { title: 'Desetinná čárka', body: 'Za desetinnou čárkou jsou desetiny, setiny... 3,4 = 3 celé a 4 desetiny. Čteme „tři celé čtyři desetiny".' },
+      { title: 'Desetinná čárka', body: 'Za desetinnou čárkou jsou desetiny, setiny... 3,4 = 3 celé a 4 desetiny. Čteme „tři celé čtyři desetiny“.' },
       { title: 'Porovnávání', p: [
         'Nejdřív porovnáme celou část. Při shodě porovnáme desetiny, pak setiny. 3,5 &gt; 3,45, protože 3,50 &gt; 3,45.',
         DIA.desetinnePorovnani('2,7', '2,65')
@@ -262,7 +262,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'TyhDPCBqBqU', title: 'Desetinná čísla – základní seznámení… · 5. roč., 1. díl, s. 51' }
   },
   '5-2': {
-    intro: '🐉 Žhavý drak sčítá desetiny a setiny. „Pozor, ať ti čárka nesklouzne!" Nauč se sčítat a odčítat desetinná čísla.',
+    intro: '🐉 Žhavý drak sčítá desetiny a setiny. „Pozor, ať ti čárka nesklouzne!“ Nauč se sčítat a odčítat desetinná čísla.',
     sections: [
       { title: 'Čárka pod čárku', body: 'Píšeme čísla pod sebe tak, aby desetinná čárka byla pod čárkou. Pak sčítáme nebo odčítáme jako celá čísla a čárku opíšeme dolů.' },
       { title: 'Čárka pod čárku', body: 'Při sčítání a odčítání desetinných čísel zarovnej čísla podle desetinné čárky, ne podle poslední cifry. Chybějící místa si doplň nulami: 5,08 + 3,70. Čárku ve výsledku opiš přesně pod ty ostatní.' }
@@ -273,13 +273,13 @@ window.RPG_LEARN_5 = {
       { q: '6,2 − 1,7 = ?', s: ['Čárku pod čárku: 6,2 − 1,7.', 'Desetiny: 2 − 7 nejde, půjčím: 12 − 7 = 5.', 'Celé: 5 − 1 = 4.', 'Výsledek: 4,5.'] },
     ],
     mistakes: [
-      { wrong: '0,5 + 0,7 = 0,12', right: '1,2', why: 'Desetiny se sčítají jako celé: 5 + 7 = 12, to je 1 celá a 2 desetiny → 1,2. Nepíše se „0,12".' },
-      { wrong: '4,6 + 3,8 = 7,14', right: '8,4', why: 'Z desetin 6 + 8 = 14 se přenáší 1 do celých — nesmí zůstat „14" za čárkou.' },
+      { wrong: '0,5 + 0,7 = 0,12', right: '1,2', why: 'Desetiny se sčítají jako celé: 5 + 7 = 12, to je 1 celá a 2 desetiny → 1,2. Nepíše se „0,12“.' },
+      { wrong: '4,6 + 3,8 = 7,14', right: '8,4', why: 'Z desetin 6 + 8 = 14 se přenáší 1 do celých — nesmí zůstat „14“ za čárkou.' },
     ],
     video: { id: 'tubxrNy0MtU', title: 'Desetinná čísla – sčítání a odčítání · 5. roč., 1. díl, s. 56' }
   },
   '5-3': {
-    intro: '☄️ Ohnivá kometa posouvá desetinnou čárku. „Desetkrát? Stokrát?" Nauč se násobit a dělit desetinná čísla deseti a stem.',
+    intro: '☄️ Ohnivá kometa posouvá desetinnou čárku. „Desetkrát? Stokrát?“ Nauč se násobit a dělit desetinná čísla deseti a stem.',
     sections: [
       { title: 'Posun čárky', p: [
         'Násobíš 10 → čárka o jedno místo doprava. Násobíš 100 → o dvě místa doprava. Dělíš 10 → čárka doleva o jedno, dělíš 100 → o dvě.',
@@ -299,7 +299,7 @@ window.RPG_LEARN_5 = {
     video: { id: '2IJHRB97Gqs', title: 'Desetinná čísla – násobení a dělení… · 5. roč., 2. díl, s. 21' }
   },
   '6-1': {
-    intro: '🦅 Skalní orlosup obletí pozemek a pak ho přeměří. „Obvod, nebo obsah?" Nauč se obojí u obdélníku a čtverce.',
+    intro: '🦅 Skalní orlosup obletí pozemek a pak ho přeměří. „Obvod, nebo obsah?“ Nauč se obojí u obdélníku a čtverce.',
     sections: [
       { title: 'Obvod', p: [
         'Obvod je délka obrysu. Obdélník: O = 2 × (a + b). Čtverec: O = 4 × a.',
@@ -323,7 +323,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'aVp-RKYt8BI', title: 'Čtverec a obdélník – obvod a obsah · Geometrie 5, s. 26' }
   },
   '6-2': {
-    intro: '🧊 Ledový drak mrazí metry, kilogramy i litry. „Převedeš je?" Nauč se převádět jednotky.',
+    intro: '🧊 Ledový drak mrazí metry, kilogramy i litry. „Převedeš je?“ Nauč se převádět jednotky.',
     sections: [
       { title: 'Délka a hmotnost', p: [
         '1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm. 1 t = 1000 kg, 1 kg = 1000 g.',
@@ -344,7 +344,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'Y4p1PiLYXOc', title: 'Převody jednotek – jednotky délky · 5. roč., 1. díl, s. 22' }
   },
   '6-3': {
-    intro: '⚖️ Strážce rovnováhy hledá střed mezi čísly. „Kolik připadne na jedno?" Nauč se aritmetický průměr.',
+    intro: '⚖️ Strážce rovnováhy hledá střed mezi čísly. „Kolik připadne na jedno?“ Nauč se aritmetický průměr.',
     sections: [
       { title: 'Jak spočítat průměr', p: [
         'Aritmetický průměr = součet všech čísel vydělený jejich počtem. Říká, jaká hodnota by připadla na každého, kdyby se vše rozdělilo rovnoměrně.',
@@ -364,7 +364,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'fei07aW1ltA', title: 'Aritmetický průměr, odhad výsledku · 5. roč., 1. díl, s. 35' }
   },
   '7-1': {
-    intro: '🐲 Dračí stráž prověřuje velká čísla. „Projdeš, jen když se nespleteš." Opakování velkých čísel a operací.',
+    intro: '🐲 Dračí stráž prověřuje velká čísla. „Projdeš, jen když se nespleteš.“ Opakování velkých čísel a operací.',
     sections: [
       { title: 'Připrav se na mix', body: 'Drak prověří sčítání, odčítání a zaokrouhlování velkých čísel. Počítej pečlivě po řádech.' },
       { title: 'Odhad dřív než výpočet', body: 'Než začneš počítat, odhadni výsledek zaokrouhlením: 345 000 + 78 500 je zhruba 345 + 79 tisíc, tedy asi 424 000. Když ti pak vyjde 423 500, sedí to. Kdyby vyšlo 4 235 000, hned víš o chybě. Odhad zabere pár vteřin a ušetří opravování.' }
@@ -381,7 +381,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'muycYgNM84g', title: 'Zapisování velkých čísel v textu · 5. roč., 2. díl, s. 18' }
   },
   '7-2': {
-    intro: '🐉 Starodávný drak žádá písemné výpočty. „Ukaž mi celý postup." Opakování písemného násobení a dělení.',
+    intro: '🐉 Starodávný drak žádá písemné výpočty. „Ukaž mi celý postup.“ Opakování písemného násobení a dělení.',
     sections: [
       { title: 'Všechny čtyři operace', body: 'Procvičíš písemné násobení, dělení, desetinné sčítání a zlomek z čísla — vše dohromady.' },
       { title: 'Poznej, kterou operaci úloha chce', body: 'V mixu se snadno spletou operace. Ptá se úloha na celkový počet stejných skupin? Násobíš. Na rozdělení? Dělíš. U zlomků a desetinných čísel si nejdřív ujasni, co je celek. Než počítáš, řekni si nahlas, co hledáš.' }
@@ -398,7 +398,7 @@ window.RPG_LEARN_5 = {
     video: { id: 'KT1xqtawg48', title: 'Početní operace se závorkami a bez závorek… · 5. roč., 2. díl, s. 14' }
   },
   '7-3': {
-    intro: '👑 Dračí král čeká v nitru hory. „Ukaž mi všechno, co ses naučil." Finální duel z celého 5. ročníku.',
+    intro: '👑 Dračí král čeká v nitru hory. „Ukaž mi všechno, co ses naučil.“ Finální duel z celého 5. ročníku.',
     sections: [
       { title: 'Co umíme', body: 'V 5. ročníku jsme zvládli: čísla přes milion, písemné násobení a dělení, zlomky, desetinná čísla, převody jednotek, obsah a obvod, aritmetický průměr.' },
       { title: 'Na co si dát pozor v závěru', body: 'Nejčastější chyby ročníku: zapomenutý posun druhého řádku při násobení, vynechaná nula v podílu, sečtený jmenovatel u zlomků, čárka nezarovnaná pod čárku a chybějící cm² u obsahu. Když si na tohle dáš pozor, drak tě pustí.' }

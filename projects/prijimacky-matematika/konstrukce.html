@@ -239,7 +239,7 @@ function knVyhodnot(){
   // Stejné bodování jako v testu nanečisto: ať je vidět, že mírná nepřesnost stojí bod
   const max=bodyVTestu(KN.u.typ), b=G.bodovat(KN.u,KN.tvary,max||3);
   let t, pozn='';
-  if(v.kropeni) t='Označených bodů je moc — úloha chce jen hledané body. Pomocné body klidně nech, ale bodů „pro jistotu" se vyvaruj.';
+  if(v.kropeni) t='Označených bodů je moc — úloha chce jen hledané body. Pomocné body klidně nech, ale bodů „pro jistotu“ se vyvaruj.';
   else if(v.spravne) t='✓ Správně! '+(v.celkem>1?'Našel/našla jsi všechna řešení ('+v.celkem+').':'Hledané body sedí.');
   else if(b.mirne>0&&b.presne+b.mirne===b.celkem) t='Skoro! '+(b.celkem>1?'Všechna řešení máš':'Hledané body máš')+', ale kousek vedle — to je mírná nepřesnost. Průsečíky ber přesně: klepni k nim a bod se přichytí.';
   else if(v.nalezeno>0) t='Našel/našla jsi '+v.nalezeno+' z '+v.celkem+' řešení. Úloha chce všechna.';

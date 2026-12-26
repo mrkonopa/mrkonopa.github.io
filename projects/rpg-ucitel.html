@@ -539,7 +539,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
 
   <!-- ÚKOLY -->
   <div id="t-assignments" class="hidden">
-   <div class="info-box">Zadej třídě <b>úkol s termínem</b> („procvič misi X do pátku"). Žák ho uvidí ve hře
+   <div class="info-box">Zadej třídě <b>úkol s termínem</b> („procvič misi X do pátku“). Žák ho uvidí ve hře
     a může rovnou procvičovat. Splnění = <b>mistrovství mise</b> (žák získá 🏅 v tréninku).</div>
    <div class="controls">
     <select id="asg-class" aria-label="Třída"><option value="">— třída —</option></select>
@@ -594,7 +594,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   <div id="t-diag" class="hidden">
    <div class="info-box">Kde žáci <b>nejvíc chybují</b>. Pro každou misi: kolik žáků ji dokončilo a
     <b>průměrný počet chyb</b> (špatná odpověď nebo vypršený čas) na žáka — z boje <b>i tréninku</b>.
-    Čím <span style="color:#ff6b6b">červenější</span>, tím těžší. Řádek <b>„nově +X chyb"</b> = trend za poslední týden (🔽 zlepšení, 🔺 zhoršení).<button class="help-chip" type="button" title="Nápověda k diagnostice" aria-label="Nápověda k diagnostice" onclick="otevriNapovedu('diag')">?</button></div>
+    Čím <span style="color:#ff6b6b">červenější</span>, tím těžší. Řádek <b>„nově +X chyb“</b> = trend za poslední týden (🔽 zlepšení, 🔺 zhoršení).<button class="help-chip" type="button" title="Nápověda k diagnostice" aria-label="Nápověda k diagnostice" onclick="otevriNapovedu('diag')">?</button></div>
    <div class="controls">
     <select id="diag-game" aria-label="Diagnostika: filtr podle hry" onchange="renderDiag()"></select>
     <select id="diag-class" aria-label="Diagnostika: filtr podle třídy" onchange="renderDiag()"></select>
@@ -639,7 +639,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   <!-- VĚŽ LEGEND -->
   <div id="t-tower" class="hidden">
    <div class="info-box"><b>🗼 Věž legend</b> — soutěžní výstup: žebříček aktuální sezóny a trvalá síň slávy.
-    Výchozí <b>„Všechny ročníky"</b> ukáže přehled napříč 6.–9. (aktuální rok i historii); pro <b>uzavření sezóny</b> nebo mazání vyber konkrétní ročník.
+    Výchozí <b>„Všechny ročníky“</b> ukáže přehled napříč 6.–9. (aktuální rok i historii); pro <b>uzavření sezóny</b> nebo mazání vyber konkrétní ročník.
     Na konci školního roku klikni <b>Uzavřít sezónu</b> — top 10 se natrvalo zapíše. Jde spustit opakovaně (přepíše zápis téže sezóny).<button class="help-chip" type="button" title="Nápověda k Věži legend" aria-label="Nápověda k Věži legend" onclick="otevriNapovedu('tower')">?</button></div>
    <div class="controls">
     <select id="tower-game" aria-label="Věž legend: filtr podle hry" onchange="renderTower()"></select>
@@ -1629,7 +1629,7 @@ async function giveCredits(i,sign){
 }
 async function delChar(i){
  const r=window.__filtered?window.__filtered[i]:null;if(!r)return;
- if(!confirm('Smazat postavu „'+((r.data&&r.data.name)||'')+'" žáka '+(r.email||'')+'?\nTohle nejde vrátit.'))return;
+ if(!confirm('Smazat postavu „'+((r.data&&r.data.name)||'')+'“ žáka '+(r.email||'')+'?\nTohle nejde vrátit.'))return;
  const res=await RPGCloud.deleteSaveFor(r.user_id,r.game);
  if(res.ok){toast('Postava smazána');RPGCloud.logAction('del_char',{target:r.user_id,targetEmail:r.email,game:r.game,detail:{name:(r.data&&r.data.name)||''}});closeModal();loadData();}
  else toast('Chyba: '+res.error,1);
@@ -1686,9 +1686,9 @@ function fmtDetail(d){
  if(d.delta!=null)p.push((d.delta>=0?'+':'')+(d.delta|0));
  if(d.mid)p.push('mise '+esc(d.mid));
  if(d.count!=null)p.push((d.count|0)+'×');
- if(d.name)p.push('„'+esc(d.name)+'"');
+ if(d.name)p.push('„'+esc(d.name)+'“');
  if(d.role)p.push('→ '+esc(d.role));
- if(d.text)p.push('„'+esc(String(d.text).slice(0,70))+'"');
+ if(d.text)p.push('„'+esc(String(d.text).slice(0,70))+'“');
  return p.join(' · ');
 }
 function renderAuditList(){
@@ -1771,7 +1771,7 @@ async function renameClassUI(id){
 }
 async function deleteClassUI(id){
  const c=CLASSES.find(x=>x.id===id);
- if(!confirm('Smazat třídu „'+(c?c.name:'')+'"? Žáci zůstanou, jen se zruší zařazení.'))return;
+ if(!confirm('Smazat třídu „'+(c?c.name:'')+'“? Žáci zůstanou, jen se zruší zařazení.'))return;
  const res=await RPGCloud.deleteClass(id);
  if(res.ok){toast('Třída smazána');RPGCloud.logAction('class_del',{detail:{class:id,name:(c?c.name:'')}});await loadClasses();renderClasses();renderTable();}
  else toast('Chyba: '+res.error,1);
@@ -1944,7 +1944,7 @@ function renderClasses(){
 }
 async function archiveClassUI(id,on){
  const c=CLASSES.find(x=>x.id===id);
- if(on&&!confirm('Archivovat třídu „'+(c?classLabel(c):'')+'"?\nŽáci a jejich postavy zůstanou, třída jen zmizí z aktivních seznamů a filtrů. Kdykoli ji obnovíš.'))return;
+ if(on&&!confirm('Archivovat třídu „'+(c?classLabel(c):'')+'“?\nŽáci a jejich postavy zůstanou, třída jen zmizí z aktivních seznamů a filtrů. Kdykoli ji obnovíš.'))return;
  const res=await RPGCloud.updateClassMeta(id,{archived:on});
  if(res.ok){toast(on?'Třída archivována 📦':'Třída obnovena ♻');RPGCloud.logAction(on?'archive':'unarchive',{detail:{class:id,name:(c?c.name:'')}});await loadClasses();renderClasses();renderTable();}
  else toast('Chyba: '+res.error,1);
@@ -2428,7 +2428,7 @@ async function closeSeasonUI(){
 async function deleteTowerRunUI(i){
  const board=window.__towerBoard||[];const row=board[i];if(!row||!row.user_id)return;
  const game=towerGameSel();
- if(!confirm('Smazat „'+(row.display_name||'žák')+'" ('+(row.best_floor|0)+'. patro) z žebříčku věže aktuální sezóny?\n\nSíň slávy zůstane nedotčená. Žák může věž zkusit znovu.'))return;
+ if(!confirm('Smazat „'+(row.display_name||'žák')+'“ ('+(row.best_floor|0)+'. patro) z žebříčku věže aktuální sezóny?\n\nSíň slávy zůstane nedotčená. Žák může věž zkusit znovu.'))return;
  const r=await RPGCloud.towerDeleteRun(row.user_id,game);
  if(r.ok){toast(r.count>0?'Žák smazán z žebříčku věže.':'Žák v žebříčku nebyl (možná už smazán).');renderTower();}
  else toast('Chyba: '+r.error,1);
@@ -2497,7 +2497,7 @@ async function renderBattles(){
    '</tr>';
  });
  html+='</tbody></table><p style="color:var(--muted);font-size:12px;margin-top:8px">'+
-  rows.length+' žáků · trvalá historie napříč všemi místnostmi. „Špatně" = otázky bez správné odpovědi (vč. nestihnutých). ⌀ umístění: nižší = lepší (1. = vítěz).</p>';
+  rows.length+' žáků · trvalá historie napříč všemi místnostmi. „Špatně“ = otázky bez správné odpovědi (vč. nestihnutých). ⌀ umístění: nižší = lepší (1. = vítěz).</p>';
  wrap.innerHTML=html;
 }
 
@@ -2529,7 +2529,7 @@ const NAPOVEDA = [
    '<p>Filtrovat jde podle <b>hry</b> i podle <b>třídy</b>, hledat podle jména nebo e-mailu. '+
    '<b>Export CSV</b> stáhne přehled do tabulky.</p>'+
    '<p><b>Odměny, odemykání a mazání postav smí jen superadmin</b> — učiteli se zaškrtávátka u řádků nezobrazí.</p>'+
-   '<p><b>⚠️ Červený panel „žáci bez třídy"</b> se ukáže, když někdo hraje, ale nikdo ho zatím nezařadil do třídy. '+
+   '<p><b>⚠️ Červený panel „žáci bez třídy“</b> se ukáže, když někdo hraje, ale nikdo ho zatím nezařadil do třídy. '+
    'Není to kosmetika: bez třídy hra neví, do kterého ročníku žák patří, takže mu <b>nejde Věž legend ani žebříček</b>. '+
    'Zařadíš ho rovnou z panelu výběrem třídy. Typicky to naskočí v září u nových šesťáků. '+
    'Žáci 1. stupně se v panelu nehlásí — nemají Věž a třída je u nich volitelná.</p>' },
@@ -2537,20 +2537,20 @@ const NAPOVEDA = [
  { id:'classes', nadpis:'Třídy', kdo:'učitel i superadmin', text:
    '<p>Třída je skupina žáků, přes kterou pak filtruješ přehled a děláš hromadné věci najednou. '+
    'Žáky přiřazuješ <b>ručně</b> ze seznamu, klidně napříč ročníky (doučovací skupina je taky třída).</p>'+
-   '<p>Když třídě zadáš <b>označení + „ročník teď"</b>, uloží se ročníková kohorta a třída se každé '+
+   '<p>Když třídě zadáš <b>označení + „ročník teď“</b>, uloží se ročníková kohorta a třída se každé '+
    '<b>1. září sama posune</b> (6.B → 7.B → …). Nemusíš nic přepisovat.</p>'+
    '<p>Volba ročníku nabízí 3.–9. Třída <b>1. stupně</b> (3.–5.) se posouvá stejně (5.B → 6.B) a žáci v ní uvidí žebříček spolužáků; '+
    'Věž legend mají jen 6.–9. Pro <b>kroužek nebo doučování</b> nech ročník prázdný a dej třídě vlastní název.</p>'+
    '<p><b>📨 Vzkazy</b> — každé třídě můžeš poslat zprávu, kterou žák uvidí přímo ve hře. Níž je vidět, kdo si ji přečetl.</p>' },
 
  { id:'assignments', nadpis:'Úkoly', kdo:'učitel i superadmin', text:
-   '<p>Zadání pro třídu s <b>termínem</b> („procvič misi Zlomky do pátku"). Žákovi se ukáže ve hře a ty tu vidíš, '+
+   '<p>Zadání pro třídu s <b>termínem</b> („procvič misi Zlomky do pátku“). Žákovi se ukáže ve hře a ty tu vidíš, '+
    'kdo ho splnil.</p>' },
 
  { id:'diag', nadpis:'Diagnostika — kde žáci tápou', kdo:'učitel i superadmin', text:
    '<p>Teplotní mapa chybovosti po misích: kolik žáků misi dokončilo a <b>kolik chyb</b> na ni průměrně padlo. '+
    'Zeleně to, co jde, červeně to, co drhne. Vybírá se ročník a případně třída.</p>'+
-   '<p>Chyby se počítají z bojů i z tréninku. Text „nově +X chyb" je <b>týdenní trend</b> — naplní se až po '+
+   '<p>Chyby se počítají z bojů i z tréninku. Text „nově +X chyb“ je <b>týdenní trend</b> — naplní se až po '+
    'pár týdnech provozu, takže na začátku školního roku bývá prázdný.</p>'+
    '<p><b>🧱 Zaseklo se</b> = žák, který v misi nasbíral aspoň 10 chyb a nesplnil v ní ani jeden úkol. Průměr chyb ho '+
    'schová (nemá co dělit), přitom je to ten, kdo potřebuje pomoc nejdřív. Jména najdeš v bublině u mise (najetím myši) — '+
@@ -2642,7 +2642,7 @@ const NAPOVEDA = [
 
  { id:'potize', nadpis:'Když něco nesedí', kdo:'', text:
    '<p><b>Žák v přehledu chybí</b> — nejspíš se ještě nikdy nepřihlásil školním účtem, nebo hrál bez přihlášení '+
-   '(pak je postup jen v jeho prohlížeči). Zkus taky odškrtnout „Skrýt učitele" a vypnout filtr třídy.</p>'+
+   '(pak je postup jen v jeho prohlížeči). Zkus taky odškrtnout „Skrýt učitele“ a vypnout filtr třídy.</p>'+
    '<p><b>Žák přišel o postup</b> — hrál na jiném počítači bez přihlášení. Přihlášený se postup slévá sám.</p>'+
    '<p><b>Něco se nenačítá</b> — zkus stránku obnovit; konzole si data tahá až po přihlášení.</p>' }
 ];
@@ -3002,11 +3002,11 @@ const UVOD = [
    'Ve třídách si žáky rozdělíš a pak přes ně filtruješ přehled i posíláš vzkazy. Když třídě zadáš označení a ročník, '+
    'posune se každé 1. září sama (6.B → 7.B).' },
  { nadpis:'Diagnostika ti řekne, kde to drhne', tab:'diag', text:
-   'Teplotní mapa ukazuje, ve kterých misích žáci nejvíc chybují — červená znamená „tady se zastav". '+
+   'Teplotní mapa ukazuje, ve kterých misích žáci nejvíc chybují — červená znamená „tady se zastav“. '+
    'Naplňuje se z bojů i z tréninku.' },
  { nadpis:'Otazník máš pořád po ruce', tab:'overview', text:
-   'Kdykoli klikneš na „?" vpravo dole, otevře se nápověda rovnou k tomu, na co se zrovna díváš. '+
-   'Je tam i přehled toho, co smí učitel a co jen superadmin. Tenhle úvod se dá znovu spustit tlačítkem „↻ Úvod".' }
+   'Kdykoli klikneš na „?“ vpravo dole, otevře se nápověda rovnou k tomu, na co se zrovna díváš. '+
+   'Je tam i přehled toho, co smí učitel a co jen superadmin. Tenhle úvod se dá znovu spustit tlačítkem „↻ Úvod“.' }
 ];
 const UVOD_KLIC = 'RPG_UCITEL_UVOD_HOTOVO';
 let _uvodI = 0;
@@ -3103,9 +3103,9 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 <script src="./rpg-hero-portraits.js?v=20261222"></script>
 <script src="./rpg-konzole-hrdina.js?v=20261216"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
-<script src="./rpg-teorie-konzole.js?v=20261210"></script>
-<script src="./rpg-teorie-hledani.js?v=20261210"></script>
-<script src="./rpg-teorie-lista.js?v=20261210"></script>
+<script src="./rpg-teorie-konzole.js?v=20261225"></script>
+<script src="./rpg-teorie-hledani.js?v=20261225"></script>
+<script src="./rpg-teorie-lista.js?v=20261225"></script>
 <script src="./rpg-infocentrum.js?v=20261216"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>

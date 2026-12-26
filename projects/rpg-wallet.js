@@ -598,7 +598,7 @@ html[data-theme="leto"]{--gold:#ffd166;--panel:#062033;--panel2:#082338;--blue:#
     good: ['Ty jsi dnes v pohodě! 🔥', 'Tak takhle se to dělá!', 'Paráda, jede ti to!', 'Ještě takhle dál a jsem hrdý/á! ✨', 'Wow, to bylo rychlé!'],
     struggle: ['Zkus to po krocích 🤔', 'V klidu, na to přijdeš.', 'Nadechni se a zkus to znovu.', 'Chvilka na rozmyšlenou nikdy neuškodí.'],
     chat: ['Ahoj! 👋', 'Jsem tu, kdybys mě potřeboval/a.', 'Skvělý den na počítání!', 'Hop hop, pokračujeme? 🎯', 'Klikni na mě, kdykoliv chceš!'],
-    revive: ['Nějaké téma by chtělo oživit! 🔁 Mrkni na mapu.', 'Čeká na tebe hvězda! ⭐ Zkus „Dnes k oživení".', 'Opakování dělá mistra — jedno téma na tebe čeká! 🔁']
+    revive: ['Nějaké téma by chtělo oživit! 🔁 Mrkni na mapu.', 'Čeká na tebe hvězda! ⭐ Zkus „Dnes k oživení“.', 'Opakování dělá mistra — jedno téma na tebe čeká! 🔁']
   };
   const SPONKA_COOLDOWN_MS = 100000;
   let _spEl = null, _spCanvas = null, _spBubble = null, _spLastShown = 0, _spDismissCount = 0, _spRaf = null, _spPollId = null;

@@ -364,7 +364,7 @@ function solHtml(sol){ const st=PZ.solSteps(sol); if(!st.length) return '';
   return '<ol class="cm-review-steps">'+st.map(x=>'<li>'+PZ.esc(x)+'</li>').join('')+'</ol>'; }
 // Slovní hodnocení konstrukce: kolik řešení je přesně, s mírnou nepřesností, zčásti
 function popisKonstrukce(b){
-  if(b.kropeni) return 'Označených bodů je moc — body „pro jistotu" se hodnotí jako chybná konstrukce.';
+  if(b.kropeni) return 'Označených bodů je moc — body „pro jistotu“ se hodnotí jako chybná konstrukce.';
   const n=b.celkem, chybi=n-b.presne-b.mirne-b.cast;
   if(n===1) return b.presne?'Konstrukce je přesná.':b.mirne?'Konstrukce je sestrojená s mírnou nepřesností.':b.cast?'Sestrojená je jen část hledaných vrcholů.':'Hledané vrcholy v konstrukci nejsou.';
   const casti=[]; if(b.presne) casti.push('přesně '+b.presne); if(b.mirne) casti.push('s mírnou nepřesností '+b.mirne);

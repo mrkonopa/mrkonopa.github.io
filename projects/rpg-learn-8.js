@@ -15,7 +15,7 @@ window.RPG_LEARN_8 = {
  mistakes: [
   {wrong:'−3 − 5 = −2', right:'−3 − 5 = −8', why:'Obě čísla míří na ose doleva, znaménka jsou stejná → vzdálenosti se sčítají. Výsledek je −8.'},
   {wrong:'−3² = 9', right:'−3² = −9; jen (−3)² = 9', why:'Bez závorky se umocňuje jen trojka a minus zůstane vepředu. Závorka (−3)² umocní i znaménko.'},
-  {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí".'},
+  {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí“.'},
  ],
  intro: '🏛️ Strážce brány Akademie tě nepustí dál, dokud neovládneš celá čísla a jejich tajemství. Proveď ho čísly záporných hodnot!',
  sections: [
@@ -402,7 +402,7 @@ window.RPG_LEARN_8 = {
 '3-3': {
  mistakes: [
   {wrong:'Napíšu jen x = 15', right:'Odpověď: Hledané číslo je 15.', why:'Slovní úloha vyžaduje odpověď celou větou a s jednotkou, ne holé x.'},
-  {wrong:'Součet je 45, jedno 2× větší → x = 45', right:'x + 2x = 45 → x = 15', why:'Rovnici sestav podle podmínky. „Součet" znamená x + 2x, ne rovnou x = 45.'},
+  {wrong:'Součet je 45, jedno 2× větší → x = 45', right:'x + 2x = 45 → x = 15', why:'Rovnici sestav podle podmínky. „Součet“ znamená x + 2x, ne rovnou x = 45.'},
   {wrong:'x = 15 a končím (zapomenu druhé číslo)', right:'druhé číslo 2·15 = 30', why:'Úloha se ptá na obě čísla — po nalezení x dopočítej i zbylé veličiny.'},
  ],
  intro: '🗺️ Ztracený průzkumník Akademie popisuje svůj problém slovy. Přelož ho do rovnice a zachraň ho!',
@@ -424,7 +424,7 @@ window.RPG_LEARN_8 = {
   { h: 'Úplná odpověď — povinnost!',
     p: [
       '<span style="color:#ff5555">⚠️</span> Odpověď musí obsahovat <b>jednotky</b> a být formulovaná jako <b>celá věta</b>. Samo číslo "x = 15" nestačí.',
-      'Správně: „Hledané číslo je 15." nebo „Sáček stojí 45 Kč."',
+      'Správně: „Hledané číslo je 15.“ nebo „Sáček stojí 45 Kč.“',
     ] },
  ],
  formulas: [

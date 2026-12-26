@@ -325,7 +325,7 @@ function gen_5_1(){
   const PISM=[['A',1],['H',2],['X',2],['O',2],['T',1],['M',1],['E',1],['N',0],['S',0],['Z',0],['I',2],['B',1]];
   const T=[
     ()=>{const u=UTV[ri(0,6)];return{text:`Kolik os souměrnosti má ${u[0]}?`,ans:u[1],h1:'Osa přeloží útvar přesně sám na sebe.',h2:`${u[1]} ${u[1]===1?'osa':(u[1]>=2&&u[1]<=4?'osy':'os')}`};},
-    ()=>{const p=PISM[ri(0,PISM.length-1)];return{text:`Kolik os souměrnosti má tiskací písmeno „${p[0]}"?`,ans:p[1],h1:'Zkus písmeno přeložit svisle i vodorovně.',h2:`${p[1]}`};},
+    ()=>{const p=PISM[ri(0,PISM.length-1)];return{text:`Kolik os souměrnosti má tiskací písmeno „${p[0]}“?`,ans:p[1],h1:'Zkus písmeno přeložit svisle i vodorovně.',h2:`${p[1]}`};},
     ()=>{const u=[['čtverec',4],['obdélník',2],['rovnostranný trojúhelník',3]][ri(0,2)];const claim=[2,3,4][ri(0,2)];const ok=claim===u[1];return{text:`Má ${u[0]} přesně ${claim} osy souměrnosti?`,ans:ok?'ANO':'NE',h1:'Spočítej osy útvaru a porovnej.',h2:ok?'ANO':'NE'};},
     ()=>{const n=ri(5,10);return{text:`Kolik os souměrnosti má pravidelný ${n}úhelník?`,ans:n,h1:'Pravidelný n-úhelník má právě n os.',h2:`${n} os`};},
     ()=>{return{text:`Má kruh konečný počet os souměrnosti? (ANO/NE)`,ans:'NE',h1:'Každá přímka procházející středem je osou.',h2:'NE — nekonečně mnoho'};},
@@ -528,7 +528,7 @@ function gen_7_2(){
     ()=>{return{text:`Kolik výšek má trojúhelník?`,ans:3,h1:'Z každého vrcholu vede jedna výška.',h2:'3'};},
     ()=>{const e=ri(3,7),f=ri(3,7);const ok=ri(0,1)===0;const g=ok?ri(Math.max(2,Math.abs(e-f)+1),e+f-1):e+f+ri(1,3);const real=(e+f>g&&e+g>f&&f+g>e);return{text:`Mohou úsečky ${e} cm, ${f} cm a ${g} cm být stranami trojúhelníku?`,ans:real?'ANO':'NE',h1:`Součet dvou kratších musí být větší než nejdelší.`,h2:real?'ANO':'NE'};},
     ()=>{const ram=ri(4,9),zakl=ri(2,2*ram-1);const o=2*ram+zakl;return{svg:svgTrojStrany([[ram,`${ram} cm`],[ram,`${ram} cm`],[zakl,`${zakl} cm`]],2),text:`Rovnoramenný trojúhelník má ramena po ${ram} cm a základnu ${zakl} cm. Jaký je jeho obvod?`,ans:o,h1:'Obvod = dvě ramena + základna.',h2:`2·${ram} + ${zakl} = ${o} cm`};},
-    ()=>{return{text:`Kolik vrcholů má trojúhelník?`,ans:3,h1:'„Troj" napovídá počet.',h2:'3'};},
+    ()=>{return{text:`Kolik vrcholů má trojúhelník?`,ans:3,h1:'„Troj“ napovídá počet.',h2:'3'};},
     ()=>{const o=ri(4,10)*3;return{svg:svgTrojStrany([[1,'?'],[1,''],[1,'']]),text:`Rovnostranný trojúhelník má obvod ${o} cm. Jak dlouhá je jedna strana?`,ans:o/3,h1:'Všechny tři strany jsou stejné; strana = obvod : 3.',h2:`${o} : 3 = ${o/3} cm`};},
     ()=>{const zaklad=ri(2,9)*2,vyska=ri(3,10);const S=zaklad*vyska/2;return{svg:svgTrojVyska(zaklad,vyska,`${zaklad} cm`,'?'),text:`Trojúhelník má obsah ${S} cm² a základnu ${zaklad} cm. Jaká je jeho výška?`,ans:vyska,h1:'Ze vzorce S = (z·v):2 vyjádři výšku: v = 2·S : z.',h2:`2·${S} : ${zaklad} = ${vyska} cm`};},
     ()=>{const a=ri(4,9),b=ri(4,9),c=ri(Math.max(2,Math.abs(a-b)+1),a+b-1);const rovnoram=(a===b||b===c||a===c);return{text:`Má trojúhelník se stranami ${a}, ${b}, ${c} cm alespoň dvě stejně dlouhé strany (je rovnoramenný)?`,ans:rovnoram?'ANO':'NE',h1:'Porovnej délky stran, hledej dvojici stejných.',h2:rovnoram?'ANO':'NE'};},
