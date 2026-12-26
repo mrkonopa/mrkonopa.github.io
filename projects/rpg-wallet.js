@@ -44,7 +44,7 @@ window.RPGWallet = (function () {
     { id: 'skin-gold',    cat: 'skin', name: 'Zlatý rytíř',    ic: '🥇', price: 2800, skinKey: 'skin-gold' },
     { id: 'skin-red',     cat: 'skin', name: 'Rudý bojovník',   ic: '🔴', price:  600, skinKey: 'skin-red' },
     { id: 'skin-emerald', cat: 'skin', name: 'Smaragdový lovec',ic: '💚', price:  750, skinKey: 'skin-emerald' },
-    { id: 'skin-ghost',   cat: 'skin', name: 'Duch neoneonu',   ic: '👻', price: 1900, skinKey: 'skin-ghost' },
+    { id: 'skin-ghost',   cat: 'skin', name: 'Duch neonu',   ic: '👻', price: 1900, skinKey: 'skin-ghost' },
     { id: 'skin-stealth', cat: 'skin', name: 'Stínový agent',   ic: '🥷', price:  1200, skinKey: 'skin-stealth' },
     // ── powerupy (gameplay, one-time purchase) ──
     { id: 'pu-ghost-heart',   cat: 'powerup', name: 'Železná vůle',    ic: '🫀', price: 550, minLevel: 5, desc: '+1 prázdné srdce na start každého boje.' },
@@ -115,7 +115,7 @@ window.RPGWallet = (function () {
     { id: 'gach-master-21',   ic: '🏆', nm: 'Velmistr',            stat: 'mastered',  goal: 21,    reward: { credits: 800, grant: ['victory-tree'] },
       desc: 'Získej 21 mistrovství témat (celý jeden ročník). Odměna: efekt vítězství Strom vítězství.' },
     { id: 'gach-master-147',  ic: '👑', nm: 'Absolutní velmistr',  stat: 'mastered',  goal: 42,   reward: { credits: 1500, grant: ['title-velmistr', 'pet-zlaty-drak'] },
-      desc: 'Získej všech 147 mistrovství (7 ročníků × 21 témat).' },
+      desc: 'Získej 42 mistrovství témat (dva celé ročníky). Odměna: titul a mazlíček Zlatý drak.' },
     { id: 'gach-tower-50',    ic: '🗼', nm: 'Legenda věže',        stat: 'towerFloor',goal: 50,    reward: { credits: 1200, grant: ['title-legenda-veze'] },
       desc: 'Vylez na 50. patro Věže legend.' },
     { id: 'gach-streak-100',  ic: '🔥', nm: 'Věčný plamen',        stat: 'streakMax', goal: 100,   reward: { credits: 1200, grant: ['pet-fenix'] },
@@ -123,7 +123,7 @@ window.RPGWallet = (function () {
     { id: 'gach-battle-25',   ic: '⚔️', nm: 'Šampion arény',       stat: 'battleWins',goal: 25,    reward: { credits: 500, grant: ['title-sampion-areny'] },
       desc: 'Vyhraj 25 živých soubojů (počítají se souboje aspoň dvou hráčů). Odměna: titul Šampion arény.' },
     { id: 'gach-earned-50k',  ic: '🤑', nm: 'Magnát',              stat: 'earned',    goal: 12000, reward: { grant: ['title-magnat'] },
-      desc: 'Vydělej celkem 50 000 kreditů.' },
+      desc: 'Vydělej celkem 12 000 kreditů. Odměna: titul Magnát.' },
   ];
   const LIFE_KEYS = ['tasks', 'crits', 'flawless', 'mastered', 'streakMax', 'towerFloor', 'earned', 'spent', 'battleWins'];
   const ACTIVE_CATS = ['border', 'badge', 'theme', 'victory', 'skin', 'title', 'pet'];

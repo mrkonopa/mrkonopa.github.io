@@ -92,6 +92,7 @@
   #s-intro .wrap>div:has(.intro-title){grid-column:1;grid-row:1/span 4;padding:0!important}
   #s-intro .intro-title{font-size:64px}
   #s-intro .intro-hrdina{display:block;margin:28px auto 0}
+  #s-intro .intro-scena{display:none}
 }
 
 /* HRDINA NA MAPĚ (11. 12. 2026; `mapaHrdina()` v rpg-shared.js): na široké obrazovce karta hrdiny v pravém sloupci mapy (řádek 4 výše),
@@ -114,18 +115,26 @@
 
 /* OBRÁZKY OBLASTÍ (rpg-ikony.js): barevné pixelové kresby 32 × 32 místo jednobarevných ikon 12 × 12 bodů. Platí na všech šířkách. Bod kresby
    musí vyjít na celý počet bodů displeje: 64 a 96 px to splní na 100 %, 150 %, 200 % i 300 %, na ostatních (Windows 125 %) dorovná
-   velikost `round()` podle --bod z rpg-ikony.js; prohlížeč, který ho nezná, vezme řádek před ním. Na široké mapě se o kolik obrázek vyrostl, o tolik se zmenšilo
+   velikost `round()` podle --bod z rpg-ikony.js. VŽDY v @supports: deklaraci s var() prohlížeč nezahodí při čtení, takže starší Safari
+   (< 15.4) by nevzalo řádek před ní, ale velikost auto. Na široké mapě se o kolik obrázek vyrostl, o tolik se zmenšilo
    odsazení karty (22 → 14 px), aby se tři řady dlaždic vešly na iPad na šířku. Zamčená oblast: obrázek zešedne a ztmavne a místo
    šrafování (dva odstíny po 6 px, vypadalo jako další pixely) má karta hladký závoj. */
 .ik-obl{display:block;flex:none}
+.learn-intro[data-boss]{display:flex;align-items:center;gap:16px}   /* protivník mise vypráví (learnUvod v rpg-shared.js) */
+.learn-intro .li-boss{flex:none}
+.tr-radek .learn-btn{gap:5px}   /* „📖 Teorie“ ve výběru tréninku: řádek je pružný a mezera na začátku textu se v něm ztratí */
 .ik-rad{display:inline-block;vertical-align:middle;line-height:0;margin-right:4px}
 #s-map .map-node .ni{display:flex;justify-content:center}
-#s-map .map-node .ik-obl{width:64px;height:64px;width:round(64px,var(--bod,32px));height:round(64px,var(--bod,32px))}
+#s-map .map-node .ik-obl{width:64px;height:64px}
+@supports (width:round(1px,1px)){#s-map .map-node .ik-obl{width:round(64px,var(--bod,32px));height:round(64px,var(--bod,32px))}}
 #s-map .map-node.locked .ni{opacity:1}
 #s-map .map-node.locked .ik-obl{filter:grayscale(.85) brightness(var(--ik-jas,.75))}
 #pr-inv .inv-slot:not(.have) .ik-obl{filter:grayscale(1) brightness(.7)}   /* artefakt, který dítě ještě nemá (3.–5. ročník ho ukazuje jménem) */
 #s-map .map-node.locked::after{background:linear-gradient(#070a1455,#070a14aa)}
-@media (min-width:1400px) and (min-height:861px) and (orientation:landscape){#s-map .map-node .ik-obl{width:96px;height:96px;width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))}}
+@media (min-width:1400px) and (min-height:861px) and (orientation:landscape){
+  #s-map .map-node .ik-obl{width:96px;height:96px}
+  @supports (width:round(1px,1px)){#s-map .map-node .ik-obl{width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))}}
+}
 
 /* ŘÁDEK MISE NA TELEFONU (24. 12. 2026): název, tlačítko Teorie i hvězdičky byly v jedné řadě, takže u delších názvů hvězdičky vyjely
    z karty (změřeno na splněných misích všech 7 her: 360 px 15 řádků ze 147, 320 px 110 ze 147). Teorie a hvězdičky jsou teď pod názvem. */

@@ -87,7 +87,7 @@ window.RPGSpriteCore = (function () {
     const AREA_MAX = Object.keys(AREAS).length || 7;
 
     let cv = null, ctx = null, raf = 0, lastT = 0, lastNow = 0, tick = 0, hold = 0;
-    let bgc = null, bgx = null, bgKey = '';
+    let bgc = null, bgf = null, bgx = null, bgKey = '';
     let curArea = 1, curBoss = null, hiddenEmoji = null, activeSkin = null;   // curBoss = klíč kresby bosse (viz bossKey)
 
     /* ── HD režim (pilot, 16. 12. 2026) ──
@@ -179,7 +179,7 @@ window.RPGSpriteCore = (function () {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
       if (hiddenEmoji) { hiddenEmoji.style.display = ''; hiddenEmoji = null; }
-      cv = null; ctx = null; bgc = null; bgx = null; bgKey = '';
+      cv = null; ctx = null; bgc = null; bgx = null; bgf = null; bgKey = '';
       ST.fx.length = 0;
     }
     const active = () => !!(cv && cv.isConnected);
@@ -320,6 +320,22 @@ window.RPGSpriteCore = (function () {
       ctx.fillRect(gx, gy, Math.max(P, Math.round(w * KX / P) * P), Math.max(P, Math.round(h * KX / P) * P));
       ctx.restore();
     }
+    /* tvar vyplněný čtverečky téže mřížky: `je(x, y)` říká, jestli střed bodu (logické px) do tvaru patří (stín, švih meče, rázová vlna) */
+    function body(x0, y0, x1, y1, je) {
+      const P = fxP(), q = P / KX;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (let j = Math.floor(y0 / q); j * q < y1; j++) for (let i = Math.floor(x0 / q), z = null; i * q < x1 + 2 * q; i++) {
+        const t = i * q < x1 + q && je((i + 0.5) * q, (j + 0.5) * q);
+        if (t && z === null) z = i; else if (!t && z !== null) { ctx.fillRect(z * P, j * P, (i - z) * P, P); z = null; }
+      }
+      ctx.restore();
+    }
+    /* oblouk o tloušťce tl; v HD z bodů mřížky, jinak čarou jako dřív (barva v obou případech ve strokeStyle) */
+    function oblouk(x, y, r, tl, od, po) {
+      if (!HD) { ctx.beginPath(); ctx.arc(x, y, r, od, po); ctx.stroke(); return; }
+      const t = Math.max(tl, fxP() / KX) / 2, m = r + t, cely = po - od >= Math.PI * 2 - 0.01; ctx.fillStyle = ctx.strokeStyle;
+      body(x - m, y - m, x + m, y + m, (X, Y) => { const d = Math.hypot(X - x, Y - y); if (Math.abs(d - r) > t) return false; if (cely) return true; let a = Math.atan2(Y - y, X - x); while (a < od) a += Math.PI * 2; return a <= po; });
+    }
     function kruh(n, ch, hl) {                    // plný kruh n × n bodů ze znaku ch, volitelně lesk hl vlevo nahoře
       const r = n / 2, out = [];
       for (let y = 0; y < n; y++) { let row = ''; for (let x = 0; x < n; x++) { const dx = x + 0.5 - r, dy = y + 0.5 - r, d = dx * dx + dy * dy;
@@ -348,10 +364,9 @@ window.RPGSpriteCore = (function () {
       ctx.save();
       ctx.globalAlpha = 0.40 - 0.18 * l;
       ctx.fillStyle = '#000';
-      ctx.beginPath();
-      ctx.ellipse(cx, feetY + Math.max(1, sc * 0.4),
-        wpx * 0.27 * (1 - 0.4 * l), Math.max(2, sc * 0.9) * (1 - 0.3 * l), 0, 0, Math.PI * 2);
-      ctx.fill();
+      const sy = feetY + Math.max(1, sc * 0.4), rx = wpx * 0.27 * (1 - 0.4 * l), ry = Math.max(2, sc * 0.9) * (1 - 0.3 * l);
+      if (HD) body(cx - rx, sy - ry, cx + rx, sy + ry, (x, y) => (x - cx) * (x - cx) / (rx * rx) + (y - sy) * (y - sy) / (ry * ry) <= 1);
+      else { ctx.beginPath(); ctx.ellipse(cx, sy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
 
@@ -375,6 +390,15 @@ window.RPGSpriteCore = (function () {
         now: now || 0, animOK: !rm()
       };
     }
+    /* Barvy statického pozadí na stupně po STUPEN s pravidelným rozptylem 4 × 4 (Bayer): plynulý přechod by v hrubé mřížce vypadal rozmazaně. */
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16), STUPEN = 6;
+    function odstupnuj(g, w, h) {
+      let im; try { im = g.getImageData(0, 0, w, h); } catch (e) { return; }
+      const d = im.data;
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { if (!d[i + 3]) continue; const b = BAYER[(y & 3) * 4 + (x & 3)];
+        for (let k = 0; k < 4; k++) d[i + k] = Math.min(255, Math.floor(d[i + k] / STUPEN + b) * STUPEN); if (d[i + 3] > 245) d[i + 3] = 255; }
+      g.putImageData(im, 0, 0);
+    }
     function drawBackdrop(now) {
       /* `fullAnim` = svět si pohyblivé pozadí kreslí CELÉ v paintAnim.
          Pak se podkladová keš nepřekládá, jinak by se poloprůhledné
@@ -384,7 +408,22 @@ window.RPGSpriteCore = (function () {
       /* HD pozadí (volitelné): svět může dodat `paintStaticHD` (jednou do keše) a `paintAnimHD` (každý snímek); pak se
          nepoužije `fullAnim`, protože HD pozadí je rozdělené na statickou a pohyblivou vrstvu. Bez nich platí původní malíř. */
       const BD = world.backdrop, hdB = HD && BD && typeof BD.paintStaticHD === 'function';
-      const full = !hdB && !rm() && BD && BD.fullAnim;
+      /* HD pozadí v mřížce hrdiny (25. 12. 2026, Vojta: „převést vše do pixelů“): malíři světů kreslí hladké tvary, ale do MALÉHO plátna, kde
+         jeden bod = bod kresby hrdiny (`fxP()` bodů displeje), a to se bez vyhlazení zvětší. Statická vrstva se navíc zaokrouhlí na stupně
+         s rozptylem (viz `odstupnuj`), takže z přechodů jsou vzorky bodů. Měřítko se dorovná, aby malé plátno bylo plné až do kraje (jinak zbyde
+         vpravo poloprůhledný sloupec). Snímek je levnější než dřív: vyplňuje se P²krát míň bodů. */
+      if (hdB) {
+        const P = fxP(), w = Math.ceil(cv.width / P), h = Math.ceil(cv.height / P), key = 'p' + lw() + 'x' + AR.h + '@' + curArea + 'k' + KX + '/' + P;
+        if (key !== bgKey) {
+          if (!bgc) bgc = document.createElement('canvas'); if (!bgf) bgf = document.createElement('canvas');
+          bgc.width = bgf.width = w; bgc.height = bgf.height = h; bgx = bgc.getContext('2d', { willReadFrequently: true });
+          bgx.setTransform(w / lw(), 0, 0, h / AR.h, 0, 0); BD.paintStaticHD(bgx, bgEnv(0)); odstupnuj(bgx, w, h); bgKey = key;
+        }
+        const f = bgf.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.clearRect(0, 0, w, h); f.drawImage(bgc, 0, 0);
+        if (!rm() && BD.paintAnimHD) { f.save(); f.setTransform(w / lw(), 0, 0, h / AR.h, 0, 0); BD.paintAnimHD(f, bgEnv(now)); f.restore(); }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(bgf, 0, 0, w * P, h * P); ctx.restore();
+      } else {
+      const full = !rm() && BD && BD.fullAnim;
       const key = lw() + 'x' + AR.h + '@' + curArea + (HD ? 'k' + KX : '');
       if (!full && key !== bgKey) {
         if (!bgc) bgc = document.createElement('canvas');
@@ -393,16 +432,15 @@ window.RPGSpriteCore = (function () {
         if (HD) bgx.setTransform(KX, 0, 0, KX, 0, 0);
         bgx.imageSmoothingEnabled = false;
         bgx.clearRect(0, 0, bgc.width, bgc.height);
-        const paint = hdB ? BD.paintStaticHD : (BD && BD.paintStatic);
-        if (paint) paint(bgx, bgEnv(0));
+        if (BD && BD.paintStatic) BD.paintStatic(bgx, bgEnv(0));
         bgKey = key;
       }
       if (!full) {
         if (HD) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bgc, 0, 0); ctx.restore(); }   // bitmapa pozadí 1:1 do bitmapy plátna
         else ctx.drawImage(bgc, 0, 0);
       }
-      const anim = hdB ? BD.paintAnimHD : (BD && BD.paintAnim);
-      if (!rm() && anim) anim(ctx, bgEnv(now));
+      if (!rm() && BD && BD.paintAnim) BD.paintAnim(ctx, bgEnv(now));
+      }
       if (THEMEFX) {
         try { ctx.save(); THEMEFX(ctx, bgEnv(now)); ctx.restore(); }
         catch (e) { THEMEFX = null; ctx.restore(); }
@@ -750,7 +788,7 @@ window.RPGSpriteCore = (function () {
         } else if (k === 'slasharc') {
           const p = Math.min(1, f.t / 240);
           ctx.strokeStyle = 'rgba(232,236,245,' + (1 - p) + ')'; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.arc(f.x, f.y, 26 + p * 22, -1.1 + p, 0.9 + p); ctx.stroke();
+          oblouk(f.x, f.y, 26 + p * 22, 5, -1.1 + p, 0.9 + p);
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'boom') {
           const p = Math.min(1, f.t / 380);
@@ -780,7 +818,7 @@ window.RPGSpriteCore = (function () {
         } else if (k === 'shock') {
           const p = Math.min(1, f.t / 260);
           ctx.strokeStyle = 'rgba(' + f.rgb + ',' + (0.9 - p * 0.9) + ')'; ctx.lineWidth = 4 - p * 3;
-          ctx.beginPath(); ctx.arc(f.x, f.y, 8 + p * 58, 0, Math.PI * 2); ctx.stroke();
+          oblouk(f.x, f.y, 8 + p * 58, 4 - p * 3, 0, Math.PI * 2);
           if (p >= 1) ST.fx.splice(i, 1);
         } else if (k === 'debris') {
           f.x += f.vx; f.y += f.vy; f.vy += 0.18; f.vx *= 0.99;
@@ -957,11 +995,40 @@ window.RPGSpriteCore = (function () {
       }
     }
 
+    /* Kresba protivníka mise mimo arénu (úvod teorie): vlastní plátno v celých bodech displeje, šířka ≈ `cil` px, bez prázdných okrajů.
+       Na boj nesahá (nepoužívá curBoss). Nezná-li misi ani oblast, vrátí null a volající nechá emoji. */
+    function bossObraz(mid, cil) {
+      const k = [mid, String(mid).split('-')[0]].find(x => x in (BS.grids || {})); if (k === undefined) return null;
+      const g0 = (HD && BS.hd && BS.hd[k] || BS.grids[k])[0], sir = g0[0].length, ob = [...g0].map(r => [r.search(/[^.]/), r.length - 1 - [...r].reverse().join('').search(/[^.]/)]).filter(o => o[0] >= 0);
+      const l = Math.min(...ob.map(o => o[0])), p = Math.max(...ob.map(o => o[1])), g = g0.filter(r => /[^.]/.test(r)).map(r => r.slice(l, p + 1));
+      const d = window.devicePixelRatio || 1, n = Math.max(1, Math.round(cil * d / sir)), c = document.createElement('canvas');
+      c.width = g[0].length * n; c.height = g.length * n; c.style.cssText = 'width:' + c.width / d + 'px;height:' + c.height / d + 'px;image-rendering:pixelated';
+      drawSprite(c.getContext('2d'), g, (BS.pals || {})[k] || {}, 0, 0, n, false, false, LOOK.rim ? areaRim(parseInt(mid, 10) || 1) : null); return c;
+    }
+
+    /* Jeden snímek arény na CIZÍ plátno (úvod hry na telefonu a tabletu na výšku): svět, hrdina, parťák a protivník mise `mid`, `w` = šířka v px.
+       Stav boje se půjčí a zase vrátí, takže `active()` zůstává false a boj o ničem neví; za běžícího boje nekreslí. Pozadí se peče jednou
+       (vlastní keš SC). Vrací výšku v px, nebo 0. */
+    let SC = null;
+    function scena(kam, w, mid, now) {
+      if (cv || !kam || !(w > 0)) return 0;
+      const z = [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx];
+      try {
+        cv = kam; ctx = kam.getContext('2d'); LW = Math.round(w); KX = HD ? hdK(1) : 1; const W = Math.round(LW * KX), H = Math.round(AR.h * KX);
+        if (kam.width !== W) kam.width = W; if (kam.height !== H) kam.height = H;
+        [bgc, bgf, bgx, bgKey] = SC || [null, null, null, ''];
+        curArea = parseInt(mid, 10) || 1; curBoss = bossKey(mid); tick = Math.floor((now || 0) / FRAME_MS);
+        ST.boss = Object.assign({}, z[9], { mode: 'idle', t: 0, flash: 0, kb: 0, progress: 0 }); ST.hero = Object.assign({}, z[10], { mode: 'idle', t: 0, hpFrac: 1 }); ST.fx = [];
+        render(now || 0); SC = [bgc, bgf, bgx, bgKey]; return AR.h;
+      } catch (e) { return 0; }
+      finally { [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx] = z; cv = null; ctx = null; }
+    }
+
     window.addEventListener('resize', resize);
 
     return {
       attach, detach, active, spawn, heroAttack, bossAttack, defeat,
-      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, drawHeroPx, setSkin, setAura, setThemeFx, setPet,
+      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, drawHeroPx, setSkin, setAura, setThemeFx, setPet, bossObraz, scena,
       /* bodů bitmapy na logický px pro plátna MIMO arénu (úvod, mapa, podium, Věž): v HD poměr pixelů displeje × zvětšení `z`
          (strop 3), mimo HD 1 = plátno se nemění */
       hdKX: z => (HD ? hdK(z || 1) : 1),

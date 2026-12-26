@@ -327,7 +327,7 @@ async function mer(b, base, jen) {
       const { pg, ctx } = await otevri(b, base, { g, q: '?hd=1', dsf });
       R.ostre[nm] = await pg.evaluate(g => new Promise(res => {
         const cv = document.getElementById('bt-arena'), c2 = cv.getContext('2d'), P = CanvasRenderingContext2D.prototype, oD = P.drawImage, oF = P.fillRect, oE = P.ellipse, z = {}, kk = window['RPGSprites' + g].hdInfo().k;
-        let n = 0, hladko = 0, necele = [], bodH = 0, bodA = 0, fq = 0, mimo = [], elip = 0, elipZle = 0;
+        let n = 0, hladko = 0, necele = [], bodH = 0, bodA = 0, fq = 0, mimo = [], elip = 0, aur = 0, aurZle = 0, stin = 0;
         const ident = c => { const m = c.getTransform(); return m.a === 1 && m.d === 1 && m.b === 0 && m.c === 0 && m.e === 0 && m.f === 0; };
         P.drawImage = function (src, dx, dy, dw, dh) {
           if (this === c2 && src instanceof HTMLCanvasElement && src.width < 120 && arguments.length === 5) {
@@ -340,16 +340,14 @@ async function mer(b, base, jen) {
           return oD.apply(this, arguments);
         };
         P.fillRect = function (x, y, w, h) {   // efekty v HD (`fq`) kreslí v bodech displeje na mřížce bodu HD kresby
-          if (this === c2 && ident(this)) { fq++; if (bodH && [x, y, w, h].some(v => v % bodH)) mimo.push([x, y, w, h]); }
+          if (this === c2 && ident(this)) { if (this.fillStyle === '#000000' && this.globalAlpha > 0.1 && this.globalAlpha < 0.45) stin++; fq++; if (bodH && [x, y, w, h].some(v => v % bodH)) mimo.push([x, y, w, h]); }
           return oF.apply(this, arguments);
         };
-        P.ellipse = function () {             // stín pod postavou se kreslí v logických souřadnicích → musí jít přes transformaci do bodů bitmapy
-          if (this === c2) { elip++; if (Math.abs(this.getTransform().a - kk) > 1e-9) elipZle++; }
-          return oE.apply(this, arguments);
-        };
+        P.ellipse = function () { if (this === c2) elip++; return oE.apply(this, arguments); };   // stín pod postavou je od 25. 12. 2026 z čtverečků, ne elipsa
         const A = window['RPGSprites' + g];
+        A.setAura(c => { aur++; if (Math.abs(c.getTransform().a - kk) > 1e-9) aurZle++; });       // aura (a mazlíček, motiv) kreslí v logických souřadnicích → musí jít přes transformaci do bodů bitmapy
         A.heroAttack(false, 'orb'); setTimeout(() => A.bossAttack(), 150); setTimeout(() => A.heroAttack(true, 'fireball'), 650);
-        setTimeout(() => { P.drawImage = oD; P.fillRect = oF; P.ellipse = oE; res({ elip, elipZle, bodA, n, hladko, necele: necele.slice(0, 5), neceleN: necele.length, bodH, fq, mimo: mimo.slice(0, 5), mimoN: mimo.length, rozmery: Object.keys(z).sort(), obr: getComputedStyle(cv).imageRendering, k: A.hdInfo().k }); }, 1900);
+        setTimeout(() => { P.drawImage = oD; P.fillRect = oF; P.ellipse = oE; A.setAura(null); res({ elip, aur, aurZle, stin, bodA, n, hladko, necele: necele.slice(0, 5), neceleN: necele.length, bodH, fq, mimo: mimo.slice(0, 5), mimoN: mimo.length, rozmery: Object.keys(z).sort(), obr: getComputedStyle(cv).imageRendering, k: A.hdInfo().k }); }, 1900);
       }), g);
       R.ostre[nm].chyby = pg.chyby.length; await ctx.close();
     }
@@ -433,7 +431,8 @@ function kontroly(R) {
       p('ostre', g5.every(o => ['8x8', '16x16', '10x10'].every(r => o.rozmery.includes(r))), 'střely jsou kulaté pixelové tvary ve stejné jemnosti jako postavy (orb 8, svatozář 16, ohnivá koule 10), ne ploché čtverce', JSON.stringify(g5.map(o => o.rozmery)));
       p('ostre', g5.every(o => o.fq >= 20 && o.mimoN === 0), 'částice efektů leží na mřížce bodu HD hrdiny (poloha i rozměr jsou násobky bodu)', JSON.stringify(g5.map(o => [o.bodH, o.fq, o.mimoN, o.mimo])));
     }
-    p('ostre', vse.every(o => o.elip >= 20 && o.elipZle === 0), 'stín pod postavami se kreslí přes transformaci logických souřadnic do bodů bitmapy', JSON.stringify(vse.map(o => [o.k, o.elip, o.elipZle])));
+    p('ostre', vse.every(o => o.aur >= 20 && o.aurZle === 0), 'co kreslí v logických souřadnicích (aura), jde přes transformaci do bodů bitmapy', JSON.stringify(vse.map(o => [o.k, o.aur, o.aurZle])));
+    p('ostre', vse.every(o => o.stin >= 40 && o.elip === 0), 'stín pod postavami je z čtverečků mřížky, ne hladká elipsa', JSON.stringify(vse.map(o => [o.k, o.stin, o.elip])));
     p('ostre', vse.every(o => !o.chyby), 'žádná chyba stránky při ostrém kreslení', JSON.stringify(vse.map(o => o.chyby)));
   }
   if (R.strany) {

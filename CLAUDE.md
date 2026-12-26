@@ -144,6 +144,8 @@
 - **🔴 Nová grafika v RPG se kreslí v PIXELOVÉ mřížce, ne hladce (25. 12. 2026, Vojta: „převést vše do pixelů“). Obrázky oblastí, artefakty a odznaky jsou mřížky 32 × 32 přímo v modulech (`rpg-ikony.js` má i společný malíř); ve hře jen přes `ikonaOblasti(ar, px)`; bod kresby musí mít celý počet bodů displeje (`RPGIkony.velikost`, v CSS `round(64px, var(--bod))`). Před „hotovo“ každý zvlášť: `tools/ikony-velke.cjs`.** (T-060)
 - **Artefakty (odměna za oblast) jsou mřížky 32 × 32 v `projects/rpg-artefakty.js`, ve hře jen přes `obrazArtefaktu(ar, px)`; všech 49 (7 ročníků × 7 oblastí). Náhled `tools/ikony-velke.cjs kam.png a5 480`.** (T-061)
 - **Odznaky jsou medailony (mřížky 32 × 32) v `projects/rpg-odznaky.js`, ve hře jen přes `obrazOdznaku(a, mám, px)`; tvar a barva = druh (boj, postup, trénink, souboj), znak nesmí ležet na rámu. Nový odznak = `ACH` 7 her + hub + `rpg-infocentrum.js` + kresba.** (T-062)
+- **Emoji v RPG kreslí pixelově `projects/rpg-emoji.js` (25. 12. 2026): do textů je piš dál normálně (znak v textu zůstává), nové jen nakresli do KRESBY — zapomenuté nahlásí `rpg-emoji`. Nesahá do `<option>`, `placeholder`, SVG ani `content:`. `round()` s `var()` v CSS jen v `@supports`.** (T-063)
+- **Pozadí arény je v mřížce hrdiny (jádro kreslí malíře světů do malého plátna a zvětší ho) a úvod her má na výšku živou scénu `scena()`; mimo HD beze změny (25. 12. 2026).** (T-064)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*

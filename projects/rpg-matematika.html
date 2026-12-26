@@ -20,14 +20,15 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <script src="rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261231"></script>
 <script defer src="./rpg-odznaky.js?v=20261231"></script>
 <script src="./rpg-badwords.js"></script>
-<script src="./rpg-wallet.js?v=20261221"></script>
+<script src="./rpg-wallet.js?v=20261231"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
-<script src="./rpg-kosmetika.js?v=20261222"></script>
-<script src="./rpg-temata.js?v=20261221"></script>
+<script src="./rpg-kosmetika.js?v=20261231"></script>
+<script src="./rpg-temata.js?v=20261231"></script>
 <script src="./rpg-vitezstvi.js?v=20261030"></script>
 <script src="./rpg-hero-portraits.js?v=20261222"></script>
 <style>
@@ -375,7 +376,8 @@ body::before{
  .gp-badges{width:100%;flex-direction:column;align-items:flex-start;gap:7px}
  .gp-badges .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px 4px;width:100%}
  .gp-badges .row span{min-width:0}
- .gp-badges .row svg.ik-obl{width:48px;height:48px;width:round(down,48px,var(--bod,32px));height:round(down,48px,var(--bod,32px))}
+ .gp-badges .row svg.ik-obl{width:48px;height:48px}
+ @supports (width:round(1px,1px)){.gp-badges .row svg.ik-obl{width:round(down,48px,var(--bod,32px));height:round(down,48px,var(--bod,32px))}}
  /* akce: tlačítka přes celou šířku, přepínač efektů pod nimi */
  .gp-actions{gap:8px}
  .gp-actions .gp-btn{flex:1 1 100%;text-align:center}

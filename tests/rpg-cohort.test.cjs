@@ -76,6 +76,26 @@ ok('classLabel kohorta o 1 rok vpřed + B → 5.B', api.classLabel({ name: 'X', 
 ok('cohortStatus třídy 5.B říká „5. ročník“', /^5\. ročník/.test(api.cohortStatus({ cohort_start_year: api.schoolYearStart() + 1 })));
 ok('cohortStatus třídy o 4 roky vpřed (ještě před 3. ročníkem) říká „nastoupí do 3.“', /^nastoupí do 3\./.test(api.cohortStatus({ cohort_start_year: api.schoolYearStart() + 4 })));
 
+// štítky (.tag): počet žáků, ročník, třída, termín — tmavé písmo na tmavém podkladu nešlo přečíst (26. 12. 2026)
+const stitky = src => {
+  const tok = Object.fromEntries([...src.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(m => [m[1], m[2]]).reverse());
+  const rgb = (v, pod) => { v = v.trim().replace(/^var\((--[\w-]+)\)$/, (_, n) => tok[n]); if (v === '#fff') v = '#ffffff'; if (/^#[0-9a-f]{6}$/i.test(v)) return [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)); const m = /^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/.exec(v); return m ? [1, 2, 3].map((i, j) => m[i] * m[4] + pod[j] * (1 - m[4])) : null; };
+  const L = c => c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const pomer = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const zaklad = /\.tag\{[^}]*color:(#[0-9a-f]{6})/i.exec(src)[1], panel = rgb('var(--panel)'), ven = [];
+  for (const [, s] of src.matchAll(/class="tag" style="(.*?)"(?: title=|>)/g)) {
+    const barva = (/;color:([^;"']+)/.exec(s) || [0, zaklad])[1];
+    let podklady = [(/^background:([^;'"]+)/.exec(s) || [])[1]];
+    if (!podklady[0]) podklady = s.includes('g.accent') ? [...src.matchAll(/accent:'(#[0-9a-f]{6})'/gi)].map(m => m[1]) : [...s.matchAll(/'(#[0-9a-f]{6}|var\(--[\w-]+\))'/gi)].map(m => m[1]);
+    for (const p of podklady) ven.push({ s: s.slice(0, 60), p, pomer: pomer(rgb(barva), rgb(p, panel)) });
+  }
+  return ven;
+};
+const st = stitky(html), slabe = st.filter(x => !(x.pomer >= 4.5));
+ok('štítky v konzoli mají kontrast aspoň 4,5 : 1 (' + st.length + ' podkladů)', st.length >= 15 && !slabe.length, slabe.map(x => x.p + ' ' + x.pomer.toFixed(1)).join(', ') || 'jen ' + st.length);
+const rozbite = html.replace("<span class=\"tag\" style=\"background:var(--line);color:var(--text)\">'+mem", "<span class=\"tag\" style=\"background:var(--line)\">'+mem");
+ok('[sabotáž] štítek s počtem žáků zase tmavý na tmavém → chyceno', rozbite !== html && stitky(rozbite).some(x => x.pomer < 4.5));
+
 console.log('\n══════════════════════════════════════════');
 console.log('  VÝSLEDEK: ' + pass + ' ✅  /  ' + fail + ' ❌');
 console.log('══════════════════════════════════════════\n');

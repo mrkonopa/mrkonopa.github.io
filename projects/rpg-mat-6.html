@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -1903,8 +1904,8 @@ function renderMap(){
  document.getElementById('map-name').textContent=S.name;
  document.getElementById('map-lv').textContent=S.level;
  document.getElementById('map-xp').textContent=S.xp;
- document.getElementById('map-xp2').textContent=S.xp;
- document.getElementById('map-xpmax').textContent=S.level*100;
+ document.getElementById('map-xp2').textContent=S.xp%100;   // číslo i pruh = postup k dalšímu levelu; XP celkem jsou v záhlaví
+ document.getElementById('map-xpmax').textContent=100;
  const pct=Math.min(100,(S.xp%100));
  document.getElementById('map-xpbar').style.width=pct+'%';
  const sc=(S.streak&&S.streak.count)||0,sch=document.getElementById('map-streak');
@@ -2002,7 +2003,7 @@ function renderLearn(mid,m){
   <div style="font-family:var(--read);font-weight:700;font-size:17px;color:var(--blue);letter-spacing:.3px">${esc2(m?m.name:mid)}</div>
   <div style="font-family:var(--read);font-size:16px;color:var(--muted);margin-top:4px">${esc2(m?m.sub:'')}</div>
  </div>`;
- if(L.intro)html+=`<div class="learn-intro">${esc2(L.intro)}</div>`;
+ if(L.intro)html+=learnUvod(L.intro,mid);
  (L.sections||[]).forEach(s=>{
   html+=`<div class="learn-section"><h3>${esc2(s.h)}</h3>`;
   (Array.isArray(s.p)?s.p:[s.p]).forEach(p=>{html+=`<p>${p}</p>`;});
@@ -2969,8 +2970,7 @@ function twDrawCanvas(){
   }
   x.globalAlpha=1;
  }
- x.fillStyle=winter?'#eaf2ff':'#f4d03f';x.font='700 20px "Roboto Mono",monospace';x.textAlign='center';
- x.fillText(TW.holiday?'🧹 ÚKLID':(TW.on?'PATRO '+TW.floor:(winter?'❄️ ZIMNÍ TURNAJ':'VĚŽ LEGEND')),cx,42);
+ twNapis(x,cx,winter);
 }
 
 // ══════════════════════════════════════════
@@ -3429,25 +3429,25 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-ikony.js?v=20261231"></script>
 <script defer src="./rpg-artefakty.js?v=20261231"></script>
 <script defer src="./rpg-odznaky.js?v=20261231"></script>
-<script defer src="./rpg-sprite-core.js?v=20261222"></script>
+<script defer src="./rpg-sprite-core.js?v=20261231"></script>
 <script defer src="./rpg-bossove.js?v=20261226"></script>
 <script defer src="./rpg-bossove-6.js?v=20261225"></script>
 <script defer src="./rpg-sprites-6.js?v=20261225"></script>
 <script defer src="./rpg-tasks-6.js"></script>
 <script defer src="./rpg-learn-6.js"></script>
 <script defer src="./rpg-teorie.js?v=20261209"></script>
-<script defer src="./rpg-wallet.js?v=20261221"></script>
-<script defer src="./rpg-kosmetika.js?v=20261222"></script>
+<script defer src="./rpg-wallet.js?v=20261231"></script>
+<script defer src="./rpg-kosmetika.js?v=20261231"></script>
 <script defer src="./rpg-vitezstvi.js?v=20261030"></script>
-<script defer src="./rpg-temata.js?v=20261221"></script>
+<script defer src="./rpg-temata.js?v=20261231"></script>
 <script defer src="./rpg-mazlicci.js?v=20261101"></script>
 <script defer src="vendor/supabase-js-2.118.0.js"></script>
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-6.js"></script>
 <script defer src="./rpg-badwords.js"></script>
 <script defer src="./rpg-shared.js?v=20261231"></script>
-<script defer src="./rpg-2stupen.js"></script>
-<script defer src="./rpg-tasktypes.js"></script>
+<script defer src="./rpg-2stupen.js?v=20261231"></script>
+<script defer src="./rpg-tasktypes.js?v=20261231"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
 </body>

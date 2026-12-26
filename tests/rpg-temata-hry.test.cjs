@@ -268,7 +268,7 @@ async function proverBezModulu(br, base, g) {
     a.nalezy.forEach(n => ok(false, n)); pass += a.kontrol - a.nalezy.length;
     const ob = await proverObchod(br, base, g, g === 9); celkem += ob.kontrol; cas.push(Date.now() - tg);
     ob.nalezy.forEach(n => ok(false, n)); pass += ob.kontrol - ob.nalezy.length;
-    const sb = await server({ ['rpg-mat-' + g + '.html']: t => t.replace('<script defer src="./rpg-temata.js?v=20261221"></script>\n', '') });
+    const sb = await server({ ['rpg-mat-' + g + '.html']: t => t.replace(/<script defer src="\.\/rpg-temata\.js\?v=\d+"><\/script>\n/, '') });
     const bm = await proverBezModulu(br, 'http://127.0.0.1:' + sb.address().port, g); sb.close();
     celkem += bm.kontrol; bm.nalezy.forEach(n => ok(false, n)); pass += bm.kontrol - bm.nalezy.length;
     console.log('  g' + g + ': ' + (r.kontrol + a.kontrol + ob.kontrol + bm.kontrol) + ' kontrol, ' + (r.nalezy.length + a.nalezy.length + ob.nalezy.length + bm.nalezy.length) + ' nálezů (' + r.meren + ' textů; čas kontrast ' + (cas[0] / 1000).toFixed(0) + ' s, aréna ' + ((cas[1] - cas[0]) / 1000).toFixed(0) + ' s, obchod ' + ((cas[2] - cas[1]) / 1000).toFixed(0) + ' s, bez modulu ' + ((Date.now() - tg - cas[2]) / 1000).toFixed(0) + ' s)');

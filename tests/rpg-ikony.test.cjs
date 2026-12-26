@@ -103,7 +103,7 @@ async function teorie(b, base, f) {
     ['obrázek se vyhlazuje', 'rpg-ikony.js', s => s.replace(' shape-rendering="crispEdges"', ''), 'modul', /bez přechodů a mlhy/],
     ['velikost se nezaokrouhlí na celé body', 'rpg-ikony.js', s => s.replace('return Math.max(1, Math.round(v * d / N)) * N / d;', 'return v;'), 'modul', /na každé hustotě/],
     ['--bod nezná hustotu displeje', 'rpg-ikony.js', s => s.replace("'--bod', N / dpr() + 'px'", "'--bod', N + 'px'"), 'modul', /na každé hustotě/],
-    ['mapa na 125 % nedorovná velikost', 'rpg-siroke.css', s => s.replace('width:96px;height:96px;width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))', 'width:96px;height:96px'), 'notebook', /na mapě 7 nových/]
+    ['mapa na 125 % nedorovná velikost', 'rpg-siroke.css', s => s.replace('width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))', ''), 'notebook', /na mapě 7 nových/]
   ]) {
     const Z = cti(soubor); ok(`sabotáž „${jm}“ se aplikovala`, zm(Z) !== Z); const s = await server({ [soubor]: zm }), n = [], g = (t, c, d) => { if (!c) n.push(t + ' — ' + d); };
     try { if (co === 'modul') await modul(b, adr(s), g); else await hra(b, adr(s), 3, ROZMERY[co === 'notebook' ? 4 : 2], g, { obr: 0, vsech: 0 }); } catch (e) { n.push('výjimka ' + e.message.split('\n')[0]); } s.close();

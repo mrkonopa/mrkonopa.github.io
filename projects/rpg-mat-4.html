@@ -19,6 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RPG Matematika 4 — Pirátská plavba</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 :root{--bg:#0a1628;--panel:#102040;--panel2:#182e48;--line:#243550;--gold:#f0c040;--blue:#4ab0e0;--red:#cc3333;--red-t:#ff5e5e;--green:#3ecc66;--purple:#9966cc;--text:#e8e0cc;--muted:#889aaa;--px:'Roboto Mono','VT323',monospace;--vt:'VT323',monospace;--read:'Lexend','Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif}
@@ -846,14 +847,14 @@ const AREAS=[
  ]
 },
 {
- id:7,icon:'octopus',name:'KRAKÉNŮV\nDUEL',
+ id:7,icon:'octopus',name:'KRAKENŮV\nDUEL',
  desc:'Velká čísla (do 1 000 000), operace s nimi a finální opakování všeho.',
  art:{id:'kraken',ic:'octopus',nm:'Krakenovy\nzuby'},
  attrGain:{calc:14,anal:10},
  missions:[
  {id:'7-1',name:'Čísla do 1 000 000',sub:'rychlovka · výběr ze 4',
-  mon:'🦑',mname:'KRAKÉN',
-  intro:'Krakén vyplavil obrovská čísla z hlubiny. Přečti je, porovnej a zapiš správně!',
+  mon:'🦑',mname:'KRAKEN',
+  intro:'Kraken vyplavil obrovská čísla z hlubiny. Přečti je, porovnej a zapiš správně!',
   mc:true,tc:6,tasks:()=>[]},
  {id:'7-2',name:'Operace s velkými čísly',sub:'sčítání, odčítání, násobení',
   mon:'🌊',mname:'BOUŘKA KRAKEN',
@@ -1024,8 +1025,8 @@ function renderMap(){
  document.getElementById('map-name').textContent=S.name;
  document.getElementById('map-lv').textContent=S.level;
  document.getElementById('map-xp').textContent=S.xp;
- document.getElementById('map-xp2').textContent=S.xp;
- document.getElementById('map-xpmax').textContent=S.level*100;
+ document.getElementById('map-xp2').textContent=S.xp%100;   // číslo i pruh = postup k dalšímu levelu; XP celkem jsou v záhlaví
+ document.getElementById('map-xpmax').textContent=100;
  document.getElementById('map-xpbar').style.width=Math.min(100,(S.xp%100))+'%';
  const sc=(S.streak&&S.streak.count)||0,sch=document.getElementById('map-streak');
  if(sch){if(sc>=2){sch.style.display='inline-flex';document.getElementById('map-streak-n').textContent=sc;}else sch.style.display='none';}
@@ -1093,7 +1094,7 @@ function renderLearn(mid,m){
  let html=`<div class="panel b" style="margin-bottom:14px">
   <div style="font-family:var(--read);font-weight:700;font-size:17px;color:var(--blue);letter-spacing:.3px">${esc2(m?m.name:mid)}</div>
   <div style="font-family:var(--read);font-size:16px;color:var(--muted);margin-top:4px">${esc2(m?m.sub:'')}</div></div>`;
- if(L.intro)html+=`<div class="learn-intro">${esc2(L.intro)}</div>`;
+ if(L.intro)html+=learnUvod(L.intro,mid);
    // Odstavce výkladu jdou do HTML SUROVĚ — stejně jako v 6.–9. ročníku, kde je
   // v sections[].p všech 34 diagramů. Bez toho by se <svg> i <b> vypsaly jako text.
   // Obsah je statický text z rpg-learn-N.js, nic od žáka; esc2() zůstává u nadpisů,
@@ -2025,7 +2026,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-ikony.js?v=20261231"></script>
 <script defer src="./rpg-artefakty.js?v=20261231"></script>
 <script defer src="./rpg-odznaky.js?v=20261231"></script>
-<script defer src="./rpg-sprite-core.js?v=20261222"></script>
+<script defer src="./rpg-sprite-core.js?v=20261231"></script>
 <script defer src="./rpg-bossove.js?v=20261226"></script>
 <script defer src="./rpg-bossove-4.js?v=20261222"></script>
 <script defer src="./rpg-sprites-4.js?v=20261222"></script>
@@ -2033,17 +2034,17 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-learn-svg.js"></script>
 <script defer src="./rpg-learn-4.js"></script>
 <script defer src="./rpg-teorie.js?v=20261209"></script>
-<script defer src="./rpg-wallet.js?v=20261221"></script>
-<script defer src="./rpg-kosmetika.js?v=20261222"></script>
+<script defer src="./rpg-wallet.js?v=20261231"></script>
+<script defer src="./rpg-kosmetika.js?v=20261231"></script>
 <script defer src="./rpg-vitezstvi.js?v=20261030"></script>
-<script defer src="./rpg-temata.js?v=20261221"></script>
+<script defer src="./rpg-temata.js?v=20261231"></script>
 <script defer src="./rpg-mazlicci.js?v=20261101"></script>
 <script defer src="vendor/supabase-js-2.118.0.js"></script>
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-4.js"></script>
 <script defer src="./rpg-badwords.js"></script>
 <script defer src="./rpg-shared.js?v=20261231"></script>
-<script defer src="./rpg-tasktypes.js"></script>
+<script defer src="./rpg-tasktypes.js?v=20261231"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
 </body>
