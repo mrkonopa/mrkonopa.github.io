@@ -193,6 +193,7 @@ window.RPGTaskTypes = (function () {
     if (!document.getElementById('ttp-css')) {
       const css = document.createElement('style');
       css.id = 'ttp-css';
+      const otaz = window.RPGEmoji ? 'content:"";background:' + RPGEmoji.obraz('❓') + ' center/' + RPGEmoji.velikost(32) + 'px no-repeat;image-rendering:pixelated;' : 'content:"❓";';   // rub karty: do obsahu ::after skript s emoji nedosáhne
       css.textContent =
         '.ttp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}' +
         '@media(max-width:480px){.ttp-grid{grid-template-columns:repeat(2,1fr)}}' +
@@ -200,10 +201,10 @@ window.RPGTaskTypes = (function () {
         'padding:8px;border-radius:9px;cursor:pointer;border:2px solid var(--line,#2a3450);' +
         'background:rgba(255,255,255,.05);color:transparent;transition:.15s;word-break:break-word;' +
         'display:flex;align-items:center;justify-content:center;text-align:center;position:relative}' +
-        '.ttp-card::after{content:"❓";position:absolute;inset:0;display:flex;align-items:center;' +
+        '.ttp-card::after{' + otaz + 'position:absolute;inset:0;display:flex;align-items:center;' +
         'justify-content:center;font-size:26px;color:var(--muted,#8895b5)}' +
         '.ttp-card.open{color:var(--text,#e8eaf6);background:rgba(93,200,240,.12);border-color:var(--blue,#5dc8f0)}' +
-        '.ttp-card.open::after,.ttp-card.done::after{content:""}' +
+        '.ttp-card.open::after,.ttp-card.done::after{content:"";background:none}' +
         '.ttp-card.done{color:#4ade80;border-color:#4ade80;background:rgba(74,222,128,.12);cursor:default}' +
         '.ttp-card.sm{font-size:12px;line-height:1.25}';
       document.head.appendChild(css);

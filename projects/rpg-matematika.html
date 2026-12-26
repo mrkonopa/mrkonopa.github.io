@@ -20,14 +20,15 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <script src="rpg-icons.js"></script>
-<script defer src="./rpg-ikony.js?v=20261229"></script>
-<script defer src="./rpg-odznaky.js?v=20261230"></script>
+<script defer src="./rpg-ikony.js?v=20261231"></script>
+<script defer src="./rpg-odznaky.js?v=20261231"></script>
 <script src="./rpg-badwords.js"></script>
-<script src="./rpg-wallet.js?v=20261225"></script>
+<script src="./rpg-wallet.js?v=20261231"></script>
 <script src="./rpg-mazlicci.js?v=20261101"></script>
-<script src="./rpg-kosmetika.js?v=20261222"></script>
-<script src="./rpg-temata.js?v=20261221"></script>
+<script src="./rpg-kosmetika.js?v=20261231"></script>
+<script src="./rpg-temata.js?v=20261231"></script>
 <script src="./rpg-vitezstvi.js?v=20261030"></script>
 <script src="./rpg-hero-portraits.js?v=20261222"></script>
 <style>
@@ -257,8 +258,8 @@ body::before{
 /* Patnáct odznaků po 20 px se na úzkém displeji do řádku nevejde —
    bez zalomení vyteče „6/15 ODZNAKŮ" ven z panelu. */
 .gp-badges{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
-.gp-badges .row{display:flex;gap:6px;align-items:center;min-height:36px;flex-wrap:wrap}
-.gp-badges .row span{width:36px;height:36px;display:flex;align-items:center;justify-content:center;line-height:0}
+.gp-badges .row{display:flex;gap:6px;align-items:center;min-height:32px;flex-wrap:wrap}
+.gp-badges .row span{min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;line-height:0}
 .gp-badges .row span.ne{opacity:.75}
 .gp-badges .cnt{font-size:12px;color:var(--fg-muted);letter-spacing:1px}
 .gp-av.av-silver{filter:drop-shadow(0 0 7px silver)}
@@ -371,11 +372,12 @@ body::before{
  /* čtyři atributy: 2×2 mřížka */
  .gp-rowb{gap:12px;margin-top:12px;padding-top:12px}
  .gp-ats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 10px;width:100%}
- /* odznaky: pravidelná mřížka 6 sloupců, počet pod ní */
+ /* odznaky: pravidelná mřížka, počet pod ní; 48 px na displeji 2× (dolů na celé body, viz --bod v rpg-ikony.js) */
  .gp-badges{width:100%;flex-direction:column;align-items:flex-start;gap:7px}
- .gp-badges .row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 5px;width:100%}
- .gp-badges .row span{width:auto;height:40px}
- .gp-badges .row svg{width:40px;height:40px}
+ .gp-badges .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px 4px;width:100%}
+ .gp-badges .row span{min-width:0}
+ .gp-badges .row svg.ik-obl{width:48px;height:48px}
+ @supports (width:round(1px,1px)){.gp-badges .row svg.ik-obl{width:round(down,48px,var(--bod,32px));height:round(down,48px,var(--bod,32px))}}
  /* akce: tlačítka přes celou šířku, přepínač efektů pod nimi */
  .gp-actions{gap:8px}
  .gp-actions .gp-btn{flex:1 1 100%;text-align:center}
@@ -919,7 +921,7 @@ function renderGlobalProfile(){
  }else{
   achBox.innerHTML=ACH.map(a=>
    {const mam=!!allAch[a.id],p=a.nm+(mam?'':' (zatím zamčeno)');
-   return `<span role="img" aria-label="${esc(p)}" title="${esc(p)}"${mam?'':' class="ne"'} style="color:${mam?'var(--gold)':'#39445e'}">${window.RPGOdznaky&&RPGOdznaky.obraz(a.id,prvni,mam,36)||RPGIcons.svg(a.ic,24)}</span>`;}).join('');
+   return `<span role="img" aria-label="${esc(p)}" title="${esc(p)}"${mam?'':' class="ne"'} style="color:${mam?'var(--gold)':'#39445e'}">${window.RPGOdznaky&&RPGOdznaky.obraz(a.id,prvni,mam,32)||RPGIcons.svg(a.ic,24)}</span>`;}).join('');
   if(achCnt)achCnt.textContent=ziskano+'/'+ACH.length+' ODZNAKŮ';
  }
  // avatar: pixelová postava ve zlatém rampu, v zapnutém skinu z obchodu (profil není vázaný na svět)

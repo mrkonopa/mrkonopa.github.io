@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const HRY = [3, 4, 5, 6, 7, 8, 9];
 const ARENY = {}; HRY.forEach(g => { ARENY[g] = skinyZeSpritu(g); });   // zdroj pravdy: aréna dané hry
 const IDS = skinyZObchodu();
-const NAZVY = { 'skin-gold': 'Zlatý rytíř', 'skin-red': 'Rudý bojovník', 'skin-emerald': 'Smaragdový lovec', 'skin-ghost': 'Duch neoneonu', 'skin-stealth': 'Stínový agent' };
+const NAZVY = { 'skin-gold': 'Zlatý rytíř', 'skin-red': 'Rudý bojovník', 'skin-emerald': 'Smaragdový lovec', 'skin-ghost': 'Duch neonu', 'skin-stealth': 'Stínový agent' };
 const KLICE = ['2', '3', '4', 'A', 'a'];
 const PLATNA = ['gp-av-cv', 'hd-avatar'];
 /* Okno profilu je podium (3× na šířce od 600 px, test běží na 1100), hlavička kreslí tutéž mřížku v celém měřítku 2×: počty pixelů v každé barvě se

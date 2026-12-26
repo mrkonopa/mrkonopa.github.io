@@ -910,6 +910,16 @@ function pzRada(n,ikona,popisHtml,obrazky){
  const p=document.createElement('div');p.className='pz-popis';p.innerHTML=popisHtml;r.appendChild(p);
  return r;
 }
+/* Úvod teorie vypráví protivník mise („Hlemýžď Počtář si na krunýř zapisuje čísla…“), takže vedle textu stojí on sám, ne emoji, které
+   ho do 25. 12. 2026 zastupovalo. Kresba se vloží, až je HTML na stránce; bez ní (starší jádro, výpadek souboru) zůstane emoji. */
+function learnUvod(text,mid){
+ const m=/^\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+\s*/u.exec(text),bez=m?text.slice(m[0].length):text;
+ const pt=()=>{let sp=null;for(let n=3;n<=9&&!sp;n++)sp=window['RPGSprites'+n];return sp&&sp.bossObraz?sp.bossObraz(mid,innerWidth<480?54:72):null;};
+ let cv=null;try{cv=pt();}catch(e){}
+ if(!cv)return '<div class="learn-intro">'+esc2(text)+'</div>';
+ queueMicrotask(()=>{const e=document.querySelector('.learn-intro[data-boss]');if(e&&!e.querySelector('canvas')){cv.className='li-boss';cv.setAttribute('aria-hidden','true');e.prepend(cv);}});
+ return '<div class="learn-intro" data-boss>'+esc2(bez)+'</div>';
+}
 function profilZhust(){
  const sc=document.getElementById('s-profile');if(!sc)return;
  sc.querySelectorAll('.pz-rada,.pz-vice').forEach(e=>e.remove());
@@ -927,7 +937,7 @@ function profilZhust(){
    ag.after(pzRada(n,'lock',tajne
     ?'<b>'+n+'</b> '+pzSklon(n,'skrytý odznak','skryté odznaky','skrytých odznaků')+' – splňuj mise a objevíš '+pzSklon(n,'ho','je','je')+'.'
     :'<b>+'+n+'</b> '+pzSklon(n,'další odznak','další odznaky','dalších odznaků')+' čeká – splňuj mise a odemkneš '+pzSklon(n,'ho','je','je')+'.',
-    window.RPGOdznaky&&sbal.every(e=>e.dataset.ach&&RPGOdznaky.druh(e.dataset.ach))?sbal.map(e=>RPGOdznaky.zamek(e.dataset.ach,36)):null));
+    window.RPGOdznaky&&sbal.every(e=>e.dataset.ach&&RPGOdznaky.druh(e.dataset.ach))?sbal.map(e=>RPGOdznaky.zamek(e.dataset.ach,32)):null));
   }
  }
  /* artefakty: jen tam, kde jsou tajné (6.–9. ročník) */
@@ -963,12 +973,14 @@ function profilZhust(){
  st.textContent='.pz-skryto{display:none!important}'+
   '.pz-rada{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}'+
   '.pz-cip{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border:2px solid #2a2a2a;color:var(--muted);opacity:.7;line-height:0}'+
-  '.pz-cip.pz-med{width:36px;height:36px;background:none;border:0;opacity:.85}'+
-  '.ach-slot:not(.have){opacity:.8}.ach-slot{padding-top:7px;padding-bottom:7px}'+
+  '.pz-cip.pz-med{width:auto;height:auto;background:none;border:0;opacity:.85}'+
+  '.ach-slot:not(.have){opacity:.8}.ach-slot,#pr-inv .inv-slot{padding-top:5px;padding-bottom:5px}'+
   '.pz-popis{flex-basis:100%;font-family:var(--px);font-weight:400;font-size:12px;color:var(--muted);line-height:1.3;margin-top:2px}'+
   '.pz-popis b{color:var(--gold);font-weight:700}'+
   '.pz-vice{margin-top:10px}'+
-  '.intro-hrdina{display:none;image-rendering:pixelated}';
+  '.intro-hrdina{display:none;image-rendering:pixelated}'+
+  '.intro-scena{display:block;width:100%;image-rendering:pixelated;margin:20px 0 0;border:2px solid var(--panel2)}'+
+  '.intro-sword.intro-znak{animation:intro-vznos 2.4s steps(4) infinite alternate;margin-right:0}@keyframes intro-vznos{from{transform:translateY(0)}to{transform:translateY(-8px)}}';
  (document.head||document.documentElement).appendChild(st);
  function introHrdina(){
   const n=(location.pathname.match(/rpg-mat-(\d)/)||[])[1];
@@ -990,14 +1002,22 @@ function profilZhust(){
   const skin=()=>{try{if(typeof sp.setSkin==='function'&&window.RPGWallet&&typeof RPGWallet.activeId==='function')sp.setSkin(RPGWallet.activeId('skin')||null);}catch(e){}};
   const kresli=f=>{skin();x.clearRect(0,0,cv.width,cv.height);if(kx>1)sp.drawHeroPx(x,4,H0-4-24*SC,SC,f,false,kx);else sp.drawHeroOn(x,4,cv.height-4-24*SC,SC,f,false);};
   kresli(0);blok.appendChild(cv);
-  let f=0;
+  /* Telefon a tablet na výšku (25. 12. 2026): pod formulářem byla půlka obrazovky prázdná. Teď tam stojí svět hry — hrdina proti poslednímu
+     protivníkovi, kreslí ho jádro arény (`scena`), ale boj neběží. Na šířku je hrdina vlevo a scéna skrytá (rpg-siroke.css). */
+  const wr=document.querySelector('#s-intro .wrap'),sc=typeof sp.scena==='function'&&wr?document.createElement('canvas'):null;
+  const kresliScenu=t=>{if(!sc||!sc.isConnected||getComputedStyle(sc).display==='none')return;skin();const h=sp.scena(sc,sc.clientWidth,'7-3',t);if(h)sc.style.height=h+'px';};
+  if(sc){sc.className='intro-scena';sc.setAttribute('aria-hidden','true');wr.appendChild(sc);kresliScenu(0);window.addEventListener('resize',()=>{const a=document.getElementById('s-intro');if(a&&a.classList.contains('active'))kresliScenu(0);});}
+  /* znak světa v barvě místo staré jednobarevné ikony; pohupuje se po celých bodech, neotáčí se (otočený pixel je rozmazaný) */
+  const zn=document.querySelector('#s-intro .intro-sword'),ZNAK={3:'3-5',4:'4-1',5:'5-7',6:'6-1',7:'7-1',8:'8-7',9:'9-3'}[n];
+  if(zn&&window.RPGIkony&&ZNAK){const ob=RPGIkony.svg(ZNAK[0],ZNAK[2],64);if(ob){zn.innerHTML=ob;zn.classList.add('intro-znak');}}
+  let f=0,krok=0;
   const iv=setInterval(()=>{
    const a=document.getElementById('s-intro');
    if(!a||!a.classList.contains('active')){clearInterval(iv);return;}
-   if(!cv.offsetParent)return;
    if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.classList.contains('reduced-motion'))return;
-   f^=1;kresli(f);
-  },650);
+   if(cv.offsetParent&&(krok++&1)){f^=1;kresli(f);}
+   kresliScenu(performance.now());
+  },325);
  }
  if(document.readyState==='complete')introHrdina();else if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('load',introHrdina);
 })();

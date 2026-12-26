@@ -191,6 +191,15 @@ async function runForGame(browser, base, N){
     const d=await page.evaluate(()=>document.getElementById('tw-canvas').toDataURL());
     ok(c!==d,'bez reduced-motion se věž točí');
 
+    // nápis na zdi leží na ceduli: rozsvícená okna pod ním nesmí prosvítat (výřez cedule je při každém natočení stejný)
+    const cedule=await page.evaluate(()=>{
+      const cv=document.getElementById('tw-canvas'),k=cv.height/230,x=cv.getContext('2d'),cx=Math.round(cv.width/k/2),rot=TWA.rot,otisk=(y,v)=>{const p=x.getImageData((cx-40)*k,y*k,80*k,v*k).data;let h=0;for(let i=0;i<p.length;i++)h=(h*31+p[i])|0;return h;};
+      const nahore=new Set(),dole=new Set();
+      for(let i=0;i<48;i++){TWA.rot=i*Math.PI/24;twDrawCanvas();nahore.add(otisk(20,31));dole.add(otisk(66,31));}
+      TWA.rot=rot;return {nahore:nahore.size,dole:dole.size};
+    });
+    ok(cedule.nahore===1&&cedule.dole>10,'okna neprosvítají přes nápis na věži (podob cedule '+cedule.nahore+', podob zdi níž '+cedule.dole+')');
+
     // odchod na mapu zastaví smyčku
     await page.evaluate(()=>twExit());
     await page.waitForTimeout(100);

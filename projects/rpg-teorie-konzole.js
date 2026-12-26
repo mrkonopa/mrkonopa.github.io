@@ -40,7 +40,7 @@
     const sel = q('th-tema'); while (sel.firstChild) sel.removeChild(sel.firstChild);
     R[st.g].oblasti.forEach(o => {
       const og = el('optgroup', { label: o.nazev }, sel);
-      o.mise.forEach(m => el('option', { value: m.id }, og, m.nazev + (m.inter ? ' · 🧪' : m.anim ? ' · 🎞' : '')));
+      o.mise.forEach(m => el('option', { value: m.id }, og, m.nazev + (m.inter ? ' · kresba' : m.anim ? ' · animace' : '')));
     });
     sel.value = st.mid;
   }

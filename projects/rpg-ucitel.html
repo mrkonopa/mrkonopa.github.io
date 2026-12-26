@@ -7,7 +7,9 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../fonts/fonts.css">
+<script defer src="./rpg-emoji.js?v=20261231"></script>
 <style>
+.obl-ik{display:inline-block;vertical-align:middle;line-height:0;margin-right:3px}.ic-ma-h svg{margin:0 auto}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
  --bg:#0a0d16;--panel:#131826;--panel2:#1b2233;
@@ -485,7 +487,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
     <div class="s"><div class="v" id="st-mastery" style="color:var(--gold)">0</div><div class="l">🏅 mistrovství (celkem)</div></div>
    </div>
    <div class="controls">
-    <input id="search" aria-label="Hledat žáka podle jména nebo e-mailu" placeholder="🔍 hledat jméno nebo e-mail…" oninput="renderTable()">
+    <input id="search" aria-label="Hledat žáka podle jména nebo e-mailu" placeholder="hledat jméno nebo e-mail…" oninput="renderTable()">
     <select id="fgame" aria-label="Filtr podle hry" onchange="renderTable()">
      <option value="">Všechny hry</option>
     </select>
@@ -750,7 +752,7 @@ h4{font-family:var(--px);font-size:12px;font-weight:700;color:var(--accent);lett
   <div id="t-audit" class="hidden">
    <div class="info-box">📜 <b>Aktivita učitelů</b> — co kdy který učitel/superadmin udělal: XP, kredity, odemčení, mazání, vzkazy, role, třídy, archiv. Vidí jen superadmin.</div>
    <div class="controls">
-    <input id="audit-search" aria-label="Filtr aktivity" placeholder="🔍 filtruj podle e-mailu, akce…" oninput="renderAuditList()">
+    <input id="audit-search" aria-label="Filtr aktivity" placeholder="filtruj podle e-mailu, akce…" oninput="renderAuditList()">
     <button class="mini" onclick="loadAudit()">↻ Obnovit</button>
    </div>
    <div id="audit-wrap"><div class="empty">Načítám…</div></div>
@@ -844,13 +846,16 @@ const MISSIONS_BY_GAME={RPG_MAT_3:MISSIONS_3,RPG_MAT_4:MISSIONS_4,RPG_MAT_5:MISS
 function missionsFor(gameKey){return MISSIONS_BY_GAME[gameKey]||[];}
 const AREA_NAMES={
  RPG_MAT_3:['🌲 Palouk čísel','🍄 Houbová mýtina','🦊 Liščí doupě','🌰 Veverčí skrýš','🌳 Starý dub','🦉 Soví věž','🐺 Vlčí soutěska'],
- RPG_MAT_4:['🌊 Přístav pirátů','⚓ Zátoka výpočtů','⚔️ Bitva vlajek','🪙 Zlatý poklad','🗺️ Mořská mapa','🧭 Námořní navigace','🐙 Krakénův duel'],
+ RPG_MAT_4:['🌊 Přístav pirátů','⚓ Zátoka výpočtů','⚔️ Bitva vlajek','🪙 Zlatý poklad','🗺️ Mořská mapa','🧭 Námořní navigace','🐙 Krakenův duel'],
  RPG_MAT_5:['🐲 Dračí hnízdo','🔥 Ohnivá sluj','⚔️ Dračí kovárna','💎 Krystalová jeskyně','🌋 Lávová propast','🏔️ Dračí štít','🐉 Souboj s drakem'],
  RPG_MAT_6:['🛰️ Odletová stanice','🪐 Planeta desetin','☄️ Pole dělitelnosti','📐 Mlhovina úhlů','🌗 Zrcadlový měsíc','🧊 Krychlová stanice','🌌 Trojúhelníková galaxie'],
  RPG_MAT_7:['🏜️ Vstupní brána','📜 Síň zlomků','🧊 Podzemní mrazírna','⚖️ Vážnice poměrů','💰 Zlatá pokladnice','🔮 Zrcadlová svatyně','🔺 Velká pyramida'],
  RPG_MAT_8:['🏔️ Údolí opakování','⛰️ Hora Pythagorova','🌿 Bažiny rovnic','🏰 Věže algebry','🌊 Jezero kružnic','🔧 Dílna konstr.','🏛️ Citadela arcimága'],
  RPG_MAT_9:['🔓 Vstupní terminál','⚡ Mocninový reaktor','🧮 Rovnicový procesor','🧬 Sektor lomeného kódu','🔗 Síťový uzel','📈 Grafový monitor','🏛️ Jádro systému'],
 };
+/* obrázek oblasti jako ve hře (rpg-ikony.js); bez modulu zůstane emoji z názvu */
+function oblastObr(game,a){return window.RPGIkony?RPGIkony.svg(String(game).slice(-1),a,32):'';}
+function oblastSObr(game,a){const nm=(AREA_NAMES[game]||[])[a-1],ob=oblastObr(game,a);return !nm?'Oblast '+a:ob?'<span class="obl-ik">'+ob+'</span> '+nm.slice(nm.indexOf(' ')+1):nm;}
 const ATTR=[['calc','🔢 Výpočty'],['geo','📐 Geometrie'],['anal','🧠 Analýza'],['craft','⚡ Instinkt']];
 const gMeta=k=>GAMES.find(g=>g.key===k)||{emoji:'❓',nm:k,gr:'',accent:'#888'};
 let ROWS=[];   // všechny postavy
@@ -985,7 +990,7 @@ function paintGate(){
 function buildFilters(){
  const sel=document.getElementById('fgame');
  if(sel.options.length>1)return;
- GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.nm;sel.appendChild(o);});
+ GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.nm;sel.appendChild(o);});
 }
 function buildPreviewCards(){
  const w=document.getElementById('preview-cards');w.innerHTML='';
@@ -1049,7 +1054,7 @@ function fillClassFilter(){
  const sel=document.getElementById('fclass');if(!sel)return;
  const cur=sel.value;
  sel.innerHTML='<option value="">Všechny třídy</option>'+
-  activeClasses().map(c=>'<option value="'+c.id+'">🏫 '+esc(classLabel(c))+'</option>').join('');
+  activeClasses().map(c=>'<option value="'+c.id+'">'+esc(classLabel(c))+'</option>').join('');
  sel.value=cur;
 }
 /* ── Žáci, kteří nejsou v ŽÁDNÉ třídě ──────────────────────────────────
@@ -1244,7 +1249,7 @@ function renderTable(){
   html+='<tr class="user-hdr'+(expanded?' exp':'')+'" data-uid="'+esc(u.uid)+'" style="cursor:pointer" onclick="toggleUserRow('+ui+')">'+
    (admin?'<td class="c-sel" onclick="event.stopPropagation()"><input type="checkbox" class="sel-user" data-ui="'+ui+'" onclick="toggleSelUser('+ui+',this.checked)"'+selAttr+'></td>':'')+
    '<td class="c-name"><div class="nm" style="font-weight:700">'+esc(u.name||'—')+'</div><div class="em">'+esc(u.email)+'</div>'+
-   ([...classesOfUser(u.uid)].map(cid=>'<span class="tag" style="background:rgba(58,110,165,.7);font-size:10px;padding:1px 5px;margin-top:2px">🏫 '+esc(classNameOf(cid))+'</span>').join(' '))+'</td>'+
+   ([...classesOfUser(u.uid)].map(cid=>'<span class="tag" style="background:rgba(58,110,165,.7);color:#fff;font-size:10px;padding:1px 5px;margin-top:2px">🏫 '+esc(classNameOf(cid))+'</span>').join(' '))+'</td>'+
    '<td class="c-games" style="white-space:nowrap">'+chips+'</td>'+
    '<td class="c-lv">'+maxLv+'</td>'+
    '<td class="c-xp">'+totalXP+'</td>'+
@@ -1872,7 +1877,7 @@ function renderClasses(){
   const open=OPEN_CLASS===c.id;
   const grade=gradeOfCohort(c.cohort_start_year);
   const cohortBadge=c.cohort_start_year!=null
-   ?'<span class="tag" style="background:#3a6ea5" title="'+esc(cohortStatus(c))+'">📈 '+(grade<6?grade+'. roč.':cohortRangeLabel(c.cohort_start_year))+'</span>'
+   ?'<span class="tag" style="background:#3a6ea5;color:#fff" title="'+esc(cohortStatus(c))+'">📈 '+(grade<6?grade+'. roč.':cohortRangeLabel(c.cohort_start_year))+'</span>'
    :'';
   html+='<div style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:10px">'+
    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
@@ -1902,7 +1907,7 @@ function renderClasses(){
   if(admin)html+='<button class="mini red" onclick="classDeleteChars(\''+esc(c.id)+'\')">🗑 Smazat postavy třídy</button>';
   html+='</div>'+
    '<div style="display:flex;gap:6px;align-items:center;margin-top:8px">'+
-    '<input id="cls-note-'+esc(c.id)+'" placeholder="📨 Vzkaz celé třídě…" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:13px">'+
+    '<input id="cls-note-'+esc(c.id)+'" placeholder="Vzkaz celé třídě…" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:#fff;font-size:13px">'+
     '<button class="mini gold" onclick="classNote(\''+esc(c.id)+'\')">Odeslat</button>'+
    '</div>';
   if(open){
@@ -1932,7 +1937,7 @@ function renderClasses(){
    const mem=membersOfClass(c.id);
    html+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:8px 14px;margin-bottom:6px;opacity:.85">'+
     '<span style="font-size:16px">📦</span><b style="color:var(--muted)">'+esc(classLabel(c))+'</b>'+
-    '<span class="tag" style="background:var(--line)">'+mem.size+' žáků</span>'+
+    '<span class="tag" style="background:var(--line);color:var(--text)">'+mem.size+' žáků</span>'+
     '<div style="margin-left:auto;display:flex;gap:6px">'+
      '<button class="mini gold" onclick="archiveClassUI(\''+esc(c.id)+'\',false)">♻ Obnovit</button>'+
      (admin?'<button class="mini red" onclick="deleteClassUI(\''+esc(c.id)+'\')">🗑</button>':'')+
@@ -1957,7 +1962,7 @@ async function renderAssignments(){
  const cs=document.getElementById('asg-class');
  if(cs)cs.innerHTML='<option value="">— třída —</option>'+activeClasses().map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join('');
  const gs=document.getElementById('asg-game');
- if(gs&&!gs.dataset.filled){gs.innerHTML='<option value="">— hra —</option>'+GAMES.map(g=>'<option value="'+g.key+'">'+g.emoji+' '+esc(g.nm)+'</option>').join('');gs.dataset.filled='1';gs.onchange=fillAsgMissions;}
+ if(gs&&!gs.dataset.filled){gs.innerHTML='<option value="">— hra —</option>'+GAMES.map(g=>'<option value="'+g.key+'">'+esc(g.nm)+'</option>').join('');gs.dataset.filled='1';gs.onchange=fillAsgMissions;}
  fillAsgMissions();
  ASSIGNMENTS=await RPGCloud.listAssignments();
  const w=document.getElementById('assignments-wrap');
@@ -1973,7 +1978,7 @@ async function renderAssignments(){
     '<span style="font-size:18px">'+(g?g.emoji:'📋')+'</span>'+
     '<b style="color:#fff">'+esc(a.class_name)+'</b>'+
     '<span class="tag" style="background:var(--accent)">'+esc(a.mission_id)+' '+esc(mm?mm.name:a.mission_id)+'</span>'+
-    '<span class="tag" style="background:'+(overdue?'#a5433a':'#3a6ea5')+'">'+due+'</span>'+
+    '<span class="tag" style="background:'+(overdue?'#a5433a':'#3a6ea5')+';color:#fff">'+due+'</span>'+
     '<div style="margin-left:auto;display:flex;gap:6px">'+
      '<button class="mini gold" onclick="toggleAsgProgress(\''+esc(a.id)+'\')">📊 Kdo splnil</button>'+
      '<button class="mini red" onclick="deleteAssignmentUI(\''+esc(a.id)+'\')">🗑</button>'+
@@ -2015,10 +2020,10 @@ async function toggleAsgProgress(id){
 /* ── diagnostika: heatmapa chybovosti misí ── */
 function renderDiag(){
  const sel=document.getElementById('diag-game');if(!sel)return;
- if(sel.options.length===0){GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.gr;sel.appendChild(o);});}
+ if(sel.options.length===0){GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.gr;sel.appendChild(o);});}
  const game=sel.value||GAMES[0].key;sel.value=game;
  const csel=document.getElementById('diag-class');
- if(csel){const cur=csel.value;csel.innerHTML='<option value="">Všechny třídy</option>'+activeClasses().map(c=>'<option value="'+c.id+'">🏫 '+esc(classLabel(c))+'</option>').join('');csel.value=cur;}
+ if(csel){const cur=csel.value;csel.innerHTML='<option value="">Všechny třídy</option>'+activeClasses().map(c=>'<option value="'+c.id+'">'+esc(classLabel(c))+'</option>').join('');csel.value=cur;}
  const fc=csel?csel.value:'';const members=fc?membersOfClass(fc):null;
  /* Učitelské a testovací účty nejsou žáci: jejich postavy zkreslovaly průměry (při měření 14. 11. 2026 přidal testovací účet
     k jedné misi 6 splněných úkolů). Stejné pravidlo má přehled žáků (`STAFF_EMAILS`). */
@@ -2125,7 +2130,7 @@ function renderDiag(){
     (reached?('✅ '+(completed|0)+'/'+(reached|0)+' dokončilo · ⌀ '+esc(_prum(avg))+' chyb'):'zatím nikdo nezkoušel')+
     '</div>'+stuckHtml+trendHtml+'</div>';
   });
-  const aname=(AREA_NAMES[game]||[])[area-1]||('Oblast '+area);
+  const aname=oblastSObr(game,area);
   html+='<div style="margin-bottom:18px">'+
    '<div style="font-weight:700;color:var(--gold);font-size:13px;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--line)">Oblast '+area+' — '+aname+'</div>'+
    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">'+cells+'</div></div>';
@@ -2213,7 +2218,7 @@ let lbInited=false;
 function initLeaderboardTab(){
  if(!lbInited){
   const gs=document.getElementById('lb-game');gs.innerHTML='';
-  GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.nm+' ('+g.gr+')';gs.appendChild(o);});
+  GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.nm+' ('+g.gr+')';gs.appendChild(o);});
   gs.value='RPG_MAT_9';
   const cs=document.getElementById('lb-class');cs.innerHTML='<option value="">Celý ročník</option>';
   activeClasses().forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=classLabel(c);cs.appendChild(o);});
@@ -2270,7 +2275,7 @@ async function renderPrijimacky(){
  const csel=document.getElementById('pz-class');
  if(csel&&!csel.dataset.filled){
   csel.innerHTML='<option value="">Všichni žáci</option>'+
-   activeClasses().map(c=>'<option value="'+esc(c.id)+'">🏫 '+esc(classLabel(c))+'</option>').join('');
+   activeClasses().map(c=>'<option value="'+esc(c.id)+'">'+esc(classLabel(c))+'</option>').join('');
   csel.dataset.filled='1'; csel.onchange=renderPrijimacky;
  }
  const wrap=document.getElementById('pz-wrap');
@@ -2349,8 +2354,8 @@ function towerGames(){return GAMES.filter(g=>g.key>='RPG_MAT_6');}
 function towerGameSel(){
  const sel=document.getElementById('tower-game');
  if(!sel.options.length){
-  const oa=document.createElement('option');oa.value='';oa.textContent='🏆 Všechny ročníky (6.–9.)';sel.appendChild(oa);
-  towerGames().forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.nm+' ('+g.gr+')';sel.appendChild(o);});
+  const oa=document.createElement('option');oa.value='';oa.textContent='Všechny ročníky (6.–9.)';sel.appendChild(oa);
+  towerGames().forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.nm+' ('+g.gr+')';sel.appendChild(o);});
   sel.value='';  // výchozí = souhrn všech ročníků (učitel vidí vše naráz)
  }
  return sel.value;
@@ -2440,7 +2445,7 @@ function initBattlesTab(){
  const sel=document.getElementById('bt-game');
  if(!sel.options.length){
   const all=document.createElement('option');all.value='';all.textContent='— Všechny ročníky —';sel.appendChild(all);
-  GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.nm+' ('+g.gr+')';sel.appendChild(o);});
+  GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.nm+' ('+g.gr+')';sel.appendChild(o);});
  }
  renderBattles();
 }
@@ -2616,7 +2621,7 @@ const NAPOVEDA = [
    'Vybereš ročník a téma, teorie se otevře ve velkém písmu pro projektor. Nic se neukládá a nikomu to nezmění postup.</p>'+
    '<p><b>← →</b> přepíná téma, <b>F</b> (nebo tlačítko) dá celou obrazovku, <b>↗ Nové okno</b> otevře teorii zvlášť (třeba na druhé obrazovce). '+
    '<b>Odkaz pro žáky</b> vede na stejné téma bez zvětšení — pošli ho třeba do Teams.</p>'+
-   '<p>Značka <b>🧪</b> u tématu = interaktivní kresba (táhneš bodem), <b>🎞</b> = animace. Video z YouTube se otevře v novém panelu.</p>'+
+   '<p>Slovo <b>kresba</b> u tématu = interaktivní kresba (táhneš bodem), <b>animace</b> = krátké video bez zvuku. Video z YouTube se otevře v novém panelu.</p>'+
    '<p><b>Hledání v celé teorii</b> je nahoře nad záložkami, takže funguje v kterékoli z nich. Napiš slovo (s diakritikou i bez; „zlomku“ najde i „zlomek“): '+
    'hledá se ve výkladu, vzorcích, příkladech, nadpisech i názvech videí a vybrané téma se rovnou otevře k promítání. '+
    '<b>/</b> nebo <b>Ctrl+K</b> zaostří hledání, <b>Enter</b> otevře první výsledek, <b>↓ ↑</b> chodí po výsledcích, <b>Esc</b> zavře seznam.</p>'+
@@ -2697,9 +2702,9 @@ function initInfocentrum(){
  icEl('ic-smazat-sc').onclick=()=>{if(!icMr)return;const a=icMr.scenare(),x=a.seznam.find(q=>q.id===a.aktivni);if(x&&x.vlastni&&confirm('Smazat scénář „'+x.nazev+'“? Jeho rozložení se smaže u všech tříd.'))icMr.smazScenar(x.id);};
  icEl('ic-nab-ano').onclick=()=>{IC.nabidkaBoj=IC.bojId;if(icMr)icMr.prepniScenar('souboj');icNabidka();};
  icEl('ic-nab-ne').onclick=()=>{IC.nabidkaBoj=IC.bojId;icNabidka();};
- if(!sg.options.length)GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.emoji+' '+g.nm+' ('+g.gr+')';sg.appendChild(o);});
+ if(!sg.options.length)GAMES.forEach(g=>{const o=document.createElement('option');o.value=g.key;o.textContent=g.nm+' ('+g.gr+')';sg.appendChild(o);});
  const tridy=activeClasses(),minule=sc.value;
- sc.innerHTML='';tridy.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent='🏫 '+classLabel(c);sc.appendChild(o);});
+ sc.innerHTML='';tridy.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=classLabel(c);sc.appendChild(o);});
  if(minule&&tridy.some(c=>c.id===minule))sc.value=minule;
  icEl('ic-prazdno').hidden=tridy.length>0;
  if(!tridy.length){icEl('ic-cards').innerHTML='';icEl('ic-prazdno').textContent='Nejdřív založ třídu v záložce TŘÍDY a přiřaď do ní žáky.';return;}
@@ -2892,7 +2897,7 @@ function icMapa(){
  for(let a=1;a<=7;a++){
   const h=document.createElement('div');h.className='ic-ma-h';h.setAttribute('aria-hidden','true');
   const nm=oblasti[a-1]||('Oblast '+a),mezera=nm.indexOf(' ');
-  h.title=nm;h.append(document.createTextNode(mezera>0?nm.slice(0,mezera):String(a)));
+  h.title=mezera>0?nm.slice(mezera+1):nm;const ob=oblastObr(IC.game,a);if(ob)h.innerHTML=ob;else h.append(document.createTextNode(mezera>0?nm.slice(0,mezera):String(a)));
   const n=document.createElement('span');n.className='ic-ma-n';n.textContent=mezera>0?' '+nm.slice(mezera+1):'';h.appendChild(n);
   box.appendChild(h);
  }
@@ -3099,13 +3104,14 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 
 <script src="vendor/supabase-js-2.118.0.js"></script>
 <script src="./rpg-cloud.js"></script>
-<script src="./rpg-kosmetika.js?v=20261222"></script>
+<script src="./rpg-ikony.js?v=20261231"></script>
+<script src="./rpg-kosmetika.js?v=20261231"></script>
 <script src="./rpg-hero-portraits.js?v=20261222"></script>
 <script src="./rpg-konzole-hrdina.js?v=20261216"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
-<script src="./rpg-teorie-konzole.js?v=20261225"></script>
-<script src="./rpg-teorie-hledani.js?v=20261225"></script>
-<script src="./rpg-teorie-lista.js?v=20261225"></script>
+<script src="./rpg-teorie-konzole.js?v=20261231"></script>
+<script src="./rpg-teorie-hledani.js?v=20261231"></script>
+<script src="./rpg-teorie-lista.js?v=20261231"></script>
 <script src="./rpg-infocentrum.js?v=20261216"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>

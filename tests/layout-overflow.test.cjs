@@ -158,7 +158,7 @@ const DET=()=>{
    const cb=el.getBoundingClientRect(); if(cb.width<4&&cb.height<4)continue;
    videno++;
    const mimo=cb.right>pb.right+2||cb.left<pb.left-2;
-   const orez=el.scrollWidth>el.clientWidth+2&&!/auto|scroll/.test(cs.overflowX);
+   const orez=el.tagName!=='PX-EM'&&el.scrollWidth>el.clientWidth+2&&!/auto|scroll/.test(cs.overflowX);   // px-em = kresba místo emoji (rpg-emoji.js), znak uvnitř je schválně neviditelný; polohu (mimo) měříme i u ní
    if(mimo||orez)
      ven.push((pa.id||pa.className.toString().split(' ')[0]||pa.tagName)+' → '+
               (el.id||el.className.toString().split(' ')[0]||el.tagName)+
