@@ -173,9 +173,12 @@ async function proverStranku(br, base, g) {
     c(ob.pruh, g + '. ročník: v kategorii rámů chybí pruh náhledu');
     c(ob.karty >= 6 && ob.nahledy === ob.karty && ob.tlacitka === ob.karty, g + '. ročník: ' + ob.nahledy + ' náhledů a ' + ob.tlacitka + ' tlačítek pro ' + ob.karty + ' karet');
     const nazev1 = await page.evaluate(() => document.getElementById('kos-try-name').textContent);
+    /* měří se, co je VIDĚT, ne vlastnost `hidden` — `.btn{display:…}` ji přebíjel a ZPĚT svítilo, i když nebylo co vracet (26. 12. 2026) */
+    const videtZpet = () => page.evaluate(() => document.getElementById('kos-try-off').getClientRects().length > 0);
+    c(!await videtZpet(), g + '. ročník: tlačítko ZPĚT je vidět, i když se nic nezkouší');
     await page.evaluate(() => { const grid = document.getElementById('shop-grid') || document.getElementById('shop-content'); grid.children[1].querySelector('.kos-try-btn').click(); });
     const nazev2 = await page.evaluate(() => document.getElementById('kos-try-name').textContent);
-    const zpet = await page.evaluate(() => !document.getElementById('kos-try-off').hidden);
+    const zpet = await videtZpet();
     c(nazev2 && nazev2 !== nazev1 && zpet, g + '. ročník: „Vyzkoušet“ nezměnilo pruh („' + nazev1 + '“ → „' + nazev2 + '“)');
     await page.evaluate(() => document.getElementById('kos-try-off').click());
     const nazev3 = await page.evaluate(() => document.getElementById('kos-try-name').textContent);

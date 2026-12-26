@@ -520,7 +520,7 @@ window.RPGKosmetika = (function () {
     if (typeof document === 'undefined' || document.getElementById('kos-css')) return;
     const st = document.createElement('style'); st.id = 'kos-css';
     st.textContent = '.kos-try{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 14px;background:var(--panel,#0e1630);border:2px solid var(--gold,#f4d03f);margin:0 0 12px;padding:2px 14px 2px 2px;flex-wrap:wrap}' +
-      '.kos-try[hidden]{display:none}.kos-try-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px;font-size:13px}.kos-try-t b{font-size:15px;color:var(--gold,#f4d03f)}' +
+      '.kos-try[hidden],#kos-try-off[hidden]{display:none}.kos-try-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:160px;font-size:13px}.kos-try-t b{font-size:15px;color:var(--gold,#f4d03f)}' +
       '.kos-meta{display:flex;flex-direction:column;gap:2px;align-items:center;font-size:12px;opacity:.9;margin:2px 0 4px}' +
       '.kos-tier{font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px}.kos-tier-a{color:#b9c4d6}.kos-tier-b{color:#6ec6ff}.kos-tier-c{color:#c58bff}.kos-tier-d{color:#ffb23e}.kos-tier-e{color:#ff7ab8}' +
       '.kos-try-btn{margin-left:4px}' +
@@ -659,7 +659,9 @@ window.RPGKosmetika = (function () {
     let m = null; podia.forEach(x => { if (x.cv === cv) m = x; });
     if (!m) { m = { cv: cv }; podia.add(m); }
     m.sp = sp; m.v = v; m.S = S; m.kx = kx; m.skin = o.skin; m.bmp = null; m.aura = arenaAura(frameId || null);
-    const el = applyAvatar(cv, frameId || null, { u: S, flush: true });
+    /* rozměr předáváme: plátno mimo stránku nebo na skryté obrazovce má clientWidth 0 a náhradní `cv.width` je bitmapa, na iPadu v HD
+       dvojnásobná — rámy v obchodě pak byly 204 px místo 114 px přes sousední karty (22.–26. 12. 2026) */
+    const el = applyAvatar(cv, frameId || null, { u: S, flush: true, aw: w / S, ah: h / S });
     podiumPaint(m, 0); if (o.stoji) podia.delete(m);
     if (podia.size && !podiumTimer && !reduced()) podiumTimer = setInterval(podiumTick, 40);
     return el;

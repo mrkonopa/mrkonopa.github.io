@@ -337,6 +337,7 @@
 - **🔴 Smyčka přes oblasti, která oblast nikam nepředá, projde sedmkrát totéž (22. 12. 2026): audit magenta pixelů kreslil jen bosse 1. oblasti.** **Pravidlo: u průchodu přes varianty ověř, KTERÁ varianta se použila (`bossKey()`), ne jen že se něco kreslilo.** (P-186)
 - **🔴 Průchod obrazovkami nevidí OKNO, které se otevře až po výhře (24. 12. 2026): „OBLAST SPLNĚNA!“ ukazovalo ve všech 7 hrách slovo „egg“ místo obrázku.** **Pravidlo: k obrazovkám v testu patří i okna po události, vyvolaná skutečnou cestou.** (P-187)
 - **🔴 Splněný stav seznamu misí se na telefonu neměřil a hvězdičky vyjížděly z karty (24. 12. 2026).** **Pravidlo: změř i stav „všechno hotovo“ a přetečení vůči kartě, ne jen vůči oknu.** (P-188)
+- **🔴 Rozměr prvku neber z bitmapy plátna (`clientWidth || width`): na iPadu je dvojnásobná; rámečky v obchodě byly 4 dny na ostrém webu skoro dvakrát větší (26. 12. 2026).** **Pravidlo: rozměr předej v logických bodech a každou změnu kolem HD projdi na VŠECH obrazovkách při poměru 2.** (P-189)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*

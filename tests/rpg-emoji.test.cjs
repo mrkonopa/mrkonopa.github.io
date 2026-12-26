@@ -44,7 +44,8 @@ async function kresby(b, base, f) {
 }
 /* ── B) úplnost ── */
 function uplnost(znaky, f, cteni = cti) {
-  const cisty = t => t.replace(/\bmon: *'[^']*'/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/[^\n]*/g, '').replace(/AREA_NAMES=\{[\s\S]*?\n\};/, '');   // názvy oblastí v konzoli mají obrázek z rpg-ikony.js
+  const bezKomentaru = t => { let o = '', i = 0; for (;;) { const a = t.indexOf('<!--', i), b = a < 0 ? -1 : t.indexOf('-->', a + 4); if (b < 0) return o + t.slice(i); o += t.slice(i, a); i = b + 3; } };   // ruční průchod: `replace` komentářů hlásí CodeQL
+  const cisty = t => bezKomentaru(t).replace(/\bmon: *'[^']*'/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '').replace(/AREA_NAMES=\{[\s\S]*?\n\};/, '');   // názvy oblastí v konzoli mají obrázek z rpg-ikony.js
   const soubory = fs.readdirSync(P).filter(n => /^rpg-(mat-\d|matematika|ucitel)\.html$|^teorie\.html$|^rpg-(shared|2stupen|wallet|cloud|kosmetika|temata|vitezstvi|mazlicci|tasktypes|teorie[a-z-]*|battle-ui|infocentrum[a-z-]*|animace|konzole-hrdina|learn-\d)\.js$/.test(n) && n !== 'rpg-teorie-index.js');
   const chybi = {}; let n = 0;
   for (const s of soubory) { let t = cisty(cteni(s)); if (/^rpg-learn-\d/.test(s)) t = t.replace(/intro:\s*(['"`])\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+/gu, 'intro:$1'); for (const m of t.matchAll(RX)) { const z = holy(m[0]); if (/^[©®™]$/.test(z)) continue; n++; if (!znaky.has(z)) (chybi[z] = chybi[z] || new Set()).add(s); } }

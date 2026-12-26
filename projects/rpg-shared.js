@@ -918,7 +918,7 @@ function learnUvod(text,mid){
  let cv=null;try{cv=pt();}catch(e){}
  if(!cv)return '<div class="learn-intro">'+esc2(text)+'</div>';
  queueMicrotask(()=>{const e=document.querySelector('.learn-intro[data-boss]');if(e&&!e.querySelector('canvas')){cv.className='li-boss';cv.setAttribute('aria-hidden','true');e.prepend(cv);}});
- return '<div class="learn-intro" data-boss="'+esc2(mid)+'">'+esc2(bez)+'</div>';
+ return '<div class="learn-intro" data-boss>'+esc2(bez)+'</div>';
 }
 function profilZhust(){
  const sc=document.getElementById('s-profile');if(!sc)return;
