@@ -42,7 +42,7 @@
      INDEXEM, nikdy se neparsují, takže změna zápisu nic nerozbije. */
   const HORNI = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
   const zapis = s => String(s)
-    .replace(/(^|[\s(\[=:;,+×·*\/−])-(?=\d)/g, '$1−')
+    .replace(/(^|[\s(\[=:;,+×·*\/−|→])-(?=[\d(√|])/g, '$1−').replace(/(\S) - (?=\S)/g, '$1 − ')
     .replace(/\^(-?\d+)/g, (_, e) => [...e].map(c => HORNI[c]).join(''));
   const S = v => {
     if (typeof v !== 'number' || !Number.isFinite(v)) return zapis(String(v));

@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<script defer src="./rpg-emoji.js?v=20261231"></script>
+<script defer src="./rpg-emoji.js?v=20270101"></script>
 <style>
 .obl-ik{display:inline-block;vertical-align:middle;line-height:0;margin-right:3px}.ic-ma-h svg{margin:0 auto}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -784,7 +784,7 @@ const MISSIONS_3=[
  {id:'2-1',name:'Sčítání do 1000'},{id:'2-2',name:'Odčítání do 1000'},{id:'2-3',name:'Slovní úlohy +/−'},
  {id:'3-1',name:'Malá násobilka'},{id:'3-2',name:'Násobení 10 a 100'},{id:'3-3',name:'Slovní úlohy násobení'},
  {id:'4-1',name:'Dělení bez zbytku'},{id:'4-2',name:'Dělení se zbytkem'},{id:'4-3',name:'Slovní úlohy dělení'},
- {id:'5-1',name:'Obvod trojúhelníku'},{id:'5-2',name:'Obvod čtverce a obdélníku'},{id:'5-3',name:'Úsečky a osy'},
+ {id:'5-1',name:'Obvod trojúhelníku'},{id:'5-2',name:'Obvod čtverce a obdélníku'},{id:'5-3',name:'Úsečky a obrazce'},
  {id:'6-1',name:'Jednotky délky'},{id:'6-2',name:'Hmotnost a čas'},{id:'6-3',name:'Peníze'},
  {id:'7-1',name:'Počítání do 1000'},{id:'7-2',name:'Násobení a dělení 10, 100'},{id:'7-3',name:'Finální duel'},
 ];
@@ -840,7 +840,7 @@ const MISSIONS_9=[
  {id:'4-1',name:'Podmínky řešitelnosti'},{id:'4-2',name:'Hodnota výrazu'},{id:'4-3',name:'Rovnice ve jmenovateli'},
  {id:'5-1',name:'Soustavy rovnic'},{id:'5-2',name:'Směsi a práce'},{id:'5-3',name:'Úlohy o pohybu'},
  {id:'6-1',name:'Lineární funkce'},{id:'6-2',name:'Vlastnosti funkcí'},{id:'6-3',name:'Lomená funkce'},
- {id:'7-1',name:'Podobnost a měřítko'},{id:'7-2',name:'Objem a povrch těles'},{id:'7-3',name:'FINÁLNÍ PRŮLOM'},
+ {id:'7-1',name:'Podobnost a měřítko'},{id:'7-2',name:'Objem a povrch těles'},{id:'7-3',name:'FINÁLNÍ PRŮLOM — Systémové jádro'},
 ];
 const MISSIONS_BY_GAME={RPG_MAT_3:MISSIONS_3,RPG_MAT_4:MISSIONS_4,RPG_MAT_5:MISSIONS_5,RPG_MAT_6:MISSIONS_6,RPG_MAT_7:MISSIONS_7,RPG_MAT_8:MISSIONS_8,RPG_MAT_9:MISSIONS_9};
 function missionsFor(gameKey){return MISSIONS_BY_GAME[gameKey]||[];}
@@ -856,7 +856,7 @@ const AREA_NAMES={
 /* obrázek oblasti jako ve hře (rpg-ikony.js); bez modulu zůstane emoji z názvu */
 function oblastObr(game,a){return window.RPGIkony?RPGIkony.svg(String(game).slice(-1),a,32):'';}
 function oblastSObr(game,a){const nm=(AREA_NAMES[game]||[])[a-1],ob=oblastObr(game,a);return !nm?'Oblast '+a:ob?'<span class="obl-ik">'+ob+'</span> '+nm.slice(nm.indexOf(' ')+1):nm;}
-const ATTR=[['calc','🔢 Výpočty'],['geo','📐 Geometrie'],['anal','🧠 Analýza'],['craft','⚡ Instinkt']];
+const ATTR=[['calc','🔢 Výpočty'],['geo','📐 Geometrie'],['anal','🧠 Analýza'],['craft','⚡ Zručnost']];
 const gMeta=k=>GAMES.find(g=>g.key===k)||{emoji:'❓',nm:k,gr:'',accent:'#888'};
 let ROWS=[];   // všechny postavy
 let STAFF_EMAILS=new Set(); // e-maily učitelů/superadminů (lowercase) — nepatří mezi žáky
@@ -1344,7 +1344,7 @@ async function bulkUnlock(){
   const res=await RPGCloud.updateSaveFor(r.user_id,r.game,d);
   if(res.ok){r.data=d;okN++;}else errN++;
  }
- toast('🔓 '+mid+' odemčeno '+okN+'×'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast('🔓 '+mid+' odemčeno '+okN+'×'+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('bulk_unlock',{game:[...games][0],detail:{mid:mid,count:okN}});
  renderTable();
 }
@@ -1360,7 +1360,7 @@ async function bulkAwardXp(){
   const res=await RPGCloud.updateSaveFor(r.user_id,r.game,d);
   if(res.ok){r.data=d;okN++;}else errN++;
  }
- toast((delta>=0?'+':'')+delta+' XP přidáno '+okN+'×'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast((delta>=0?'+':'')+delta+' XP přidáno '+okN+'×'+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('bulk_xp',{game:rows[0]&&rows[0].game,detail:{delta:delta,count:okN}});
  renderStats();renderTable();
 }
@@ -1373,7 +1373,7 @@ async function bulkDelete(){
   if(res.ok)okN++;else errN++;
  }
  SEL.clear();
- toast('🗑 smazáno '+okN+' postav'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast('🗑 smazáno '+okN+' '+skl(okN,'postava','postavy','postav')+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('bulk_del',{detail:{count:okN}});
  await loadData();
 }
@@ -1505,11 +1505,9 @@ function errTrendChip(userId,game){
   : '<span class="chip green">🔽 '+(-nova)+' '+skl(-nova,'chyba','chyby','chyb')+' méně</span>';
 }
 
-/* České skloňování podle čísla (1 · 2–4 · 5+, 11–14 vždy genitiv). */
-function skl(n,jeden,dva,pet){
- const a=Math.abs(n)%100; if(a>=11&&a<=14)return pet;
- const b=a%10; return b===1?jeden:(b>=2&&b<=4?dva:pet);
-}
+/* České skloňování podle čísla: 1 žák · 2–4 žáci · jinak žáků (i 21, 22 — stejně jako ve hrách). */
+function skl(n,jeden,dva,pet){const a=Math.abs(n);return a===1?jeden:(a>=2&&a<=4?dva:pet);}
+const zaku=n=>n+' '+skl(n,'žák','žáci','žáků');
 
 /* ── detail žáka ── */
 function openDetail(i){
@@ -1629,7 +1627,7 @@ async function giveCredits(i,sign){
  const d=Object.assign({},w);
  d.credits=Math.max(0,_num(d.credits)+delta);
  const res=await RPGCloud.updateSaveFor(r.user_id,'_wallet',d);
- if(res.ok){toast((delta>=0?'+':'')+delta+' kreditů');RPGCloud.logAction('give_credits',{target:r.user_id,targetEmail:r.email,game:r.game,detail:{delta:delta}});}
+ if(res.ok){toast((delta>=0?'+':'')+delta+' '+skl(delta,'kredit','kredity','kreditů'));RPGCloud.logAction('give_credits',{target:r.user_id,targetEmail:r.email,game:r.game,detail:{delta:delta}});}
  else toast('Chyba: '+res.error,1);
 }
 async function delChar(i){
@@ -1796,7 +1794,7 @@ async function classAwardXp(cid){
  if(v==null)return;const delta=parseInt(v,10);if(isNaN(delta)){toast('Zadej číslo.',1);return;}
  let okN=0,errN=0;
  for(const r of rows){const d=Object.assign({},r.data||{});d.xp=Math.max(0,_num(d.xp)+delta);d.level=Math.floor(d.xp/100)+1;const res=await RPGCloud.updateSaveFor(r.user_id,r.game,d);if(res.ok){r.data=d;okN++;}else errN++;}
- toast((delta>=0?'+':'')+delta+' XP · '+okN+' postav'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast((delta>=0?'+':'')+delta+' XP · '+okN+' '+skl(okN,'postava','postavy','postav')+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('class_xp',{game:rows[0]&&rows[0].game,detail:{delta:delta,count:okN,class:cid}});
  renderStats();renderTable();
 }
@@ -1808,7 +1806,7 @@ async function classUnlock(cid){
  if(!rows.length){toast('Nikdo ve třídě nehraje '+grade+'. ročník.',1);return;}
  let okN=0,errN=0;
  for(const r of rows){const d=Object.assign({},r.data||{});d.teacherUnlocked=Array.isArray(d.teacherUnlocked)?d.teacherUnlocked.slice():[];if(!d.teacherUnlocked.includes(mid))d.teacherUnlocked.push(mid);const res=await RPGCloud.updateSaveFor(r.user_id,r.game,d);if(res.ok){r.data=d;okN++;}else errN++;}
- toast('🔓 '+mid+' odemčeno '+okN+'×'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast('🔓 '+mid+' odemčeno '+okN+'×'+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('class_unlock',{game:gameKey,detail:{mid:mid,count:okN,class:cid}});
  renderTable();
 }
@@ -1816,7 +1814,7 @@ async function classDeleteChars(cid){
  const rows=rowsOfClass(cid);if(!rows.length){toast('Třída nemá žádné postavy.',1);return;}
  if(!confirm('Nevratně smazat VŠECHNY postavy ('+rows.length+') žáků této třídy? Zařazení žáků ve třídě zůstane.'))return;
  let okN=0,errN=0;for(const r of rows){const res=await RPGCloud.deleteSaveFor(r.user_id,r.game);if(res.ok)okN++;else errN++;}
- toast('🗑 smazáno '+okN+' postav'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast('🗑 smazáno '+okN+' '+skl(okN,'postava','postavy','postav')+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  await loadData();
 }
 async function classNote(cid){
@@ -1826,7 +1824,7 @@ async function classNote(cid){
  const batch=(crypto&&crypto.randomUUID)?crypto.randomUUID():('b'+Date.now()+Math.random());
  let okN=0,errN=0;
  for(const uid of mem){const res=await RPGCloud.addNote(uid,body,batch);if(res&&!res.error)okN++;else errN++;}
- toast('📨 vzkaz odeslán '+okN+' žákům'+(errN?' ('+errN+' chyb)':''),errN>0);
+ toast('📨 vzkaz odeslán '+okN+' '+skl(okN,'žákovi','žákům','žákům')+(errN?' ('+errN+' '+skl(errN,'chyba','chyby','chyb')+')':''),errN>0);
  RPGCloud.logAction('broadcast',{detail:{class:cid,count:okN,text:body}});
  if(inp)inp.value='';
  if(typeof renderBroadcasts==='function')renderBroadcasts();
@@ -1884,7 +1882,7 @@ function renderClasses(){
     '<span style="font-size:20px">🏫</span>'+
     '<b style="color:#fff;font-size:15px">'+esc(classLabel(c))+'</b>'+
     cohortBadge+
-    '<span class="tag" style="background:var(--accent)">'+mem.size+' žáků</span>'+
+    '<span class="tag" style="background:var(--accent)">'+zaku(mem.size)+'</span>'+
     '<div style="margin-left:auto;display:flex;gap:6px">'+
      '<button class="mini gold" onclick="toggleRoster(\''+esc(c.id)+'\')">'+(open?'▲ hotovo':'👥 spravovat žáky')+'</button>'+
      '<button class="mini" onclick="editCohortUI(\''+esc(c.id)+'\')" title="ročník / automatický posun">📈</button>'+
@@ -1937,7 +1935,7 @@ function renderClasses(){
    const mem=membersOfClass(c.id);
    html+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:8px 14px;margin-bottom:6px;opacity:.85">'+
     '<span style="font-size:16px">📦</span><b style="color:var(--muted)">'+esc(classLabel(c))+'</b>'+
-    '<span class="tag" style="background:var(--line);color:var(--text)">'+mem.size+' žáků</span>'+
+    '<span class="tag" style="background:var(--line);color:var(--text)">'+zaku(mem.size)+'</span>'+
     '<div style="margin-left:auto;display:flex;gap:6px">'+
      '<button class="mini gold" onclick="archiveClassUI(\''+esc(c.id)+'\',false)">♻ Obnovit</button>'+
      (admin?'<button class="mini red" onclick="deleteClassUI(\''+esc(c.id)+'\')">🗑</button>':'')+
@@ -2077,7 +2075,7 @@ function renderDiag(){
      '<span style="font-size:11px;color:var(--muted)">'+(i+1)+'.</span> '+
      '<b style="font-size:13px;color:#fff">'+esc(s.m.name)+'</b>'+
      '<span style="color:var(--muted);font-size:11px"> ('+s.m.id+')</span>'+
-     '<div style="font-size:12px;color:var(--red);margin-top:2px">⌀ '+_prum(s.avg)+' chyb · '+s.reached+' žáků</div></div>';
+     '<div style="font-size:12px;color:var(--red);margin-top:2px">⌀ '+_prum(s.avg)+' chyb · '+zaku(s.reached)+'</div></div>';
    }).join('')+
    '</div></div>';
  }
@@ -2089,7 +2087,7 @@ function renderDiag(){
    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">'+
    zasekle.map(s=>'<div style="border-left:3px solid #ff7a7a;padding:6px 10px;background:rgba(0,0,0,.2);border-radius:0 6px 6px 0">'+
      '<b style="font-size:13px;color:#fff">'+esc(s.m.name)+'</b><span style="color:var(--muted);font-size:11px"> ('+esc(s.m.id)+')</span>'+
-     '<div style="font-size:12px;color:var(--red);margin-top:2px">'+(s.stuck|0)+' '+((s.stuck|0)===1?'žák':(s.stuck|0)<5?'žáci':'žáků')+'</div></div>').join('')+
+     '<div style="font-size:12px;color:var(--red);margin-top:2px">'+zaku(s.stuck|0)+'</div></div>').join('')+
    '</div></div>';
  }
  let html='';
@@ -2121,7 +2119,7 @@ function renderDiag(){
    if(hasTrend){
     let ar='',tcol='var(--muted)';
     if(hasPrev){ar=(recent|0)<(prev|0)?'🔽 ':(recent|0)>(prev|0)?'🔺 ':'▶️ ';tcol=(recent|0)<(prev|0)?'#5fd38a':(recent|0)>(prev|0)?'#ff7a7a':'var(--muted)';}
-    trendHtml='<div style="font-size:11px;color:'+tcol+';margin-top:3px">'+ar+'nově +'+(recent|0)+' chyb'+(hasPrev?(' (minule +'+(prev|0)+')'):' za období')+'</div>';
+    trendHtml='<div style="font-size:11px;color:'+tcol+';margin-top:3px">'+ar+'nově +'+(recent|0)+' '+skl(recent|0,'chyba','chyby','chyb')+(hasPrev?(' (minule +'+(prev|0)+')'):' za období')+'</div>';
    }
    const stuckHtml=stuck?'<div style="font-size:12px;color:#ff9a9a;margin-top:3px;cursor:help" title="'+esc(stuckJmena.join('\n'))+'">🧱 zaseklo se '+(stuck|0)+'</div>':'';
    cells+='<div style="background:'+bg+';border:1px solid '+bd+';border-radius:7px;padding:9px 11px">'+
@@ -2243,7 +2241,7 @@ function renderLeaderboardTab(){
   (r.real&&r.real!==r.name?'<span style="color:var(--muted);font-size:11px;margin-left:6px">('+esc(r.real)+')</span>':'')+'</span>'+
   '<span style="color:var(--muted);font-size:12px;min-width:54px;text-align:right">Lvl '+r.lvl+'</span>'+
   '<span style="color:var(--gold);min-width:80px;text-align:right">'+r.xp+' XP</span></div>').join('')+
-  '<p style="color:var(--muted);font-size:12px;margin-top:8px">Celkem '+rows.length+' žáků. 🟢/🟡 = nedávno online. Skutečné jméno (v závorce) vidíš jen ty — žáci ve hře jen herní přezdívky.</p>';
+  '<p style="color:var(--muted);font-size:12px;margin-top:8px">Celkem '+zaku(rows.length)+'. 🟢/🟡 = nedávno online. Skutečné jméno (v závorce) vidíš jen ty — žáci ve hře jen herní přezdívky.</p>';
 }
 
 /* ── PŘIJÍMAČKY: připravenost třídy (Fáze 21) nebo všech žáků (Fáze 34) ── */
@@ -2342,7 +2340,7 @@ async function renderPzTopics(cid){
     '<div style="width:'+all+'%;height:100%;background:'+col(all)+'"></div></div>'+
    '<span style="flex:0 0 46px;text-align:right;font-weight:700">'+all+' %</span>'+
    chip('📝',tp,'ostrý test nanečisto')+chip('🏃',pp,'klidné procvičování')+
-   '<span style="flex:0 0 62px;text-align:right;color:var(--muted);font-size:12px">'+(r.students|0)+' žáků</span>'+
+   '<span style="flex:0 0 62px;text-align:right;color:var(--muted);font-size:12px">'+zaku(r.students|0)+'</span>'+
    '</div>';
  }).join('')+
   '<p style="color:var(--muted);font-size:12px;margin-top:8px">Barva = společná úspěšnost okruhu. Rozdíl mezi 📝 a 🏃 ukazuje, co žáci umí v klidu, ale pod časovým tlakem se rozsype.</p>';
@@ -2502,7 +2500,7 @@ async function renderBattles(){
    '</tr>';
  });
  html+='</tbody></table><p style="color:var(--muted);font-size:12px;margin-top:8px">'+
-  rows.length+' žáků · trvalá historie napříč všemi místnostmi. „Špatně“ = otázky bez správné odpovědi (vč. nestihnutých). ⌀ umístění: nižší = lepší (1. = vítěz).</p>';
+  zaku(rows.length)+' · trvalá historie napříč všemi místnostmi. „Špatně“ = otázky bez správné odpovědi (vč. nestihnutých). ⌀ umístění: nižší = lepší (1. = vítěz).</p>';
  wrap.innerHTML=html;
 }
 
@@ -3109,10 +3107,10 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 <script src="./rpg-hero-portraits.js?v=20261222"></script>
 <script src="./rpg-konzole-hrdina.js?v=20261216"></script>
 <script src="./rpg-teorie-rejstrik.js"></script>
-<script src="./rpg-teorie-konzole.js?v=20261231"></script>
-<script src="./rpg-teorie-hledani.js?v=20261231"></script>
-<script src="./rpg-teorie-lista.js?v=20261231"></script>
-<script src="./rpg-infocentrum.js?v=20261216"></script>
+<script src="./rpg-teorie-konzole.js?v=20270101"></script>
+<script src="./rpg-teorie-hledani.js?v=20270101"></script>
+<script src="./rpg-teorie-lista.js?v=20270101"></script>
+<script src="./rpg-infocentrum.js?v=20270101"></script>
 <script src="./rpg-infocentrum-mrizka.js?v=20261114"></script>
 <script>boot();</script>
 </body>

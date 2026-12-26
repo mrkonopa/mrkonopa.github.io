@@ -1897,6 +1897,19 @@ zzzzzzzzzzzz
 .zzzzzzzzzz.
 ..zzzzzzzz..
 ....zzzz....
+○ =
+....zzzz....
+..zzzzzzzz..
+.zzz....zzz.
+.zz......zz.
+zzz......zzz
+zz........zz
+zz........zz
+zzz......zzz
+.zz......zz.
+.zzz....zzz.
+..zzzzzzzz..
+....zzzz....
 ■ =
 zzzzzzzzzzz
 zzzzzzzzzzz

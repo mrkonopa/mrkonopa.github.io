@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<script defer src="./rpg-emoji.js?v=20261231"></script>
+<script defer src="./rpg-emoji.js?v=20270101"></script>
 <link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -163,7 +163,7 @@ body::before{
 .ms-item.locked{opacity:.35;cursor:not-allowed}
 .ms-item:not(.locked):hover{border-color:var(--gold)}
 .learn-section{margin-bottom:18px}
-.learn-section h3{font-family:var(--px);font-weight:700;font-size:13px;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;border-bottom:1px solid var(--gold);padding-bottom:4px}
+.learn-section h3{font-family:var(--px);font-weight:700;font-size:13px;color:var(--blue);letter-spacing:1px;margin-bottom:8px;border-bottom:1px solid var(--gold);padding-bottom:4px}
 .learn-section p{font-family:var(--read);font-size:15px;color:var(--text);line-height:1.65;margin-bottom:9px}
 .learn-formula{background:#0f1a2f;border:2px solid var(--blue);border-radius:4px;padding:12px 16px;margin:10px 0;font-family:var(--read);font-weight:600;font-size:13px;color:var(--blue);line-height:1.8}
 .learn-formula b{color:#fff}
@@ -1328,7 +1328,7 @@ const AREAS = [
   tc:6,
   tasks:()=>[
    (()=>{const a=ri(2,9),n=ri(3,6),v=a*(10**n);return{text:`Číslo ${v.toLocaleString('cs-CZ')} zapiš jako ${a}·10ⁿ.\nJaké je n?`,ans:String(n),hints:[`Spočítej, o kolik míst se posune čárka.`,`${v.toLocaleString('cs-CZ')} = ${a}·10^${n}`],skill:'anal'};})(),
-   (()=>{const a=ri(2,9),n=ri(2,4),v=a*(10**n);return{text:`Vyjádři jako běžné číslo:\n${a}·10^${n} =`,ans:String(v),hints:[`Posuň desetinnou čárku o ${n} míst doprava.`,`Výsledek: ${v}`],skill:'anal'};})(),
+   (()=>{const a=ri(2,9),n=ri(2,4),v=a*(10**n);return{text:`Vyjádři jako běžné číslo:\n${a}·10^${n} =`,ans:String(v),hints:[`Posuň desetinnou čárku o ${n} ${skl(n,"místo","místa","míst")} doprava.`,`Výsledek: ${v}`],skill:'anal'};})(),
    (()=>{const a=ri(1,9),n=ri(2,4);return{text:`Číslo 0,${'0'.repeat(n-1)}${a} zapiš jako ${a}·10ⁿ.\nJaké je n (může být záporné)?`,ans:String(-n),hints:[`Malá čísla mají záporný exponent.`,`n = -${n}`],skill:'anal'};})(),
    (()=>{const t=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]][ri(0,3)];return{svg:svgTriangle('pravo',{v:['C','A','B']}),text:`Pravoúhlý trojúhelník, odvěsny ${t[0]} cm a ${t[1]} cm.\nVypočítej přeponu c. (cm)`,ans:String(t[2]),hints:[`c² = a² + b² = ${t[0]*t[0]} + ${t[1]*t[1]}.`,`c = √${t[2]*t[2]}`],skill:'geo'};})(),
    (()=>{const t=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]][ri(0,3)];return{svg:svgTriangle('pravo',{v:['C','A','B']}),text:`Pravoúhlý trojúhelník: přepona ${t[2]} cm, jedna odvěsna ${t[0]} cm.\nDruhá odvěsna? (cm)`,ans:String(t[1]),hints:[`b² = c² − a² = ${t[2]*t[2]} − ${t[0]*t[0]}.`,`b = √${t[1]*t[1]}`],skill:'geo'};})(),
@@ -1699,7 +1699,7 @@ const ACH=[
  {id:'crit',   ic:'bolt', nm:'Overclock',        desc:'10× kritický zásah'},
  {id:'combo5', ic:'flame', nm:'Řetězová reakce',  desc:'Combo 5 v jednom boji'},
  {id:'flawless',ic:'brain',nm:'Čistý kód',        desc:'Mise bez nápovědy'},
- {id:'flash',  ic:'stopwatch', nm:'Bleskový průnik',  desc:'Správně s 30+ s na čase'},
+ {id:'flash',  ic:'stopwatch', nm:'Bleskový průnik',  desc:'Správně do 10 sekund'},
  {id:'survivor',ic:'skull',nm:'Z posledních sil', desc:'Vyhraj boj s 1 životem'},
  {id:'area1',  ic:'key', nm:'Insider',          desc:'Splň první oblast'},
  {id:'half',   ic:'half', nm:'Půlka systému',    desc:'Splň 4 oblasti'},
@@ -2747,7 +2747,7 @@ function renderTrainPicker(){
    const rv=reviveState(m.id);
    const pct=Math.min(100,Math.round((ms.score|0)/MASTERY_GOAL*100))|0;
    const errs=S.errs&&S.errs[m.id]||0;
-   const rec=errs>=2?`<span style="color:#e74c3c;font-size:12px;margin-left:6px">🔥 ${errs} chyb</span>`:'';
+   const rec=errs>=2?`<span style="color:#e74c3c;font-size:12px;margin-left:6px">🔥 ${errs} ${skl(errs,'chyba','chyby','chyb')}</span>`:'';
    const starTxt=ms.mastered&&rv.stars>0?'<span style="color:#ffd06a">'+'⭐'.repeat(rv.stars)+'</span> ':'';
    const dueChip=rv.due?`<span style="color:#ffd06a;font-size:12px;margin-left:6px">🔁 k oživení</span>`:'';
    let sub;
@@ -2774,7 +2774,7 @@ function startTrain(mid){
  TR.revive=reviveState(mid).due?{count:0,earned:false}:null;
  document.getElementById('train-picker').style.display='none';
  document.getElementById('train-play').style.display='block';
- {const _t=document.getElementById('tr-title');_t.textContent='';if(typeof RPGIcons!=='undefined'){const _s=document.createElement('span');_s.style.cssText='display:inline-flex;vertical-align:middle;margin-right:6px;line-height:0';_s.innerHTML=ikonaOblasti(ar,32);_t.appendChild(_s);}_t.appendChild(document.createTextNode(TR.m.name));}
+ trNadpis(ar,TR.m.name);
  document.getElementById('tr-msgoal').textContent=MASTERY_GOAL;
  trReviveChip();
  trStats();
@@ -3404,9 +3404,9 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-9.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261231"></script>
+<script defer src="./rpg-shared.js?v=20270101"></script>
 <script defer src="./rpg-2stupen.js?v=20261231"></script>
-<script defer src="./rpg-tasktypes.js?v=20261231"></script>
+<script defer src="./rpg-tasktypes.js?v=20270101"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
 </body>

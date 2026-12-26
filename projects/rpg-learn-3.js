@@ -29,8 +29,8 @@ window.RPG_LEARN_3 = {
       { q: 'Zapiš číslo, které má 3 stovky, 0 desítek a 5 jednotek.', s: ['Stovky napíšu na první místo: 3.', 'Desítky jsou 0, jednotky 5 → doplním nulu doprostřed.', 'Výsledek: 305.'] },
     ],
     mistakes: [
-      { wrong: '305 = 35', right: '305 = 3 stovky, 0 desítek, 5 jednotek', why: 'Nulu uprostřed nesmíš vynechat — drží místo desítek. Bez ní by číslo mělo jiný řád.' },
-      { wrong: 'V čísle 472 je na místě desítek 4', right: 'Na místě desítek je 7 (prostřední cifra)', why: 'Žáci pletou pořadí řádů. Zleva jsou stovky, uprostřed desítky, vpravo jednotky.' },
+      { wrong: 'tři sta pět = 35', right: 'tři sta pět = 305', why: 'Nulu uprostřed nesmíš vynechat — drží místo desítek. Bez ní by číslo mělo jiný řád.' },
+      { wrong: 'V čísle 472 je na místě desítek 4', right: 'V čísle 472 je na místě desítek 7', why: 'Pozor na pořadí řádů. Zleva jsou stovky, uprostřed desítky, vpravo jednotky.' },
     ],
     video: { id: 'oiXGedrkdaY', title: 'Vyvození číselného oboru · 8. díl, s. 2' }
   },
@@ -49,8 +49,8 @@ window.RPG_LEARN_3 = {
       { q: 'Porovnej: 500 a 480', s: ['Stovky: 5 > 4, další řády už nemusím zkoumat.', 'Číslo s víc stovkami je větší.', 'Výsledek: 500 > 480.'] },
     ],
     mistakes: [
-      { wrong: '480 > 500 (protože 8 je velké)', right: '480 < 500', why: 'Nesmíš porovnávat podle jedné cifry. Rozhoduje nejvyšší řád — nejdřív stovky (4 < 5).' },
-      { wrong: 'Znak < čte jako „větší než“', right: 'Špička (užší konec) ukazuje na menší číslo: 3 < 8', why: 'Žáci si pletou směr znaku. Otevřená strana míří k většímu číslu.' },
+      { wrong: '480 > 500', right: '480 < 500', why: 'Nesmíš porovnávat podle jedné cifry. Rozhoduje nejvyšší řád — nejdřív stovky (4 < 5).' },
+      { wrong: '3 < 8 čteme „tři je větší než osm“', right: '3 < 8 čteme „tři je menší než osm“', why: 'Pozor na směr znaku. Otevřená strana míří k většímu číslu.' },
     ],
     video: { id: 'JsoOpJzqWqk', title: 'Porovnávání čísel · 8. díl, s. 5' }
   },
@@ -70,8 +70,8 @@ window.RPG_LEARN_3 = {
       { q: 'Zaokrouhli 349 na stovky.', s: ['Zaokrouhluji na stovky → dívám se na desítky: 4.', '4 je méně než 5 → zaokrouhluji dolů.', 'Výsledek: 300.'] },
     ],
     mistakes: [
-      { wrong: '45 zaokrouhlím na desítky na 40', right: '45 → 50', why: 'Cifra 5 se vždy zaokrouhluje nahoru, ne dolů. To je časté nedopatření.' },
-      { wrong: '349 na stovky → 400 (protože 49 je skoro 50)', right: '349 → 300', why: 'Pro stovky se koukám jen na cifru desítek (4), ne na celé číslo 49. 4 < 5 → dolů.' },
+      { wrong: '45 na desítky → 40', right: '45 na desítky → 50', why: 'Cifra 5 se vždy zaokrouhluje nahoru, ne dolů. To je časté nedopatření.' },
+      { wrong: '349 na stovky → 400', right: '349 na stovky → 300', why: 'Pro stovky se koukám jen na cifru desítek (4), ne na celé číslo 49. 4 < 5 → dolů.' },
     ],
     video: { id: 'oOY7moK6keA', title: 'Zaokrouhlování na stovky · 8. díl, s. 36' }
   },
@@ -87,8 +87,8 @@ window.RPG_LEARN_3 = {
       { q: '320 + 450 = ?', s: ['Jednotky: 0 + 0 = 0. Desítky: 2 + 5 = 7.', 'Stovky: 3 + 4 = 7.', 'Výsledek: 770.'] },
     ],
     mistakes: [
-      { wrong: '356 + 228 = 574', right: '356 + 228 = 584', why: 'Žák zapomněl přenést desítku. Z 6 + 8 = 14 se přenáší 1 do desítek.' },
-      { wrong: 'Zarovná zleva: 245 a 30 → počítá 2450 + 30', right: 'Zarovnej zprava (jednotky pod jednotky): 245 + 30 = 275', why: 'Když je jedno číslo kratší, zarovnej ho zprava podle jednotek, ne zleva.' },
+      { wrong: '356 + 228 = 574', right: '356 + 228 = 584', why: 'Chybí přenesená desítka. Z 6 + 8 = 14 se přenáší 1 do desítek.' },
+      { wrong: '245 + 30 = 545', right: '245 + 30 = 275', why: 'Když je jedno číslo kratší, zarovnej ho zprava podle jednotek, ne zleva.' },
     ],
     video: { id: 'Fng0eQ2RHx8', title: 'Sčítání a odčítání bez přechodu přes základ… · 8. díl, s. 30' }
   },
@@ -104,7 +104,7 @@ window.RPG_LEARN_3 = {
       { q: '583 − 247 = ?', s: ['Jednotky: 3 − 7 nejde → půjčím desítku: 13 − 7 = 6.', 'Desítky: 7 (po půjčce) − 4 = 3. Stovky: 5 − 2 = 3.', 'Výsledek: 336.'] },
     ],
     mistakes: [
-      { wrong: '583 − 247 = 344 (počítá 7 − 3 místo 3 − 7)', right: '583 − 247 = 336', why: 'Žák odečte menší od většího „aby to šlo“. Správně si musíš půjčit z vyššího řádu.' },
+      { wrong: '583 − 247 = 344', right: '583 − 247 = 336', why: 'Tady se odečetlo menší od většího, „aby to šlo“. Správně si musíš půjčit z vyššího řádu.' },
       { wrong: '600 − 254 = 454', right: '600 − 254 = 346', why: 'Půjčování přes nuly dělá potíže. Z 600 si musíš půjčit postupně přes desítky i stovky.' },
     ],
     video: { id: 'CkxYPe_vbCg', title: 'Sčítání a odčítání s přechodem přes základ 100 · 8. díl, s. 33' }
@@ -121,8 +121,8 @@ window.RPG_LEARN_3 = {
       { q: 'Veverka měla 350 oříšků, 120 snědla. Kolik jí zbylo?', s: ['„Snědla“ → ubývá, budu odčítat.', 'Vypočítám: 350 − 120 = 230.', 'Odpověď: Zbylo jí 230 oříšků.'] },
     ],
     mistakes: [
-      { wrong: 'U „snědla 120“ žák sečte 350 + 120 = 470', right: '350 − 120 = 230', why: 'Žák počítá bez přemýšlení. Když něco ubývá (snědl, ztratil, utratil), musíš odčítat.' },
-      { wrong: 'Napíše jen výsledek 370 bez odpovědi', right: 'Skřítek má celkem 370 žaludů.', why: 'Ke slovní úloze patří odpověď celou větou, ne jen číslo.' },
+      { wrong: '„Snědla 120 z 350“ → 350 + 120 = 470', right: '„Snědla 120 z 350“ → 350 − 120 = 230', why: 'Nejdřív si rozmysli, co se děje. Když něco ubývá (snědl, ztratil, utratil), musíš odčítat.' },
+      { wrong: 'Odpověď: 370', right: 'Odpověď: Skřítek má celkem 370 žaludů.', why: 'Ke slovní úloze patří odpověď celou větou, ne jen číslo.' },
     ],
     video: { id: 'ZDyGnc4EgW4', title: 'Zápis a řešení slovních úloh · 7. díl, s. 4' }
   },
@@ -143,7 +143,7 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '7 × 8 = 54', right: '7 × 8 = 56', why: 'Klasická chyba z nejisté násobilky. 7 × 8 = 56, ne 54 (to je 6 × 9).' },
-      { wrong: '6 × 7 se učí zvlášť a 7 × 6 zvlášť', right: '6 × 7 = 7 × 6 = 42', why: 'Na pořadí činitelů nezáleží. Stačí umět jeden směr a druhý plyne z něj.' },
+      { wrong: '6 × 7 není totéž co 7 × 6', right: '6 × 7 je totéž co 7 × 6', why: 'Na pořadí činitelů nezáleží. Stačí umět jeden směr a druhý plyne z něj.' },
     ],
     video: { id: '7YDz1zd2v5Q', title: 'Násobení a dělení čísly 2, 3 · 7. díl, s. 12' }
   },
@@ -160,8 +160,8 @@ window.RPG_LEARN_3 = {
       { q: '6 × 40 = ?', s: ['Rozložím: 6 × 4 × 10.', '6 × 4 = 24, pak × 10 → připíšu nulu.', 'Výsledek: 240.'] },
     ],
     mistakes: [
-      { wrong: '5 × 100 = 500 zapíše jako 50', right: '5 × 100 = 500', why: 'Při násobení 100 se přidávají dvě nuly, ne jedna. Žáci často přidají jen jednu.' },
-      { wrong: '6 × 40 = 24', right: '6 × 40 = 240', why: 'Žák vynásobí 6 × 4, ale zapomene připsat nulu za desítku.' },
+      { wrong: '5 × 100 = 50', right: '5 × 100 = 500', why: 'Při násobení 100 se přidávají dvě nuly, ne jedna.' },
+      { wrong: '6 × 40 = 24', right: '6 × 40 = 240', why: '6 × 4 = 24 je teprve začátek. Ještě připiš nulu za desítku.' },
     ],
     video: { id: 'moBiS4YHdbg', title: 'Násobení a dělení čísly 10, 100 · 8. díl, s. 46' }
   },
@@ -177,8 +177,8 @@ window.RPG_LEARN_3 = {
       { q: 'Skřítek nasbíral 5 košíků po 6 hubách. Kolik hub?', s: ['5 stejných skupin po 6 → násobím.', '5 × 6 = 30.', 'Odpověď: Nasbíral 30 hub.'] },
     ],
     mistakes: [
-      { wrong: 'U „4 větve po 7 ptácích“ žák sečte 4 + 7 = 11', right: '4 × 7 = 28', why: 'Několik stejných skupin se počítá násobením, ne sčítáním čísel ze zadání.' },
-      { wrong: '„o 3 víc“ chápe jako „3× víc“', right: '„o kolik“ = přičti, „kolikrát“ = násob', why: 'Slovíčka „o“ a „krát“ se pletou. „O 3 víc“ znamená + 3, „3krát víc“ znamená × 3.' },
+      { wrong: '4 větve po 7 ptácích → 4 + 7 = 11', right: '4 větve po 7 ptácích → 4 × 7 = 28', why: 'Několik stejných skupin se počítá násobením, ne sčítáním čísel ze zadání.' },
+      { wrong: '„o 3 víc“ znamená × 3', right: '„o 3 víc“ znamená + 3', why: 'Slovíčka „o“ a „krát“ se pletou. „O 3 víc“ znamená + 3, „3krát víc“ znamená × 3.' },
     ],
     video: { id: 'mvTq58-MAaY', title: 'Násobení mimo rozsah malé násobilky · 7. díl, s. 49' }
   },
@@ -195,7 +195,7 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '72 : 9 = 7', right: '72 : 9 = 8', why: 'Nejistá násobilka. Kontrola: 9 × 7 = 63, ne 72. Správně 9 × 8 = 72.' },
-      { wrong: '40 : 5 = 35 (odečte 40 − 5)', right: '40 : 5 = 8', why: 'Žák si plete dělení s odčítáním. Dělení hledá, kolikrát se 5 vejde do 40.' },
+      { wrong: '40 : 5 = 35', right: '40 : 5 = 8', why: 'To je odčítání (40 − 5). Dělení hledá, kolikrát se 5 vejde do 40.' },
     ],
     video: { id: 'WSBtUhb8BpU', title: 'Násobení a dělení čísly 6, 7 · 7. díl, s. 18' }
   },
@@ -231,8 +231,8 @@ window.RPG_LEARN_3 = {
       { q: 'Kolikrát se vejde 5 do 35 hub v košíku?', s: ['Ptám se, kolikrát se 5 vejde do 35 → dělím.', '35 : 5 = 7.', 'Odpověď: Vejde se sedmkrát.'] },
     ],
     mistakes: [
-      { wrong: 'U „rozděl 24 mezi 4“ žák počítá 24 × 4', right: '24 : 4 = 6', why: 'Rovné rozdělování je dělení, ne násobení. Každý dostane méně, než je celek.' },
-      { wrong: 'Výsledek 6 oříšků napíše bez odpovědi', right: 'Každá veverka dostane 6 oříšků.', why: 'Ke slovní úloze patří odpověď větou, aby bylo jasné, co číslo znamená.' },
+      { wrong: 'Rozděl 24 mezi 4 → 24 × 4 = 96', right: 'Rozděl 24 mezi 4 → 24 : 4 = 6', why: 'Rovné rozdělování je dělení, ne násobení. Každý dostane méně, než je celek.' },
+      { wrong: 'Odpověď: 6', right: 'Odpověď: Každá veverka dostane 6 oříšků.', why: 'Ke slovní úloze patří odpověď větou, aby bylo jasné, co číslo znamená.' },
     ],
     video: { id: '5ZhtJIOzAt0', title: 'Dělení mimo rozsah malé násobilky · 8. díl, s. 61' }
   },
@@ -252,8 +252,8 @@ window.RPG_LEARN_3 = {
       { q: 'Rovnostranný trojúhelník má stranu 8 cm. Obvod?', s: ['Všechny tři strany jsou stejné → O = 3 × strana.', 'O = 3 × 8.', 'Výsledek: O = 24 cm.'] },
     ],
     mistakes: [
-      { wrong: 'O = 5 + 6 + 7 = 18, ale zapíše bez jednotky', right: 'O = 18 cm', why: 'K délce vždy patří jednotka (cm). Bez ní není jasné, o čem číslo mluví.' },
-      { wrong: 'Rovnostranný se stranou 8 → O = 8 + 8 = 16', right: 'O = 3 × 8 = 24 cm', why: 'Trojúhelník má tři strany, ne dvě. Žák jednu stranu vynechá.' },
+      { wrong: 'O = 5 + 6 + 7 = 18', right: 'O = 5 + 6 + 7 = 18 cm', why: 'K délce vždy patří jednotka (cm). Bez ní není jasné, o čem číslo mluví.' },
+      { wrong: 'Rovnostranný se stranou 8 cm → O = 2 × 8 = 16 cm', right: 'Rovnostranný se stranou 8 cm → O = 3 × 8 = 24 cm', why: 'Trojúhelník má tři strany, ne dvě. Jedna tu chybí.' },
     ],
     video: { id: 'HuWO3pPc4lQ', title: 'Trojúhelníky · Geometrie 3, s. 36' }
   },
@@ -273,8 +273,8 @@ window.RPG_LEARN_3 = {
       { q: 'Obdélník má strany 8 cm a 5 cm. Obvod?', s: ['Obdélník má dvě strany 8 a dvě strany 5.', '8 + 5 + 8 + 5 = 26.', 'Výsledek: O = 26 cm.'] },
     ],
     mistakes: [
-      { wrong: 'Obdélník 8 a 5 → O = 8 + 5 = 13', right: 'O = 8 + 5 + 8 + 5 = 26 cm', why: 'Obdélník má čtyři strany, ne dvě. Každá délka je tam dvakrát.' },
-      { wrong: 'Čtverec 6 cm → O = 6 × 6 = 36', right: 'O = 4 × 6 = 24 cm', why: 'Obvod je součet stran (4 × 6), ne 6 × 6. To by byl obsah, ne obvod.' },
+      { wrong: 'Obdélník 8 cm a 5 cm → O = 8 + 5 = 13 cm', right: 'Obdélník 8 cm a 5 cm → O = 8 + 5 + 8 + 5 = 26 cm', why: 'Obdélník má čtyři strany, ne dvě. Každá délka je tam dvakrát.' },
+      { wrong: 'Čtverec 6 cm → O = 6 × 6 = 36 cm', right: 'Čtverec 6 cm → O = 4 × 6 = 24 cm', why: 'Obvod je součet stran (4 × 6), ne 6 × 6. To by byl obsah, ne obvod.' },
     ],
     video: { id: '8IWTzsswN7c', title: 'Čtyřúhelníky · Geometrie 3, s. 39' }
   },
@@ -283,7 +283,7 @@ window.RPG_LEARN_3 = {
     sections: [
       { title: 'Úsečka', body: 'Úsečka je rovná čára mezi dvěma body. Označujeme ji dvěma písmeny, např. úsečka AB. Měříme ji pravítkem v cm a mm.' },
       { title: 'Lomená čára', body: 'Lomená čára je několik úseček spojených za sebou. Její délku spočítáš součtem délek všech úseků.' },
-      { title: 'Rovinné obrazce', body: 'Trojúhelník má 3 strany a 3 vrcholy (rohy). Čtverec a obdélník mají 4 strany a 4 vrcholy.' },
+      { title: 'Rovinné obrazce', body: 'Trojúhelník má 3 strany a 3 vrcholy (rohy). Čtverec a obdélník mají 4 strany a 4 vrcholy. Kruh nemá žádnou stranu ani vrchol.' },
       { title: 'Čára, nebo obrazec?', body: 'Úsečka a lomená čára jsou čáry — mají jen délku. Trojúhelník, čtverec a obdélník jsou obrazce — mají hranici i plochu uvnitř. Lomená čára se od obrazce liší tím, že není uzavřená: nezačíná a nekončí ve stejném bodě. Délku lomené čáry spočítáš součtem všech jejích úseků, stejně jako obvod.' }
     ],
     formulas: ['Úsečka AB — od bodu A do bodu B', 'Trojúhelník: 3 strany · Čtverec a obdélník: 4 strany'],
@@ -292,8 +292,8 @@ window.RPG_LEARN_3 = {
       { q: 'Lomená čára má úseky 2 cm, 5 cm a 3 cm. Jak je dlouhá?', s: ['Délka lomené čáry = součet všech úseků.', '2 + 5 + 3 = 10.', 'Výsledek: 10 cm.'] },
     ],
     mistakes: [
-      { wrong: 'Délku lomené čáry odhadne podle nejdelšího úseku', right: 'Sečti všechny úseky: 2 + 5 + 3 = 10 cm', why: 'Délka lomené čáry je součet všech úseků, ne jen ten nejdelší.' },
-      { wrong: 'Trojúhelník má 4 strany', right: 'Trojúhelník má 3 strany a 3 vrcholy', why: 'Žáci pletou trojúhelník se čtvercem. Troj- znamená tři.' },
+      { wrong: 'Lomená čára s úseky 2, 5 a 3 cm měří 5 cm', right: 'Lomená čára s úseky 2, 5 a 3 cm měří 10 cm', why: 'Délka lomené čáry je součet všech úseků, ne jen ten nejdelší.' },
+      { wrong: 'Trojúhelník má 4 strany', right: 'Trojúhelník má 3 strany', why: 'Troj- znamená tři. Čtyři strany má čtverec nebo obdélník.' },
     ],
     video: { id: 'h4XkTyUjxVE', title: 'Opakování – úsečka · Geometrie 3, s. 6' }
   },
@@ -313,7 +313,7 @@ window.RPG_LEARN_3 = {
       { q: '50 mm = ? cm', s: ['Z mm na cm jdu na větší jednotku → dělím 10.', '50 : 10 = 5.', 'Výsledek: 5 cm.'] },
     ],
     mistakes: [
-      { wrong: '3 dm = 3 cm', right: '3 dm = 30 cm', why: 'Žák jen přepíše číslo bez převodu. Mezi dm a cm je poměr 10.' },
+      { wrong: '3 dm = 3 cm', right: '3 dm = 30 cm', why: 'Nestačí přepsat číslo bez převodu. Mezi dm a cm je poměr 10.' },
       { wrong: '50 mm = 500 cm', right: '50 mm = 5 cm', why: 'Na větší jednotku se dělí, ne násobí. mm je menší než cm, tak jich musí být míň.' },
     ],
     video: { id: 'o0zTo51cq4g', title: 'Jednotky délky, hmotnosti, objemu, času… · 7. díl, s. 56' }
@@ -336,7 +336,7 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '1 h = 100 min', right: '1 h = 60 min', why: 'Čas není desítkový. Hodina má 60 minut, ne 100.' },
-      { wrong: '2 kg = 200 g', right: '2 kg = 2000 g', why: 'Mezi kg a g je tisíc, ne sto. Žák přidá jen dvě nuly místo tří.' },
+      { wrong: '2 kg = 200 g', right: '2 kg = 2000 g', why: 'Mezi kg a g je tisíc, ne sto. Přidávají se tři nuly, ne dvě.' },
     ],
     video: { id: 'ekcOF7kMlYw', title: 'Hodiny a určování času · 7. díl, s. 24' }
   },
@@ -355,8 +355,8 @@ window.RPG_LEARN_3 = {
       { q: 'Nákup stojí 70 Kč, platíš stokorunou. Kolik ti vrátí?', s: ['Vrátí = zaplaceno − cena.', '100 − 70 = 30.', 'Výsledek: Vrátí ti 30 Kč.'] },
     ],
     mistakes: [
-      { wrong: 'Za 3 perníčky po 25 Kč zaplatí 25 Kč', right: '3 × 25 = 75 Kč', why: 'Cena je za jeden kus, ne za všechny. Tři kusy musíš vynásobit.' },
-      { wrong: 'Vrátí = cena − zaplaceno (70 − 100)', right: 'Vrátí = zaplaceno − cena = 100 − 70 = 30 Kč', why: 'Odčítá se v opačném pořadí. Od zaplacené částky odečteš cenu.' },
+      { wrong: '3 perníčky po 25 Kč stojí 25 Kč', right: '3 perníčky po 25 Kč stojí 75 Kč', why: 'Cena je za jeden kus, ne za všechny. Tři kusy musíš vynásobit.' },
+      { wrong: 'Vrátí = cena − zaplaceno', right: 'Vrátí = zaplaceno − cena', why: 'Odčítá se v opačném pořadí. Od zaplacené částky odečteš cenu.' },
     ],
     video: { id: 's1CL2kZiJLc', title: 'Finanční gramotnost (Kč, €) · 7. díl, s. 11' }
   },
@@ -372,8 +372,8 @@ window.RPG_LEARN_3 = {
       { q: '480 − 260 = ?', s: ['Odčítám po řádech. Stovky: 4 − 2 = 2, desítky: 8 − 6 = 2.', 'Jednotky: 0 − 0 = 0.', 'Výsledek: 220.'] },
     ],
     mistakes: [
-      { wrong: '320 + 150 = 370 (zapomene stovky)', right: '320 + 150 = 470', why: 'Při rychlém počítání žák sečte jen část řádů. Vždy projdi jednotky, desítky i stovky.' },
-      { wrong: 'Plete znaménka: 480 − 260 sečte na 740', right: '480 − 260 = 220', why: 'Nepozorné čtení znaménka. Nejdřív se podívej, jestli sčítáš, nebo odčítáš.' },
+      { wrong: '320 + 150 = 370', right: '320 + 150 = 470', why: 'Tady se sečetla jen část řádů. Vždy projdi jednotky, desítky i stovky.' },
+      { wrong: '480 − 260 = 740', right: '480 − 260 = 220', why: 'Nepozorné čtení znaménka. Nejdřív se podívej, jestli sčítáš, nebo odčítáš.' },
     ],
     video: { id: '3Hx2NcSZMBc', title: 'Sloučené početní operace bez závorek a se… · 8. díl, s. 55' }
   },
@@ -390,7 +390,7 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '7 × 100 = 70', right: '7 × 100 = 700', why: 'U násobení 100 se přidají dvě nuly, ne jedna.' },
-      { wrong: '600 : 100 = 60', right: '600 : 100 = 6', why: 'Při dělení 100 se uberou dvě nuly. Žák ubere jen jednu.' },
+      { wrong: '600 : 100 = 60', right: '600 : 100 = 6', why: 'Při dělení 100 se uberou dvě nuly, ne jen jedna.' },
     ],
     video: { id: 'MeZZZcAlJqc', title: 'Násobení číslem končícím na jednu nebo dvě… · 8. díl, s. 47' }
   },
@@ -407,7 +407,7 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '35 : 6 = 5 zbytek 6', right: '35 : 6 = 5 zbytek 5', why: 'Zbytek 6 = dělitel → vejde se tam ještě jedna šestka. Zbytek musí být menší než dělitel.' },
-      { wrong: 'Obvod trojúhelníku spočítá jen 6 + 8 = 14', right: 'O = 6 + 8 + 10 = 24 cm', why: 'Trojúhelník má tři strany. Nezapomeň přičíst i třetí.' },
+      { wrong: 'Trojúhelník 6, 8 a 10 cm → O = 6 + 8 = 14 cm', right: 'Trojúhelník 6, 8 a 10 cm → O = 6 + 8 + 10 = 24 cm', why: 'Trojúhelník má tři strany. Nezapomeň přičíst i třetí.' },
     ],
     video: null
   }

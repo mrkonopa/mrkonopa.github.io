@@ -35,7 +35,14 @@ const PRIPADY = [
   ['2^5', '2⁵'], ['Zapiš číslem:\n3^2 · 3^4 =', 'Zapiš číslem:\n3² · 3⁴ ='], ['10^n. Jaké je n?', '10ⁿ. Jaké je n?'],
   ['3^(−1)', '3⁻¹'], ['(-2)^4 =', '(−2)⁴ ='], ['a^0', 'a⁰'],
   // spojovník, který znaménkem NENÍ, zůstává
-  ['čísla 1-10', 'čísla 1-10'], ['5 - 10 minut', '5 - 10 minut'], ['pracovní-den', 'pracovní-den'],
+  ['čísla 1-10', 'čísla 1-10'], ['5–10 minut', '5–10 minut'], ['pracovní-den', 'pracovní-den'],
+  ['Je-li n sudé', 'Je-li n sudé'], ['O kolik 6-tin?', 'O kolik 6-tin?'], ['Pravidelný 8-úhelník', 'Pravidelný 8-úhelník'], ['úloha 3-a', 'úloha 3-a'],
+  // minus MEZI čísly a písmeny (26. 12. 2026: 5 800 spojovníků na 94 400 textů)
+  ['14 - 59 =', '14 − 59 ='], ['x - 9 = 9', 'x − 9 = 9'], ['6² - 6 =', '6² − 6 ='], ['(-9) - (-7) =', '(−9) − (−7) ='], ['180° - 32°', '180° − 32°'],
+  ['(a-b)² = a² - 2ab + b²', '(a−b)² = a² − 2ab + b²'], ['-(59-14)', '−(59−14)'], ['5²-1² = 25-1.', '5²−1² = 25−1.'], ['6-1 = 5', '6−1 = 5'],
+  ['x → -x', 'x → −x'], ['|-8| = 8', '|−8| = 8'], ['[x, y] → [-x,-y]', '[x, y] → [−x,−y]'],
+  // koeficient 1 se nepíše
+  ['7x + 8 = 1x + 44', '7x + 8 = x + 44'], ['1x² - 7', 'x² − 7'], ['11x + 1', '11x + 1'], ['0,1x', '0,1x'], ['1 xylofon', '1 xylofon'],
   // číslo + jednotka: pevná mezera; slova, která jednotkou nejsou, zůstanou
   ['Délka 12 cm', 'Délka 12\u00A0cm'], ['sleva 25 %', 'sleva 25\u00A0%'], ['rychlost 5 km/h', 'rychlost 5\u00A0km/h'], ['3 m²', '3\u00A0m²'],
   ['500 Kč', '500\u00A0Kč'], ['x = -3 m', 'x = −3\u00A0m'], ['2,5 kg', '2,5\u00A0kg'], ['40 min', '40\u00A0min'], ['7 l', '7\u00A0l'],
@@ -48,7 +55,7 @@ ok(spatne.length === 0, 'zapis(): minus, mocniny a spojovník, který znaménkem
 ok(czMC('-2.5') === '−2,5' && czTxt('x = -1.5') === 'x = −1,5', 'czMC a czTxt dělají čárku i minus naráz („−2,5“)');
 
 // ── 2) žádná úloha 3.–9. ročníku po zobrazení ────────────────────────────
-const MINUS = /(^|[\s(\[=:;,+×·*\/−])-(?=\d)/, STRISKA = /\^/;
+const MINUS = /(^|[\s(\[=:;,+×·*\/−|→])-(?=[\d(√|]|[a-z](?!\p{L}))|\S - \S|[²³⁴)]-[\da-z(]|\d-\d+ ?=/u, STRISKA = /\^/, JEDNA = /(^|[^\d,.\p{L}])1[xyz](?![\p{L}\d])/u;
 const JEDN = '(?:cm|dm|mm|km|kg|dkg|mg|ml|dl|hl|Kč|min|hod|[mglht]|%)';
 const JEDN_OBYC = new RegExp('\\d ' + JEDN + '(?![\\p{L}\\d])', 'u'), JEDN_PEVNA = new RegExp('\\d\u00A0' + JEDN + '(?![\\p{L}\\d])', 'gu');
 let pevnych = 0, tisicu = 0;
@@ -79,11 +86,11 @@ for (const g of [3, 4, 5, 6, 7, 8, 9]) {
       if (TIS_OBYC.test(s)) { if (vadyT.length < 5) vadyT.push(g + '/' + mid + ' ' + co + ': ' + JSON.stringify(s.slice(0, 60))); else vadyT.length++; }
       if (JEDN_OBYC.test(s)) { if (vadyJ.length < 5) vadyJ.push(g + '/' + mid + ' ' + co + ': ' + JSON.stringify(s.slice(0, 60))); else vadyJ.length++; }
     }
-    for (const [co, s] of casti) if (MINUS.test(s) || STRISKA.test(s)) { if (vady.length < 5) vady.push(g + '/' + mid + ' ' + co + ': ' + JSON.stringify(s.slice(0, 60))); else vady.length++; }
+    for (const [co, s] of casti) if (MINUS.test(s) || STRISKA.test(s) || JEDNA.test(s)) { if (vady.length < 5) vady.push(g + '/' + mid + ' ' + co + ': ' + JSON.stringify(s.slice(0, 60))); else vady.length++; }
   }
 }
 ok(uloh > 30000, 'proměřeno ' + uloh + ' úloh z bank 3.–9. ročníku (podlaha 30 000)');
-ok(vady.length === 0, 'po zobrazení nezbyl spojovník jako minus ani stříška (zadání, odpověď, nápověda)' + (vady.length ? ' — ' + vady.length + '×: ' + vady.slice(0, 5).join(' | ') : ''));
+ok(vady.length === 0, 'po zobrazení nezbyl spojovník jako minus, stříška ani koeficient 1 (zadání, odpověď, nápověda)' + (vady.length ? ' — ' + vady.length + '×: ' + vady.slice(0, 5).join(' | ') : ''));
 ok(vadyJ.length === 0, 'po zobrazení nezbylo „číslo jednotka“ s obyčejnou mezerou (zadání, odpověď, nápověda)' + (vadyJ.length ? ' — ' + vadyJ.length + '×: ' + vadyJ.slice(0, 5).join(' | ') : ''));
 ok(pevnych > 60000, 'pravidlo pevné mezery se v bankách skutečně uplatnilo: ' + pevnych + '× (naměřeno 66 280 shodně ve 3 bězích, podlaha 60 000)');
 ok(vadyT.length === 0, 'po zobrazení nezbyla tisícová skupina s obyčejnou mezerou (zadání, odpověď, nápověda)' + (vadyT.length ? ' — ' + vadyT.length + '×: ' + vadyT.slice(0, 5).join(' | ') : ''));

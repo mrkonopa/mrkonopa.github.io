@@ -592,3 +592,20 @@ Plné znění odrážek, které byly do 15. 12. 2026 přímo v `CLAUDE.md` (tam 
 
 <a id="P-190"></a>
 - **🔴 Rozměr prvku se nesmí brát z bitmapy plátna: na iPadu je dvakrát větší (26. 12. 2026).** `cv.clientWidth || cv.width` je past nadvakrát: plátno mimo stránku nebo na skryté obrazovce má `clientWidth` 0, a `cv.width` je od zapnutí HD (22. 12.) počet bodů DISPLEJE, ne CSS px. Rámečky v obchodě všech 7 her a hubu tak měly na každém displeji s poměrem 2 šířku 204 px místo 114 px a čtyři dny ležely na ostrém webu přes sousední karty. Brána byla zelená, protože obchod se měřil jen při poměru 1, kde jsou obě čísla stejná; HD testy měřily mapu a profil, kde je plátno ve stránce. **Pravidlo: kdo zná rozměr v logických bodech, předá ho (`aw`, `ah`); a každá změna, která odděluje bitmapu od CSS rozměru, se projde na VŠECH obrazovkách při poměru 2, ne jen na těch, které měnila.** Hlídá `rpg-hd-vsude` (rámy v obchodě, na mapě a v profilu při poměru 2 a 3).
+
+<a id="P-191"></a>
+- **🔴 U karty „který zápis je správně“ se nesmí poznat odpověď z TVARU (26. 12. 2026).** `mistakes` v `rpg-learn-N.js` slouží dvěma místům: v teorii jako „Časté chyby“ (tam vysvětlení v závorce pomáhá) a ve hře „Najdi chybu“ jako dvě tlačítka (tam odpověď prozradí). 312 z 391 karet šlo uhodnout: závorka se slovy, celá rovnost proti holému výsledku, slovo VELKÝMI. Pravidlo: obě varianty stejný začátek a tvar, liší se jen tím, co se má poznat, vysvětlení jen ve `why`. Zbytkový odhad „vyber delší“ dává 60 % (157 karet má delší správnou, 82 chybnou, 152 stejně) — to je dáno látkou (chybějící člen, víc nul).
+  - Chybný výsledek musí být ten, který popsanou chybou SKUTEČNĚ vyjde: přepočítej ho. Pět karet ho mělo vymyšlený.
+  - `rpg-karty-chyb` rovnosti počítá: ve správném zápisu platí všechny, v čistě číselném chybném aspoň jedna ne. U slovních úloh smí chybný zápis početně platit (sečetl místo odečetl), tam se neposuzuje.
+
+<a id="P-192"></a>
+- **🔴 Každý kus je v pořádku, jen k sobě nepatří: výklad × úlohy × portrét × název (26. 12. 2026).** Audity hlídaly úlohy zvlášť a teorii zvlášť, takže nikdo neviděl, že mise 7/4-2 zkouší nepřímou úměrnost, kterou vysvětluje až 7/4-3, nebo že z bubliny u trolla mluví archivář. Měřidlo: v úlohách mise (zadání + nápovědy, 40 losování) spočítej podíl pojmů a hledej je ve výkladu TÉŽE mise.
+  - **Zmínka nestačí.** 7/4-2 měla i nadpis „Jak poznat přímou a nepřímou úměrnost“; postup chyběl. Pojem, podle kterého se počítá, musí být ve vzorci nebo příkladu.
+  - První verze testu obě hlavní díry NEVIDĚLA (jedna v nadpisu, druhá v „poslední oblasti“, kterou jsem celou vynechal). Poznalo se to až spuštěním testu nad starou verzí souborů — to je u nového testu povinný krok.
+  - Souhrnné mise (x/7-3, 8/7-1, 8/7-2) se neposuzují.
+
+<a id="P-193"></a>
+- **🔴 Výjimka zapsaná v testu může být vada, kterou nikdo nezměřil (26. 12. 2026).** `rpg-zapis` tvrdil, že „5 - 10 minut“ se nemá měnit, a tím pojistil spojovník i v „14 - 59“. Měření: 5 800 spojovníků, s mezerami po obou stranách VŽDY odčítání, rozsah ani jeden. Než do testu napíšeš výjimku, spočítej, kolikrát se v datech vyskytuje.
+
+<a id="P-194"></a>
+- **Pravopis hlídá jen `node tools/pravopis.cjs` a jen ručně (26. 12. 2026).** Potřebuje `apt-get install hunspell hunspell-cs` (v cloudu jde). Po větší změně textů ho pusť; nové správné slovo přidej přes `--zapsat` až po přečtení výpisu. Nevidí překlep, který je jiné platné slovo, ani kousek slova slepený s dosazenou hodnotou. Převod `text-transform:uppercase` na prvku s matematikou je vada téhož druhu: z „s = v · t“ udělal „S = V · T“ (nadpisy teorie 6.–9. ročníku, volby karet).

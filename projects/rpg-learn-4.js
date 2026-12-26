@@ -44,9 +44,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '7 042 = 7 stovek', right: '7 042 = 7 tisíců (číslice 7 je na prvním místě zleva)', why: 'Řády se čtou zprava: jednotky, desítky, stovky, tisíce. Cifra nejvíc vlevo u čtyřciferného čísla jsou tisíce.' },
-      { wrong: '3 618 → na místě stovek je 8', right: 'na místě stovek je 6', why: '8 je na místě jednotek. Stovky jsou třetí cifra zprava.' },
-      { wrong: '6 205 přečteno jako „šest set dvacet pět“', right: 'šest tisíc dvě stě pět', why: 'Nula na místě desítek se nesmí přeskočit — mění hodnotu celého čísla.' },
+      { wrong: 'V čísle 7 042 je na prvním místě 7 stovek', right: 'V čísle 7 042 je na prvním místě 7 tisíců', why: 'Řády se čtou zprava: jednotky, desítky, stovky, tisíce. Cifra nejvíc vlevo u čtyřciferného čísla jsou tisíce.' },
+      { wrong: '3 618 → na místě stovek je 8', right: '3 618 → na místě stovek je 6', why: '8 je na místě jednotek. Stovky jsou třetí cifra zprava.' },
+      { wrong: '6 205 čteme „šest set dvacet pět“', right: '6 205 čteme „šest tisíc dvě stě pět“', why: 'Nula na místě desítek se nesmí přeskočit — mění hodnotu celého čísla.' },
     ],
     video: { id: 'XE9E4ReifS0', title: 'Vyvození číselného oboru 0–10 000 · 4. roč., 1. díl, s. 18' }
   },
@@ -75,9 +75,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '980 > 1 020, protože 980 „vypadá delší“', right: '980 < 1 020', why: 'Číslo s více ciframi (čtyřciferné 1 020) je vždy větší než trojciferné. Nejdřív porovnáváme počet cifer / nejvyšší řád.' },
-      { wrong: '6 789 > 6 798 (protože 9 > 8 na konci)', right: '6 789 < 6 798', why: 'Porovnává se od nejvyššího řádu. Tisíce i stovky jsou stejné, rozhoduje první odlišný řád zleva — desítky (8 < 9).' },
-      { wrong: '4 050 = 4 500 (mají stejné cifry)', right: '4 050 < 4 500', why: 'Na pořadí cifer záleží — 0 a 5 jsou prohozené na místě stovek a desítek, hodnota je jiná.' },
+      { wrong: '980 > 1 020', right: '980 < 1 020', why: 'Číslo s více ciframi (čtyřciferné 1 020) je vždy větší než trojciferné. Nejdřív porovnáváme počet cifer / nejvyšší řád.' },
+      { wrong: '6 789 > 6 798', right: '6 789 < 6 798', why: 'Porovnává se od nejvyššího řádu. Tisíce i stovky jsou stejné, rozhoduje první odlišný řád zleva — desítky (8 < 9).' },
+      { wrong: '4 050 = 4 500', right: '4 050 < 4 500', why: 'Na pořadí cifer záleží — 0 a 5 jsou prohozené na místě stovek a desítek, hodnota je jiná.' },
     ],
     video: { id: 'De1FgIanQkg', title: 'Porovnávání čísel · 4. roč., 1. díl, s. 23' }
   },
@@ -113,9 +113,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '4 680 na stovky = 4 600', right: '4 700', why: 'Při zaokrouhlení na stovky rozhoduje cifra desítek (8 ≥ 5), zaokrouhlujeme nahoru na 4 700.' },
-      { wrong: '7 349 na tisíce = 7 349 → dívám se na desítky (4)', right: 'dívám se na stovky (3) → 7 000', why: 'Při zaokrouhlení na tisíce rozhoduje cifra o řád níž — stovky, ne desítky.' },
-      { wrong: '2 950 na stovky = 2 900', right: '3 000', why: 'Desítky jsou 5 → nahoru. 29 stovek se zvětší na 30 stovek, což je celý tisíc navíc — snadno se zapomene přenos.' },
+      { wrong: '4 680 na stovky = 4 600', right: '4 680 na stovky = 4 700', why: 'Při zaokrouhlení na stovky rozhoduje cifra desítek (8 ≥ 5), zaokrouhlujeme nahoru na 4 700.' },
+      { wrong: '7 349 na tisíce: rozhodují desítky (4)', right: '7 349 na tisíce: rozhodují stovky (3)', why: 'Při zaokrouhlení na tisíce rozhoduje cifra o řád níž — stovky, ne desítky.' },
+      { wrong: '2 950 na stovky = 2 900', right: '2 950 na stovky = 3 000', why: 'Desítky jsou 5 → nahoru. 29 stovek se zvětší na 30 stovek, což je celý tisíc navíc — snadno se zapomene přenos.' },
     ],
     video: { id: 'Jtkyh_Y1jRI', title: 'Zaokrouhlování na desítky, stovky, tisíce · 4. roč., 1. díl, s. 25' }
   },
@@ -141,9 +141,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '3 567 + 2 489 = 5 946', right: '6 056', why: 'Zapomenutý přenos: 7+9=16, píšu 6 a 1 přenáším do desítek. Bez přenosu vyjde chybně.' },
-      { wrong: 'Čísla sečtena „nakřivo“ (tisíce + stovky)', right: 'jednotky pod jednotky, desítky pod desítky…', why: 'Při psaní pod sebe musí být řády přesně zarovnané zprava, jinak sčítáme nesprávné cifry.' },
-      { wrong: '4 785 + 1 936 = 5 711', right: '6 721', why: 'Postupné přenosy se řetězí (11 → 12 → 17). Když jeden přenos vypadne, chybí i tisíc ve výsledku.' },
+      { wrong: '3 567 + 2 489 = 5 946', right: '3 567 + 2 489 = 6 056', why: 'Zapomenutý přenos: 7+9=16, píšu 6 a 1 přenáším do desítek. Bez přenosu vyjde chybně.' },
+      { wrong: 'Čísla pod sebou zarovnám zleva', right: 'Čísla pod sebou zarovnám zprava', why: 'Při psaní pod sebe musí být řády přesně zarovnané zprava, jinak sčítáme nesprávné cifry.' },
+      { wrong: '4 785 + 1 936 = 5 711', right: '4 785 + 1 936 = 6 721', why: 'Postupné přenosy se řetězí (11 → 12 → 17). Když jeden přenos vypadne, chybí i tisíc ve výsledku.' },
     ],
     video: { id: 'vUbjhuvGEfY', title: 'Pamětné sčítání a odčítání · 4. roč., 1. díl, s. 26' }
   },
@@ -169,9 +169,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '8 000 − 3 456 = 5 456', right: '4 544', why: 'Odčítání od nul vyžaduje postupné půjčování přes několik řádů. Kdo nepůjčí, odečte špatně.' },
-      { wrong: '6 204 − 1 837: 4 − 7 = 3 (odečtu menší od většího)', right: '4 − 7 nejde, půjčím si → 14 − 7 = 7', why: 'Nelze prohodit menšence a menšitele. Je-li horní cifra menší, půjčíme si z vyššího řádu.' },
-      { wrong: 'Po půjčce zapomenu zmenšit vyšší řád o 1', right: 'z čeho si půjčím, to o 1 zmenším', why: 'Půjčka musí být „zaplacena“ — vyšší řád se sníží o 1, jinak výsledek přeroste.' },
+      { wrong: '8 000 − 3 456 = 5 456', right: '8 000 − 3 456 = 4 544', why: 'Odčítání od nul vyžaduje postupné půjčování přes několik řádů. Kdo nepůjčí, odečte špatně.' },
+      { wrong: '6 204 − 1 837, jednotky: 7 − 4 = 3', right: '6 204 − 1 837, jednotky: 14 − 7 = 7', why: 'Nelze prohodit menšence a menšitele. Je-li horní cifra menší, půjčíme si z vyššího řádu.' },
+      { wrong: 'Když si půjčím, vyšší řád nechám, jak je', right: 'Když si půjčím, vyšší řád zmenším o 1', why: 'Půjčka musí být „zaplacena“ — vyšší řád se sníží o 1, jinak výsledek přeroste.' },
     ],
     video: { id: '558wydnw5WY', title: 'Písemné sčítání a odčítání · 4. roč., 1. díl, s. 33' }
   },
@@ -197,8 +197,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'U slova „utratili“ žák sečte místo odečte', right: 'ubývá → odčítáme (3 500 − 1 275)', why: 'Slova „zbylo, ubylo, utratili, méně“ znamenají odčítání; „celkem, přibylo, více“ znamenají sčítání.' },
-      { wrong: 'Napíšu jen číslo bez jednotky a bez odpovědi', right: '… = 3 250 kg, odpovím celou větou', why: 'Slovní úloha vyžaduje jednotku a odpověď větou — samotné číslo je neúplné řešení.' },
+      { wrong: '„Utratili 1 275 z 3 500“ → 3 500 + 1 275', right: '„Utratili 1 275 z 3 500“ → 3 500 − 1 275', why: 'Slova „zbylo, ubylo, utratili, méně“ znamenají odčítání; „celkem, přibylo, více“ znamenají sčítání.' },
+      { wrong: 'Odpověď: 3 250', right: 'Odpověď: Dohromady je to 3 250 kg.', why: 'Slovní úloha vyžaduje jednotku a odpověď větou — samotné číslo je neúplné řešení.' },
     ],
     video: { id: 'poRfIJwimEE', title: 'Výpočet jednoho a více dílů · 4. roč., 1. díl, s. 16' }
   },
@@ -233,9 +233,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '7 × 8 = 54', right: '56', why: 'Časté přehození s 9 × 6 = 54. Násobilku 7 a 8 je třeba mít pevně zpaměti.' },
-      { wrong: '6 × 7 = 13', right: '42', why: 'Násobení se plete se sčítáním (6 + 7 = 13). Násobení znamená opakované sčítání: 6 sedmkrát.' },
-      { wrong: '8 × 7 ≠ 7 × 8', right: '8 × 7 = 7 × 8 = 56', why: 'Na pořadí činitelů nezáleží — platí zákon zaměnitelnosti.' },
+      { wrong: '7 × 8 = 54', right: '7 × 8 = 56', why: 'Časté přehození s 9 × 6 = 54. Násobilku 7 a 8 je třeba mít pevně zpaměti.' },
+      { wrong: '6 × 7 = 13', right: '6 × 7 = 42', why: 'Násobení se plete se sčítáním (6 + 7 = 13). Násobení znamená opakované sčítání: 6 sedmkrát.' },
+      { wrong: '8 × 7 není totéž co 7 × 8', right: '8 × 7 je totéž co 7 × 8', why: 'Na pořadí činitelů nezáleží — platí zákon zaměnitelnosti.' },
     ],
     video: { id: 'C4ZTCULcSck', title: 'Násobení a dělení · 4. roč., 1. díl, s. 8' }
   },
@@ -271,9 +271,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '7 × 300 = 210', right: '2 100', why: 'U násobení stovkami se přidávají DVĚ nuly, ne jedna. 7 × 3 = 21, pak +00 → 2 100.' },
-      { wrong: '5 × 80 = 40', right: '400', why: 'Nula z čísla 80 se musí připsat k výsledku: 5 × 8 = 40, +0 → 400.' },
-      { wrong: '4 × 600 = 240', right: '2 400', why: 'Zapomenutá jedna nula. Počet přidaných nul = počet nul u čísla (600 → dvě nuly).' },
+      { wrong: '7 × 300 = 210', right: '7 × 300 = 2 100', why: 'U násobení stovkami se přidávají DVĚ nuly, ne jedna. 7 × 3 = 21, pak +00 → 2 100.' },
+      { wrong: '5 × 80 = 40', right: '5 × 80 = 400', why: 'Nula z čísla 80 se musí připsat k výsledku: 5 × 8 = 40, +0 → 400.' },
+      { wrong: '4 × 600 = 240', right: '4 × 600 = 2 400', why: 'Chybí jedna nula. Počet přidaných nul = počet nul u čísla (600 → dvě nuly).' },
     ],
     video: { id: 'GXNrokepgIw', title: 'Násobení a dělení čísly 10, 100 a 1 000 · 4. roč., 1. díl, s. 44' }
   },
@@ -299,8 +299,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '47 × 5 = 200 + 35 = 235, ale žák napíše 205 (sečte jen 200 + 5)', right: '200 + 35 = 235', why: 'Obě dílčí násobení se musí sečíst celá: 40×5=200 a 7×5=35, součet 235.' },
-      { wrong: '63 × 4 = (60 + 3) × 4 = 240 + 3 = 243 (jednotky nenásobil)', right: '240 + 12 = 252', why: 'Číslem se násobí OBĚ části rozkladu — i jednotky (3 × 4 = 12), ne jen desítky.' },
+      { wrong: '47 × 5 = 200 + 5 = 205', right: '47 × 5 = 200 + 35 = 235', why: 'Obě dílčí násobení se musí sečíst celá: 40×5=200 a 7×5=35, součet 235.' },
+      { wrong: '63 × 4 = 240 + 3 = 243', right: '63 × 4 = 240 + 12 = 252', why: 'Číslem se násobí OBĚ části rozkladu — i jednotky (3 × 4 = 12), ne jen desítky.' },
     ],
     video: { id: '2u9h67FEiEw', title: 'Písemné násobení dvojciferným činitelem · 4. roč., 1. díl, s. 36' }
   },
@@ -326,8 +326,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '72 : 9 = 9', right: '8', why: 'Kontrola zpětným násobením: 9 × 9 = 81 ≠ 72, kdežto 9 × 8 = 72. Vždy si výsledek ověř násobením.' },
-      { wrong: '48 : 6 = 7', right: '8', why: 'Sousední spoj z násobilky (6 × 7 = 42) se plete se správným 6 × 8 = 48.' },
+      { wrong: '72 : 9 = 9', right: '72 : 9 = 8', why: 'Kontrola zpětným násobením: 9 × 9 = 81 ≠ 72, kdežto 9 × 8 = 72. Vždy si výsledek ověř násobením.' },
+      { wrong: '48 : 6 = 7', right: '48 : 6 = 8', why: 'Sousední spoj z násobilky (6 × 7 = 42) se plete se správným 6 × 8 = 48.' },
     ],
     video: { id: 'yzNEt1-St5w', title: 'Písemné dělení jednociferným dělitelem · 4. roč., 1. díl, s. 38' }
   },
@@ -356,9 +356,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '29 : 6 = 3 zbytek 11', right: '4 zbytek 5', why: 'Zbytek 11 je větší než dělitel 6 — to je vždy chyba. Vešel by se ještě jeden dělitel, podíl má být 4.' },
-      { wrong: '38 : 5 = 7 zbytek 8', right: '7 zbytek 3', why: 'Zbytek MUSÍ být menší než dělitel (r < b). Zbytek 8 ≥ 5 znamená, že podíl je malý.' },
-      { wrong: 'U dělení se zbytkem žák napíše jen podíl a zbytek zapomene', right: 'uvedu podíl i zbytek', why: 'Dělenec = dělitel × podíl + zbytek — bez zbytku je odpověď neúplná.' },
+      { wrong: '29 : 6 = 3 zbytek 11', right: '29 : 6 = 4 zbytek 5', why: 'Zbytek 11 je větší než dělitel 6 — to je vždy chyba. Vešel by se ještě jeden dělitel, podíl má být 4.' },
+      { wrong: '38 : 5 = 7 zbytek 8', right: '38 : 5 = 7 zbytek 3', why: 'Zbytek MUSÍ být menší než dělitel (r < b). Zbytek 8 ≥ 5 znamená, že podíl je malý.' },
+      { wrong: 'Výsledek dělení se zbytkem je jen podíl', right: 'Výsledek dělení se zbytkem je podíl i zbytek', why: 'Dělenec = dělitel × podíl + zbytek — bez zbytku je odpověď neúplná.' },
     ],
     video: { id: 'SU2ApqdkfJY', title: 'Dělení se zbytkem · 4. roč., 1. díl, s. 14' }
   },
@@ -384,8 +384,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'U „rozdělíme rovnoměrně“ žák násobí (42 × 6)', right: 'rozdělování → dělíme (42 : 6)', why: 'Slova „rozdělit, každému stejně, po kolika“ znamenají dělení, ne násobení.' },
-      { wrong: '50 : 8 = 6, zbytek ignoruje', right: '6 měšců a 2 dukáty zbydou', why: 'Ve slovní úloze má zbytek význam (dukáty, které se do měšce nevešly) — nesmí se zahodit.' },
+      { wrong: '42 rozdělíme rovnoměrně mezi 6 → 42 × 6', right: '42 rozdělíme rovnoměrně mezi 6 → 42 : 6', why: 'Slova „rozdělit, každému stejně, po kolika“ znamenají dělení, ne násobení.' },
+      { wrong: '50 dukátů po 8 → 6 měšců', right: '50 dukátů po 8 → 6 měšců a 2 dukáty zbydou', why: 'Ve slovní úloze má zbytek význam (dukáty, které se do měšce nevešly) — nesmí se zahodit.' },
     ],
     video: { id: 'RLZwFjRyDmQ', title: 'Výpočet jednoho a více dílů · 4. roč., 1. díl, s. 17' }
   },
@@ -420,9 +420,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'Obvod obdélníku = a + b = 8 + 5 = 13 cm', right: 'O = 2 × (a + b) = 26 cm', why: 'Obdélník má strany dvě dvojice — každou délku i šířku počítáme dvakrát.' },
-      { wrong: 'Obvod čtverce = a × a = 49 cm', right: 'O = 4 × a = 28 cm', why: 'a × a je vzorec pro OBSAH. Obvod je součet čtyř stran (4 × a).' },
-      { wrong: 'Výsledek obvodu zapsán v cm² ', right: 'obvod je v cm (délka), obsah v cm²', why: 'Obvod je délka čáry — jednotka je cm/m, nikdy ne čtvereční.' },
+      { wrong: 'Obvod obdélníku 8 a 5 cm = 8 + 5 = 13 cm', right: 'Obvod obdélníku 8 a 5 cm = 2 × (8 + 5) = 26 cm', why: 'Obdélník má strany dvě dvojice — každou délku i šířku počítáme dvakrát.' },
+      { wrong: 'Obvod čtverce se stranou 7 cm = 7 × 7 = 49 cm', right: 'Obvod čtverce se stranou 7 cm = 4 × 7 = 28 cm', why: 'a × a je vzorec pro OBSAH. Obvod je součet čtyř stran (4 × a).' },
+      { wrong: 'Obvod píšeme v cm²', right: 'Obvod píšeme v cm', why: 'Obvod je délka čáry — jednotka je cm/m, nikdy ne čtvereční.' },
     ],
     video: { id: 'RMTEOCd99rA', title: 'Obvod čtverce a obdélníku · Geometrie 4, s. 29' }
   },
@@ -457,9 +457,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'Obsah obdélníku = 2 × (6 + 4) = 20 cm²', right: 'S = a × b = 6 × 4 = 24 cm²', why: 'To je vzorec pro obvod. Obsah se počítá násobením stran (a × b).' },
-      { wrong: 'Obsah zapsán v cm místo cm²', right: 'S = 24 cm² (čtvereční centimetry)', why: 'Obsah je plocha — jednotka je vždy čtvereční (cm², m²…).' },
-      { wrong: 'Záměna: pro obvod použije a × b, pro obsah 2×(a+b)', right: 'obsah = a × b, obvod = 2 × (a + b)', why: 'Vzorce se často prohodí. Obsah = plocha uvnitř (násobení), obvod = hranice okolo (sčítání).' },
+      { wrong: 'Obsah obdélníku 6 a 4 cm = 2 × (6 + 4) = 20 cm²', right: 'Obsah obdélníku 6 a 4 cm = 6 × 4 = 24 cm²', why: 'To je vzorec pro obvod. Obsah se počítá násobením stran (a × b).' },
+      { wrong: 'Obsah píšeme v cm', right: 'Obsah píšeme v cm²', why: 'Obsah je plocha — jednotka je vždy čtvereční (cm², m²…).' },
+      { wrong: 'Obvod = a × b, obsah = 2 × (a + b)', right: 'Obvod = 2 × (a + b), obsah = a × b', why: 'Vzorce se často prohodí. Obsah = plocha uvnitř (násobení), obvod = hranice okolo (sčítání).' },
     ],
     video: { id: 'Rf57hSPekUQ', title: 'Obsah čtverce a obdélníku · Geometrie 4, s. 30' }
   },
@@ -489,8 +489,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'Bod A(3, 4) čten jako 3 nahoru a 4 vpravo', right: '3 vpravo (x) a 4 nahoru (y)', why: 'Pořadí souřadnic je pevné: první je vodorovná (x, vpravo), druhá svislá (y, nahoru).' },
-      { wrong: 'Obdélník má 4 osy souměrnosti', right: 'obdélník má 2, čtverec 4', why: 'Úhlopříčné osy u obdélníku nedělí tvar na zrcadlové poloviny — má jen 2 osy.' },
+      { wrong: 'Bod A(3, 4): 3 nahoru a 4 vpravo', right: 'Bod A(3, 4): 3 vpravo a 4 nahoru', why: 'Pořadí souřadnic je pevné: první je vodorovná (x, vpravo), druhá svislá (y, nahoru).' },
+      { wrong: 'Obdélník má 4 osy souměrnosti', right: 'Obdélník má 2 osy souměrnosti', why: 'Úhlopříčné osy u obdélníku nedělí tvar na zrcadlové poloviny — má jen 2 osy.' },
     ],
     video: { id: '3xxPqG-IFfE', title: 'Obsah mnohoúhelníku · Geometrie 4, s. 22' }
   },
@@ -526,9 +526,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '5 km = 500 m', right: '5 000 m', why: 'Špatný počet nul. 1 km = 1 000 m (tři nuly), takže 5 km = 5 000 m.' },
-      { wrong: '2 m = 20 cm', right: '200 cm', why: '1 m = 100 cm (dvě nuly). Chybí jedna nula — 2 m = 200 cm.' },
-      { wrong: '30 cm = 300 dm (násobil místo dělil)', right: '3 dm', why: 'Převod na VĚTŠÍ jednotku (cm → dm) se dělí, ne násobí: 30 : 10 = 3 dm.' },
+      { wrong: '5 km = 500 m', right: '5 km = 5 000 m', why: 'Špatný počet nul. 1 km = 1 000 m (tři nuly), takže 5 km = 5 000 m.' },
+      { wrong: '2 m = 20 cm', right: '2 m = 200 cm', why: '1 m = 100 cm (dvě nuly). Chybí jedna nula — 2 m = 200 cm.' },
+      { wrong: '30 cm = 300 dm', right: '30 cm = 3 dm', why: 'Převod na VĚTŠÍ jednotku (cm → dm) se dělí, ne násobí: 30 : 10 = 3 dm.' },
     ],
     video: { id: 'QTk6cWovM_I', title: 'Základní převody jednotek · 4. roč., 1. díl, s. 51' }
   },
@@ -565,8 +565,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '3 kg = 300 g', right: '3 000 g', why: 'Špatný počet nul. 1 kg = 1 000 g (tři nuly), takže 3 kg = 3 000 g.' },
-      { wrong: '2 h 30 min = 230 min', right: '150 min', why: 'Hodiny a minuty se nesčítají jako cifry. 2 h = 120 min, +30 = 150 min.' },
+      { wrong: '3 kg = 300 g', right: '3 kg = 3 000 g', why: 'Špatný počet nul. 1 kg = 1 000 g (tři nuly), takže 3 kg = 3 000 g.' },
+      { wrong: '2 h 30 min = 230 min', right: '2 h 30 min = 150 min', why: 'Hodiny a minuty se nesčítají jako cifry. 2 h = 120 min, +30 = 150 min.' },
       { wrong: '1 h = 100 min', right: '1 h = 60 min', why: 'Čas není desítková soustava — hodina má 60 minut, ne 100.' },
     ],
     video: { id: 'SyIrthU_Lz8', title: 'Převody jednotek času, šedesátková soustava · 4. roč., 2. díl, s. 45' }
@@ -596,10 +596,10 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: 'U „kolik vrátí“ žák sečte cenu a platbu', right: 'vrací se rozdíl: 200 − 165 = 35 Kč', why: 'Vrácené peníze = zaplaceno mínus cena. Slovo „vrátí/zbyde“ znamená odčítání.' },
-      { wrong: 'Výsledek bez jednotky Kč a bez odpovědi', right: '… = 184 Kč, odpovím větou', why: 'U peněz vždy uvádíme jednotku Kč a odpovídáme celou větou.' },
+      { wrong: 'Platím 200 Kč za nákup 165 Kč → vrátí 200 + 165', right: 'Platím 200 Kč za nákup 165 Kč → vrátí 200 − 165', why: 'Vrácené peníze = zaplaceno mínus cena. Slovo „vrátí/zbyde“ znamená odčítání.' },
+      { wrong: 'Odpověď: 184', right: 'Odpověď: Nákup stojí 184 Kč.', why: 'U peněz vždy uvádíme jednotku Kč a odpovídáme celou větou.' },
     ],
-    video: { id: 'GdHK8b__Xrs', title: 'Měřítko mapy · 4. roč., 2. díl, s. 40' }
+    video: { id: 'FSYHNW4qdXM', title: 'Jednotky a základní převody jednotek… · 4. roč., 2. díl, s. 37' }
   },
   '7-1': {
     intro: '🐙 Kraken se vynořil z hloubky, kde se počítá na miliony. „Přečteš tak velké číslo?“ Nauč se čísla do 1 000 000.',
@@ -627,9 +627,9 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '230 610 zapsáno jako 23 610 (chybí nula)', right: '230 610', why: 'Ve „dvě stě třicet tisíc“ musí být tři cifry tisíců (230), pak tři cifry pro stovky/desítky/jednotky. Chybějící nula zmenší číslo desetkrát.' },
-      { wrong: '405 000 přečteno jako „čtyřicet pět tisíc“', right: 'čtyři sta pět tisíc', why: 'Nula uprostřed (405) drží místo desítek tisíc — nesmí se přeskočit při čtení.' },
-      { wrong: 'Velké číslo zapsáno bez mezer: 405000', right: '405 000 (mezera po třech ciframi zprava)', why: 'Mezera po trojicích zprava usnadní čtení a brání záměně řádů.' },
+      { wrong: 'dvě stě třicet tisíc šest set deset = 23 610', right: 'dvě stě třicet tisíc šest set deset = 230 610', why: 'Ve „dvě stě třicet tisíc“ musí být tři cifry tisíců (230), pak tři cifry pro stovky/desítky/jednotky. Chybějící nula zmenší číslo desetkrát.' },
+      { wrong: '405 000 čteme „čtyřicet pět tisíc“', right: '405 000 čteme „čtyři sta pět tisíc“', why: 'Nula uprostřed (405) drží místo desítek tisíc — nesmí se přeskočit při čtení.' },
+      { wrong: 'Velké číslo píšeme takhle: 405000', right: 'Velké číslo píšeme takhle: 405 000', why: 'Mezera po trojicích zprava usnadní čtení a brání záměně řádů.' },
     ],
     video: { id: 'R8jHl3Tt-EU', title: 'Vyvození číselného oboru 0–1 000 000 · 4. roč., 2. díl, s. 4' }
   },
@@ -655,8 +655,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '345 000 + 78 500 = 415 500 (řády nezarovnané)', right: '423 500', why: 'Čísla s různým počtem cifer se musí zarovnat zprava, jinak sčítáme špatné řády.' },
-      { wrong: '600 000 − 245 000 = 445 000', right: '355 000', why: 'Postupné půjčování přes nuly. Kontrola: 355 000 + 245 000 = 600 000 ✓.' },
+      { wrong: '345 000 + 78 500 = 1 130 000', right: '345 000 + 78 500 = 423 500', why: 'Čísla s různým počtem cifer se musí zarovnat zprava, jinak sčítáme špatné řády.' },
+      { wrong: '600 000 − 245 000 = 445 000', right: '600 000 − 245 000 = 355 000', why: 'Postupné půjčování přes nuly. Kontrola: 355 000 + 245 000 = 600 000 ✓.' },
     ],
     video: { id: 'C_WBLKg35OU', title: 'Kombinované početní operace – se závorkami i… · 4. roč., 2. díl, s. 34' }
   },
@@ -682,8 +682,8 @@ window.RPG_LEARN_4 = {
         ] },
     ],
     mistakes: [
-      { wrong: '456 789 na tisíce = 456 000', right: '457 000', why: 'Při zaokrouhlení na tisíce rozhoduje cifra stovek (7 ≥ 5) → nahoru.' },
-      { wrong: 'Obvod i obsah zahrady se stejnou jednotkou', right: 'obvod 66 m, obsah 200 m²', why: 'Obvod je délka (m), obsah je plocha (m²) — jednotky se liší, i vzorce.' },
+      { wrong: '456 789 na tisíce = 456 000', right: '456 789 na tisíce = 457 000', why: 'Při zaokrouhlení na tisíce rozhoduje cifra stovek (7 ≥ 5) → nahoru.' },
+      { wrong: 'Zahrada má obvod 66 m a obsah 200 m', right: 'Zahrada má obvod 66 m a obsah 200 m²', why: 'Obvod je délka (m), obsah je plocha (m²) — jednotky se liší, i vzorce.' },
     ],
     video: null
   }

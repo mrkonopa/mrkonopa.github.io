@@ -66,6 +66,16 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
   ok(opened.vis, 'overlay se otevře (display:flex)');
   ok(opened.opts === 2, 'karta má právě 2 volby');
 
+  /* Matematika se nesmí převádět na velká písmena: `.btn` v 6.–9. ročníku dělal z „a² + 2ab“
+     „A² + 2AB“ a nadpis teorie ze „s = v · t“ „S = V · T“ (26. 12. 2026). */
+  const pismo = await page.evaluate(() => {
+    const h = document.createElement('div'); h.className = 'learn-section'; h.innerHTML = '<h3>x</h3>'; document.body.appendChild(h);
+    const o = [...document.querySelectorAll('#fe-opts button')].map(b => getComputedStyle(b).textTransform);
+    const n = getComputedStyle(h.firstChild).textTransform; h.remove(); return { o, n };
+  });
+  ok(pismo.o.length === 2 && pismo.o.every(x => x === 'none'), `volby se nepřevádějí na velká písmena (${pismo.o})`);
+  ok(pismo.n === 'none', `nadpis v teorii se nepřevádí na velká písmena (${pismo.n})`);
+
   // ── 3) správná volba → zelené zvýraznění + reveal + kredit ──
   const good = await page.evaluate(() => {
     const before = (typeof RPGWallet !== 'undefined') ? RPGWallet.getCredits() : 0;
@@ -77,13 +87,14 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
     correct.click();
     const rev = ov.querySelector('#fe-reveal');
     const grn = getComputedStyle(correct).borderColor;
-    return { revealShown: rev.style.display === 'block', hasWhy: rev.textContent.includes(cur.why.slice(0, 10)) || !cur.why, creditUp: ((typeof RPGWallet !== 'undefined') ? RPGWallet.getCredits() : 1) > before, nextShown: ov.querySelector('#fe-next').style.display !== 'none' };
+    return { revealShown: rev.style.display === 'block', hasWhy: rev.textContent.includes(cur.why.slice(0, 10)) || !cur.why, creditUp: ((typeof RPGWallet !== 'undefined') ? RPGWallet.getCredits() : 1) > before, zesedle: [...ov.querySelectorAll('#fe-opts button')].filter(b => Number(getComputedStyle(b).opacity) < 1).length, nextShown: ov.querySelector('#fe-next').style.display !== 'none' };
   });
   ok(!good.nenalezeno, `správná volba se v overlayi našla (hledáno „${good.hledano || ''}")`);
   ok(good.revealShown, 'po odpovědi se ukáže reveal');
   ok(good.hasWhy, 'reveal obsahuje vysvětlení (why)');
   ok(good.creditUp, 'správná volba přidá kredit');
   ok(good.nextShown, 'zobrazí se tlačítko DALŠÍ');
+  ok(good.zesedle === 0, `zápisy po odpovědi nezešednou, má se v nich hledat rozdíl (${good.zesedle})`);
 
   // ── 4) DALŠÍ → nová karta, druhá odpověď špatně → červená + reveal ukáže správné ──
   const bad = await page.evaluate(() => {

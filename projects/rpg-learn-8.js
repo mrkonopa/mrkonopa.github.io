@@ -14,10 +14,10 @@ window.RPG_LEARN_8 = {
 '1-1': {
  mistakes: [
   {wrong:'−3 − 5 = −2', right:'−3 − 5 = −8', why:'Obě čísla míří na ose doleva, znaménka jsou stejná → vzdálenosti se sčítají. Výsledek je −8.'},
-  {wrong:'−3² = 9', right:'−3² = −9; jen (−3)² = 9', why:'Bez závorky se umocňuje jen trojka a minus zůstane vepředu. Závorka (−3)² umocní i znaménko.'},
+  {wrong:'−3² = 9', right:'−3² = −9', why:'Bez závorky se umocňuje jen trojka a minus zůstane vepředu. Závorka (−3)² umocní i znaménko.'},
   {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí“.'},
  ],
- intro: '🏛️ Strážce brány Akademie tě nepustí dál, dokud neovládneš celá čísla a jejich tajemství. Proveď ho čísly záporných hodnot!',
+ intro: '🏛️ Strážce čísel stojí u brány Akademie: „Dokud neovládneš záporná čísla, dál nepůjdeš!“ Zopakuj si celá čísla, číselnou osu a absolutní hodnotu.',
  sections: [
   { h: 'Celá čísla a číselná osa',
     p: [
@@ -68,11 +68,11 @@ window.RPG_LEARN_8 = {
 
 '1-2': {
  mistakes: [
-  {wrong:'1/3 + 1/4 = 2/7', right:'4/12 + 3/12 = 7/12', why:'Jmenovatele se NESČÍTAJÍ. Sjednoť je (NSN = 12), pak sečti jen čitatele.'},
-  {wrong:'3/4 : 2/5 = 6/20', right:'3/4 × 5/2 = 15/8', why:'Dělení zlomkem = násobení převráceným zlomkem. Nesmí se rovnou násobit.'},
-  {wrong:'0,6 = 6/10 a nekrátím', right:'0,6 = 6/10 = 3/5', why:'Zlomek z desetinného čísla vždy zkrať na základní tvar.'},
+  {wrong:'1/3 + 1/4 = 2/7', right:'1/3 + 1/4 = 7/12', why:'Jmenovatele se NESČÍTAJÍ. Sjednoť je (NSN = 12), pak sečti jen čitatele.'},
+  {wrong:'3/4 : 2/5 = 6/20', right:'3/4 : 2/5 = 15/8', why:'Dělení zlomkem = násobení převráceným zlomkem. Nesmí se rovnou násobit.'},
+  {wrong:'0,6 v základním tvaru = 6/10', right:'0,6 v základním tvaru = 3/5', why:'Zlomek z desetinného čísla vždy zkrať na základní tvar.'},
  ],
- intro: '📚 Mlžný archivář Akademie ti ukazuje svitky racionálních čísel. Zlomky a desetinná čísla jsou základem každého výpočtu.',
+ intro: '🧮 Troll zlomků hlídá most u říčního mlýna: „Kdo neumí počítat se zlomky, zůstane na druhém břehu!“ Nauč se pracovat se zlomky i s desetinnými čísly.',
  sections: [
   { h: 'Racionální čísla',
     p: [
@@ -89,6 +89,7 @@ window.RPG_LEARN_8 = {
     p: [
       'Zlomek → desetinné: <b>dělení čitatele jmenovatelem</b>. Příklady: 3/4 = 0,75 &nbsp;|&nbsp; 1/3 = 0,333… (periodické)',
       'Desetinné → zlomek: zapiš podle řádu poslední číslice a zkrať. 0,6 = 6/10 = <b>3/5</b>',
+      '<b>Smíšené číslo → zlomek:</b> celek vynásob jmenovatelem a přičti čitatele. 4 1/6 = (4 · 6 + 1)/6 = 25/6',
     ] },
   { h: 'Nejmenší společný jmenovatel — časté chyby',
     p: [
@@ -114,15 +115,15 @@ window.RPG_LEARN_8 = {
 
 '1-3': {
  mistakes: [
-  {wrong:'Zdražilo o 10 % na 550 Kč, původní = 550 − 55 = 495 Kč', right:'C = 550 : 1,1 = 500 Kč', why:'Procenta počítáš ze špatného základu. 550 Kč je 110 % původní ceny → dělíš 1,1.'},
-  {wrong:'Zdražit o 20 % a pak zlevnit o 20 % = původní cena', right:'1000 × 1,2 × 0,8 = 960 Kč', why:'Druhé procento se počítá z jiné (vyšší) hodnoty, takže se změny nevyruší.'},
-  {wrong:'20 % z 500 = 500 × 20 = 10 000', right:'500 × 0,20 = 100', why:'Procento nejdřív převeď na setiny: 20 % = 0,20. Násobení dvaceti dá 100× víc.'},
+  {wrong:'Po zdražení o 10 % stojí 550 Kč → původně 550 − 55 = 495 Kč', right:'Po zdražení o 10 % stojí 550 Kč → původně 550 : 1,1 = 500 Kč', why:'Procenta počítáš ze špatného základu. 550 Kč je 110 % původní ceny → dělíš 1,1.'},
+  {wrong:'Zdražit o 20 % a pak zlevnit o 20 % → stejná cena jako předtím', right:'Zdražit o 20 % a pak zlevnit o 20 % → nižší cena než předtím', why:'Druhé procento se počítá z jiné (vyšší) hodnoty, takže se změny nevyruší.'},
+  {wrong:'20 % z 500 = 500 × 20 = 10 000', right:'20 % z 500 = 500 × 0,20 = 100', why:'Procento nejdřív převeď na setiny: 20 % = 0,20. Násobení dvaceti dá 100× víc.'},
  ],
- intro: '⚗️ Alchymista Akademie počítá poměry vzácných lektvarů. Zvládni všechny typy procentových úloh a zdražování!',
+ intro: '💯 Čaroděj procent čaruje se slevami a zdražením. „A z jakého základu počítáš?“ zkouší tě. Zvládni všechny typy procentových úloh.',
  sections: [
   { h: 'Základní pojmy',
     p: [
-      '1 % = jedna setina celku = 0,01. <b>Základ</b> = celek (100 %), <b>část</b> = kolik procent bereme, <b>počet procent</b> = p%.',
+      '1 % = jedna setina celku = 0,01. <b>Základ</b> = celek (100 %), <b>část</b> = kolik z celku bereme, <b>počet procent</b> = p (kolik setin to je).',
       'Klíčový vztah: <b>část = základ · p/100</b>',
     ] },
   { h: 'Čtyři typy úloh',
@@ -130,7 +131,8 @@ window.RPG_LEARN_8 = {
       '<b>1. Výpočet části:</b> část = základ · p/100 &nbsp;→&nbsp; 20 % z 500 = 500 · 0,2 = 100',
       '<b>2. Výpočet počtu procent:</b> p = (část/základ) · 100 &nbsp;→&nbsp; 80 z 200 = 40 %',
       '<b>3. Výpočet základu:</b> základ = část · 100/p &nbsp;→&nbsp; 30 je 15 % z? → 30·100/15 = 200',
-      '<b>4. Zpětná úloha:</b> cena <i>po</i> zdražení je základ! Zdražili o 20 % → nová cena = 120 %, základ = nová cena/1,2',
+      '<b>4. Zpětná úloha:</b> znáš cenu <i>po</i> změně a hledáš základ, tedy cenu původní. Zdražili o 20 % → nová cena = 120 % základu, základ = nová cena : 1,2',
+      'Nevyjde-li celé číslo a zadání chce celá procenta, zaokrouhli až výsledek: 20 ze 150 → 20/150 · 100 = 13,33… → <b>13 %</b>.',
     ] },
   { h: 'Složené změny',
     p: [
@@ -171,11 +173,11 @@ window.RPG_LEARN_8 = {
 
 '2-1': {
  mistakes: [
-  {wrong:'2³ = 6', right:'2³ = 2 · 2 · 2 = 8', why:'Mocnina není násobení základu exponentem. 2³ znamená tři dvojky vynásobené mezi sebou, ne 2 × 3.'},
+  {wrong:'2³ = 2 · 3 = 6', right:'2³ = 2 · 2 · 2 = 8', why:'Mocnina není násobení základu exponentem. 2³ znamená tři dvojky vynásobené mezi sebou, ne 2 × 3.'},
   {wrong:'a² · a³ = a⁶', right:'a² · a³ = a⁵', why:'Při násobení mocnin stejného základu se exponenty SČÍTAJÍ (2+3 = 5), ne násobí.'},
-  {wrong:'−4² = 16', right:'−4² = −16; jen (−4)² = 16', why:'Bez závorky se umocňuje jen čtyřka, minus zůstane před ní.'},
+  {wrong:'−4² = 16', right:'−4² = −16', why:'Bez závorky se umocňuje jen čtyřka, minus zůstane před ní.'},
  ],
- intro: '⛰️ Na úpatí Pythagorovy hory tě zkouší duch čísel: ovládáš mocniny a odmocniny? Bez nich na horu nevstoupíš.',
+ intro: '⛰️ Runa mocniny září na skále: „Rozlušti mě a pustím tě výš!“ Mocniny a odmocniny budeš potřebovat na celé Pythagorově hoře.',
  sections: [
   { h: 'Mocniny — základní pojmy',
     p: [
@@ -210,7 +212,7 @@ window.RPG_LEARN_8 = {
     s: ['13 · 13 = <b>169</b> (z tabulky)'] },
   { q: 'Spočítej: √196',
     s: ['14² = 196 → <b>14</b>'] },
-  { q: 'Zjednodušti: √(16 · 25)',
+  { q: 'Zjednoduš: √(16 · 25)',
     s: ['√16 · √25 = 4 · 5 = <b>20</b>'] },
  ],
  video: { id: 'DVQl6pLx8qI', title: 'Druhá mocnina a odmocnina' },
@@ -218,11 +220,11 @@ window.RPG_LEARN_8 = {
 
 '2-2': {
  mistakes: [
-  {wrong:'√(a² + b²) = a + b', right:'√(a² + b²) nelze rozdělit na a + b', why:'Odmocninu součtu nejde roztrhnout. √(3²+4²) = √25 = 5, ne 3+4 = 7.'},
-  {wrong:'c² = a² + b², a beru c = c² (zapomenu odmocnit)', right:'c = √(a² + b²)', why:'Pythagoras dá nejdřív c² (obsah čtverce). Délku přepony získáš až odmocněním.'},
-  {wrong:'Přepona je jedna z kratších stran u pravého úhlu', right:'přepona je nejdelší, leží naproti pravému úhlu', why:'Odvěsny svírají pravý úhel; přepona je vždy naproti němu a je nejdelší.'},
+  {wrong:'√(3² + 4²) = 3 + 4 = 7', right:'√(3² + 4²) = √25 = 5', why:'Odmocninu součtu nejde roztrhnout. √(3²+4²) = √25 = 5, ne 3+4 = 7.'},
+  {wrong:'c² = 25 → c = 25', right:'c² = 25 → c = 5', why:'Pythagoras dá nejdřív c² (obsah čtverce). Délku přepony získáš až odmocněním.'},
+  {wrong:'Přepona leží u pravého úhlu', right:'Přepona leží naproti pravému úhlu', why:'Odvěsny svírají pravý úhel; přepona je vždy naproti němu a je nejdelší.'},
  ],
- intro: '🧗 Na úbočí hory potřebuješ přesně změřit délku lana od základny k vrcholu. Pythagoras ti pomůže vypočítat přeponu!',
+ intro: '🧗 Most přes propast se zřítil. „Změř mi novou přeponu, jinak nepřejdeš!“ Její délku ti dá Pythagorova věta.',
  sections: [
   { h: 'Pythagorova věta — znění',
     p: [
@@ -265,11 +267,11 @@ window.RPG_LEARN_8 = {
 
 '2-3': {
  mistakes: [
-  {wrong:'Odvěsna a = √(c² + b²)', right:'a = √(c² − b²)', why:'Od čtverce přepony se ODEČÍTÁ. c je nejdelší strana, c² je největší číslo.'},
-  {wrong:'√(c² − b²) = c − b', right:'nejdřív odečti čtverce, pak odmocni', why:'Odmocninu rozdílu nejde roztrhnout. √(13²−5²) = √144 = 12, ne 13−5 = 8.'},
-  {wrong:'Přeponu dosadím jako odvěsnu do a² + b²', right:'přepona patří samostatně jako c', why:'Přepona (naproti pravému úhlu) se do součtu odvěsen neplete — je to výsledné c.'},
+  {wrong:'Odvěsna a = √(c² + b²)', right:'Odvěsna a = √(c² − b²)', why:'Od čtverce přepony se ODEČÍTÁ. c je nejdelší strana, c² je největší číslo.'},
+  {wrong:'√(13² − 5²) = 13 − 5 = 8', right:'√(13² − 5²) = √144 = 12', why:'Odmocninu rozdílu nejde roztrhnout. √(13²−5²) = √144 = 12, ne 13−5 = 8.'},
+  {wrong:'V a² + b² = c² dosadím přeponu za a nebo b', right:'V a² + b² = c² dosadím přeponu za c', why:'Přepona (naproti pravému úhlu) se do součtu odvěsen neplete — je to výsledné c.'},
  ],
- intro: '🪨 Řetízkový most se zhroutil — znáš délku lana (přeponu) a vzdálenost k jednomu pilíři. Dopočítej výšku druhého!',
+ intro: '🌀 Čaroděj geometrie schoval jednu odvěsnu. „Přeponu znáš, druhou odvěsnu taky. Jak dlouhá je ta moje?“ Dopočítej ji Pythagorovou větou.',
  sections: [
   { h: 'Výpočet odvěsny',
     p: [
@@ -311,11 +313,11 @@ window.RPG_LEARN_8 = {
 
 '3-1': {
  mistakes: [
-  {wrong:'3x − 4 = 11 → 3x = 11 − 4 = 7', right:'3x = 11 + 4 = 15 → x = 5', why:'Při přesunu členu přes rovnítko se MĚNÍ znaménko: −4 vlevo → +4 vpravo.'},
-  {wrong:'2x = 10 → x = 10 (dělím jen levou stranu)', right:'x = 10 : 2 = 5', why:'Dělit dvěma musíš OBĚ strany rovnice, aby zůstala v rovnováze.'},
-  {wrong:'7 − 2x = 1 → 2x = 1 − 7 = −6, x = −6', right:'−2x = −6 → x = 3', why:'U členu −2x zůstává znaménko minus u koeficientu; dělíš −2, ne 2.'},
+  {wrong:'3x − 4 = 11 → 3x = 11 − 4', right:'3x − 4 = 11 → 3x = 11 + 4', why:'Při přesunu členu přes rovnítko se MĚNÍ znaménko: −4 vlevo → +4 vpravo.'},
+  {wrong:'2x = 10 → x = 10', right:'2x = 10 → x = 5', why:'Dělit dvěma musíš OBĚ strany rovnice, aby zůstala v rovnováze.'},
+  {wrong:'7 − 2x = 1 → −2x = −6 → x = −3', right:'7 − 2x = 1 → −2x = −6 → x = 3', why:'U členu −2x zůstává znaménko minus u koeficientu; dělíš −2, ne 2.'},
  ],
- intro: '🌿 Bahno rovnicových bažin tě stahuje dolů. Jen správně sestavená a vyřešená rovnice ti ukáže pevnou cestu ven.',
+ intro: '🌿 Bažinový strážce sedí na kraji bažin: „Pevnou cestu ti ukáže jen vyřešená rovnice.“ Nauč se držet obě strany v rovnováze.',
  sections: [
   { h: 'Co je lineární rovnice',
     p: [
@@ -354,11 +356,11 @@ window.RPG_LEARN_8 = {
 
 '3-2': {
  mistakes: [
-  {wrong:'2(3x − 1) = 6x − 1', right:'2·3x − 2·1 = 6x − 2', why:'Číslem před závorkou se násobí KAŽDÝ člen uvnitř, ne jen první.'},
-  {wrong:'3(2x+1) − (x − 4) = 6x+3 − x − 4', right:'6x + 3 − x + 4', why:'Minus před závorkou obrací znaménka VŠECH členů: −(x−4) = −x + 4.'},
-  {wrong:'x/3 + 1 = 5/6 → násobím 6 jen zlomky', right:'násob 6 KAŽDÝ člen: 2x + 6 = 5', why:'Společným jmenovatelem se násobí celá rovnice včetně čísla 1 (→ 6).'},
+  {wrong:'2(3x − 1) = 6x − 1', right:'2(3x − 1) = 6x − 2', why:'Číslem před závorkou se násobí KAŽDÝ člen uvnitř, ne jen první.'},
+  {wrong:'3(2x + 1) − (x − 4) = 6x + 3 − x − 4', right:'3(2x + 1) − (x − 4) = 6x + 3 − x + 4', why:'Minus před závorkou obrací znaménka VŠECH členů: −(x−4) = −x + 4.'},
+  {wrong:'x/3 + 1 = 5/6 → 2x + 1 = 5', right:'x/3 + 1 = 5/6 → 2x + 6 = 5', why:'Společným jmenovatelem se násobí celá rovnice včetně čísla 1 (→ 6).'},
  ],
- intro: '🐸 Strážce bažin zadává rovnice se závorkami a zlomky. Ovládni je a projdeš bez mokrých bot.',
+ intro: '🐊 Krokodýl algebry hlídá most a chroustá závorky i zlomky. „Jeden krok ti nestačí!“ Nauč se rovnice, které potřebují víc úprav.',
  sections: [
   { h: 'Rovnice se závorkami',
     p: [
@@ -401,11 +403,11 @@ window.RPG_LEARN_8 = {
 
 '3-3': {
  mistakes: [
-  {wrong:'Napíšu jen x = 15', right:'Odpověď: Hledané číslo je 15.', why:'Slovní úloha vyžaduje odpověď celou větou a s jednotkou, ne holé x.'},
-  {wrong:'Součet je 45, jedno 2× větší → x = 45', right:'x + 2x = 45 → x = 15', why:'Rovnici sestav podle podmínky. „Součet“ znamená x + 2x, ne rovnou x = 45.'},
-  {wrong:'x = 15 a končím (zapomenu druhé číslo)', right:'druhé číslo 2·15 = 30', why:'Úloha se ptá na obě čísla — po nalezení x dopočítej i zbylé veličiny.'},
+  {wrong:'Odpověď: x = 15', right:'Odpověď: Hledané číslo je 15.', why:'Slovní úloha vyžaduje odpověď celou větou, ne holé x.'},
+  {wrong:'Součet je 45, jedno číslo 2× větší → 2x = 45', right:'Součet je 45, jedno číslo 2× větší → x + 2x = 45', why:'Rovnici sestav podle podmínky. „Součet“ znamená x + 2x, ne jen 2x.'},
+  {wrong:'Hledám dvě čísla, vyšlo x = 15 → úloha je hotová', right:'Hledám dvě čísla, vyšlo x = 15 → druhé je 2 · 15 = 30', why:'Úloha se ptá na obě čísla — po nalezení x dopočítej i zbylé veličiny.'},
  ],
- intro: '🗺️ Ztracený průzkumník Akademie popisuje svůj problém slovy. Přelož ho do rovnice a zachraň ho!',
+ intro: '🗺️ Mudrc bažin mluví v příbězích: „Najdi v mých slovech neznámou!“ Přelož zadání do rovnice a vyřeš ji.',
  sections: [
   { h: 'Pět kroků pro slovní úlohu',
     p: [
@@ -419,7 +421,8 @@ window.RPG_LEARN_8 = {
     p: [
       '<b>Číselné:</b> jedno číslo je dvakrát druhé, jejich součet je 45 → x + 2x = 45 → x = 15.',
       '<b>Věkové:</b> otec je 3× starší než syn, za 10 let bude 2× starší… vyjádři obě věkové podmínky.',
-      '<b>Pohybové:</b> dva chodci jdou vstříc → celková vzdálenost = součet uražených vzdáleností.',
+      '<b>Pohybové:</b> dráha = rychlost · čas, tedy s = v · t. Auto jede 80 km/h dvě hodiny → s = 80 · 2 = 160 km. Rychlost dostaneš obráceně: v = s : t.',
+      'Jdou-li dva chodci proti sobě, celková vzdálenost = součet uražených vzdáleností.',
     ] },
   { h: 'Úplná odpověď — povinnost!',
     p: [
@@ -445,11 +448,11 @@ window.RPG_LEARN_8 = {
 
 '4-1': {
  mistakes: [
-  {wrong:'Pro x = −2: 2x² = 2·−2² = −8', right:'2·(−2)² = 2·4 = 8', why:'Zápornou hodnotu při dosazení dej do závorky, jinak umocníš jen dvojku a ztratíš znaménko.'},
-  {wrong:'2a + 3b = 5ab', right:'2a + 3b nelze zjednodušit', why:'Sčítat lze jen podobné členy (stejná proměnná). Různé proměnné zůstanou odděleně.'},
+  {wrong:'Pro x = −2 je 2x² = 2 · −2² = −8', right:'Pro x = −2 je 2x² = 2 · (−2)² = 8', why:'Zápornou hodnotu při dosazení dej do závorky, jinak umocníš jen dvojku a ztratíš znaménko.'},
+  {wrong:'2a + 3b = 5ab', right:'2a + 3b už nejde zjednodušit', why:'Sčítat lze jen podobné členy (stejná proměnná). Různé proměnné zůstanou odděleně.'},
   {wrong:'3x² + 2x² = 5x⁴', right:'3x² + 2x² = 5x²', why:'Sčítají se koeficienty, mocnina proměnné zůstává stejná (x², ne x⁴).'},
  ],
- intro: '🏰 Strážce Věží algebry ti předloží výraz a hodnotu proměnné. Dosaď, vypočítej a postoupíš do vyšších pater!',
+ intro: '🏰 Věžní strážce ti podá výraz a hodnotu proměnné: „Dosaď a řekni mi, kolik to je!“ Kdo dosazuje správně, postoupí do vyšších pater.',
  sections: [
   { h: 'Algebraický výraz',
     p: [
@@ -475,7 +478,7 @@ window.RPG_LEARN_8 = {
  examples: [
   { q: 'Urči hodnotu výrazu 2x² − 3x + 1 pro x = −2',
     s: ['2·(−2)² − 3·(−2) + 1', '= 2·4 + 6 + 1', '= 8 + 6 + 1 = <b>15</b>'] },
-  { q: 'Zjednodušti: 4a − 2b + a + 5b',
+  { q: 'Zjednoduš: 4a − 2b + a + 5b',
     s: ['Sesbírej a: 4a + a = 5a', 'Sesbírej b: −2b + 5b = 3b', 'Výsledek: <b>5a + 3b</b>'] },
   { q: 'Urči hodnotu výrazu 3a − 2b pro a = 4, b = −1',
     s: ['3·4 − 2·(−1)', '= 12 + 2 = <b>14</b>'] },
@@ -486,10 +489,10 @@ window.RPG_LEARN_8 = {
 '4-2': {
  mistakes: [
   {wrong:'(a + b)² = a² + b²', right:'(a + b)² = a² + 2ab + b²', why:'Zapomenutý prostřední člen 2ab. Kontrola: (3+4)² = 49, ale 3²+4² = 25.'},
-  {wrong:'(2x − 5)² = 2x² − 25', right:'(2x)² − 2·2x·5 + 5² = 4x² − 20x + 25', why:'Umocňuje se celý člen 2x (→ 4x²) a nesmí chybět prostřední 2ab.'},
+  {wrong:'(2x − 5)² = 2x² − 25', right:'(2x − 5)² = 4x² − 20x + 25', why:'Umocňuje se celý člen 2x (→ 4x²) a nesmí chybět prostřední 2ab.'},
   {wrong:'(a − b)² = a² + 2ab + b²', right:'(a − b)² = a² − 2ab + b²', why:'U rozdílu je prostřední člen záporný (−2ab).'},
  ],
- intro: '✨ V čarodějnické věži se skrývají tři magické vzorce pro druhou mocninu. Ovládni je a algebraické kouzlo bude tvoje!',
+ intro: '⚗️ Alchymista výrazů čaruje se třemi vzorci: čtverec součtu, čtverec rozdílu a součin součtu s rozdílem. „Ovládneš je taky?“',
  sections: [
   { h: 'Tři algebraické vzorce',
     p: [
@@ -527,11 +530,11 @@ window.RPG_LEARN_8 = {
 
 '4-3': {
  mistakes: [
-  {wrong:'6x² − 9x = 3(2x² − 3x)', right:'3x(2x − 3)', why:'Vytýká se i společná proměnná x, ne jen číslo. Zkontroluj roznásobením.'},
-  {wrong:'x² − 4x vytknu na x²(1 − 4)', right:'x(x − 4)', why:'Vytýkej nejnižší společnou mocninu (x¹), ne x². Uvnitř zůstane x − 4.'},
-  {wrong:'5a − 5 = 5(a)', right:'5(a − 1)', why:'Po vytknutí musí ve druhém členu zůstat 1 (5 = 5·1), ne nic.'},
+  {wrong:'6x² − 9x = 3(2x² − 3x)', right:'6x² − 9x = 3x(2x − 3)', why:'Vytýká se i společná proměnná x, ne jen číslo. Zkontroluj roznásobením.'},
+  {wrong:'x² − 4x = x²(1 − 4)', right:'x² − 4x = x(x − 4)', why:'Vytýkej nejnižší společnou mocninu (x¹), ne x². Uvnitř zůstane x − 4.'},
+  {wrong:'5a − 5 = 5(a)', right:'5a − 5 = 5(a − 1)', why:'Po vytknutí musí ve druhém členu zůstat 1 (5 = 5·1), ne nic.'},
  ],
- intro: '🔮 Mistr algebry z Věže se nenechá oklamat složitými výrazy. Vytkni společného činitele a zjednodušíš každé kouzlo!',
+ intro: '🔮 Mistr rozkladu vidí v každém výrazu schovaný součin. „Co mají všechny členy společné?“ Vytkni to před závorku.',
  sections: [
   { h: 'Vytýkání — princip',
     p: [
@@ -572,11 +575,11 @@ window.RPG_LEARN_8 = {
 
 '5-1': {
  mistakes: [
-  {wrong:'Obsah kruhu S = 2πr', right:'S = πr² (obvod je 2πr)', why:'Obvod je čára (r jednou), obsah je plocha (r na druhou). Nezaměňuj vzorce.'},
-  {wrong:'Do vzorců dosadím průměr místo poloměru', right:'r je poloměr = polovina průměru', why:'Když znáš průměr d, poloměr je r = d : 2. Záměna d a r zdvojnásobí výsledek.'},
-  {wrong:'Obvod pro r = 7: o = 2 · 7 = 14', right:'o = 2πr = 2 · 3,14 · 7 = 43,96', why:'Nezapomeň na π. Bez něj vyjde jen dvojnásobek poloměru, ne obvod.'},
+  {wrong:'Obsah kruhu = 2πr', right:'Obsah kruhu = πr²', why:'Obvod je čára (r jednou), obsah je plocha (r na druhou). Nezaměňuj vzorce.'},
+  {wrong:'Průměr 10 cm → do vzorce dosadím r = 10', right:'Průměr 10 cm → do vzorce dosadím r = 5', why:'Když znáš průměr d, poloměr je r = d : 2. Záměna d a r zdvojnásobí výsledek.'},
+  {wrong:'Obvod kružnice pro r = 7: 2 · 7 = 14', right:'Obvod kružnice pro r = 7: 2 · 3,14 · 7 = 43,96', why:'Nezapomeň na π. Bez něj vyjde jen dvojnásobek poloměru, ne obvod.'},
  ],
- intro: '🌊 Hladina Akademického jezera tvoří dokonalý kruh. Spočítej jeho obvod i obsah a získáš klíč k vodnímu chrámu.',
+ intro: '🌊 Vodní víla kreslí na hladinu dokonalé kruhy. „Jak dlouhý je okraj a jak velká plocha uvnitř?“ Nauč se obvod a obsah kruhu.',
  sections: [
   { h: 'Kružnice vs. kruh',
     p: [
@@ -614,11 +617,11 @@ window.RPG_LEARN_8 = {
 
 '5-2': {
  mistakes: [
-  {wrong:'Povrch válce = plášť = 2πrv', right:'S = 2πr² + 2πrv (plášť + 2 podstavy)', why:'Plášť je jen boční stěna. Celý povrch přidává i dvě kruhové podstavy 2πr².'},
-  {wrong:'Objem válce V = πr · v', right:'V = πr² · v', why:'Objem = obsah podstavy (πr²) × výška. Poloměr je na druhou, ne jednou.'},
-  {wrong:'Plášť rozvinu na obdélník se stranou r', right:'strana pláště = obvod podstavy 2πr', why:'Rozvinutý plášť má šířku rovnou obvodu kruhu (2πr), ne poloměru.'},
+  {wrong:'Povrch válce = 2πrv', right:'Povrch válce = 2πr² + 2πrv', why:'Plášť je jen boční stěna. Celý povrch přidává i dvě kruhové podstavy 2πr².'},
+  {wrong:'Objem válce = πr · v', right:'Objem válce = πr² · v', why:'Objem = obsah podstavy (πr²) × výška. Poloměr je na druhou, ne jednou.'},
+  {wrong:'Rozvinutý plášť válce má strany r a v', right:'Rozvinutý plášť válce má strany 2πr a v', why:'Rozvinutý plášť má šířku rovnou obvodu kruhu (2πr), ne poloměru.'},
  ],
- intro: '🛢️ Ze dna jezera vyčnívá válcová věž. Aby ses dostal dovnitř, musíš spočítat, kolik materiálu tvoří její povrch a objem!',
+ intro: '🏺 Starý džbán leží na dně jezera a má tvar válce. „Kolik vody se do mě vejde a jak velký mám povrch?“ Nauč se objem a povrch válce.',
  sections: [
   { h: 'Popis válce',
     p: [
@@ -628,13 +631,14 @@ window.RPG_LEARN_8 = {
   { h: 'Objem a povrch',
     p: [
       '<b>Objem V = πr² · v</b> &nbsp;(obsah podstavy × výška)',
+      'Je-li zadaný průměr d, nejdřív spočítej poloměr: r = d : 2. Průměr 8 cm → r = 4 cm.',
       '<b>Povrch S = 2πr² + 2πrv</b> &nbsp;(2 podstavy + plášť)',
       '<b>Plášť: S<sub>pl</sub> = 2πrv</b> &nbsp;(někdy se ptají jen na plášť)',
     ] },
   { h: 'Rozvinutý plášť',
     p: [
       '<svg width="290" height="140" style="display:block;margin:8px auto 0" viewBox="0 0 290 140"><ellipse cx="50" cy="60" rx="30" ry="12" fill="none" stroke="#4a9eff" stroke-width="2"/><ellipse cx="50" cy="100" rx="30" ry="12" fill="none" stroke="#4a9eff" stroke-width="2"/><line x1="20" y1="60" x2="20" y2="100" stroke="#4a9eff" stroke-width="2"/><line x1="80" y1="60" x2="80" y2="100" stroke="#4a9eff" stroke-width="2"/><text x="85" y="83" font-size="12" fill="#ffcc00">v</text><line x1="50" y1="100" x2="80" y2="100" stroke="#ffcc00" stroke-width="1.5"/><text x="65" y="126" font-size="11" fill="#c9d1d9" text-anchor="middle">r</text><text x="115" y="70" font-size="18" fill="#ffcc00">→</text><rect x="145" y="20" width="120" height="100" fill="none" stroke="#00ff88" stroke-width="2"/><text x="205" y="136" font-size="12" fill="#ffcc00" text-anchor="middle">2πr</text><text x="270" y="75" font-size="12" fill="#ffcc00">v</text></svg>',
-      'Plášť jako obdélník: šířka = obvod kružnice = <b>2πr</b>, výška = <b>v</b>. Obsah plášte = 2πr · v.',
+      'Plášť jako obdélník: šířka = obvod kružnice = <b>2πr</b>, výška = <b>v</b>. Obsah pláště = 2πr · v.',
     ] },
  ],
  formulas: [
@@ -648,26 +652,27 @@ window.RPG_LEARN_8 = {
   { q: 'Tentýž válec (r = 3, v = 10). Povrch?',
     s: ['S = 2 · 3,14 · 3 · (3 + 10) = 6,28 · 3 · 13 = 6,28 · 39 = <b>244,92 cm²</b>'] },
   { q: 'Válec r = 2 cm, v = 5 cm. Obsah pláště? (π ≈ 3,14)',
-    s: ['S_pl = 2πrv = 2 · 3,14 · 2 · 5', '= 6,28 · 10 = <b>62,8 cm²</b>'] },
+    s: ['S<sub>pl</sub> = 2πrv = 2 · 3,14 · 2 · 5', '= 6,28 · 10 = <b>62,8 cm²</b>'] },
  ],
  video: { id: 'GG9WF955El4', title: 'Objem a povrch válce' },
 },
 
 '5-3': {
  mistakes: [
-  {wrong:'Mezikruží S = π(R − r)²', right:'S = π(R² − r²)', why:'Odečítají se OBSAHY (R² a r²), ne poloměry. (R−r)² dá jiné, menší číslo.'},
-  {wrong:'0,6 m³ = 6 litrů', right:'0,6 m³ = 600 litrů (1 m³ = 1000 l)', why:'1 m³ = 1000 dm³ = 1000 litrů. Hlídej převod jednotek objemu.'},
-  {wrong:'Na zalití trávníku počítám obvod', right:'plocha trávníku = obsah πr²', why:'Obvod je jen délka okraje. Kolik trávy zaleješ určuje obsah, ne obvod.'},
+  {wrong:'Mezikruží S = π(R − r)²', right:'Mezikruží S = π(R² − r²)', why:'Odečítají se OBSAHY (R² a r²), ne poloměry. (R−r)² dá jiné, menší číslo.'},
+  {wrong:'0,6 m³ = 6 litrů', right:'0,6 m³ = 600 litrů', why:'1 m³ = 1000 dm³ = 1000 litrů. Hlídej převod jednotek objemu.'},
+  {wrong:'Zalití kulatého trávníku → počítám obvod', right:'Zalití kulatého trávníku → počítám obsah', why:'Obvod je jen délka okraje. Kolik trávy zaliješ určuje obsah, ne obvod.'},
  ],
- intro: '🎣 Akademický rybář potřebuje tvou pomoc s kruhovým jezerem i sudovým zásobníkem. Reálné slovní úlohy tě čekají!',
+ intro: '🐙 Chobotnice kruhu drží v každém chapadle jednu slovní úlohu. „Obvod, obsah, nebo objem? Rozhodni se správně!“ Čekají tě kruhy a válce z opravdového života.',
  sections: [
   { h: 'Rozlišení obvod / obsah / objem',
     p: [
       '<b>Obvod</b> = délka okraje (plot, obruba…)',
       '<b>Obsah</b> = velikost plochy (tráva, nátěr…)',
+      'Je-li zadaný průměr, poloměr je jeho polovina: fontána s průměrem 6 m má r = 3 m a hladinu 3,14 · 3² = 28,26 m². Zaokrouhluj až hotový výsledek: <b>28 m²</b>.',
       '<b>Objem</b> = kolik se vejde dovnitř (voda, písek, vzduch…)',
     ] },
-  { h: 'Mezikruží (annulus)',
+  { h: 'Mezikruží',
     p: [
       'Mezikruží = plocha mezi dvěma soustřednými kružnicemi. S = π(R² − r²) = π(R − r)(R + r)',
       'Příklad: běžecká dráha šíře 2 m, vnitřní poloměr 50 m → S = π(52² − 50²) = π·2·102 = 204π ≈ 641 m²',
@@ -704,11 +709,11 @@ window.RPG_LEARN_8 = {
 
 '6-1': {
  mistakes: [
-  {wrong:'Osa úsečky a osa úhlu je totéž', right:'osa úsečky = stejná vzdálenost od 2 BODŮ; osa úhlu = od 2 RAMEN', why:'Osa úsečky je kolmá na úsečku a půlí ji; osa úhlu půlí úhel a prochází vrcholem. Různé množiny.'},
-  {wrong:'Kružnice je vyplněný kruh', right:'kružnice = jen čára (okraj), kruh = plocha', why:'Množina bodů ve vzdálenosti r od středu je jen čára — kružnice, ne vyplněný disk.'},
-  {wrong:'Osa úsečky nemusí procházet středem', right:'prochází přesně středem a je kolmá', why:'Jen body u středu jsou stejně daleko od A i B; osa proto vede středem kolmo na AB.'},
+  {wrong:'Osa úsečky: stejná vzdálenost od dvou ramen', right:'Osa úsečky: stejná vzdálenost od dvou bodů', why:'Osa úsečky je kolmá na úsečku a půlí ji; osa úhlu půlí úhel a prochází vrcholem. Různé množiny.'},
+  {wrong:'Kružnice je vyplněný kruh', right:'Kružnice je jen okraj kruhu', why:'Množina bodů ve vzdálenosti r od středu je jen čára — kružnice, ne vyplněný disk.'},
+  {wrong:'Osa úsečky nemusí procházet jejím středem', right:'Osa úsečky musí procházet jejím středem', why:'Střed úsečky je od A i B stejně daleko, takže na ose leží vždy. Osa jím prochází kolmo na AB.'},
  ],
- intro: '🔧 V Citadelové dílně se rýsuje kompasem a pravítkem. Pochop množiny bodů — základ každé geometrické konstrukce.',
+ intro: '🔧 Rýsovač záhad tě vítá v dílně: „Které body mají přesně tuhle vlastnost?“ Množiny bodů jsou základ každé konstrukce.',
  sections: [
   { h: 'Co je množina bodů dané vlastnosti',
     p: [
@@ -716,10 +721,11 @@ window.RPG_LEARN_8 = {
     ] },
   { h: 'Základní množiny',
     p: [
-      '<b>Kružnice:</b> všechny body ve vzdálenosti r od středu S.',
+      '<b>Kružnice:</b> všechny body ve vzdálenosti r od středu S. Průměr je dvojnásobek poloměru: d = 2 · r.',
+      '<b>Thaletova kružnice:</b> všechny body, ze kterých je průměr AB vidět pod pravým úhlem (90°), kromě bodů A a B.',
       '<b>Úsečka:</b> všechny body mezi body A a B (včetně krajních).',
       '<b>Polopřímka:</b> všechny body od bodu A jedním směrem (vychází z A, nekonečná).',
-      '<b>Osa úsečky:</b> všechny body stejně vzdálené od A i B — je kolmá na AB a prochází jeho středem.',
+      '<b>Osa úsečky:</b> všechny body stejně vzdálené od A i B — je kolmá na AB a prochází jejím středem.',
       '<b>Osa úhlu:</b> všechny body stejně vzdálené od obou ramen úhlu — prochází vrcholem, dělí úhel na dvě shodné části.',
     ] },
   { h: 'Konstrukce osy úsečky',
@@ -737,7 +743,7 @@ window.RPG_LEARN_8 = {
   { q: 'Jaká množina jsou body vzdálené právě 4 cm od bodu O?',
     s: ['Všechny body ve vzdálenosti 4 cm → <b>kružnice se středem O a poloměrem 4 cm</b>'] },
   { q: 'Jaká množina jsou body stejně vzdálené od bodů A a B?',
-    s: ['<b>Osa úsečky AB</b> — přímka kolmá na AB procházející jeho středem'] },
+    s: ['<b>Osa úsečky AB</b> — přímka kolmá na AB procházející jejím středem'] },
   { q: 'Jaká množina jsou body stejně vzdálené od obou ramen úhlu?',
     s: ['Body se stejnou vzdáleností od obou ramen', '→ <b>osa úhlu</b> (prochází vrcholem)'] },
  ],
@@ -746,11 +752,11 @@ window.RPG_LEARN_8 = {
 
 '6-2': {
  mistakes: [
-  {wrong:'Thaletova kružnice má poloměr rovný přeponě', right:'přepona = PRŮMĚR; poloměr = přepona : 2', why:'Přepona je průměr Thaletovy kružnice. Poloměr je tedy její polovina.'},
-  {wrong:'Každý úhel vepsaný do kružnice je 90°', right:'jen úhel nad PRŮMĚREM je 90° (Thales)', why:'Thaletova věta platí jen pro vrchol na kružnici nad průměrem, ne pro libovolnou tětivu.'},
-  {wrong:'Střed Thaletovy kružnice je vrchol pravého úhlu', right:'střed je uprostřed přepony AB', why:'Střed leží ve středu průměru (přepony), ne v bodě P s pravým úhlem.'},
+  {wrong:'Thaletova kružnice má poloměr rovný přeponě', right:'Thaletova kružnice má průměr rovný přeponě', why:'Přepona je průměr Thaletovy kružnice. Poloměr je tedy její polovina.'},
+  {wrong:'Úhel vepsaný do kružnice je 90° vždy', right:'Úhel vepsaný do kružnice je 90° jen nad průměrem', why:'Thaletova věta platí jen pro vrchol na kružnici nad průměrem, ne pro libovolnou tětivu.'},
+  {wrong:'Střed Thaletovy kružnice je vrchol pravého úhlu', right:'Střed Thaletovy kružnice je střed přepony', why:'Střed leží ve středu průměru (přepony), ne v bodě P s pravým úhlem.'},
  ],
- intro: '⚙️ Mistr konstruktér Akademie tě učí Thaletovu kružnici. Kdo ji ovládne, může sestrojit pravý úhel kdekoliv!',
+ intro: '⚙️ Démant středu září uprostřed přepony. „Kdo zná mou kružnici, sestrojí pravý úhel kdekoliv!“ Nauč se Thaletovu větu a Thaletovu kružnici.',
  sections: [
   { h: 'Thaletova věta',
     p: [
@@ -760,11 +766,16 @@ window.RPG_LEARN_8 = {
   { h: 'Thaletova kružnice',
     p: [
       '<svg width="200" height="190" style="display:block;margin:8px auto 0" viewBox="0 0 200 190"><circle cx="100" cy="110" r="70" fill="none" stroke="#4a9eff" stroke-width="2"/><circle cx="30" cy="110" r="4" fill="#ffcc00"/><circle cx="170" cy="110" r="4" fill="#ffcc00"/><circle cx="100" cy="40" r="4" fill="#00ff88"/><line x1="30" y1="110" x2="170" y2="110" stroke="#4a9eff" stroke-width="2"/><line x1="30" y1="110" x2="100" y2="40" stroke="#c9d1d9" stroke-width="1.5"/><line x1="170" y1="110" x2="100" y2="40" stroke="#c9d1d9" stroke-width="1.5"/><text x="14" y="128" font-size="13" fill="#ffcc00">A</text><text x="177" y="128" font-size="13" fill="#ffcc00">B</text><text x="103" y="36" font-size="13" fill="#00ff88">P</text><polyline points="93.6,46.4 100,52.7 106.4,46.4" fill="none" stroke="#ff5555" stroke-width="2"/><text x="88" y="68" font-size="11" fill="#ff5555">90°</text></svg>',
-      'Středem průměru AB je střed kružnice S = střed AB.',
+      'Střed kružnice S leží uprostřed průměru AB, poloměr je tedy polovina přepony: r = AB : 2.',
     ] },
   { h: 'Konstrukce pravoúhlého trojúhelníku s danou přeponou',
     p: [
       '(1) Narýsuj úsečku AB = požadovaná přepona. (2) Sestav kružnici s průměrem AB (střed = střed AB). (3) Jakýkoli bod P na kružnici dá pravoúhlý trojúhelník APB s pravým úhlem u P.',
+    ] },
+  { h: 'Počítání: Thales a Pythagoras',
+    p: [
+      'Trojúhelník nad průměrem je pravoúhlý, takže v něm platí Pythagorova věta a průměr AB je přepona. Pro CA = 6 cm a CB = 8 cm je AB = √(6² + 8²) = √100 = <b>10 cm</b> a poloměr r = 10 : 2 = <b>5 cm</b>.',
+      'Funguje to i obráceně: strany 8, 15, 17 cm splňují 8² + 15² = 289 = 17², trojúhelník je pravoúhlý a jeho opsaná kružnice má průměr 17 cm.',
     ] },
   { h: 'Praktické využití',
     p: [
@@ -781,6 +792,8 @@ window.RPG_LEARN_8 = {
     s: ['Narýsuj AB = 6 cm', 'Střed S = střed AB; kružnice se středem S a r = 3 cm', 'Vyber P na kružnici (ne A, B) → trojúhelník APB je pravoúhlý u P'] },
   { q: 'Přepona pravoúhlého trojúhelníku je 10 cm. Jaký poloměr má Thaletova kružnice?',
     s: ['Thaletova kružnice má průměr roven přeponě = 10 cm', 'r = 10 : 2 = <b>5 cm</b>'] },
+  { q: 'Pravoúhlý trojúhelník má odvěsny 9 cm a 12 cm. Jaký poloměr má jeho opsaná kružnice?',
+    s: ['Přepona: √(9² + 12²) = √225 = 15 cm', 'Přepona je průměr opsané kružnice → r = 15 : 2 = <b>7,5 cm</b>'] },
  ],
  interaktivni: 'thales',
  video: { id: '1rYON5bw8_w', title: 'Množiny bodů dané vlastnosti 2 — Thaletova kružnice' },
@@ -789,11 +802,11 @@ window.RPG_LEARN_8 = {
 
 '6-3': {
  mistakes: [
-  {wrong:'Podle osy x: (2, 5) → (−2, 5)', right:'(2, −5)', why:'Osa x je vodorovná, zrcadlí nahoru/dolů → mění se y. Znaménko x mění osa y.'},
-  {wrong:'Čtverec má 2 osy souměrnosti', right:'čtverec má 4 osy', why:'Kromě dvou spojnic středů stran má čtverec i dvě úhlopříčky jako osy.'},
-  {wrong:'Osa úsečky je rovnoběžná s úsečkou', right:'osa je KOLMÁ na úsečku', why:'Osa úsečky svírá s úsečkou pravý úhel a prochází jejím středem.'},
+  {wrong:'Podle osy x: (2, 5) → (−2, 5)', right:'Podle osy x: (2, 5) → (2, −5)', why:'Osa x je vodorovná, zrcadlí nahoru/dolů → mění se y. Znaménko x mění osa y.'},
+  {wrong:'Čtverec má 2 osy souměrnosti', right:'Čtverec má 4 osy souměrnosti', why:'Kromě dvou spojnic středů stran má čtverec i dvě úhlopříčky jako osy.'},
+  {wrong:'Osa úsečky je s úsečkou rovnoběžná', right:'Osa úsečky je na úsečku kolmá', why:'Osa úsečky svírá s úsečkou pravý úhel a prochází jejím středem.'},
  ],
- intro: '📐 Závěrečná zkouška dílny: osy a souměrnosti v praktických konstrukcích. Bez nich nelze postavit ani bránu Citadely!',
+ intro: '📐 Zrcadlo geometrie odráží každý tvar. „Kde leží osa a kde obraz?“ Bez os a souměrností se v konstrukcích neobejdeš.',
  sections: [
   { h: 'Osa úsečky',
     p: [
@@ -828,18 +841,18 @@ window.RPG_LEARN_8 = {
   { q: 'Bod P[2; 5] zobraz osovou souměrností podle osy x. Najdi P\'.',
     s: ['Podle osy x se mění znaménko y: (x; y) → (x; −y)', 'P\'[<b>2; −5</b>]'] },
  ],
- video: { id: 'Rm937j0MHxA', title: 'Tečna ke kružnici a Thaletova kružnice' }
+ video: { id: 'Yp5u-LyQUXQ', title: 'Osová souměrnost' }
 },
 
 /* ─── Oblast 7: CITADELA ARCIMÁGA ─────────────────────────────── */
 
 '7-1': {
  mistakes: [
-  {wrong:'x+y=20, x−y=6, sečtu na 2x = 14', right:'2x = 26 → x = 13', why:'Sčítáš levé i pravé strany: (x+y)+(x−y) = 20+6 = 26. Pozor na sečtení pravých stran.'},
-  {wrong:'Přepona z odvěsen 8 a 15: c = 8 + 15 = 23', right:'c = √(8² + 15²) = √289 = 17', why:'Přepona se počítá Pythagorovou větou, ne prostým součtem odvěsen.'},
-  {wrong:'Obvod kruhu 31,4 → obsah = 31,4', right:'z obvodu urči r = 5, pak S = πr² = 78,5', why:'Obvod a obsah jsou různé veličiny. Nejdřív z obvodu poloměr, pak obsah.'},
+  {wrong:'x + y = 20, x − y = 6 → 2x = 14', right:'x + y = 20, x − y = 6 → 2x = 26', why:'Sčítáš levé i pravé strany: (x+y)+(x−y) = 20+6 = 26. Pozor na sečtení pravých stran.'},
+  {wrong:'Přepona k odvěsnám 8 a 15 = 8 + 15 = 23', right:'Přepona k odvěsnám 8 a 15 = √(8² + 15²) = 17', why:'Přepona se počítá Pythagorovou větou, ne prostým součtem odvěsen.'},
+  {wrong:'Obvod kruhu 31,4 cm → obsah 31,4 cm²', right:'Obvod kruhu 31,4 cm → obsah 78,5 cm²', why:'Obvod a obsah jsou různé veličiny. Nejdřív z obvodu poloměr, pak obsah.'},
  ],
- intro: '🏛️ Velká brána Citadely arcimága! Projít smíš jen tehdy, zvládneš-li úlohy kombinující všechna témata 8. ročníku.',
+ intro: '🏛️ Drak opakování leží před bránou Citadely a pamatuje si celý 8. ročník. „Já nezapomínám. A ty?“ Čekají tě úlohy, které kombinují všechna témata.',
  sections: [
   { h: 'Co jsi za rok zvládl',
     p: [
@@ -877,11 +890,11 @@ window.RPG_LEARN_8 = {
 
 '7-2': {
  mistakes: [
-  {wrong:'Sleva 10 %, cena 1 440 → původní = 1 440 + 144 = 1 584', right:'1 440 : 0,9 = 1 600 Kč', why:'1 440 Kč je 90 % původní ceny → dělíš 0,9, ne přičítáš 10 % z výsledné ceny.'},
-  {wrong:'(a + b)² = a² + b²', right:'a² + 2ab + b²', why:'Klasický chyták CERMATu — nezapomeň na prostřední člen 2ab.'},
-  {wrong:'Obvod kruhu se počítá jako πr²', right:'obvod o = 2πr; πr² je obsah', why:'r je u obvodu jednou (čára), u obsahu na druhou (plocha).'},
+  {wrong:'Po slevě 10 % stojí 1 440 Kč → původně 1 440 + 144 = 1 584 Kč', right:'Po slevě 10 % stojí 1 440 Kč → původně 1 440 : 0,9 = 1 600 Kč', why:'1 440 Kč je 90 % původní ceny → dělíš 0,9, ne přičítáš 10 % z výsledné ceny.'},
+  {wrong:'(a + b)² = a² + b²', right:'(a + b)² = a² + 2ab + b²', why:'Klasický chyták CERMATu — nezapomeň na prostřední člen 2ab.'},
+  {wrong:'Obvod kruhu = πr²', right:'Obvod kruhu = 2πr', why:'r je u obvodu jednou (čára), u obsahu na druhou (plocha).'},
  ],
- intro: '📜 Přijímačkový trénink v Archivu Akademie — úlohy ve stylu CERMAT. Kdo tu obstojí, obstojí i u přijímaček.',
+ intro: '📜 Kancléř přijímaček rozdává v Archivu Akademie úlohy ve stylu CERMAT. „Kdo obstojí tady, obstojí i u přijímaček.“',
  sections: [
   { h: 'Co CERMAT testuje',
     p: [
@@ -926,9 +939,9 @@ window.RPG_LEARN_8 = {
 
 '7-3': {
  mistakes: [
-  {wrong:'6x − 12 = 2x + 14 → 6x + 2x = 14 + 12', right:'6x − 2x = 14 + 12 → 4x = 26', why:'Při přesunu 2x přes rovnítko se mění znaménko na −2x. Členy se stejným znaménkem se nesčítají dohromady.'},
-  {wrong:'(x+4)² − (x−4)² = 0 (jsou skoro stejné)', right:'= 16x', why:'Rozepiš oba čtverce: (x²+8x+16) − (x²−8x+16) = 16x. Prostřední členy se odečtou na +16x.'},
-  {wrong:'V = πr²v = 1,57 m³ = 1,57 litru', right:'1,57 m³ = 1570 litrů', why:'1 m³ = 1000 litrů. Objem v m³ převáděj na litry násobením tisícem.'},
+  {wrong:'6x − 12 = 2x + 14 → 6x + 2x = 14 + 12', right:'6x − 12 = 2x + 14 → 6x − 2x = 14 + 12', why:'Při přesunu 2x přes rovnítko se mění znaménko na −2x. Členy se stejným znaménkem se nesčítají dohromady.'},
+  {wrong:'(x+4)² − (x−4)² = 0', right:'(x+4)² − (x−4)² = 16x', why:'Rozepiš oba čtverce: (x²+8x+16) − (x²−8x+16) = 16x. Prostřední členy se odečtou na +16x.'},
+  {wrong:'1,57 m³ = 1,57 litru', right:'1,57 m³ = 1 570 litrů', why:'1 m³ = 1000 litrů. Objem v m³ převáděj na litry násobením tisícem.'},
  ],
  intro: '🔥 FINÁLNÍ DUEL S ARCIMÁGEM! Toto je vrchol celého roku. Dokaž, že ovládáš 8. ročník matematiky — a připrav se na 9. ročník!',
  sections: [

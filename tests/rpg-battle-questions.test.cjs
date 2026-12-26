@@ -43,7 +43,7 @@ const PRAVIDLA = [
   ['obdélník není čtverec', (q) => { if (!/obdéln/i.test(q.text) || /shodn|čtverec je/i.test(q.text)) return [];
     const c = [...q.text.matchAll(/\d+(?:,\d+)?/g)].map(m => m[0]); return c.length >= 2 && c[0] === c[1] ? [c[0] + ' = ' + c[1]] : []; }],
   ['ve 3.–6. ročníku žádné záporné číslo', (q, g) => g > 6 ? [] : [q.text, ...q.choices.map(String)].filter(t => /(^|[\s(\[=:+×·*\/])[−-]\d/.test(t)).map(t => t.slice(0, 40))],
-  ['minus znakem „−“, ne spojovníkem', (q) => [q.text, ...q.choices.map(String)].filter(t => /(^|[\s(\[=:;,+×·*\/])-\d|\d\s-\s\d/.test(t)).map(t => t.slice(0, 40))],
+  ['minus znakem „−“, ne spojovníkem', (q) => [q.text, ...q.choices.map(String)].filter(t => /(^|[\s(\[=:;,+×·*\/|→])-[\d(√|]|\S - \S/.test(t)).map(t => t.slice(0, 40))],
   ['dělení dvojtečkou, ne „÷“', (q) => /÷/.test(q.text) ? [q.text.slice(0, 40)] : []],
   ['mocnina horním indexem, ne stříškou', (q) => [q.text, ...q.choices.map(String)].filter(t => /[\w)]\^/.test(t)).map(t => t.slice(0, 40))],
   // dvojtečka BEZ mezery před sebou je popisek („následuje: −1, 3“), ne dělení

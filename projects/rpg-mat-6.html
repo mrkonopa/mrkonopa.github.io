@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<script defer src="./rpg-emoji.js?v=20261231"></script>
+<script defer src="./rpg-emoji.js?v=20270101"></script>
 <link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -162,7 +162,7 @@ body::before{
 .ms-item.locked{opacity:.35;cursor:not-allowed}
 .ms-item:not(.locked):hover{border-color:var(--gold)}
 .learn-section{margin-bottom:18px}
-.learn-section h3{font-family:var(--px);font-weight:700;font-size:13px;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;border-bottom:1px solid var(--gold);padding-bottom:4px}
+.learn-section h3{font-family:var(--px);font-weight:700;font-size:13px;color:var(--blue);letter-spacing:1px;margin-bottom:8px;border-bottom:1px solid var(--gold);padding-bottom:4px}
 .learn-section p{font-family:var(--read);font-size:15px;color:var(--text);line-height:1.65;margin-bottom:9px}
 .learn-formula{background:#0f1a2f;border:2px solid var(--blue);border-radius:4px;padding:12px 16px;margin:10px 0;font-family:var(--read);font-weight:600;font-size:13px;color:var(--blue);line-height:1.8}
 .learn-formula b{color:#fff}
@@ -1768,7 +1768,7 @@ const ACH=[
  {id:'crit',   ic:'bolt', nm:'Přetížení motorů',        desc:'10× kritický zásah'},
  {id:'combo5', ic:'flame', nm:'Řetězový zážeh',  desc:'Combo 5 v jednom boji'},
  {id:'flawless',ic:'brain',nm:'Čistý manévr',        desc:'Mise bez nápovědy'},
- {id:'flash',  ic:'stopwatch', nm:'Rychlý přelet',  desc:'Správně s 30+ s na čase'},
+ {id:'flash',  ic:'stopwatch', nm:'Rychlý přelet',  desc:'Správně do 10 sekund'},
  {id:'survivor',ic:'skull',nm:'Z posledních sil', desc:'Vyhraj boj s 1 životem'},
  {id:'area1',  ic:'key', nm:'Klíč od stanice',          desc:'Splň první oblast'},
  {id:'half',   ic:'half', nm:'Půlka soustavy',    desc:'Splň 4 oblasti'},
@@ -3156,7 +3156,7 @@ function renderTrainPicker(){
    const rv=reviveState(m.id);
    const pct=Math.min(100,Math.round((ms.score|0)/MASTERY_GOAL*100))|0;
    const errs=S.errs&&S.errs[m.id]||0;
-   const rec=errs>=2?`<span style="color:#e74c3c;font-size:12px;margin-left:6px">🔥 ${errs} chyb</span>`:'';
+   const rec=errs>=2?`<span style="color:#e74c3c;font-size:12px;margin-left:6px">🔥 ${errs} ${skl(errs,'chyba','chyby','chyb')}</span>`:'';
    const starTxt=ms.mastered&&rv.stars>0?'<span style="color:#ffd06a">'+'⭐'.repeat(rv.stars)+'</span> ':'';
    const dueChip=rv.due?`<span style="color:#ffd06a;font-size:12px;margin-left:6px">🔁 k oživení</span>`:'';
    let sub;
@@ -3183,7 +3183,7 @@ function startTrain(mid){
  TR.revive=reviveState(mid).due?{count:0,earned:false}:null;
  document.getElementById('train-picker').style.display='none';
  document.getElementById('train-play').style.display='block';
- {const _t=document.getElementById('tr-title');_t.textContent='';if(typeof RPGIcons!=='undefined'){const _s=document.createElement('span');_s.style.cssText='display:inline-flex;vertical-align:middle;margin-right:6px;line-height:0';_s.innerHTML=ikonaOblasti(ar,32);_t.appendChild(_s);}_t.appendChild(document.createTextNode(TR.m.name));}
+ trNadpis(ar,TR.m.name);
  document.getElementById('tr-msgoal').textContent=MASTERY_GOAL;
  trReviveChip();
  trStats();
@@ -3445,9 +3445,9 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-6.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261231"></script>
+<script defer src="./rpg-shared.js?v=20270101"></script>
 <script defer src="./rpg-2stupen.js?v=20261231"></script>
-<script defer src="./rpg-tasktypes.js?v=20261231"></script>
+<script defer src="./rpg-tasktypes.js?v=20270101"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
 </body>

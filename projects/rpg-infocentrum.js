@@ -34,11 +34,11 @@
   /* Neutrální názvy odznaků (ve hrách má každý ročník svůj tematický název). Test hlídá, že každé
      id z `const ACH=[…]` všech sedmi her tu je — nový odznak bez zápisu tady shodí bránu. */
   const ODZNAKY = {
-    boot: 'První úkol', crit: 'Kritické zásahy', combo5: 'Combo 5', flawless: 'Mise bez nápovědy',
-    flash: 'Bleskový', survivor: 'Z posledních sil', area1: 'První oblast', half: 'Půlka oblastí',
-    root: 'Všechny oblasti', lv5: 'Úroveň 5', lv10: 'Úroveň 10', master1: 'Mistr tématu',
-    train50: 'Trenér', streak3: 'Tři dny v řadě', streak7: 'Týden v řadě',
-    battle1: 'První klání', battlewin: 'Vítěz souboje', battleflawless: 'Bezchybný souboj', battleteam: 'Týmový hráč', battlestreak3: 'Série výher', battle10: 'Stálý bojovník', star1: 'Oživovatel',
+    boot: 'První úkol', crit: 'Kritické zásahy', combo5: 'Série pěti', flawless: 'Mise bez nápovědy',
+    flash: 'Rychlá odpověď', survivor: 'Z posledních sil', area1: 'První oblast', half: 'Čtyři oblasti',
+    root: 'Všech sedm oblastí', lv5: 'Úroveň 5', lv10: 'Úroveň 10', master1: 'Mistr tématu',
+    train50: 'Trenér', streak3: 'Tři dny v řadě', streak7: 'Sedm dní v řadě',
+    battle1: 'První živý souboj', battlewin: 'Vítěz živého souboje', battleflawless: 'Bezchybný souboj', battleteam: 'Týmový hráč', battlestreak3: 'Série výher', battle10: 'Stálý bojovník', star1: 'Oživovatel',
   };
 
   function cislo(v, max) {
