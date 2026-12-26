@@ -243,7 +243,7 @@ async function scenarHra(browser, base, g, kratce) {
   await page.waitForFunction(() => { const p = document.getElementById('pr-battle'); return p && p.style.display !== 'none'; }, null, { timeout: 3000 }).catch(() => {});
   const pr = await page.evaluate(() => { const p = document.getElementById('pr-battle'); return { vis: !!p && p.style.display !== 'none', txt: p ? p.textContent.replace(/\s+/g, ' ') : '', n: document.querySelectorAll('#pr-battle').length, predNast: !!p && !!document.getElementById('pr-rm') && !!(p.compareDocumentPosition(document.getElementById('pr-rm').closest('.panel')) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
   ok(T + 'profil: panel Živé souboje ukáže hodnost Veterán, 12 soubojů, 4 výhry, 80 % správně, sérii',
-    pr.vis && /Veterán/.test(pr.txt) && /12 soubojů/.test(pr.txt) && /4 výher/.test(pr.txt) && /80 %/.test(pr.txt) && /série 3/.test(pr.txt) && /Elitní bojovník/.test(pr.txt), pr.txt);
+    pr.vis && /Veterán/.test(pr.txt) && /12 soubojů/.test(pr.txt) && /4 výhry/.test(pr.txt) && /80 %/.test(pr.txt) && /série 3/.test(pr.txt) && /Elitní bojovník/.test(pr.txt), pr.txt);
   ok(T + 'profil: panel je jen jednou (opakované vykreslení ho nezdvojí)', await page.evaluate(() => { bojProfil(); bojProfil(); return document.querySelectorAll('#pr-battle').length === 1; }));
   if (g <= 5) ok(T + 'profil (1. stupeň): vložený panel stojí PŘED nastavením', pr.predNast);
   // bez bodů (starší server) zůstane původní souhrn bez hodnosti; bez přihlášení se panel schová

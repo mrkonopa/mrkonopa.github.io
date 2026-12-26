@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RPG Matematika 4 — Pirátská plavba</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
-<script defer src="./rpg-emoji.js?v=20261231"></script>
+<script defer src="./rpg-emoji.js?v=20270101"></script>
 <link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
 <style>
 :root{--bg:#0a1628;--panel:#102040;--panel2:#182e48;--line:#243550;--gold:#f0c040;--blue:#4ab0e0;--red:#cc3333;--red-t:#ff5e5e;--green:#3ecc66;--purple:#9966cc;--text:#e8e0cc;--muted:#889aaa;--px:'Roboto Mono','VT323',monospace;--vt:'VT323',monospace;--read:'Lexend','Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif}
@@ -734,7 +734,7 @@ const AREAS=[
  missions:[
  {id:'1-1',name:'Čísla do 10 000',sub:'rychlovka · výběr ze 4',
   mon:'🦀',mname:'KRAB STRÁŽCE',
-  intro:'Krab blokuje vstup do přístavu. Prokáž, že znáš čísla do 10 000, a vpustí tě dál.',
+  intro:'Krab blokuje vstup do přístavu. Prokaž, že znáš čísla do 10 000, a vpustí tě dál.',
   mc:true,tc:6,tasks:()=>[]},
  {id:'1-2',name:'Porovnávání čísel',sub:'ANO / NE',
   mon:'🐚',mname:'LASTURY MOŘE',
@@ -754,7 +754,7 @@ const AREAS=[
  missions:[
  {id:'2-1',name:'Sčítání do 10 000',sub:'písemné sčítání',
   mon:'🐙',mname:'MINI CHOBOTNICE',
-  intro:'Mini chobotnice má příliš mnoho chapadel na sčítání. Ukáž jí, jak se to dělá správně.',
+  intro:'Mini chobotnice má příliš mnoho chapadel na sčítání. Ukaž jí, jak se to dělá správně.',
   tc:6,tasks:()=>[]},
  {id:'2-2',name:'Odčítání do 10 000',sub:'odčítání s výpůjčkou',
   mon:'🦈',mname:'ŽRALOUČEK',
@@ -913,7 +913,7 @@ const ACH=[
  {id:'crit',   ic:'bolt', nm:'Dělová salva',      desc:'10× kritický zásah'},
  {id:'combo5', ic:'flame', nm:'Řetězová palba',    desc:'Combo 5 v jednom boji'},
  {id:'flawless',ic:'brain',nm:'Čistá navigace',    desc:'Mise bez nápovědy'},
- {id:'flash',  ic:'stopwatch', nm:'Rychlý střel',      desc:'Správně s 30+ s na čase'},
+ {id:'flash',  ic:'stopwatch', nm:'Rychlý střel',      desc:'Správně do 10 sekund'},
  {id:'survivor',ic:'skull',nm:'Z posledních sil',  desc:'Vyhraj boj s 1 životem'},
  {id:'area1',  ic:'key', nm:'Pirátský klíč',     desc:'Splň první oblast'},
  {id:'half',   ic:'half', nm:'Půlka mapy',        desc:'Splň 4 oblasti'},
@@ -1739,7 +1739,7 @@ function startTrain(mid){
  TR={mid,m,pool:trBuildBag(pool,mid),correct:0,total:0,streak:0,hl:0,curIdx:null,revive:reviveState(mid).due?{count:0,earned:false}:null};
  document.getElementById('train-picker').style.display='none';
  document.getElementById('train-play').style.display='block';
- document.getElementById('tr-title').textContent=m.name;
+ trNadpis(AREAS.find(a=>a.missions.some(x=>x.id===mid)),m.name);
  document.getElementById('tr-msgoal').textContent=MASTERY_GOAL;
  trReviveChip();
  trDraw();
@@ -2043,8 +2043,8 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-4.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20261231"></script>
-<script defer src="./rpg-tasktypes.js?v=20261231"></script>
+<script defer src="./rpg-shared.js?v=20270101"></script>
+<script defer src="./rpg-tasktypes.js?v=20270101"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>
 <script>window.addEventListener('load',function(){if(window.RPGCloud&&RPGCloud.attachGame)RPGCloud.attachGame(SAVE_KEY);});</script>
 </body>

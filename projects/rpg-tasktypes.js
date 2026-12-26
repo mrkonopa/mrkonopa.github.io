@@ -36,6 +36,18 @@ window.RPGTaskTypes = (function () {
     : String(a).replace(/(\d)\.(\d)/g, '$1,$2').replace(/(^|[\s(])-(?=\d)/g, '$1−'));
   const zadani = q => (typeof window.zapis === 'function' ? window.zapis(q) : String(q));
 
+  /* Zadání na JEDEN řádek (karta, čip). Úlohy mají řádky od \n a pouhé slití dávalo
+     „Vyřeš rovnici: 2·x + 3 = 9 x = ?“ nebo „x + y = 12 x − y = −2“ (26. 12. 2026).
+     Samotné „x = ?“ na konci se vynechá, výsledek je na druhé straně karty. Kde řádek
+     nekončí interpunkcí: větu, která jen přetekla, spojí mezera, novou větu tečka
+     a další rovnici čárka. */
+  function jedenRadek(text) {
+    const R = String(text == null ? '' : text).split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (R.length > 1 && /^[a-z] ?= ?\??$/i.test(R[R.length - 1])) R.pop();
+    return R.reduce((o, s) => !o ? s
+      : o + (/[.?!:;,=]$/.test(o) || /^(\(|\p{Ll}{2})/u.test(s) ? ' ' : /^\p{Lu}\p{L}/u.test(s) ? '. ' : ', ') + s, '');
+  }
+
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -89,7 +101,7 @@ window.RPGTaskTypes = (function () {
       const a = String(t.ans).trim(), h = hodnota(a);
       const klic = Number.isFinite(h) ? 'n' + Math.round(h * 1e9) : 's' + a.toLowerCase().replace(/\s+/g, '');
       if (!a || a.length > 8 || seen.has(klic)) continue;
-      const q = String(t.text).replace(/\s+/g, ' ').trim();
+      const q = jedenRadek(t.text);
       if (q.length < 4 || q.length > maxQLen) continue;
       seen.add(klic); out.push({ q, a });
       if (out.length === n) return out;
@@ -145,7 +157,7 @@ window.RPGTaskTypes = (function () {
       if (!t || t.ans == null || t.svg) continue;
       const v = hodnota(t.ans);
       if (!isFinite(v) || seen.has(v)) continue;
-      const q = String(t.text || '').replace(/\s+/g, ' ').trim();
+      const q = jedenRadek(t.text);
       if (q.length < 2 || q.length > 42) continue;   // chip musí být krátký
       seen.add(v); vals.push({ v, label: zadani(q), ans: String(t.ans) });
       if (vals.length === n) break;
@@ -236,5 +248,5 @@ window.RPGTaskTypes = (function () {
     });
   }
 
-  return { pickPairs, renderMatch, pickOrderItems, renderOrder, renderPexeso, hodnota, zobraz };
+  return { pickPairs, renderMatch, pickOrderItems, renderOrder, renderPexeso, hodnota, zobraz, jedenRadek };
 })();

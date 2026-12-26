@@ -14,6 +14,11 @@ V zadání desetinná čárka, u diskrétních jednotek zaokrouhlení nahoru, n�
 
 `window.RPG_LEARN_N['<mise>'] = { intro, sections: [{ h, p }], formulas: ['…'], examples: [{ q, s: ['krok', …] }], mistakes, video }`
 
+- **Úvod (`intro`)** říká protivník mise (`mname` v `AREAS`), protože u něj visí jeho portrét.
+- **Výklad patří k úlohám mise:** pojem, na který se mise ptá aspoň ve 12 % úloh, musí být ve výkladu, a počítá-li se
+  podle něj, tak i ve vzorci nebo příkladu (`tests/rpg-teorie-mise.test.cjs`).
+- **Časté chyby (`mistakes`)** jsou zároveň karty hry „Najdi chybu“: `{ wrong, right, why }`. Obě varianty začínají stejně
+  a mají stejný tvar, vysvětlení je jen ve `why` a mluví k dítěti (`tests/rpg-karty-chyb.test.cjs`).
 - **Video:** `video: { id: '<11 znaků YouTube ID>', title: '…' }` nebo `video: null`. 2. stupeň čte
   jen `id`, adresu `url:` umí jen 1. stupeň. 2. stupeň bere videa z kanálu `@matematikajednoduse`,
   1. stupeň z Matýskovy matematiky (mapování: `tools/videa-mapovani.html`).
@@ -40,4 +45,5 @@ Volby se zaokrouhlují stejně jako odpověď, test je dopočítává (`tests/rp
 ```bash
 node tests/run-ci.cjs --only=node       # obsahové audity, skloňování, dopočty
 node tests/vstudents-deep.harness.cjs   # virtuální žáci projdou hry
+node tools/pravopis.cjs                 # překlepy (jen ručně, potřebuje hunspell-cs)
 ```

@@ -127,7 +127,7 @@ async function run() {
     ok('společná úspěšnost okruhu (rovnice 5+0 / 10+8 = 28 %)', /28 %/.test(txt), txt.slice(0,160));
     ok('čip 📝 = ostrý test (rovnice 0 %)', /📝 0 %/.test(txt), txt.slice(0,200));
     ok('čip 🏃 = procvičování (rovnice 50 %)', /🏃 50 %/.test(txt), txt.slice(0,200));
-    ok('počet žáků na okruhu', /2 žáků/.test(txt), txt.slice(0,220));
+    ok('počet žáků na okruhu', /2 žáci/.test(txt), txt.slice(0,220));
 
     const rows = await page.evaluate(()=>[...document.querySelectorAll('#pz-topics > div')].map(d=>d.textContent));
     ok('vykresleny jen 3 známé okruhy s daty', rows.length===3, 'řádků: '+rows.length);

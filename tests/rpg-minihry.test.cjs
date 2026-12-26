@@ -44,6 +44,7 @@ global.shuffleArr = a => a; global.countDiv = () => 1;
 let src = ''; for (const g of [3, 4, 5, 6, 7, 8, 9]) for (const f of ['rpg-mat-' + g + '.html', 'rpg-tasks-' + g + '.js']) src += fs.readFileSync(P(f), 'utf8');
 [...new Set(src.match(/\bsvg[A-Z]\w*/g) || [])].forEach(k => { global[k] = () => '<svg></svg>'; });
 
+const slito = [], SLITO = /[\d²³)] [abnxyz] ?= |= ?[−-]?\d+(?:,\d+)? [abnxyz] ?[+−·=-] /u;
 const nal = { razeni: [], dupl: [], zapis: [] }; let razeniN = 0, paryN = 0, misi = 0;
 for (const g of [3, 4, 5, 6, 7, 8, 9]) {
   const html = fs.readFileSync(P('rpg-mat-' + g + '.html'), 'utf8');
@@ -58,10 +59,10 @@ for (const g of [3, 4, 5, 6, 7, 8, 9]) {
     misi++;
     for (let k = 0; k < 30; k++) {
       const it = TT.pickOrderItems(pool, 5);
-      if (it) for (const x of it) { razeniN++; const v = hodnota(x.ans);
+      if (it) for (const x of it) { razeniN++; const v = hodnota(x.ans); if (SLITO.test(x.label)) slito.push(`${g}/${mi.id}: „${x.label}“`);
         if (!(Math.abs(x.v - v) < 1e-9)) nal.razeni.push(`${g}/${mi.id}: „${x.ans}“ řazeno jako ${x.v}, správně ${+v.toFixed(4)}`); }
       const pary = TT.pickPairs(pool, 4);
-      if (pary) { paryN++;
+      if (pary) { paryN++; for (const p of pary) if (SLITO.test(p.q)) slito.push(`${g}/${mi.id}: „${p.q}“`);
         const h = pary.map(p => hodnota(p.a)), vid = pary.map(p => zobraz(p.a));
         const st = new Set(h.filter(Number.isFinite).map(x => Math.round(x * 1e9)));
         if (st.size < h.filter(Number.isFinite).length) nal.dupl.push(`${g}/${mi.id}: ${pary.map(p => p.a).join(' | ')}`);
@@ -69,6 +70,17 @@ for (const g of [3, 4, 5, 6, 7, 8, 9]) {
     }
   }
 }
+// zadání na jeden řádek: rovnice se nesmí slít s „x = ?“ ani s další rovnicí
+const RADKY = [
+  ['Vyřeš rovnici:\n2·x + 3 = 9\nx = ?', 'Vyřeš rovnici: 2·x + 3 = 9'], ['Kolik je:\n328 + 240 =', 'Kolik je: 328 + 240 ='],
+  ['Rozlušti soustavu, urči x:\nx + y = 12\nx − y = -2', 'Rozlušti soustavu, urči x: x + y = 12, x − y = -2'],
+  ['y = 2x − 10\nPro jaké x je y = 0?', 'y = 2x − 10. Pro jaké x je y = 0?'], ['Auto jede rychlostí 50 km/h\npo dobu 2 hodin.\nJakou vzdálenost urazí? (km)', 'Auto jede rychlostí 50 km/h po dobu 2 hodin. Jakou vzdálenost urazí? (km)'],
+  ['1/4 + 2/4 = ?/4\n(napiš jen čitatele výsledku)', '1/4 + 2/4 = ?/4 (napiš jen čitatele výsledku)'], ['Vypočítej:\nx² = 81\nx = ? (kladná hodnota)', 'Vypočítej: x² = 81, x = ? (kladná hodnota)'],
+  ['x = ?', 'x = ?'], ['', ''],
+];
+const spatneR = RADKY.filter(([z, c]) => TT.jedenRadek(z) !== c).map(([z, c]) => JSON.stringify(TT.jedenRadek(z)) + ' (čekáno ' + JSON.stringify(c) + ')');
+ok(spatneR.length === 0, `zadání na jeden řádek (${RADKY.length} případů)`, spatneR.join(' | '));
+ok(slito.length === 0, 'spojovačka a řazení: rovnice se neslila s dalším řádkem', slito.length + '× — ' + [...new Set(slito)].slice(0, 3).join(' · '));
 const uk = a => [...new Set(a)].slice(0, 3).join(' · ');
 ok(razeniN > 10000 && paryN > 3000 && misi === 147, `proměřeno ${misi} misí: ${razeniN} položek řazení, ${paryN} spojovaček`);
 ok(nal.razeni.length === 0, 'řazení: každá položka se řadí podle skutečné hodnoty (zlomky, tisíce)', nal.razeni.length + '× — ' + uk(nal.razeni));

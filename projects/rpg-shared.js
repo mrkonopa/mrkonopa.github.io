@@ -147,7 +147,7 @@ const RPGFindError = (function () {
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
       '<span style="font-family:var(--px);font-weight:700;font-size:15px;color:var(--gold,#ffcc55)">🔍 NAJDI CHYBU</span>' +
       '<span id="fe-score" style="font-family:var(--px);font-weight:700;font-size:12px;color:var(--muted,#889)"></span></div>' +
-      '<div style="font-family:var(--read),sans-serif;font-size:13px;color:var(--muted,#889);margin-bottom:14px">Který zápis je <b>správně</b>? Porovnej oba postupy.</div>' +
+      '<div style="font-family:var(--read),sans-serif;font-size:13px;color:var(--muted,#889);margin-bottom:14px">V jednom zápisu je chyba. Klepni na ten, který je <b>správně</b>.</div>' +
       '<div id="fe-opts" style="display:flex;flex-direction:column;gap:10px"></div>' +
       '<div id="fe-reveal" style="display:none;margin-top:14px"></div>' +
       '<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">' +
@@ -182,7 +182,10 @@ const RPGFindError = (function () {
     root._cur = it;
   }
   function btn(k, n, txt) {
-    return '<button class="btn" data-k="' + k + '" style="text-align:left;justify-content:flex-start;white-space:normal;line-height:1.4;padding:12px 14px">' +
+    /* Zápis se čte jako matematika: žádný převod na velká písmena (.btn v 6.–9. ročníku
+       z „a² + 2ab“ dělal „A² + 2AB“ a z „15 cm“ „15 CM“) a po odpovědi se nesmí zešeřit,
+       protože se v něm má dítě podívat, čím se obě varianty liší. */
+    return '<button class="btn" data-k="' + k + '" style="text-align:left;justify-content:flex-start;white-space:normal;line-height:1.4;padding:12px 14px;text-transform:none;letter-spacing:0;font-family:var(--read),sans-serif;font-size:15px">' +
       '<span style="opacity:.6;font-family:var(--px);margin-right:8px">' + n + '</span>' + esc(txt) + '</button>';
   }
   function pick(k) {
@@ -192,6 +195,7 @@ const RPGFindError = (function () {
     const opts = root.querySelectorAll('#fe-opts button');
     opts.forEach(x => {
       x.disabled = true;
+      x.style.opacity = 1;
       if (x.dataset.k === curCorrect) x.style.cssText += ';border-color:var(--green,#39ff9e)!important;color:var(--green,#39ff9e)!important';
       else if (x.dataset.k === k) x.style.cssText += ';border-color:var(--red,#ff3d7f)!important;color:var(--red,#ff3d7f)!important';
     });
@@ -275,11 +279,16 @@ const RPGFindError = (function () {
    combo-crit / kredity. Přeskočitelný, ovládá se i klávesnicí.
    ══════════════════════════════════════════════════════════════════ */
 const RPGTutorial = (function () {
+  /* Děti hrají na tabletu, proto je první dotyk a klávesnice až po něm. Kritický zásah je TŘETÍ správná
+     odpověď po sobě (ne až ta další); v 6.–9. ročníku dává dvojnásobek XP a ruší ho nápověda, ve 3.–5. dává
+     jen víc kreditů — hlídá rpg-tutorial. */
+  const PRVNI = typeof SAVE_KEY !== 'undefined' && /_[345]$/.test(SAVE_KEY);
   const STEPS = [
     { ic: '❤️', t: 'Tvoje životy', b: 'Tohle jsou tvoje životy. Za špatnou odpověď o jeden přijdeš — když dojdou, mise se prostě zopakuje. Žádný stres.' },
-    { ic: '⌨️', t: 'Jak odpovídat', b: 'Napiš výsledek a zmáčkni Enter — nebo klikni myší. U výběru ze 4 možností stiskni číslo 1–4 nebo písmeno A–D. U otázek ANO/NE stiskni A nebo N. Na tabletu prostě klikej.' },
-    { ic: '⏱️', t: 'Časomíra a nápověda', b: 'Nahoře běží čas. Nespěchej zbytečně — v klidu spočítej. Když si nevíš rady, klikni na 💡 nápovědu.' },
-    { ic: '🔥', t: 'Kritický zásah', b: 'Odpověz 3× správně po sobě (bez nápovědy) a další zásah bude KRITICKÝ — dvojnásobek XP!' },
+    { ic: '✏️', t: 'Jak odpovídat', b: 'Spočítej, napiš výsledek a klepni na ÚTOK. U výběru klepni na správnou možnost, u otázek na ANO nebo NE. Máš klávesnici? Enter odešle výsledek a klávesy 1 až 4 vyberou možnost.' },
+    { ic: '⏱️', t: 'Časomíra a nápověda', b: 'Nahoře běží čas. Nespěchej zbytečně — v klidu spočítej. Když si nevíš rady, klepni na 💡 NÁPOVĚDA.' },
+    { ic: '🔥', t: 'Kritický zásah', b: 'Třetí správná odpověď po sobě je KRITICKÝ ZÁSAH a každá další taky, dokud neuděláš chybu. ' +
+      (PRVNI ? 'Dostaneš za něj víc kreditů!' : 'Zvládneš-li úlohu bez nápovědy, máš za něj dvojnásobek XP!') },
     { ic: '🛍️', t: 'Kredity a obchod', b: 'Za správné odpovědi sbíráš kredity. V obchodě si za ně koupíš vychytávky a vzhledy postavy. Hodně štěstí!' }
   ];
   let root = null, idx = 0, done = null;
@@ -349,7 +358,9 @@ const RPGTutorial = (function () {
     '.ach-toast.show{transform:translate(-50%,0)}' +
     // Obrazovka PORAŽEN po druhé prohře nese víc tlačítek (Procvičit, Teorie, Znovu, Mapa): na nízké obrazovce na šířku
     // by se vycentrovaný sloupec uřízl nahoře i dole, proto roluje a svisle se centruje jen, když je místo (auto okraje).
-    '.fail-overlay{overflow-y:auto;justify-content:flex-start}' +
+    // Překryv má přes CELÉ okno (v 6.–9. ročníku byl `absolute` ve sloupci hry: rudá záře končila svislou hranou a kolem
+    // vykukovaly rámečky boje) a pozadí skoro neprůhledné, jinak přes „Zkus to znovu“ prosvítá zadání.
+    '.fail-overlay{overflow-y:auto;justify-content:flex-start;position:fixed;background:radial-gradient(ellipse at center,#2c0707f7 0%,#080203f0 80%)}' +
     '.fail-overlay>:first-child{margin-top:auto}.fail-overlay>:last-child{margin-bottom:auto}';
   (document.head || document.documentElement).appendChild(st);
 })();
@@ -376,7 +387,9 @@ function evalAch(ev){
  if((st.crits||0)>=10)unlockAch('crit');
  if(ev.combo>=5)unlockAch('combo5');
  if(ev.flawlessMission)unlockAch('flawless');
- if(ev.correct&&ev.timeLeft>=30)unlockAch('flash');
+ /* Rychlost = kolik času UPLYNULO. Dřív „zbývá aspoň 30 s“: při 40 s na úlohu (6.–9.) to bylo do 10 s,
+    ale ve 3.–5. ročníku (70–90 s) stačila odpověď za minutu. */
+ if(ev.correct&&ev.timeLeft>0&&typeof BT!=='undefined'&&BT.timeMax-ev.timeLeft<=10)unlockAch('flash');
  if(ev.wonAtOneHp)unlockAch('survivor');
  if(doneAreas>=1)unlockAch('area1');
  if(doneAreas>=4)unlockAch('half');
@@ -663,14 +676,17 @@ function stopTimer(){if(BT.timer){clearInterval(BT.timer);BT.timer=null;}}
    checkAns spojovník i minus bere stejně): minus „−“ místo spojovníku „-“ a mocnina
    horním indexem („2⁵“, „10ⁿ“, „3⁻¹“) místo stříšky. Naměřeno 4. 10. 2026: spojovník
    v zadáních 6.–9. roč. 60 / 627 / 615 / 531×, v nápovědách 400 / 731 / 631 / 158×,
-   v odpovědích stovky; stříška v 8. a 9. roč. 30 a 405×. Spojovník mezi číslicemi
-   („1-10“) a s mezerou za sebou („5 - 10“) se nemění — to není znaménko.
+   v odpovědích stovky; stříška v 8. a 9. roč. 30 a 405×.
+   Od 26. 12. 2026 i minus MEZI čísly a písmeny („14 - 59“, „x - 9“, „(a-b)²“, „→ -x“) a koeficient 1
+   („1x + 44“ → „x + 44“): naměřeno 5 800 spojovníků na 94 400 textů a VŠECHNY s mezerami po obou
+   stranách byly odčítání (rozsah „5 - 10 minut“ v bankách není, píše se „5–10“). Spojovník ve slově
+   („n-úhelník“, „6-tin“, „Je-li“) a mezi samotnými číslicemi („1-10“) zůstává.
    Číslo + jednotka drží PEVNOU mezeru („12 cm“, „25 %“): na úzké obrazovce se jinak „12“ a „cm“ zlomí
    na dva řádky. Naměřeno 23. 10. 2026: 18–42 % zadání 3.–9. roč. (26 800 z 88 320 vzorků), 44 480 výskytů.
    Seznam jednotek je stejný jako v přijímačkách (PZ.typo); „s“ v něm schválně není (předložka). */
 // mapa uvnitř funkce: deklarace funkce se vytáhne nahoru, const ne — volání před
 // řádkem s mapou (načítání modulu, izolovaný test) by jinak spadlo na „before initialization"
-function zapis(s){const H={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','−':'⁻',n:'ⁿ'},h=e=>[...e].map(c=>H[c]).join('');return String(s).replace(/\^\(([−-]?\d+)\)/g,(_,e)=>h(e)).replace(/\^([−-]?\d+|n)(?![\w])/g,(_,e)=>h(e)).replace(/(^|[\s(\[=:;,+×·*\/−])-(?=\d)/g,'$1−').replace(/(\d) (cm|dm|mm|km|kg|dkg|mg|ml|dl|hl|Kč|min|hod|[mglht]|%)(?![\p{L}\d])/gu,'$1\u00A0$2').replace(/(^|[^\d,.])(\d{1,3}(?: \d{3})+)(?!\d)/g,(_,p,k)=>p+k.replace(/ /g,'\u00A0'));}
+function zapis(s){const H={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','−':'⁻',n:'ⁿ'},h=e=>[...e].map(c=>H[c]).join('');return String(s).replace(/\^\(([−-]?\d+)\)/g,(_,e)=>h(e)).replace(/\^([−-]?\d+|n)(?![\w])/g,(_,e)=>h(e)).replace(/(^|[\s(\[=:;,+×·*\/−|→])-(?=[\d(√|]|[a-z](?!\p{L}))/gu,'$1−').replace(/(\S) - (?=\S)/g,'$1 − ').replace(/([²³⁴)])-(?=[\da-z(])/g,'$1−').replace(/\(([\da-z]+)-([\da-z]+)\)/g,'($1−$2)').replace(/(= ?[\d,]+)-(?=\d)/g,'$1−').replace(/(\d)-(?=\d+ ?=)/g,'$1−').replace(/(^|[^\d,.\p{L}])1(?=[xyz](?![\p{L}\d]))/gu,'$1').replace(/(\d) (cm|dm|mm|km|kg|dkg|mg|ml|dl|hl|Kč|min|hod|[mglht]|%)(?![\p{L}\d])/gu,'$1\u00A0$2').replace(/(^|[^\d,.])(\d{1,3}(?: \d{3})+)(?!\d)/g,(_,p,k)=>p+k.replace(/ /g,'\u00A0'));}
 function czTxt(t){return zapis(String(t).replace(/(\d)\.(\d)/g,'$1,$2'));}
 function czMC(x){return zapis(String(x).replace(/(\d)\.(\d)/g,'$1,$2'));}
 /* Teorie (#learn-content) je HTML psané rukou, ne text úlohy: pevná mezera u jednotek se tam dělá nad
@@ -912,6 +928,15 @@ function pzRada(n,ikona,popisHtml,obrazky){
 }
 /* Úvod teorie vypráví protivník mise („Hlemýžď Počtář si na krunýř zapisuje čísla…“), takže vedle textu stojí on sám, ne emoji, které
    ho do 25. 12. 2026 zastupovalo. Kresba se vloží, až je HTML na stránce; bez ní (starší jádro, výpadek souboru) zůstane emoji. */
+/* Záhlaví tréninku: obrázek oblasti a název tématu — stejné ve všech 7 hrách. */
+function trNadpis(ar,nazev){
+ const t=document.getElementById('tr-title');if(!t)return;
+ t.textContent='';
+ const s=document.createElement('span');s.style.cssText='display:inline-flex;vertical-align:middle;margin-right:6px;line-height:0';
+ s.innerHTML=typeof ikonaOblasti==='function'&&ar?ikonaOblasti(ar,32):'';
+ if(s.firstChild)t.appendChild(s);
+ t.appendChild(document.createTextNode(nazev));
+}
 function learnUvod(text,mid){
  const m=/^\s*(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+\s*/u.exec(text),bez=m?text.slice(m[0].length):text;
  const pt=()=>{let sp=null;for(let n=3;n<=9&&!sp;n++)sp=window['RPGSprites'+n];return sp&&sp.bossObraz?sp.bossObraz(mid,innerWidth<480?54:72):null;};
@@ -1198,11 +1223,11 @@ function bojProfil(){
    '<div style="font-family:var(--read,\'Lexend\',sans-serif);font-size:14px">'+
    (st.points!=null?
    '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px"><span class="bic" data-ic="swords"></span>'+
-   '<b style="font-size:17px;color:var(--gold)">'+esc2(h.nm)+'</b><span style="color:var(--muted);font-size:13px">'+cs(bo)+' bodů</span></div>'+
+   '<b style="font-size:17px;color:var(--gold)">'+esc2(h.nm)+'</b><span style="color:var(--muted);font-size:13px">'+cs(bo)+' '+skl(bo,'bod','body','bodů')+'</span></div>'+
    '<div class="boj-bar" role="img" aria-label="Postup k další hodnosti: '+h.pct+' %" style="height:10px;background:var(--panel2,#16203b);border-radius:5px;overflow:hidden;margin-bottom:4px"><i style="display:block;height:100%;width:'+h.pct+'%;background:var(--gold)"></i></div>'+
-   '<div style="color:var(--muted);font-size:12px;margin-bottom:10px">'+(h.dalsi?'Do hodnosti „'+esc2(h.dalsi.nm)+'“ ti chybí '+cs(Math.max(0,h.dalsi.od-bo))+' bodů.':'Nejvyšší hodnost — gratulujeme!')+'</div>':'')+
+   '<div style="color:var(--muted);font-size:12px;margin-bottom:10px">'+(h.dalsi?'Do hodnosti „'+esc2(h.dalsi.nm)+'“ ti chybí '+cs(Math.max(0,h.dalsi.od-bo))+' '+skl(h.dalsi.od-bo,'bod','body','bodů')+'.':'Nejvyšší hodnost — gratulujeme!')+'</div>':'')+
    '<div style="display:flex;gap:6px 16px;flex-wrap:wrap">'+
-   '<span><b>'+pl+'</b> soubojů</span><span>🥇 <b>'+wi+'</b> výher</span>'+(tw?'<span>🛡 <b>'+tw+'</b> týmových výher</span>':'')+
+   '<span><b>'+pl+'</b> '+skl(pl,'souboj','souboje','soubojů')+'</span><span>🥇 <b>'+wi+'</b> '+skl(wi,'výhra','výhry','výher')+'</span>'+(tw?'<span>🛡 <b>'+tw+'</b> '+skl(tw,'týmová výhra','týmové výhry','týmových výher')+'</span>':'')+
    '<span>✓ <b>'+acc+' %</b> správně</span>'+(st.points!=null?'<span>nejlepší <b>'+cs(be)+'</b> b.</span>':'')+(sr>=2?'<span>🔥 série <b>'+sr+'</b></span>':'')+
    '</div></div>';
   p.style.display='';

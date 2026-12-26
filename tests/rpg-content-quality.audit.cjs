@@ -23,23 +23,7 @@ const P = f => path.join(__dirname, '..', 'projects', f);
 const GRADES = [3, 4, 5, 6, 7, 8, 9];
 const ITER = Number(process.env.ITER || 260);
 
-// ── stuby herních helperů ──
-global.ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-global.gcd = function g(a, b) { return b ? g(b, a % b) : Math.abs(a); };
-global.cz = n => String(n).replace('.', ',');
-global.skl = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
-global.shuffleArr = a => a;
-global.countDiv = () => 1;
-// všechny svg* helpery, které se v souborech vyskytnou, stubneme automaticky
-(function stubSvg() {
-  let src = '';
-  for (const g of GRADES) {
-    for (const f of ['rpg-mat-' + g + '.html', 'rpg-tasks-' + g + '.js', 'rpg-sprites-' + g + '.js']) {
-      if (fs.existsSync(P(f))) src += fs.readFileSync(P(f), 'utf8');
-    }
-  }
-  [...new Set(src.match(/\bsvg[A-Z]\w*/g) || [])].forEach(k => { global[k] = () => '<svg></svg>'; });
-})();
+const { loadGrade } = require('./ulohy-nacti.cjs');   // stuby herních helperů a načtení úloh (jedno místo)
 
 let pass = 0, fail = 0;
 const ok = (n, c, d = '') => { if (c) { console.log('  ✅ ' + n); pass++; } else { console.log('  ❌ ' + n + (d ? ' — ' + d : '')); fail++; } };
@@ -182,45 +166,6 @@ const { rovnostiVKroku, spocti, minusZeSpojovniku: _minus, ZA_OPERATOREM } = req
    (tests/trojuhelniky.cjs), používá ho i audit banky testu nanečisto. */
 const { trojuhelniky } = require('./trojuhelniky.cjs');
 const minusZeSpojovniku = h => _minus(czTxt(h));
-
-/* ── načtení úloh ze hry ───────────────────────────────────────────── */
-function loadGrade(g) {
-  const items = [];
-  const htmlPath = P('rpg-mat-' + g + '.html');
-  if (!fs.existsSync(htmlPath)) return items;
-  const html = fs.readFileSync(htmlPath, 'utf8');
-  const m = html.match(/const AREAS\s*=\s*(\[[\s\S]*?\n\s*\];)/);
-  if (!m) return items;
-  let AREAS;
-  try { AREAS = new Function('return ' + m[1].replace(/;\s*$/, ''))(); } catch (e) { return items; }
-
-  global.window = {};
-  const bankPath = P('rpg-tasks-' + g + '.js');
-  let EX = {};
-  if (fs.existsSync(bankPath)) {
-    /* Dřív tu bylo `catch (e) {}`. Když se banka nenačetla (stačí překlep
-       v modulu), chyba se spolkla, EX zůstalo prázdné a audit doběhl
-       ZELENĚ — jen o desítky tisíc úloh chudší, čehož si nikdo nevšimne.
-       Ověřeno naostro: rozbitá banka 5. ročníku ubrala 57 460 úloh a
-       výsledek pořád hlásil 11 ✅ / 0 ❌. Rozbitá banka teď shodí audit. */
-    try {
-      new Function(fs.readFileSync(bankPath, 'utf8'))();
-      EX = global.window['RPG_TASK_EXTRA_' + g] || {};
-    } catch (e) {
-      console.error(`\n  ❌ banka ${g}. ročníku se nenačetla: ${e.message}\n`);
-      process.exit(1);
-    }
-    if (!Object.keys(EX).length) {
-      console.error(`\n  ❌ banka ${g}. ročníku je prázdná — audit by běžel naprázdno\n`);
-      process.exit(1);
-    }
-  }
-  AREAS.forEach(ar => (ar.missions || []).forEach(mi => {
-    items.push({ mid: mi.id, name: mi.name, gen: mi.tasks, src: 'base' });
-    if (EX[mi.id]) items.push({ mid: mi.id, name: mi.name, gen: EX[mi.id], src: 'banka' });
-  }));
-  return items;
-}
 
 /* ── běh ──────────────────────────────────────────────────────────── */
 console.log('\n── Audit kvality zadání (3.–9. ročník) ──\n');

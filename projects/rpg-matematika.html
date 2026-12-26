@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<script defer src="./rpg-emoji.js?v=20261231"></script>
+<script defer src="./rpg-emoji.js?v=20270101"></script>
 <script src="rpg-icons.js"></script>
 <script defer src="./rpg-ikony.js?v=20261231"></script>
 <script defer src="./rpg-odznaky.js?v=20261231"></script>
@@ -502,8 +502,8 @@ body::before{
  </div><!-- /gprofile -->
 
  <div class="stupen-switch">
-  <button class="ss-btn" id="st-1" onclick="setStupen(1)">🌳 1. stupeň · 3.– 5. ročník</button>
-  <button class="ss-btn" id="st-2" onclick="setStupen(2)">💻 2. stupeň · 6.– 9. ročník</button>
+  <button class="ss-btn" id="st-1" onclick="setStupen(1)">🌳 1. stupeň · 3.–5. ročník</button>
+  <button class="ss-btn" id="st-2" onclick="setStupen(2)">💻 2. stupeň · 6.–9. ročník</button>
  </div>
  <div class="grid" id="grid"></div>
 
@@ -638,13 +638,13 @@ const ATTR=[['calc','🔢','Výpočty'],['geo','📐','Geometrie'],['anal','🧠
 //    „ROOT přístup" místo „Pán lesa". Tematické názvy zůstávají ve hrách.
 const ACH=[
  {id:'boot',ic:'drop',nm:'První úkol'},{id:'crit',ic:'bolt',nm:'Kritické zásahy'},{id:'combo5',ic:'flame',nm:'Série pěti'},
- {id:'flawless',ic:'chip',nm:'Mise bez nápovědy'},{id:'flash',ic:'stopwatch',nm:'Rychlá odpověď'},{id:'survivor',ic:'skull',nm:'Z posledních sil'},
+ {id:'flawless',ic:'brain',nm:'Mise bez nápovědy'},{id:'flash',ic:'stopwatch',nm:'Rychlá odpověď'},{id:'survivor',ic:'skull',nm:'Z posledních sil'},
  {id:'area1',ic:'key',nm:'První oblast'},{id:'half',ic:'half',nm:'Čtyři oblasti'},{id:'root',ic:'eye',nm:'Všech sedm oblastí'},
  {id:'lv5',ic:'chart',nm:'Úroveň 5'},{id:'lv10',ic:'rocket',nm:'Úroveň 10'},{id:'master1',ic:'medal',nm:'Mistr tématu'},
  {id:'train50',ic:'target',nm:'Trenér'},{id:'streak3',ic:'calendar',nm:'Tři dny v řadě'},{id:'streak7',ic:'streak',nm:'Sedm dní v řadě'},
  {id:'battle1',ic:'swords',nm:'První živý souboj'},{id:'battlewin',ic:'trophy',nm:'Vítěz živého souboje'},
- {id:'battleflawless',ic:'gem',nm:'Bezchybný souboj'},{id:'star1',ic:'star',nm:'Oživovatel'},
- {id:'battleteam',ic:'shield',nm:'Týmový hráč'},{id:'battlestreak3',ic:'flame',nm:'Série výher'},{id:'battle10',ic:'medal',nm:'Stálý bojovník'},
+ {id:'battleflawless',ic:'gem',nm:'Bezchybný souboj'},
+ {id:'battleteam',ic:'shield',nm:'Týmový hráč'},{id:'battlestreak3',ic:'flame',nm:'Série výher'},{id:'battle10',ic:'medal',nm:'Stálý bojovník'},{id:'star1',ic:'star',nm:'Oživovatel'},
 ];
 const HUB_HAS_WALLET = (typeof RPGWallet !== 'undefined');
 

@@ -2427,7 +2427,7 @@
         dane: { body: { S }, primky: [Object.assign({ nazev: 'p' }, p)] },
         hledane: ['X'], reseni: X.map(x => ({ X: x })), pomocne: [F, K1, K2], vzdalenost: dcm, polomer: rcm,
         postup: [
-          { text: 'V libovolném bodě F přímky p vedte kolmici k p a naneste na ni od p ' + cm(dcm) + ' na obě strany: dostanete body K a L.', tvary: [B(F, 'F'), P({ p: K1, q: K2 }), B(K1, 'K'), B(K2, 'L')] },
+          { text: 'V libovolném bodě F přímky p veďte kolmici k p a naneste na ni od p ' + cm(dcm) + ' na obě strany: dostanete body K a L.', tvary: [B(F, 'F'), P({ p: K1, q: K2 }), B(K1, 'K'), B(K2, 'L')] },
           { text: 'Body K a L veďte rovnoběžky s přímkou p. Všechny body ve vzdálenosti ' + cm(dcm) + ' od p leží na nich.', tvary: [P({ p: K1, q: secti(K1, uP) }), P({ p: K2, q: secti(K2, uP) })] },
           { text: 'Body ve vzdálenosti ' + cm(rcm) + ' od S leží na kružnici k se středem S a poloměrem ' + cm(rcm) + '.', tvary: [K(S, r)] },
           { text: 'Kružnice k protíná každou rovnoběžku ve dvou bodech: hledané body X₁ až X₄. Úloha má čtyři řešení.', tvary: X.map((x, i) => B(x, 'X' + '₁₂₃₄'[i])) },

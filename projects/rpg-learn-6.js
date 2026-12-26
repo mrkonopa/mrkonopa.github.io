@@ -13,10 +13,10 @@ window.RPG_LEARN_6 = {
 '1-1': {
  mistakes: [
   {wrong:'3 + 4 × 5 = 35', right:'3 + 4 × 5 = 23', why:'Násobení má přednost před sčítáním — nejdřív 4 × 5 = 20, teprve pak 3 + 20 = 23. Zleva doprava se počítá jen na stejné úrovni.'},
-  {wrong:'−3 je přirozené číslo', right:'−3 je celé (Z) a racionální (Q), ale ne přirozené (N)', why:'Přirozená čísla jsou jen 1, 2, 3, … (v ČR i 0). Záporná čísla patří až do oboru celých čísel Z.'},
-  {wrong:'6 481 na stovky ≈ 6 400', right:'6 500', why:'O zaokrouhlení rozhoduje číslice hned za řádem — tady desítky (8), ne jednotky. 8 ≥ 5 → nahoru.'},
+  {wrong:'−3 je přirozené číslo', right:'−3 je celé číslo', why:'Přirozená čísla jsou jen 1, 2, 3, … (v ČR i 0). Záporná čísla patří až do oboru celých čísel Z.'},
+  {wrong:'6 481 na stovky ≈ 6 400', right:'6 481 na stovky ≈ 6 500', why:'O zaokrouhlení rozhoduje číslice hned za řádem — tady desítky (8), ne jednotky. 8 ≥ 5 → nahoru.'},
  ],
- intro: '🛰️ Palubní robot blokuje vstup do lodi: „Prokáž znalost číselných oborů a pořadí operací — nebo tě nepustím na palubu.“ Zopakuj si základy vesmírné matematiky!',
+ intro: '🛰️ Palubní robot blokuje vstup do lodi: „Prokaž znalost číselných oborů a pořadí operací — nebo tě nepustím na palubu.“ Zopakuj si základy vesmírné matematiky!',
  sections: [
   { h: 'Co jsou přirozená čísla a číselné obory',
     p: ['Přirozená čísla <b>N</b> jsou čísla, kterými počítáme předměty: 1, 2, 3, 4, … (v ČR zahrnujeme i 0, pak píšeme <b>N₀</b>).',
@@ -49,11 +49,11 @@ window.RPG_LEARN_6 = {
 
 '1-2': {
  mistakes: [
-  {wrong:'Obvod obdélníku 8×5 cm = 40 cm', right:'obvod = 2·(8+5) = 26 cm; 40 cm² je obsah', why:'Obvod (délka plotu, v cm) a obsah (plocha, v cm²) se pletou. Součin a·b dává obsah, ne obvod.'},
+  {wrong:'Obvod obdélníku 8 a 5 cm = 40 cm', right:'Obvod obdélníku 8 a 5 cm = 26 cm', why:'Obvod (délka plotu, v cm) a obsah (plocha, v cm²) se pletou. Součin a·b dává obsah, ne obvod.'},
   {wrong:'1 m² = 10 dm²', right:'1 m² = 100 dm²', why:'Mezi sousedními plošnými jednotkami je 100×, ne 10× — čtverec o straně 1 m = 10 dm má obsah 10·10 = 100 dm².'},
-  {wrong:'Obsah čtverce se stranou 6 = 4·6 = 24', right:'S = 6² = 36 cm²', why:'4·a je obvod čtverce; obsah je a·a = a². Záměna vzorce obvodu a obsahu.'},
+  {wrong:'Obsah čtverce se stranou 6 cm = 4 · 6 = 24 cm²', right:'Obsah čtverce se stranou 6 cm = 6² = 36 cm²', why:'4·a je obvod čtverce; obsah je a·a = a². Záměna vzorce obvodu a obsahu.'},
  ],
- intro: '📏 Měřicí dron skenuje stěny stanice. „Spočítej mi obvody a obsahy, nebo neotevřu hangárové dveře!“ Ukáž, co umíš.',
+ intro: '📏 Měřicí dron skenuje stěny stanice. „Spočítej mi obvody a obsahy, nebo neotevřu hangárové dveře!“ Ukaž, co umíš.',
  sections: [
   { h: 'Obvod obdélníku a čtverce',
     p: ['Obvod je délka celé hranice obrazce — jakoby délka „plotu“ dokola.',
@@ -84,9 +84,9 @@ window.RPG_LEARN_6 = {
 
 '1-3': {
  mistakes: [
-  {wrong:'2 h a 30 min počítám jako „2,30 h“', right:'2 h 30 min = 2,5 h', why:'30 minut je půl hodiny = 0,5 h, ne 0,30 h. Před výpočtem převeď na stejnou jednotku.'},
-  {wrong:'6 rohlíků stojí 24 Kč, tak 10 rohlíků = 24·10', right:'1 rohlík 24 : 6 = 4 Kč, 10 rohlíků = 40 Kč', why:'Nejdřív cena za jeden kus (dělení), pak násobení. Přeskočení kroku „na jeden kus“ je častá chyba.'},
-  {wrong:'Napíšu jen výsledek „40“ bez jednotky a odpovědi', right:'10 rohlíků stojí 40 Kč.', why:'Slovní úloha vyžaduje odpověď celou větou s jednotkou — jinak není jasné, co číslo znamená.'},
+  {wrong:'2 h 30 min = 2,30 h', right:'2 h 30 min = 2,5 h', why:'30 minut je půl hodiny = 0,5 h, ne 0,30 h. Před výpočtem převeď na stejnou jednotku.'},
+  {wrong:'6 rohlíků = 24 Kč → 10 rohlíků = 24 · 10 = 240 Kč', right:'6 rohlíků = 24 Kč → 10 rohlíků = 24 : 6 · 10 = 40 Kč', why:'Nejdřív cena za jeden kus (dělení), pak násobení. Přeskočení kroku „na jeden kus“ je častá chyba.'},
+  {wrong:'Odpověď: 40', right:'Odpověď: 10 rohlíků stojí 40 Kč.', why:'Slovní úloha vyžaduje odpověď celou větou s jednotkou — jinak není jasné, co číslo znamená.'},
  ],
  intro: '🧭 Navigační AI vydává staniční hádanky. „Logické uvažování je základ každé expedice,“ říká. Ukaž, jak řešíš slovní úlohy.',
  sections: [
@@ -98,6 +98,7 @@ window.RPG_LEARN_6 = {
         'U úloh „na jeden kus“: když 5 sešitů stojí 75 Kč, jeden stojí 75 : 5 = 15 Kč.'] },
   { h: 'Úsudek a převody jednotek',
     p: ['Hlídej jednotky: minuty vs. hodiny, Kč vs. haléře, kg vs. g. Vždy převeď na stejnou jednotku před výpočtem.',
+        'Když se něco rozděluje na stejné díly a nevyjde to beze zbytku, počítej se zbytkem: 79 vzorků mezi 6 sond → 79 : 6 = 13, zbytek <b>1</b>, protože 6 · 13 = 78.',
         'U logických hádanek vyzkoušej možnosti a vyřaď ty, co odporují zadání.'] },
  ],
  formulas: [
@@ -117,9 +118,9 @@ window.RPG_LEARN_6 = {
 
 '2-1': {
  mistakes: [
-  {wrong:'3,45 > 3,5 (má víc číslic)', right:'3,5 > 3,45', why:'Počet číslic za čárkou nerozhoduje. Doplň nuly: 3,50 vs 3,45 → 50 setin > 45 setin.'},
-  {wrong:'2,845 čtu jako „dvě celé, osm, čtyři, pět“', right:'dvě celé osm set čtyřicet pět tisícin', why:'Číslice za čárkou tvoří jedno číslo (tisíciny), nečtou se po jedné jako samostatné číslice.'},
-  {wrong:'0,7 = 0,07', right:'0,7 = 0,70 ≠ 0,07', why:'Nula hned za čárkou hodnotu desetkrát zmenší (0,07 = sedm setin). Nula na konci hodnotu nemění.'},
+  {wrong:'3,45 > 3,5', right:'3,45 < 3,5', why:'Počet číslic za čárkou nerozhoduje. Doplň nuly: 3,50 vs 3,45 → 50 setin > 45 setin.'},
+  {wrong:'2,845 čteme „dvě celé, osm, čtyři, pět“', right:'2,845 čteme „dvě celé osm set čtyřicet pět tisícin“', why:'Číslice za čárkou tvoří jedno číslo (tisíciny), nečtou se po jedné jako samostatné číslice.'},
+  {wrong:'0,7 = 0,07', right:'0,7 = 0,70', why:'Nula hned za čárkou hodnotu desetkrát zmenší (0,07 = sedm setin). Nula na konci hodnotu nemění.'},
  ],
  intro: '🛸 Oblačný strážce váží náklad na desetiny gramu. „Bez znalosti desetinných čísel tě nepustím na planetu!“ Ovládni jejich místní hodnotu.',
  sections: [
@@ -150,9 +151,9 @@ window.RPG_LEARN_6 = {
 
 '2-2': {
  mistakes: [
-  {wrong:'2,3 × 1,4 = 32,2', right:'23 × 14 = 322 → 2 des. místa → 3,22', why:'Počet desetinných míst výsledku = součet desetinných míst činitelů (1+1 = 2), ne opsat čárku z jednoho čísla.'},
-  {wrong:'3,7 + 2,45 sečtu jako „37 + 245“', right:'zarovnat čárky: 3,70 + 2,45 = 6,15', why:'Sčítají se řády pod sebou — čárka pod čárku, ne zarovnat čísla doprava.'},
-  {wrong:'6 : 0,2 = 3 (menší než 6)', right:'6 : 0,2 = 30', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolikrát se 0,2 vejde do 6?“ → 30×.'},
+  {wrong:'2,3 × 1,4 = 32,2', right:'2,3 × 1,4 = 3,22', why:'Počet desetinných míst výsledku = součet desetinných míst činitelů (1+1 = 2), ne opsat čárku z jednoho čísla.'},
+  {wrong:'3,7 + 2,45 = 2,82', right:'3,7 + 2,45 = 6,15', why:'Sčítají se řády pod sebou — čárka pod čárku, ne zarovnat čísla doprava.'},
+  {wrong:'6 : 0,2 = 3', right:'6 : 0,2 = 30', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolikrát se 0,2 vejde do 6?“ → 30×.'},
  ],
  intro: '🌟 Jiskřící mlhovina tě prověří ze všech operací s desetinnými čísly. Sčítej, odčítej, násob i děl — hvězdná loď to potřebuje!',
  sections: [
@@ -186,9 +187,9 @@ window.RPG_LEARN_6 = {
 
 '2-3': {
  mistakes: [
-  {wrong:'Zkrácení 15/25: 15−5 / 25−5 = 10/20', right:'15:5 / 25:5 = 3/5', why:'Zkracuje se dělením čitatele i jmenovatele stejným číslem, ne odčítáním.'},
-  {wrong:'Průměr čísel 4, 6, 8: (4+6+8) : 2 = 9', right:'(4+6+8) : 3 = 6', why:'Dělí se počtem hodnot (3), ne dvěma. Průměr = součet : počet čísel.'},
-  {wrong:'Rozšíření 2/5 číslem 4 (jen čitatel): 8/5', right:'2·4 / 5·4 = 8/20', why:'Rozšiřuje se čitatel i jmenovatel stejným číslem — když se změní jen čitatel, změní se hodnota zlomku.'},
+  {wrong:'15/25 = (15 − 5)/(25 − 5) = 10/20', right:'15/25 = (15 : 5)/(25 : 5) = 3/5', why:'Zkracuje se dělením čitatele i jmenovatele stejným číslem, ne odčítáním.'},
+  {wrong:'Průměr čísel 4, 6, 8 = 18 : 2 = 9', right:'Průměr čísel 4, 6, 8 = 18 : 3 = 6', why:'Dělí se počtem hodnot (3), ne dvěma. Průměr = součet : počet čísel.'},
+  {wrong:'Rozšíření 2/5 číslem 4 = 8/5', right:'Rozšíření 2/5 číslem 4 = 8/20', why:'Rozšiřuje se čitatel i jmenovatel stejným číslem — když se změní jen čitatel, změní se hodnota zlomku.'},
  ],
  intro: '💫 Prstencový duch dělí prstence na stejné díly. „Zlomky a průměry jsou jazyk vesmíru,“ říká. Nauč se je!',
  sections: [
@@ -223,9 +224,9 @@ window.RPG_LEARN_6 = {
 
 '3-1': {
  mistakes: [
-  {wrong:'Dělitelé čísla 12 jsou 24, 36, 48…', right:'dělitelé 12 jsou 1, 2, 3, 4, 6, 12; 24, 36 jsou násobky', why:'Dělitel se do čísla vejde beze zbytku (je menší/rovný), násobek je číslo krát celé číslo (větší). Záměna dělitel × násobek.'},
-  {wrong:'324 je dělitelné 6, protože je sudé', right:'6 = dělitelné 2 A ZÁROVEŇ 3; 324: sudé ✓ a 3+2+4=9 ✓', why:'Dělitelnost 6 vyžaduje splnit obě podmínky (2 i 3) najednou, nestačí jen jedna.'},
-  {wrong:'Dělitelnost 4 poznám z poslední číslice', right:'rozhoduje poslední DVOJČÍSLÍ (524 → 24 : 4 = 6)', why:'Znak dělitelnosti 4 se týká posledního dvojčíslí, ne jen jedné číslice jako u 2 nebo 5.'},
+  {wrong:'Dělitelé čísla 12 jsou 12, 24, 36, 48…', right:'Dělitelé čísla 12 jsou 1, 2, 3, 4, 6, 12', why:'Dělitel se do čísla vejde beze zbytku (je menší/rovný), násobek je číslo krát celé číslo (větší). Záměna dělitel × násobek.'},
+  {wrong:'Dělitelné 6 je každé sudé číslo', right:'Dělitelné 6 je sudé číslo dělitelné i 3', why:'Dělitelnost 6 vyžaduje splnit obě podmínky (2 i 3) najednou, nestačí jen jedna.'},
+  {wrong:'Dělitelnost 4 poznám z poslední číslice', right:'Dělitelnost 4 poznám z posledního dvojčíslí', why:'Znak dělitelnosti 4 se týká posledního dvojčíslí, ne jen jedné číslice jako u 2 nebo 5.'},
  ],
  intro: '🪨 Kamenný kolos blokuje cestu. „Dokážeš rozpoznat dělitelnost bez počítání?“ burácí. Rozděl ho znalostí znaků dělitelnosti!',
  sections: [
@@ -251,9 +252,9 @@ window.RPG_LEARN_6 = {
 
 '3-2': {
  mistakes: [
-  {wrong:'1 je prvočíslo', right:'1 není prvočíslo (má jen jednoho dělitele)', why:'Prvočíslo musí mít přesně dva různé dělitele (1 a samo sebe). Číslo 1 má jen jednoho.'},
-  {wrong:'51 je prvočíslo', right:'51 = 3 · 17, tedy složené', why:'Vypadá „prvočíselně“, ale 5+1 = 6 je dělitelné 3 → 51 je dělitelné 3. Vždy ověř znaky dělitelnosti.'},
-  {wrong:'Rozklad 60 = 2 · 3 · 5', right:'60 = 2² · 3 · 5', why:'Zapomenutá druhá dvojka. 2 · 3 · 5 = 30, ne 60 — vždy zkontroluj součin zpět.'},
+  {wrong:'1 je prvočíslo', right:'1 není prvočíslo', why:'Prvočíslo musí mít přesně dva různé dělitele (1 a samo sebe). Číslo 1 má jen jednoho.'},
+  {wrong:'51 je prvočíslo', right:'51 je složené číslo', why:'Vypadá „prvočíselně“, ale 5+1 = 6 je dělitelné 3 → 51 je dělitelné 3. Vždy ověř znaky dělitelnosti.'},
+  {wrong:'Rozklad 60 = 2 · 3 · 5', right:'Rozklad 60 = 2² · 3 · 5', why:'Zapomenutá druhá dvojka. 2 · 3 · 5 = 30, ne 60 — vždy zkontroluj součin zpět.'},
  ],
  intro: '⚙️ Ozubený automat se zasekl. „Rozlož mě na prvočísla a opravíš mě!“ volá. Prvočísla jsou stavební kameny všech čísel.',
  sections: [
@@ -282,9 +283,9 @@ window.RPG_LEARN_6 = {
 
 '3-3': {
  mistakes: [
-  {wrong:'NSN(12, 18) = 12 · 18 = 216', right:'NSN = 36', why:'Součin obou čísel je společný násobek, ale ne NEJmenší. NSN bere každé prvočíslo v nejvyšší mocnině: 2²·3² = 36.'},
-  {wrong:'Zaměním NSD a NSN', right:'NSD je menší (dělitel obou), NSN větší (násobek obou)', why:'Platí NSD ≤ obě čísla ≤ NSN. NSD(12,18)=6, NSN(12,18)=36 — když výsledek nepasuje do tohoto pořadí, je prohozený.'},
-  {wrong:'NSD(12, 18) = 2 · 3 · 3 = 18', right:'NSD = 2 · 3 = 6', why:'NSD bere společné prvočinitele v NEJNIŽŠÍ mocnině. 18 nemá dvě dvojky, druhou trojku brát nelze.'},
+  {wrong:'NSN(12, 18) = 12 · 18 = 216', right:'NSN(12, 18) = 2² · 3² = 36', why:'Součin obou čísel je společný násobek, ale ne NEJmenší. NSN bere každé prvočíslo v nejvyšší mocnině: 2²·3² = 36.'},
+  {wrong:'NSD(12, 18) = 36 a NSN(12, 18) = 6', right:'NSD(12, 18) = 6 a NSN(12, 18) = 36', why:'Platí NSD ≤ obě čísla ≤ NSN. NSD(12,18)=6, NSN(12,18)=36 — když výsledek nepasuje do tohoto pořadí, je prohozený.'},
+  {wrong:'NSD(12, 18) = 2 · 3 · 3 = 18', right:'NSD(12, 18) = 2 · 3 = 6', why:'NSD bere společné prvočinitele v NEJNIŽŠÍ mocnině. 18 nemá dvě dvojky, druhou trojku brát nelze.'},
  ],
  intro: '🛰️ Orbitální sonda synchronizuje dva tryskové motory. „Najdi jejich společný dělitel a násobek — jinak se srazíme!“ Zachraň sondu!',
  sections: [
@@ -316,9 +317,9 @@ window.RPG_LEARN_6 = {
 
 '4-1': {
  mistakes: [
-  {wrong:'Úhel 40° čtu na úhloměru jako 140°', right:'40°', why:'Úhloměr má dvě stupnice (0→180 a 180→0). Čti tu, která začíná nulou na rameni, od kterého měříš.'},
-  {wrong:'Úhel 90° je tupý', right:'přesně 90° je pravý; tupý je 90°–180°', why:'Hranice 90° patří pravému úhlu. Tupý je až NAD 90°, ostrý POD 90°.'},
-  {wrong:'Střed úhloměru dám na rameno úhlu', right:'střed patří na VRCHOL úhlu', why:'Když střed není přesně na vrcholu, odečet je posunutý a velikost vyjde špatně.'},
+  {wrong:'Ostrý úhel čtu na úhloměru jako 140°', right:'Ostrý úhel čtu na úhloměru jako 40°', why:'Úhloměr má dvě stupnice (0→180 a 180→0). Čti tu, která začíná nulou na rameni, od kterého měříš.'},
+  {wrong:'Úhel 90° je tupý', right:'Úhel 90° je pravý', why:'Hranice 90° patří pravému úhlu. Tupý je až NAD 90°, ostrý POD 90°.'},
+  {wrong:'Střed úhloměru patří na rameno úhlu', right:'Střed úhloměru patří na vrchol úhlu', why:'Když střed není přesně na vrcholu, odečet je posunutý a velikost vyjde špatně.'},
  ],
  intro: '🌌 Mlhovinný strážce měří úhly mezi hvězdami. „Pojmenuj každý druh úhlu přesně — nebo mlhovinou neprojdeš!“ Ukaž, co víš.',
  sections: [
@@ -347,9 +348,9 @@ window.RPG_LEARN_6 = {
 
 '4-2': {
  mistakes: [
-  {wrong:'Vedlejší úhel k 53° = 53°', right:'180° − 53° = 127°', why:'Shodné jsou vrcholové úhly. Vedlejší mají součet 180°, dopočítávají se odečtením.'},
-  {wrong:'Vrcholový úhel k 110° = 180° − 110° = 70°', right:'110°', why:'Vrcholové úhly leží proti sobě a jsou vždy shodné. Odčítání od 180° platí pro vedlejší, ne vrcholové.'},
-  {wrong:'Vedlejší úhel = 90° − α', right:'180° − α', why:'Doplněk do 90° je pojem u pravého úhlu; vedlejší úhly se doplňují do přímého úhlu 180°.'},
+  {wrong:'Vedlejší úhel k 53° = 53°', right:'Vedlejší úhel k 53° = 127°', why:'Shodné jsou vrcholové úhly. Vedlejší mají součet 180°, dopočítávají se odečtením.'},
+  {wrong:'Vrcholový úhel k 110° = 70°', right:'Vrcholový úhel k 110° = 110°', why:'Vrcholové úhly leží proti sobě a jsou vždy shodné. Odčítání od 180° platí pro vedlejší, ne vrcholové.'},
+  {wrong:'Vedlejší úhel = 90° − α', right:'Vedlejší úhel = 180° − α', why:'Doplněk do 90° je pojem u pravého úhlu; vedlejší úhly se doplňují do přímého úhlu 180°.'},
  ],
  intro: '✨ Dvojhvězda vrhá překřížené paprsky. „Popiš mi všechny čtyři úhly, nebo tě paprsky pohltí!“ Pochop vedlejší a vrcholové úhly.',
  sections: [
@@ -376,8 +377,8 @@ window.RPG_LEARN_6 = {
 '4-3': {
  mistakes: [
   {wrong:'45,5° = 45°5′', right:'45,5° = 45°30′', why:'Desetiny stupně nejsou minuty. 0,5° = 0,5 · 60 = 30 minut, ne 5 minut.'},
-  {wrong:'45°30′ + 28°45′ = 73°75′', right:'74°15′', why:'Když minut vyjde 60 a víc, převádí se: 75′ = 1°15′. Zapomenutý přenos do stupňů.'},
-  {wrong:'50°10′ − 23°35′ = 27°25′ (odečtu 35−10)', right:'26°35′', why:'Nejde odečíst 35′ od 10′, musíš si půjčit 1° = 60′: 49°70′ − 23°35′ = 26°35′.'},
+  {wrong:'45°30′ + 28°45′ = 73°75′', right:'45°30′ + 28°45′ = 74°15′', why:'Když minut vyjde 60 a víc, převádí se: 75′ = 1°15′. Zapomenutý přenos do stupňů.'},
+  {wrong:'50°10′ − 23°35′ = 27°25′', right:'50°10′ − 23°35′ = 26°35′', why:'Nejde odečíst 35′ od 10′, musíš si půjčit 1° = 60′: 49°70′ − 23°35′ = 26°35′.'},
  ],
  intro: '🌠 Kometární mistr počítá dobu letu ve stupních a minutách. „Sčítej a převáděj přesně — nebo kometa mine cíl!“ Ovládni sexagesimální soustavu.',
  sections: [
@@ -409,11 +410,11 @@ window.RPG_LEARN_6 = {
 
 '5-1': {
  mistakes: [
-  {wrong:'Obraz bodu jen posunu na druhou stranu různě daleko', right:'obraz je ve stejné vzdálenosti od osy jako vzor', why:'Osová souměrnost zachovává vzdálenost od osy — bod i obraz jsou od osy stejně daleko na společné kolmici.'},
-  {wrong:'Čtverec má 2 osy souměrnosti', right:'čtverec má 4 osy', why:'Kromě dvou středových přímek má čtverec i dvě úhlopříčky jako osy — celkem 4.'},
-  {wrong:'Obdélník (ne čtverec) má 4 osy', right:'obdélník má jen 2 osy', why:'Úhlopříčky obdélníku nejsou osy souměrnosti (nepřekryjí ho). Osami jsou jen dvě středové přímky.'},
+  {wrong:'Obraz bodu je od osy jinak daleko než vzor', right:'Obraz bodu je od osy stejně daleko jako vzor', why:'Osová souměrnost zachovává vzdálenost od osy — bod i obraz jsou od osy stejně daleko na společné kolmici.'},
+  {wrong:'Čtverec má 2 osy souměrnosti', right:'Čtverec má 4 osy souměrnosti', why:'Kromě dvou středových přímek má čtverec i dvě úhlopříčky jako osy — celkem 4.'},
+  {wrong:'Obdélník, který není čtverec, má 4 osy', right:'Obdélník, který není čtverec, má 2 osy', why:'Úhlopříčky obdélníku nejsou osy souměrnosti (nepřekryjí ho). Osami jsou jen dvě středové přímky.'},
  ],
- intro: '🌓 Zrcadlový dvojník tě napodobuje každým pohybem. „Ukáži ti osu souměrnosti — dokážeš najít obraz?“ Osová souměrnost je základem vesmírné navigace.',
+ intro: '🌓 Zrcadlový dvojník tě napodobuje každým pohybem. „Ukážu ti osu souměrnosti — dokážeš najít obraz?“ Osová souměrnost je základem vesmírné navigace.',
  sections: [
   { h: 'Co je osová souměrnost',
     p: ['Osová souměrnost <b>překlopí</b> (zrcadlí) obrazec podle osy (přímky). Obraz je stejně velký, jen zrcadlově otočený.',
@@ -423,11 +424,15 @@ window.RPG_LEARN_6 = {
         '<svg width="240" height="130" style="display:block;margin:8px auto 0" viewBox="0 0 240 130"><line x1="120" y1="5" x2="120" y2="125" stroke="#4a9eff" stroke-width="2" stroke-dasharray="6,3"/><text x="123" y="18" font-size="11" fill="#4a9eff" font-family="monospace">osa</text><circle cx="60" cy="65" r="6" fill="#ffcc00"/><text x="40" y="58" font-size="12" fill="#ffcc00" font-family="monospace">P</text><circle cx="180" cy="65" r="6" fill="#00ff88"/><text x="183" y="58" font-size="12" fill="#00ff88" font-family="monospace">P\'</text><line x1="60" y1="65" x2="180" y2="65" stroke="#c9d1d9" stroke-width="1" stroke-dasharray="4,3"/><text x="82" y="80" font-size="10" fill="#c9d1d9" font-family="monospace">d</text><text x="130" y="80" font-size="10" fill="#c9d1d9" font-family="monospace">d</text></svg>'] },
   { h: 'Osy souměrnosti obrazců',
     p: ['Některé obrazce mají osy souměrnosti — přímky, podél nichž se obrazec překryje sám se sebou.',
-        'Čtverec: <b>4 osy</b> | Obdélník (ne čtverec): <b>2 osy</b> | Rovnostranný trojúhelník: <b>3 osy</b> | Kruh: <b>nekonečně mnoho os</b>.'] },
+        'Čtverec: <b>4 osy</b> | Obdélník (ne čtverec): <b>2 osy</b> | Kosočtverec (ne čtverec): <b>2 osy</b> | Rovnostranný trojúhelník: <b>3 osy</b> | Rovnoramenný trojúhelník: <b>1 osa</b> | Kruh: <b>nekonečně mnoho os</b>.',
+        'Obdélník má osy přes středy stran, kosočtverec po úhlopříčkách. Rovnoběžník, který není ani obdélník, ani kosočtverec, nemá žádnou.'] },
+  { h: 'Osa v souřadnicích',
+    p: ['Svislá osa x = 5 a bod s x-ovou souřadnicí 1: bod je od osy 4 dílky vlevo, obraz proto leží 4 dílky vpravo, tedy na 5 + 4 = <b>9</b>.',
+        'Osa leží přesně uprostřed mezi bodem a obrazem: mezi 9 a 21 je (9 + 21) : 2 = <b>15</b>.'] },
  ],
  formulas: [
   '<b>Obraz bodu:</b> kolmice k ose, stejná vzdálenost na druhé straně',
-  '<b>Osy:</b> čtverec 4, obdélník 2, rovnostranný △ 3, kruh ∞',
+  '<b>Osy:</b> čtverec 4, obdélník 2, kosočtverec 2, rovnostranný △ 3, rovnoramenný △ 1, kruh ∞',
  ],
  examples: [
   { q: 'Kolik os souměrnosti má čtverec?', s: ['2 úhlopříčky + 2 středové přímky = <b>4</b>'] },
@@ -439,9 +444,9 @@ window.RPG_LEARN_6 = {
 
 '5-2': {
  mistakes: [
-  {wrong:'Podle osy y: [3 ; 2] → [3 ; −2]', right:'[−3 ; 2]', why:'Osa y je svislá, zrcadlí doleva/doprava → mění se znaménko x. Znaménko y se mění až při souměrnosti podle osy x.'},
-  {wrong:'Podle osy x měním obě souřadnice', right:'mění se jen y: [x ; y] → [x ; −y]', why:'Souměrnost podle jedné osy mění vždy jen jednu souřadnici. Obě se mění až při středové souměrnosti.'},
-  {wrong:'Zaměním osy x a y při zrcadlení', right:'osa y ↔ znaménko x; osa x ↔ znaménko y', why:'Osa určuje, která souřadnice zůstane. Podle svislé osy y se mění vodorovná souřadnice x.'},
+  {wrong:'Podle osy y: [3 ; 2] → [3 ; −2]', right:'Podle osy y: [3 ; 2] → [−3 ; 2]', why:'Osa y je svislá, zrcadlí doleva/doprava → mění se znaménko x. Znaménko y se mění až při souměrnosti podle osy x.'},
+  {wrong:'Podle osy x se mění obě souřadnice', right:'Podle osy x se mění jen souřadnice y', why:'Souměrnost podle jedné osy mění vždy jen jednu souřadnici. Obě se mění až při středové souměrnosti.'},
+  {wrong:'Podle osy y se mění znaménko y', right:'Podle osy y se mění znaménko x', why:'Osa určuje, která souřadnice zůstane. Podle svislé osy y se mění vodorovná souřadnice x.'},
  ],
  intro: '🪞 Stříbrná hladina planety odráží souřadnice jako dokonalé zrcadlo. „Urči přesný obraz v souřadnicovém systému!“ Souřadnice a osy čekají.',
  sections: [
@@ -467,15 +472,15 @@ window.RPG_LEARN_6 = {
 
 '5-3': {
  mistakes: [
-  {wrong:'Zvětšení 2× zachová shodnost', right:'zvětšení mění velikost → jde o podobnost, ne shodnost', why:'Shodné útvary mají stejný tvar I velikost. Zvětšení/zmenšení velikost mění, proto shodnost nezachovává.'},
-  {wrong:'Útvary se stejnými úhly jsou shodné', right:'musí mít stejné úhly I stejně dlouhé strany', why:'Stejné úhly mají i podobné (různě velké) útvary. Ke shodnosti je nutná i shoda délek stran.'},
-  {wrong:'Obraz v osové souměrnosti není shodný s originálem', right:'je shodný', why:'Osová souměrnost, posunutí i otočení zachovávají vzdálenosti a úhly — obraz je vždy shodný s předlohou.'},
+  {wrong:'Útvar zvětšený 2× je se vzorem shodný', right:'Útvar zvětšený 2× je se vzorem jen podobný', why:'Shodné útvary mají stejný tvar I velikost. Zvětšení/zmenšení velikost mění, proto shodnost nezachovává.'},
+  {wrong:'Útvary se stejnými úhly jsou shodné', right:'Útvary se stejnými úhly i stranami jsou shodné', why:'Stejné úhly mají i podobné (různě velké) útvary. Ke shodnosti je nutná i shoda délek stran.'},
+  {wrong:'Obraz v osové souměrnosti není shodný se vzorem', right:'Obraz v osové souměrnosti je shodný se vzorem', why:'Osová souměrnost, posunutí i otočení zachovávají vzdálenosti a úhly — obraz je vždy shodný s předlohou.'},
  ],
  intro: '🌑 Temná strana Zrcadlového měsíce skrývá shodné útvary. „Poznej, kdy jsou útvary shodné — pak otevřu bránu!“ Shodnost je základem geometrie.',
  sections: [
   { h: 'Co je shodnost (kongruence)',
     p: ['Dva útvary jsou <b>shodné</b>, pokud je lze přesně přeložit jeden na druhý — mají <b>stejný tvar i stejnou velikost</b>.',
-        'Shodné útvary mají: všechny odpovídající strany stejně dlouhé + všechny odpovídající úhly stejně velké.'] },
+        'Shodné útvary mají: všechny odpovídající strany stejně dlouhé + všechny odpovídající úhly stejně velké. Proto mají i stejný obvod a stejný obsah.'] },
   { h: 'Shodná zobrazení (pohyby v rovině)',
     p: ['<b>Posunutí</b> (translace): posun o vektor — každý bod se přesune o stejnou vzdálenost ve stejném směru.',
         '<b>Otočení</b> (rotace): otočení kolem středu o daný úhel.',
@@ -492,6 +497,7 @@ window.RPG_LEARN_6 = {
  ],
  examples: [
   { q: 'Jsou dva čtverce se stranou 5 cm shodné?', s: ['Stejný tvar i velikost → <b>ANO</b>'] },
+  { q: 'Dva shodné obdélníky, první má strany 8 cm a 3 cm. Jaký obvod a obsah má druhý?', s: ['Shodné obdélníky mají stejné strany, proto i obvod a obsah', 'O = 2 · (8 + 3) = <b>22 cm</b>, S = 8 · 3 = <b>24 cm²</b>'] },
   { q: 'Zachová shodnost zvětšení 2×?', s: ['Mění velikost → <b>NE</b> (je to podobnost, ne shodnost)'] },
   { q: 'Je obraz v osové souměrnosti shodný s původním útvarem?', s: ['Osová souměrnost zachovává vzdálenosti → <b>ANO</b>'] },
  ],
@@ -503,8 +509,8 @@ window.RPG_LEARN_6 = {
 '6-1': {
  mistakes: [
   {wrong:'1 dm³ = 100 cm³', right:'1 dm³ = 1000 cm³', why:'Mezi sousedními objemovými jednotkami je 1000× (10·10·10), ne 100× jako u plochy.'},
-  {wrong:'Objem krychle s hranou 3 = 3 · 3 = 9', right:'V = 3³ = 27 cm³', why:'Objem je součin TŘÍ rozměrů (a·a·a), ne dvou. a² je obsah stěny, ne objem.'},
-  {wrong:'Zadaný objem počítám jako povrch', right:'objem = a·b·c (kolik se vejde dovnitř)', why:'Objem (cm³) a povrch (cm²) se pletou. Objem plní vnitřek, povrch je obal.'},
+  {wrong:'Objem krychle s hranou 3 cm = 3 · 3 = 9 cm³', right:'Objem krychle s hranou 3 cm = 3 · 3 · 3 = 27 cm³', why:'Objem je součin TŘÍ rozměrů (a·a·a), ne dvou. a² je obsah stěny, ne objem.'},
+  {wrong:'Objem kvádru = součet obsahů stěn', right:'Objem kvádru = a · b · c', why:'Objem (cm³) a povrch (cm²) se pletou. Objem plní vnitřek, povrch je obal.'},
  ],
  intro: '📦 Nákladní robot musí naplnit krychlové kontejnery. „Spočítej mi objem přesně — jinak kontejnery explodují přetlakem!“ Ovládni objem těles.',
  sections: [
@@ -534,9 +540,9 @@ window.RPG_LEARN_6 = {
 
 '6-2': {
  mistakes: [
-  {wrong:'Povrch krychle = a² (jedna stěna)', right:'S = 6 · a² (šest stěn)', why:'Krychle má 6 stejných čtvercových stěn, jejich obsahy se sčítají.'},
-  {wrong:'Povrch kvádru = a·b + b·c + a·c', right:'S = 2·(a·b + b·c + a·c)', why:'Každá z těch tří stěn je na tělese dvakrát (protilehlé páry) → celý součet krát 2.'},
-  {wrong:'Povrch počítám jako objem (a·b·c)', right:'povrch se sčítá z obsahů stěn (cm²), objem je a·b·c (cm³)', why:'Záměna povrchu a objemu — hlídej jednotku: povrch cm², objem cm³.'},
+  {wrong:'Povrch krychle = a²', right:'Povrch krychle = 6 · a²', why:'Krychle má 6 stejných čtvercových stěn, jejich obsahy se sčítají.'},
+  {wrong:'Povrch kvádru = a·b + b·c + a·c', right:'Povrch kvádru = 2 · (a·b + b·c + a·c)', why:'Každá z těch tří stěn je na tělese dvakrát (protilehlé páry) → celý součet krát 2.'},
+  {wrong:'Povrch kvádru = a · b · c', right:'Povrch kvádru = součet obsahů stěn', why:'Záměna povrchu a objemu — hlídej jednotku: povrch cm², objem cm³.'},
  ],
  intro: '🛠️ Svářecí dron potřebuje pokrýt tělesa přesnou vrstvou plátů. „Vypočítej povrch — plýtvání materiálem zruší misi!“ Povrch krychle a kvádru.',
  sections: [
@@ -549,6 +555,7 @@ window.RPG_LEARN_6 = {
         '<svg width="260" height="120" style="display:block;margin:8px auto 0" viewBox="0 0 260 120"><rect x="50" y="40" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="90" y="40" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="130" y="40" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="170" y="40" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="90" y="0" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="90" y="80" width="40" height="40" fill="none" stroke="#4a9eff" stroke-width="1.5"/><text x="95" y="15" font-size="10" fill="#ffcc00" font-family="monospace">vrch</text><text x="95" y="98" font-size="10" fill="#ffcc00" font-family="monospace">dno</text><text x="52" y="62" font-size="10" fill="#ffcc00" font-family="monospace">bok</text><text x="172" y="62" font-size="10" fill="#ffcc00" font-family="monospace">bok</text><text x="95" y="62" font-size="10" fill="#00ff88" font-family="monospace">č</text><text x="135" y="62" font-size="10" fill="#00ff88" font-family="monospace">č</text><text x="140" y="104" font-size="9" fill="#c9d1d9" font-family="monospace">síť krychle</text></svg>'] },
  ],
  formulas: [
+  '<b>Povrch</b> = součet obsahů všech stěn',
   '<b>Povrch krychle:</b> S = 6 · a²',
   '<b>Povrch kvádru:</b> S = 2 · (a·b + b·c + a·c)',
  ],
@@ -562,9 +569,9 @@ window.RPG_LEARN_6 = {
 
 '6-3': {
  mistakes: [
-  {wrong:'1 litr = 1 cm³', right:'1 litr = 1 dm³; 1 ml = 1 cm³', why:'Litr odpovídá krychli o hraně 1 dm. 1 cm³ je jen mililitr — tisíckrát méně.'},
-  {wrong:'2,5 dm³ = 250 cm³ (× 100)', right:'2,5 · 1000 = 2 500 cm³', why:'Objemové jednotky se převádějí ×1000, ne ×100 (to je plocha).'},
-  {wrong:'Síť krychle má 4 čtverce', right:'6 čtverců (jako 6 stěn)', why:'Krychle má 6 stěn, takže i síť má 6 čtverců (existuje 11 různých platných sítí).'},
+  {wrong:'1 litr = 1 cm³', right:'1 litr = 1 dm³', why:'Litr odpovídá krychli o hraně 1 dm. 1 cm³ je jen mililitr — tisíckrát méně.'},
+  {wrong:'2,5 dm³ = 250 cm³', right:'2,5 dm³ = 2 500 cm³', why:'Objemové jednotky se převádějí ×1000, ne ×100 (to je plocha).'},
+  {wrong:'Síť krychle má 4 čtverce', right:'Síť krychle má 6 čtverců', why:'Krychle má 6 stěn, takže i síť má 6 čtverců (existuje 11 různých platných sítí).'},
  ],
  intro: '🔧 Servisní jednotka kontroluje zásoby paliva v litrech a mililitrech. „Bez znalosti převodů nestartujeme!“ Ovládni jednotky objemu a sítě těles.',
  sections: [
@@ -594,9 +601,9 @@ window.RPG_LEARN_6 = {
 
 '7-1': {
  mistakes: [
-  {wrong:'Součet úhlů v trojúhelníku = 360°', right:'180°', why:'360° je součet úhlů čtyřúhelníku (nebo plný úhel). Trojúhelník má vždy 180°.'},
-  {wrong:'γ = 180° − α (zapomenu β)', right:'γ = 180° − α − β', why:'Odečítají se OBA známé úhly. Třetí úhel je to, co ze 180° zbude po odečtení prvních dvou.'},
-  {wrong:'Úhly v poměru 1:2:3 jsou 1°, 2°, 3°', right:'díl = 180° : 6 = 30° → 30°, 60°, 90°', why:'Poměr udává počet dílů (1+2+3 = 6 dílů), které se dělí do 180°, ne rovnou stupně.'},
+  {wrong:'Součet úhlů v trojúhelníku = 360°', right:'Součet úhlů v trojúhelníku = 180°', why:'360° je součet úhlů čtyřúhelníku (nebo plný úhel). Trojúhelník má vždy 180°.'},
+  {wrong:'γ = 180° − α', right:'γ = 180° − α − β', why:'Odečítají se OBA známé úhly. Třetí úhel je to, co ze 180° zbude po odečtení prvních dvou.'},
+  {wrong:'Úhly v poměru 1:2:3 jsou 1°, 2° a 3°', right:'Úhly v poměru 1:2:3 jsou 30°, 60° a 90°', why:'Poměr udává počet dílů (1+2+3 = 6 dílů), které se dělí do 180°, ne rovnou stupně.'},
  ],
  intro: '🔺 Trojhvězda září ve tvaru trojúhelníku. „Součet jeho úhlů je zákon vesmíru — dokaž, že ho znáš!“ Pochop součet úhlů trojúhelníku.',
  sections: [
@@ -626,9 +633,9 @@ window.RPG_LEARN_6 = {
 
 '7-2': {
  mistakes: [
-  {wrong:'Trojúhelník se stranami 3, 4, 8 cm lze sestrojit', right:'nelze: 3 + 4 = 7 < 8', why:'Trojúhelníková nerovnost: součet dvou kratších stran musí být VĚTŠÍ než nejdelší strana. Tady není.'},
-  {wrong:'Těžiště leží v polovině těžnice', right:'ve 2/3 délky od vrcholu (1/3 od strany)', why:'Těžiště dělí těžnici v poměru 2:1, ne 1:1. Blíž je ke straně, ne k vrcholu.'},
-  {wrong:'Výška je jakákoli čára z vrcholu', right:'výška je KOLMÁ na protilehlou stranu', why:'Bez pravého úhlu k protější straně to není výška (mohla by to být třeba těžnice).'},
+  {wrong:'Trojúhelník se stranami 3, 4, 8 cm sestrojit jde', right:'Trojúhelník se stranami 3, 4, 8 cm sestrojit nejde', why:'Trojúhelníková nerovnost: součet dvou kratších stran musí být VĚTŠÍ než nejdelší strana. Tady není.'},
+  {wrong:'Těžiště leží v polovině těžnice', right:'Těžiště leží ve dvou třetinách těžnice od vrcholu', why:'Těžiště dělí těžnici v poměru 2:1, ne 1:1. Blíž je ke straně, ne k vrcholu.'},
+  {wrong:'Výška je jakákoli čára z vrcholu', right:'Výška je kolmice z vrcholu na protější stranu', why:'Bez pravého úhlu k protější straně to není výška (mohla by to být třeba těžnice).'},
  ],
  intro: '⭐ Hvězdný geometr zkoumá vlastnosti trojúhelníků pod lupou. „Nerovnost, výšky, těžiště, kružnice — bez toho galaxii neotevřu!“ Ponor se hluboko.',
  sections: [
@@ -639,22 +646,28 @@ window.RPG_LEARN_6 = {
   { h: 'Výšky trojúhelníku',
     p: ['<b>Výška</b> je úsečka z vrcholu kolmá na protilehlou stranu (nebo její prodloužení). Každý trojúhelník má tři výšky.',
         'Všechny tři výšky se protínají v jednom bodě — <b>ortocentru</b>.',
-        '<svg width="240" height="140" style="display:block;margin:8px auto 0" viewBox="0 0 240 140"><polygon points="60,120 200,120 110,15" fill="none" stroke="#4a9eff" stroke-width="2.5"/><line x1="110" y1="15" x2="110" y2="120" stroke="#ffcc00" stroke-width="1.5" stroke-dasharray="5,3"/><rect x="104" y="114" width="12" height="12" fill="none" stroke="#ffcc00" stroke-width="1.5"/><text x="48" y="115" font-size="12" fill="#4a9eff" font-family="monospace">A</text><text x="202" y="115" font-size="12" fill="#4a9eff" font-family="monospace">B</text><text x="107" y="12" font-size="12" fill="#4a9eff" font-family="monospace">C</text><text x="114" y="75" font-size="11" fill="#ffcc00" font-family="monospace">v_c</text><text x="100" y="137" font-size="10" fill="#c9d1d9" font-family="monospace">výška z C na stranu c</text></svg>'] },
+        '<svg width="240" height="140" style="display:block;margin:8px auto 0" viewBox="0 0 240 140"><polygon points="60,120 200,120 110,15" fill="none" stroke="#4a9eff" stroke-width="2.5"/><line x1="110" y1="15" x2="110" y2="120" stroke="#ffcc00" stroke-width="1.5" stroke-dasharray="5,3"/><rect x="104" y="114" width="12" height="12" fill="none" stroke="#ffcc00" stroke-width="1.5"/><text x="48" y="115" font-size="12" fill="#4a9eff" font-family="monospace">A</text><text x="202" y="115" font-size="12" fill="#4a9eff" font-family="monospace">B</text><text x="107" y="12" font-size="12" fill="#4a9eff" font-family="monospace">C</text><text x="114" y="75" font-size="11" fill="#ffcc00" font-family="monospace">v<tspan dy="3" font-size="8">c</tspan></text><text x="100" y="137" font-size="10" fill="#c9d1d9" font-family="monospace">výška z C na stranu c</text></svg>'] },
   { h: 'Těžiště a těžnice',
     p: ['<b>Těžnice</b> spojuje vrchol se středem protilehlé strany. Každý trojúhelník má tři těžnice.',
         'Všechny těžnice se protínají v <b>těžišti</b>, které leží ve <b>2/3 délky</b> těžnice od vrcholu.'] },
   { h: 'Kružnice vepsaná a opsaná',
     p: ['<b>Kružnice opsaná</b>: prochází všemi třemi vrcholy (střed = průsečík os stran).',
         '<b>Kružnice vepsaná</b>: dotýká se všech tří stran zevnitř (střed = průsečík os úhlů).'] },
+  { h: 'Obvod a obsah trojúhelníku',
+    p: ['<b>Obvod</b> je součet všech tří stran: O = a + b + c. Rovnostranný má všechny strany stejné, takže O = 3 · a. Rovnoramenný má dvě stejná ramena a základnu.',
+        '<b>Obsah</b> je polovina ze součinu strany a výšky na ni: S = (z · v) : 2. Trojúhelník je totiž půlka obdélníku nebo rovnoběžníku se stejnou stranou a výškou.',
+        'Výšku ze známého obsahu dostaneš obráceně: v = 2 · S : z.'] },
  ],
  formulas: [
   '<b>Trojúhelníková nerovnost:</b> a + b > c (pro každé pořadí stran)',
   '<b>Výška:</b> kolmice z vrcholu na protilehlou stranu',
   '<b>Těžiště:</b> leží ve 2/3 těžnice od vrcholu',
+  '<b>Obvod:</b> O = a + b + c, &ensp; <b>obsah:</b> S = (z · v) : 2',
  ],
  examples: [
   { q: 'Lze sestrojit trojúhelník se stranami 3, 4, 8 cm?', s: ['3 + 4 = 7, ale 7 < 8', '<b>NE</b> — trojúhelníková nerovnost nesplněna'] },
   { q: 'Lze sestrojit trojúhelník 5, 6, 9 cm?', s: ['5 + 6 = 11 > 9 ✓ ; 5 + 9 = 14 > 6 ✓ ; 6 + 9 = 15 > 5 ✓', '<b>ANO</b>'] },
+  { q: 'Trojúhelník má základnu 11 dm a výšku 8 dm. Jaký má obsah?', s: ['S = (11 · 8) : 2 = 88 : 2', '<b>S = 44 dm²</b>'] },
   { q: 'Strany jsou 7 a 10 cm. V jakém rozmezí může být třetí strana?', s: ['Musí platit: 10 − 7 < c < 10 + 7', 'Tedy <b>3 cm < c < 17 cm</b>'] },
  ],
  video: { id: 'RbkRs2cS8dk', title: 'Trojúhelníky — CERMAT 2023' }
@@ -662,9 +675,9 @@ window.RPG_LEARN_6 = {
 
 '7-3': {
  mistakes: [
-  {wrong:'3 + 4 × 2 − (6 − 4) = 12', right:'= 9', why:'Nejdřív závorka (2) a násobení (8): 3 + 8 − 2 = 9. Počítání zleva bez ohledu na přednost operací dá 12.'},
-  {wrong:'Objem a povrch mají stejnou jednotku', right:'objem cm³, povrch cm²', why:'Ve finálních úlohách se pletou — vždy zkontroluj, zda výsledek odpovídá jednotce v otázce.'},
-  {wrong:'3/4 z 60 = 60 : 3 · 4 = 80', right:'60 : 4 · 3 = 45', why:'Zlomek 3/4: děl jmenovatelem (4), násob čitatelem (3). Prohození čísel dá špatný výsledek.'},
+  {wrong:'3 + 4 × 2 − (6 − 4) = 12', right:'3 + 4 × 2 − (6 − 4) = 9', why:'Nejdřív závorka (2) a násobení (8): 3 + 8 − 2 = 9. Počítání zleva bez ohledu na přednost operací dá 12.'},
+  {wrong:'Objem i povrch píšeme v cm³', right:'Objem píšeme v cm³, povrch v cm²', why:'Ve finálních úlohách se pletou — vždy zkontroluj, zda výsledek odpovídá jednotce v otázce.'},
+  {wrong:'3/4 z 60 = 60 : 3 · 4 = 80', right:'3/4 z 60 = 60 : 4 · 3 = 45', why:'Zlomek 3/4: děl jmenovatelem (4), násob čitatelem (3). Prohození čísel dá špatný výsledek.'},
  ],
  intro: '👾 Vládce Trojúhelníkové galaxie — finální boss celé expedice! „Prověřím tě ze všech sedmi oblastí. Jen nejlepší vesmírní matematici projdou!“ Jsi připraven?',
  sections: [

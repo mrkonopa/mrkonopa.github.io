@@ -93,7 +93,7 @@ const stitky = src => {
 };
 const st = stitky(html), slabe = st.filter(x => !(x.pomer >= 4.5));
 ok('štítky v konzoli mají kontrast aspoň 4,5 : 1 (' + st.length + ' podkladů)', st.length >= 15 && !slabe.length, slabe.map(x => x.p + ' ' + x.pomer.toFixed(1)).join(', ') || 'jen ' + st.length);
-const rozbite = html.replace("<span class=\"tag\" style=\"background:var(--line);color:var(--text)\">'+mem", "<span class=\"tag\" style=\"background:var(--line)\">'+mem");
+const rozbite = html.replace("<span class=\"tag\" style=\"background:var(--line);color:var(--text)\">'+zaku(mem", "<span class=\"tag\" style=\"background:var(--line)\">'+zaku(mem");
 ok('[sabotáž] štítek s počtem žáků zase tmavý na tmavém → chyceno', rozbite !== html && stitky(rozbite).some(x => x.pomer < 4.5));
 
 console.log('\n══════════════════════════════════════════');

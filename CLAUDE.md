@@ -339,6 +339,10 @@
 - **🔴 Splněný stav seznamu misí se na telefonu neměřil a hvězdičky vyjížděly z karty (24. 12. 2026).** **Pravidlo: změř i stav „všechno hotovo“ a přetečení vůči kartě, ne jen vůči oknu.** (P-188)
 - **Přímá řeč a citace končí “, ne rovnou " (25. 12. 2026): 290 míst na celém webu; v anglických zápiscích z cest “…”.** Hledej `node tests/uvozovky.cjs`, ne regulárním výrazem — ten počítá i komentáře. (P-189)
 - **🔴 Rozměr prvku neber z bitmapy plátna (`clientWidth || width`): na iPadu je dvojnásobná; rámečky v obchodě byly 4 dny na ostrém webu skoro dvakrát větší (26. 12. 2026).** **Pravidlo: rozměr předej v logických bodech a každou změnu kolem HD projdi na VŠECH obrazovkách při poměru 2.** (P-190)
+- **🔴 Karta „který zápis je správně“ nesmí jít poznat z tvaru: 312 z 391 karet „Najdi chybu“ prozrazovala závorka nebo holý výsledek (26. 12. 2026).** **Pravidlo: obě varianty stejný začátek i tvar, vysvětlení jen ve `why`, chybný výsledek přepočítej.** (P-191)
+- **🔴 Kusy jsou v pořádku, jen k sobě nepatří: výklad mise × její úlohy × portrét × název v konzoli (26. 12. 2026).** **Pravidlo: pojem z úloh musí být ve výkladu TÉŽE mise i ve vzorci nebo příkladu (`rpg-teorie-mise`, `rpg-nazvy-vsude`); nový test vždy pusť i nad starou verzí souborů.** (P-192)
+- **🔴 Výjimka v testu může pojistit vadu: „5 - 10 minut“ v `rpg-zapis` chránilo 5 800 spojovníků místo minusu (26. 12. 2026).** **Pravidlo: než napíšeš výjimku, změř, jestli se v datech vyskytuje.** (P-193)
+- **Překlepy hledá jen ruční `node tools/pravopis.cjs` (hunspell); na matematiku nikdy `text-transform:uppercase` (26. 12. 2026).** (P-194)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*

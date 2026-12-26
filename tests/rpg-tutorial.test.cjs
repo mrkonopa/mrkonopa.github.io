@@ -43,6 +43,18 @@ const ok = (c, m) => { if (c) { pass++; } else { fail++; console.log('  ❌ ' + 
   ok(t2.timerPaused, 'časomíra je během tutoriálu pauznutá');
   ok(t2.steps === 5 && t2.dotDone, 'tutoriál má 5 kroků (vč. „Jak odpovídat"), tutorialDone zatím false');
 
+  // ── 2b) návod říká pravdu a mluví k dítěti s tabletem ──
+  const nav = await page.evaluate(async () => {
+    const k = RPGTutorial._steps, krok = r => (k.find(s => r.test(s.t)) || {}).b || '';
+    await new Promise(r => setTimeout(r, 250));   // tečky obalí rpg-emoji.js až po vykreslení
+    return { krit: krok(/Kritick/), jak: krok(/odpovídat/), tecky: [...document.querySelectorAll('#tut-dots px-em')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + '×' + Math.round(r.height); }) };
+  });
+  const druhy = Number(GRADE) >= 6;
+  ok(/dvojnásobek XP/.test(nav.krit) === druhy, `kritický zásah: dvojnásobek XP jen v 6.–9. ročníku (${nav.krit})`);
+  ok(/^Třetí správná/.test(nav.krit), 'kritický zásah je třetí správná odpověď po sobě, ne až ta další');
+  ok(nav.jak.indexOf('klepni') > 0 && nav.jak.indexOf('klepni') < nav.jak.indexOf('klávesnic'), `nejdřív dotyk, klávesnice až po něm (${nav.jak})`);
+  ok(nav.tecky.length === 5 && new Set(nav.tecky).size === 1, `tečky kroků jsou stejně velké (${nav.tecky.join(', ')})`);
+
   // ── 3) Enter/klik posouvá kroky, poslední dokončí → tutorialDone + timer běží ──
   const finish = await page.evaluate(() => {
     for (let i = 0; i < 5; i++) document.getElementById('tut-next').click();

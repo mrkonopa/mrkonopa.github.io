@@ -28,7 +28,7 @@ function gen_1_1(){
   const tasks=[];
   // sčítání
   const a=ri(12,49),b=ri(11,38);
-  tasks.push({text:mem(`${a} + ${b}`),ans:a+b,distractors:[String(a+b-10)],hints:[`Zaokrouhlej ${a} na desítky a uprav.`,`${a} + ${b} = ${a+b}`],skill:'calc'});
+  tasks.push({text:mem(`${a} + ${b}`),ans:a+b,distractors:[String(a+b-10)],hints:[`Zaokrouhli ${a} na desítky a uprav.`,`${a} + ${b} = ${a+b}`],skill:'calc'});
   // odčítání
   const c=ri(40,90),d=ri(11,c-5);
   tasks.push({text:mem(`${c} − ${d}`),ans:c-d,distractors:[String(c-d-10>=0?c-d-10:c-d+10)],/* „45 − 37“ nesmí nabízet −2 */hints:[`Odečti po částech.`,`${c} − ${d} = ${c-d}`],skill:'calc'});
@@ -264,7 +264,7 @@ function gen_4_1(){
   const tasks=[];
   // základní tvar poměru
   const a=ri(2,5),b=ri(2,5),k=ri(2,4);
-  tasks.push({text:`Zjednodušti poměr ${a*k} : ${b*k}. Jaký je první člen základního tvaru?`,ans:a,distractors:[String(a*k)],hints:['Vyděl oba členy NSD.','NSD('+a*k+','+b*k+') = '+k+' → '+a+':'+b],skill:'anal'});
+  tasks.push({text:`Zjednoduš poměr ${a*k} : ${b*k}. Jaký je první člen základního tvaru?`,ans:a,distractors:[String(a*k)],hints:['Vyděl oba členy NSD.','NSD('+a*k+','+b*k+') = '+k+' → '+a+':'+b],skill:'anal'});
   // rozdělení
   const m=ri(2,5),n=ri(2,5),kDil=ri(4,10),sum=(m+n)*kDil;
   const part=m*kDil;
@@ -282,7 +282,7 @@ function gen_4_1(){
   tasks.push({text:`Počet hochů ku počtu dívek je ${e} : ${f}. Ve třídě je ${celkHF} dětí. Kolik je hochů?`,ans:e*multHF,distractors:((f*multHF)!==(e*multHF)?[String(f*multHF)]:[]),hints:['1 díl = celkem : ('+e+'+'+f+') = '+multHF+'.','hoši = '+multHF+' × '+e+' = '+(e*multHF)],skill:'anal'});
   const h=ri(2,7),i=ri(2,7),r=ri(2,4);
   tasks.push({text:`Poměr ${h*r} : ${i*r} v základním tvaru? Druhý člen?`,ans:i,distractors:(i*r!==i?[String(i*r)]:[]),hints:['Vyděl NSD('+h*r+','+i*r+') = '+r+'.',h+':'+i+' → druhý člen = '+i],skill:'anal'});
-  { const a=ri(2,5),b=ri(2,5),k=ri(2,4); tasks.push({text:`Zjednodušti poměr ${a*k} : ${b*k}. Druhý člen?`,ans:b,distractors:[String(b*k)],hints:['Vyděl oba členy NSD.',`${a}:${b} → druhý člen = ${b}`],skill:'anal'}); }
+  { const a=ri(2,5),b=ri(2,5),k=ri(2,4); tasks.push({text:`Zjednoduš poměr ${a*k} : ${b*k}. Druhý člen?`,ans:b,distractors:[String(b*k)],hints:['Vyděl oba členy NSD.',`${a}:${b} → druhý člen = ${b}`],skill:'anal'}); }
   { const m=ri(2,4),n=ri(2,4),kk=ri(3,8),s=(m+n)*kk;const d=n*kk;tasks.push({text:`Rozděl ${s} v poměru ${m} : ${n}. Druhý díl?`,ans:d,distractors:((s-d)!==d?[String(s-d)]:[]),hints:['1 díl = '+s+' : '+(m+n)+' = '+kk+', pak × '+n,''+d],skill:'anal'}); }
   { const x=ri(6,20),y=ri(2,x-1);const g=gcd(x,y);tasks.push({text:`Poměr ${x} : ${y} ve základním tvaru — první člen?`,ans:x/g,distractors:(x/g!==x?[String(x)]:[]),hints:['Vyděl NSD('+x+','+y+') = '+g+'.',`${x/g}:${y/g}`],skill:'anal'}); }
   { const a=ri(2,4),b=ri(2,4),tot=ri(10,25)*(a+b);const p=tot*a/(a+b);tasks.push({text:`Celek ${tot} v poměru ${a} : ${b}. První díl?`,ans:p,distractors:((tot-p)!==p?[String(tot-p)]:[]),hints:['1 díl = '+tot+'/'+(a+b)+'='+tot/(a+b)+', × '+a,''+p],skill:'anal'}); }
@@ -450,7 +450,7 @@ function gen_5_3(){
 // 6-1 Osová souměrnost (MC — ANO/NE nebo numerické)
 function gen_6_1(){
   const tasks=[];
-  tasks.push({text:'Má čtverec osovou souměrnost?',ans:'ANO',hints:['Zkus překložit přes osu.','Má 4 osy souměrnosti.'],skill:'geo'});
+  tasks.push({text:'Má čtverec osovou souměrnost?',ans:'ANO',hints:['Zkus ho přeložit podle osy.','Má 4 osy souměrnosti.'],skill:'geo'});
   tasks.push({text:'Má obecný trojúhelník (různé strany) osovou souměrnost?',ans:'NE',hints:['Osová souměrnost vyžaduje, aby polovina byla zrcadlovým obrazem druhé.','Obecný trojúhelník ji nemá.'],skill:'geo'});
   tasks.push({text:'Má rovnoramenný trojúhelník osovou souměrnost?',ans:'ANO',hints:['Osa prochází vrcholem a středem základny.','ANO — 1 osa souměrnosti.'],skill:'geo'});
   tasks.push({text:'Kolik os souměrnosti má obdélník (ne čtverec)?',ans:2,hints:['Osy spojují středy protilehlých stran.','2 osy.'],skill:'geo'});

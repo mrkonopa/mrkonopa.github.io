@@ -11,9 +11,9 @@ window.RPG_LEARN_7 = {
 
 '1-1': {
  mistakes: [
-  {wrong:'47 × 98 mi vyšlo 460 a beru to', right:'47 × 98 = 4 606', why:'Odhad 50 × 100 = 5 000 ukazuje řád tisíců. 460 je 10× menší — takový rozdíl od odhadu znamená chybu (posunutý řád).'},
-  {wrong:'8 × 7 = 8 × 5 + 2 = 42', right:'8 × 5 + 8 × 2 = 40 + 16 = 56', why:'Při rozkladu se OBĚ části násobí osmi (distributivnost), druhá se jen nepřičte.'},
-  {wrong:'360 : 8 přes 360 : 4 : 2 = 40', right:'360 : 4 = 90, pak 90 : 2 = 45', why:'Rozklad 360 : 4 : 2 je správná metoda, jen pozor na aritmetiku: 360 : 4 = 90 (ne 20), potom 90 : 2 = 45.'},
+  {wrong:'47 × 98 = 460', right:'47 × 98 = 4 606', why:'Odhad 50 × 100 = 5 000 ukazuje řád tisíců. 460 je 10× menší — takový rozdíl od odhadu znamená chybu (posunutý řád).'},
+  {wrong:'8 × 7 = 8 × 5 + 2 = 42', right:'8 × 7 = 8 × 5 + 8 × 2 = 56', why:'Při rozkladu se OBĚ části násobí osmi (distributivnost), druhá se jen nepřičte.'},
+  {wrong:'360 : 8 = 360 : 4 : 2 = 40', right:'360 : 8 = 360 : 4 : 2 = 45', why:'Rozklad 360 : 4 : 2 je správná metoda, jen pozor na počítání: 360 : 4 = 90 (ne 80), potom 90 : 2 = 45.'},
  ],
  intro: '⛏️ Strážce karavany tě testuje u brány chrámu: „Kdo neumí počítat zpaměti, dovnitř nevejde.“ Zopakuj si mentální triky a projdi branou!',
  sections: [
@@ -32,6 +32,7 @@ window.RPG_LEARN_7 = {
   { h: 'Odhadování — záchranná síť',
     p: ['Před každým výpočtem si polož otázku: <i>„Jaký řád by měl mít výsledek?“</i>',
         '47 × 98 ≈ 50 × 100 = 5 000. Přesný výsledek je 4 606 — odhad potvrdil, že jsme ve správném řádu.',
+        'Při <b>zaokrouhlování</b> rozhoduje číslice o řád níž: 5 141 na stovky → desítky jsou 4, tedy dolů: <b>5 100</b>.',
         '<b>Pravidlo:</b> pokud se výsledek liší od odhadu o více než 2×, hledej chybu.'] },
  ],
  formulas: [
@@ -50,16 +51,17 @@ window.RPG_LEARN_7 = {
 
 '1-2': {
  mistakes: [
-  {wrong:'2,3 × 1,4 = 32,2', right:'23 × 14 = 322 → 2 des. místa → 3,22', why:'Počet desetinných míst výsledku je součet des. míst činitelů (1+1 = 2), ne opsat čárku z jednoho čísla.'},
-  {wrong:'9,6 : 0,4 = 2,4 (musí být menší)', right:'96 : 4 = 24', why:'Dělením číslem menším než 1 výsledek ROSTE. Odstraň čárku: 9,6 : 0,4 = 96 : 4 = 24.'},
-  {wrong:'3,7 + 2,45 = 6,82 (zarovnám zprava)', right:'3,70 + 2,45 = 6,15', why:'Zarovnává se čárka pod čárku, ne poslední číslice. Doplň nulu: 3,70.'},
+  {wrong:'2,3 × 1,4 = 32,2', right:'2,3 × 1,4 = 3,22', why:'Počet desetinných míst výsledku je součet des. míst činitelů (1+1 = 2), ne opsat čárku z jednoho čísla.'},
+  {wrong:'9,6 : 0,4 = 2,4', right:'9,6 : 0,4 = 24', why:'Dělením číslem menším než 1 výsledek ROSTE. Odstraň čárku: 9,6 : 0,4 = 96 : 4 = 24.'},
+  {wrong:'3,7 + 2,45 = 2,82', right:'3,7 + 2,45 = 6,15', why:'Zarovnává se čárka pod čárku, ne poslední číslice. Doplň nulu: 3,70.'},
  ],
  intro: '🏺 Hlíněný džbán skrývá záhadu: kolik vody v něm přesně je? Musíš pracovat s desetinnými čísly — a dávat pozor na čárku!',
  sections: [
   { h: 'Co je desetinné číslo?',
     p: ['Desetinné číslo zapisujeme s <b>desetinnou čárkou</b> (v Česku čárka, ne tečka!). Číslo 3,7 = 3 + 7/10.',
         'Místní hodnoty: 12,345 → 1 desítka, 2 jednotky, 3 desetiny, 4 setiny, 5 tisíciny.',
-        'Přidáme-li za čárku nuly, hodnota se nemění: 3,7 = 3,70 = 3,700.'] },
+        'Přidáme-li za čárku nuly, hodnota se nemění: 3,7 = 3,70 = 3,700.',
+        'Při <b>zaokrouhlování</b> rozhoduje číslice o řád níž: 9,63 na desetiny → setiny jsou 3, tedy dolů: <b>9,6</b>.'] },
   { h: 'Sčítání a odčítání — zarovnej čárky!',
     p: ['<b>Zlaté pravidlo:</b> čárky musí být přesně pod sebou. Pak počítáš jako celá čísla.',
         'Příklad: 3,7 + 2,45 → doplň nulu: 3,<b>70</b> + 2,45 = <b>6,15</b>.',
@@ -68,8 +70,8 @@ window.RPG_LEARN_7 = {
     p: ['<b>Postup:</b> počítej bez čárek, pak doplň čárku — počet desetinných míst výsledku = součet des. míst obou čísel.',
         'Příklad: 2,3 × 1,4 → 23 × 14 = 322; obě čísla mají dohromady <b>2 des. místa</b> → výsledek <b>3,22</b>.',
         'Násobení mocninami 10: 3,7 × 10 = 37; 3,7 × 100 = 370; 3,7 × 0,01 = 0,037 (čárku posouváme vlevo).'] },
-  { h: 'Dělení — zbav se desetinné čárky ve jmenovateli',
-    p: ['<b>Trik:</b> vynásob oba členy stejnou mocninou 10, aby byl dělitel celé číslo.',
+  { h: 'Dělení — zbav se desetinné čárky v děliteli',
+    p: ['<b>Trik:</b> vynásob obě čísla stejnou mocninou 10, aby byl dělitel celé číslo.',
         '4,5 : 0,3 = 45 : 3 = <b>15</b>. &emsp; 8,4 : 1,2 = 84 : 12 = <b>7</b>.',
         '<span style="color:#ff5555">⚠️ Pozor:</span> 9,6 : 0,4 = 96 : 4 = <b>24</b>. Výsledek je <i>větší</i> než 9,6 — dělíme číslem menším než 1, takže výsledek roste!'] },
  ],
@@ -90,8 +92,8 @@ window.RPG_LEARN_7 = {
 '1-3': {
  mistakes: [
   {wrong:'1 m² = 100 cm²', right:'1 m² = 10 000 cm²', why:'Při převodu obsahu se koeficient umocňuje: (100 cm)² = 10 000 cm². Nezapomeň na druhou mocninu.'},
-  {wrong:'Obsah trojúhelníku = a · (boční strana) / 2', right:'S = a · v_a / 2, kde v_a je KOLMÁ výška', why:'Do vzorce patří výška kolmá na základnu, ne délka ramene. U tupoúhlého trojúhelníku výška padá i mimo stranu.'},
-  {wrong:'Obvod obdélníku 8×5 = 40 cm', right:'o = 2·(8+5) = 26 cm (40 je obsah)', why:'Součin stran dává obsah (cm²), obvod je součet všech stran.'},
+  {wrong:'Obsah trojúhelníku = strana · sousední strana : 2', right:'Obsah trojúhelníku = strana · výška na ni : 2', why:'Do vzorce patří výška kolmá na základnu, ne délka ramene. U tupoúhlého trojúhelníku výška padá i mimo stranu.'},
+  {wrong:'Obvod obdélníku 8 a 5 cm = 40 cm', right:'Obvod obdélníku 8 a 5 cm = 26 cm', why:'Součin stran dává obsah (cm²), obvod je součet všech stran.'},
  ],
  intro: '🧱 Kamenná dlažba chrámu má záhadné rozměry. Vypočítej obvody a obsahy základních obrazců, abys postoupil dál!',
  sections: [
@@ -103,9 +105,9 @@ window.RPG_LEARN_7 = {
         '<b>Obdélník</b> se stranami <i>a</i>, <i>b</i>: obvod <b>o = 2(a + b)</b>, obsah <b>S = a · b</b>.'] },
   { h: 'Trojúhelník — výška musí být kolmá!',
     p: ['<b>Trojúhelník</b> se stranami <i>a</i>, <i>b</i>, <i>c</i>: obvod <b>o = a + b + c</b>.',
-        'Obsah: <b>S = (a · v<sub>a</sub>) / 2</b>, kde v<sub>a</sub> je <i>výška na stranu a</i>.',
+        'Obsah: <b>S = (a · v<sub>a</sub>) / 2</b>, kde v<sub>a</sub> je <i>výška na stranu a</i>. V pravoúhlém trojúhelníku stačí odvěsny, jsou na sebe kolmé: S = (odvěsna · odvěsna) / 2.',
         '<span style="color:#ff5555">⚠️ Výška v<sub>a</sub> musí být KOLMÁ k základně a!</span> Není to délka boční strany — u tupoúhlého trojúhelníku výška padá mimo stranu.',
-        '<svg width="260" height="120" style="display:block;margin:8px auto 0" viewBox="0 0 260 120"><polygon points="30,100 200,100 90,20" fill="none" stroke="#4a9eff" stroke-width="2"/><line x1="90" y1="20" x2="90" y2="100" stroke="#ffcc00" stroke-width="2" stroke-dasharray="6,4"/><rect x="85" y="95" width="10" height="10" fill="none" stroke="#ffcc00" stroke-width="1.5"/><text x="115" y="115" fill="#c9d1d9" font-size="14" font-family="sans-serif">a</text><text x="93" y="60" fill="#ffcc00" font-size="13" font-family="sans-serif">v_a</text><text x="24" y="113" fill="#4a9eff" font-size="13" font-family="sans-serif">A</text><text x="202" y="113" fill="#4a9eff" font-size="13" font-family="sans-serif">B</text><text x="83" y="15" fill="#4a9eff" font-size="13" font-family="sans-serif">C</text></svg>'] },
+        '<svg width="260" height="120" style="display:block;margin:8px auto 0" viewBox="0 0 260 120"><polygon points="30,100 200,100 90,20" fill="none" stroke="#4a9eff" stroke-width="2"/><line x1="90" y1="20" x2="90" y2="100" stroke="#ffcc00" stroke-width="2" stroke-dasharray="6,4"/><rect x="85" y="95" width="10" height="10" fill="none" stroke="#ffcc00" stroke-width="1.5"/><text x="115" y="115" fill="#c9d1d9" font-size="14" font-family="sans-serif">a</text><text x="93" y="60" fill="#ffcc00" font-size="13" font-family="sans-serif">v<tspan dy="3" font-size="8">a</tspan></text><text x="24" y="113" fill="#4a9eff" font-size="13" font-family="sans-serif">A</text><text x="202" y="113" fill="#4a9eff" font-size="13" font-family="sans-serif">B</text><text x="83" y="15" fill="#4a9eff" font-size="13" font-family="sans-serif">C</text></svg>'] },
   { h: 'Přepočet jednotek obsahu',
     p: ['<b>Pozor:</b> při přepočtu obsahu musíš umocnit koeficient!',
         '1 m² = (100 cm)² = <b>10 000 cm²</b>. Ne 100 cm² !',
@@ -128,9 +130,9 @@ window.RPG_LEARN_7 = {
 
 '2-1': {
  mistakes: [
-  {wrong:'Zkrácení 24/36: 24−12 / 36−12 = 12/24', right:'24:12 / 36:12 = 2/3', why:'Krátí se dělením čitatele i jmenovatele stejným číslem, ne odčítáním.'},
-  {wrong:'Rozšíření 3/4 na dvacetiny: 15/4', right:'3·5 / 4·5 = 15/20', why:'Rozšiřuje se čitatel I jmenovatel stejným číslem. Když se změní jen čitatel, změní se hodnota zlomku.'},
-  {wrong:'6/10 zkrátím jen čitatele na 3/10', right:'6/10 = 3/5 (děl obě čísla dvěma)', why:'Krácení platí pro čitatele i jmenovatele současně, jinak už zlomek neoznačuje stejnou část.'},
+  {wrong:'24/36 = (24 − 12)/(36 − 12) = 12/24', right:'24/36 = (24 : 12)/(36 : 12) = 2/3', why:'Krátí se dělením čitatele i jmenovatele stejným číslem, ne odčítáním.'},
+  {wrong:'Rozšíření 3/4 na dvacetiny = 15/4', right:'Rozšíření 3/4 na dvacetiny = 15/20', why:'Rozšiřuje se čitatel I jmenovatel stejným číslem. Když se změní jen čitatel, změní se hodnota zlomku.'},
+  {wrong:'6/10 = 3/10', right:'6/10 = 3/5', why:'Krácení platí pro čitatele i jmenovatele současně, jinak už zlomek neoznačuje stejnou část.'},
  ],
  intro: '📜 Písař zlomků střeží posvátný svitek. Aby sis ho zasloužil, musíš zlomky zkracovat a rozšiřovat jako pravý matematik!',
  sections: [
@@ -164,9 +166,9 @@ window.RPG_LEARN_7 = {
 
 '2-2': {
  mistakes: [
-  {wrong:'1/2 + 1/3 = 2/5', right:'3/6 + 2/6 = 5/6', why:'Jmenovatele se NESČÍTAJÍ. Nejdřív sjednoť jmenovatele (NSN = 6), teprve pak sečti čitatele.'},
-  {wrong:'3/4 + 2/6 = 5/10', right:'9/12 + 4/12 = 13/12', why:'Nelze sčítat čitatele i jmenovatele napříč. Převeď na společný jmenovatel (NSN 12).'},
-  {wrong:'2 1/3 = 2 · 1/3 = 2/3', right:'2 1/3 = (2·3 + 1)/3 = 7/3', why:'Smíšené číslo je celek PLUS zlomek. Na nevlastní zlomek: celek × jmenovatel + čitatel.'},
+  {wrong:'1/2 + 1/3 = 2/5', right:'1/2 + 1/3 = 5/6', why:'Jmenovatele se NESČÍTAJÍ. Nejdřív sjednoť jmenovatele (NSN = 6), teprve pak sečti čitatele.'},
+  {wrong:'3/4 + 2/6 = 5/10', right:'3/4 + 2/6 = 13/12', why:'Nelze sčítat čitatele i jmenovatele napříč. Převeď na společný jmenovatel (NSN 12).'},
+  {wrong:'2 1/3 = 2 · 1/3 = 2/3', right:'2 1/3 = (2 · 3 + 1)/3 = 7/3', why:'Smíšené číslo je celek PLUS zlomek. Na nevlastní zlomek: celek × jmenovatel + čitatel.'},
  ],
  intro: '🪶 Duch papyru se probouzí! Chce vidět, jak sčítáš a odčítáš zlomky s různými jmenovateli. Nezklam ho!',
  sections: [
@@ -202,9 +204,9 @@ window.RPG_LEARN_7 = {
 
 '2-3': {
  mistakes: [
-  {wrong:'3/5 : 2/7 = 6/35', right:'3/5 × 7/2 = 21/10', why:'Dělení zlomkem = násobení PŘEVRÁCENÝM zlomkem. Nesmí se rovnou násobit původní zlomky.'},
-  {wrong:'4 : 1/2 = 2', right:'4 × 2/1 = 8', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolik půlek je ve 4?“ → 8.'},
-  {wrong:'Násobení 3/5 × 2/7 prý nejde bez společného jmenovatele', right:'čitatel×čitatel, jmenovatel×jmenovatel = 6/35', why:'Společný jmenovatel je potřeba jen u sčítání a odčítání, u násobení ne.'},
+  {wrong:'3/5 : 2/7 = 6/35', right:'3/5 : 2/7 = 21/10', why:'Dělení zlomkem = násobení PŘEVRÁCENÝM zlomkem. Nesmí se rovnou násobit původní zlomky.'},
+  {wrong:'4 : 1/2 = 2', right:'4 : 1/2 = 8', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolik půlek je ve 4?“ → 8.'},
+  {wrong:'Zlomky vynásobím až po převodu na společný jmenovatel', right:'Zlomky vynásobím i s různými jmenovateli', why:'Společný jmenovatel je potřeba jen u sčítání a odčítání, u násobení ne.'},
  ],
  intro: '🐍 Had hieroglyfů se plazí chodbou — zlomky musíš násobit a dělit. Jedovatý zub má, ale pravidla tě ochrání!',
  sections: [
@@ -241,7 +243,7 @@ window.RPG_LEARN_7 = {
  mistakes: [
   {wrong:'−3 − 5 = −2', right:'−3 − 5 = −8', why:'Obě čísla táhnou na ose doleva (−3 a ještě o 5 níž). Znaménka jsou stejná, vzdálenosti se sčítají: −8.'},
   {wrong:'5 − (−3) = 2', right:'5 − (−3) = 5 + 3 = 8', why:'Odečíst záporné = přičíst kladné. Dvě minus za sebou dají plus.'},
-  {wrong:'(−7) + (+3) = −10', right:'−4', why:'Různá znaménka: od většího |7| odečti menší |3| = 4, znaménko převezme větší (−). Sčítá se jen při stejných znaménkách.'},
+  {wrong:'(−7) + (+3) = −10', right:'(−7) + (+3) = −4', why:'Různá znaménka: od většího |7| odečti menší |3| = 4, znaménko převezme větší (−). Sčítá se jen při stejných znaménkách.'},
  ],
  intro: '❄️ Ledový strážce chrámových sklepů křičí: „Záporná čísla tě zmrazí, pokud je neovládáš!“ Nauč se pohybovat na číselné ose!',
  sections: [
@@ -274,8 +276,8 @@ window.RPG_LEARN_7 = {
 
 '3-2': {
  mistakes: [
-  {wrong:'−3² = 9', right:'−3² = −(3²) = −9; jen (−3)² = 9', why:'Bez závorky umocňuješ jen trojku a minus zůstane před ní. Se závorkou (−3)² se umocňuje i znaménko.'},
-  {wrong:'(−2) × (−5) = −10', right:'+10', why:'Záporné krát záporné je kladné. Sudý počet minusů → kladný výsledek.'},
+  {wrong:'−3² = 9', right:'−3² = −9', why:'Bez závorky umocňuješ jen trojku a minus zůstane před ní. Se závorkou (−3)² se umocňuje i znaménko.'},
+  {wrong:'(−2) × (−5) = −10', right:'(−2) × (−5) = +10', why:'Záporné krát záporné je kladné. Sudý počet minusů → kladný výsledek.'},
   {wrong:'(−2)³ = 8', right:'(−2)³ = −8', why:'Lichá mocnina záporného čísla je záporná (− · − · − = −).'},
  ],
  intro: '🧊 Krystalový golem tě zasype ledem! Pravidla znamének při násobení a dělení ti ho porazí. Pozor na závorky!',
@@ -308,9 +310,9 @@ window.RPG_LEARN_7 = {
 
 '3-3': {
  mistakes: [
-  {wrong:'−3/4 > −1/2 (protože 3 > 1)', right:'−3/4 < −1/2', why:'U záporných čísel je to opačně: čím větší číslo za minusem, tím menší hodnota. −6/10 < −5/10.'},
+  {wrong:'−3/4 > −1/2', right:'−3/4 < −1/2', why:'U záporných čísel je to opačně: čím větší číslo za minusem, tím menší hodnota. −3/4 < −2/4.'},
   {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí“.'},
-  {wrong:'√2 je racionální', right:'√2 je iracionální (nejde zapsat jako zlomek)', why:'Racionální je jen to, co lze zapsat jako p/q celých čísel. √2 = 1,4142… bez periody, nelze.'},
+  {wrong:'√2 je racionální', right:'√2 je iracionální', why:'Racionální je jen to, co lze zapsat jako p/q celých čísel. √2 = 1,4142… bez periody, nelze.'},
  ],
  intro: '🌀 Vír mrazu tě pohlcuje! Zachrání tě racionální čísla — ta, která jdou zapsat jako zlomek. Všechno ostatní je iracionální!',
  sections: [
@@ -347,11 +349,11 @@ window.RPG_LEARN_7 = {
 
 '4-1': {
  mistakes: [
-  {wrong:'240 Kč v poměru 1:2:3 → 240:1, 240:2, 240:3', right:'6 dílů, 1 díl = 240 : 6 = 40 → 40, 80, 120', why:'Nejdřív sečti členy poměru (počet dílů), pak hodnotu jednoho dílu, pak násob. Celek se nedělí přímo členy.'},
-  {wrong:'Zjednodušení 12:18 = 12−6 : 18−6 = 6:12', right:'12:6 : 18:6 = 2:3', why:'Poměr se zjednodušuje dělením všech členů NSD, ne odčítáním.'},
-  {wrong:'Poměr 3:5 zapíšu klidně jako 5:3', right:'pořadí musí odpovídat zadání', why:'3:5 a 5:3 jsou různé poměry. Musíš dodržet, které číslo patří které veličině.'},
+  {wrong:'240 Kč v poměru 1:2:3 → 240, 120 a 80 Kč', right:'240 Kč v poměru 1:2:3 → 40, 80 a 120 Kč', why:'Nejdřív sečti členy poměru (počet dílů), pak hodnotu jednoho dílu, pak násob. Celek se nedělí přímo členy.'},
+  {wrong:'12:18 = (12 − 6):(18 − 6) = 6:12', right:'12:18 = (12 : 6):(18 : 6) = 2:3', why:'Poměr se zjednodušuje dělením všech členů NSD, ne odčítáním.'},
+  {wrong:'Poměr 3:5 je totéž co 5:3', right:'Poměr 3:5 není totéž co 5:3', why:'3:5 a 5:3 jsou různé poměry. Musíš dodržet, které číslo patří které veličině.'},
  ],
- intro: '⚖️ Strážce zlatých vah potřebuje znát poměr. Bez znalosti poměrů z vážnice nevyjdeš — a bez kódu se brána neotevře!',
+ intro: '⚖️ Strážce zlatých vah potřebuje znát poměr. Bez znalosti poměrů z vážnice nevyjdeš!',
  sections: [
   { h: 'Co je poměr?',
     p: ['Poměr <b>a : b</b> (čti „a ku b“) vyjadřuje vzájemnou relaci dvou čísel. Na každé <i>a</i> dílů jednoho připadá <i>b</i> dílů druhého.',
@@ -384,11 +386,12 @@ window.RPG_LEARN_7 = {
 
 '4-2': {
  mistakes: [
-  {wrong:'Víc dělníků → víc dní (počítám jako přímou)', right:'víc dělníků → MÉNĚ dní (nepřímá úměrnost)', why:'Vždy si rozmysli směr: „čím víc, tím víc“ = přímá, „čím víc, tím míň“ = nepřímá.'},
-  {wrong:'4 sešity 52 Kč, 1 sešit = 52 × 4', right:'1 sešit = 52 : 4 = 13 Kč', why:'Na jeden kus se dělí (méně kusů → nižší cena), ne násobí.'},
-  {wrong:'3 kg = 90 Kč, tak 5 kg = 90 + 2 = 92 Kč', right:'1 kg = 30 Kč, 5 kg = 150 Kč', why:'Úměra není přičítání kilogramů ke koruně. Spočítej cenu za jednotku a přenásob.'},
+  {wrong:'Víc dělníků → víc dní', right:'Víc dělníků → méně dní', why:'Vždy si rozmysli směr: „čím víc, tím víc“ = přímá, „čím víc, tím míň“ = nepřímá.'},
+  {wrong:'4 dělníci 12 dní → 6 dělníků 18 dní', right:'4 dělníci 12 dní → 6 dělníků 8 dní', why:'Nepřímá úměrnost: víc dělníků = MÉNĚ dní. Spočítej celkovou práci (4×12) a děl počtem dělníků.'},
+  {wrong:'4 sešity za 52 Kč → 1 sešit = 52 × 4', right:'4 sešity za 52 Kč → 1 sešit = 52 : 4', why:'Na jeden kus se dělí (méně kusů → nižší cena), ne násobí.'},
+  {wrong:'3 kg = 90 Kč → 5 kg = 90 + 2 = 92 Kč', right:'3 kg = 90 Kč → 5 kg = 90 : 3 · 5 = 150 Kč', why:'K ceně se nepřičítají kilogramy. Spočítej cenu za 1 kg a přenásob.'},
  ],
- intro: '🐪 Pán karavany potřebuje vědět, za jak dlouho dorazí do oázy. Trojčlenka a přímá úměrnost ho dovedou k cíli!',
+ intro: '🐪 Pán karavany potřebuje vědět, za jak dlouho dorazí do oázy. Trojčlenka ho dovede k cíli, u přímé i u nepřímé úměrnosti!',
  sections: [
   { h: 'Přímá úměrnost',
     p: ['Dvě veličiny jsou <b>přímo úměrné</b>, pokud se jejich poměr nemění: y/x = k (konstanta úměrnosti).',
@@ -402,27 +405,6 @@ window.RPG_LEARN_7 = {
     p: ['<b>Přímá:</b> víc kusů → vyšší cena. „Čím víc, tím víc.“',
         '<b>Nepřímá:</b> víc pracovníků → kratší čas. „Čím víc, tím méně.“',
         '<span style="color:#ff5555">⚠️ Před každou trojčlenkou si ověř: je to přímá nebo nepřímá úměrnost?</span>'] },
- ],
- formulas: [
-  '<b>Přímá úměrnost:</b> y = k·x, &ensp; y₁/x₁ = y₂/x₂',
-  '<b>Trojčlenka (přímá):</b> x → y₁; 1 → y₁/x; n → n · (y₁/x)',
- ],
- examples: [
-  { q: 'Za 3 hodiny ujede vlak 210 km. Kolik ujede za 5 hodin?', s: ['1 hod → 210 : 3 = 70 km', '5 hod → 70 × 5 = <b>350 km</b>'] },
-  { q: '4 sešity stojí 52 Kč. Kolik stojí 7 sešitů?', s: ['1 sešit → 52 : 4 = 13 Kč', '7 sešitů → 13 × 7 = <b>91 Kč</b>'] },
-  { q: 'Na 5 dní vystačí 15 kg krmení. Na kolik dní vystačí 24 kg (stejná spotřeba)?', s: ['1 den → 15 : 5 = 3 kg', '24 : 3 = <b>8 dní</b>'] },
- ],
- video: { id: 'Rm7OylsDDts', title: 'Trojčlenka — přímá a nepřímá úměrnost' }
-},
-
-'4-3': {
- mistakes: [
-  {wrong:'4 dělníci za 12 dní → 6 dělníků: 6/4 × 12 = 18 dní', right:'48 dní práce : 6 = 8 dní', why:'Nepřímá úměrnost: víc dělníků = MÉNĚ dní. Spočítej celkovou práci (4×12) a děl počtem dělníků.'},
-  {wrong:'Plocha na mapě 1:1000: 2 cm² → 2 × 1000 = 2000 cm²', right:'2 × 1000² = 2 000 000 cm² = 200 m²', why:'U ploch se měřítko UMOCŇUJE (×M²), u délek jen ×M.'},
-  {wrong:'1 : 5 000 je hrubší než 1 : 100 000', right:'1 : 5 000 je podrobnější', why:'Menší jmenovatel = podrobnější mapa. 1:5 000 ukáže víc detailu než 1:100 000.'},
- ],
- intro: '🗺️ Kartograf chrámu potřebuje tvou pomoc. Nepřímá úměrnost a měřítko mapy — bez nich se ztratíš v poušti!',
- sections: [
   { h: 'Nepřímá úměrnost',
     p: ['Dvě veličiny jsou <b>nepřímo úměrné</b>, pokud jejich součin je konstantní: x · y = k.',
         'Jak roste x, klesá y. Graf: hyperbola (ne přímka!).',
@@ -431,37 +413,59 @@ window.RPG_LEARN_7 = {
     p: ['Postup: <b>spočítej celkový objem práce (pro 1 jednotku), pak přepočítej opačně</b>.',
         '4 dělníci dokončí práci za 12 dní. Za kolik dní 6 dělníků?',
         '1 dělník → 4 × 12 = 48 dní. &ensp; 6 dělníků → 48 : 6 = <b>8 dní</b>.'] },
+ ],
+ formulas: [
+  '<b>Přímá úměrnost:</b> y = k·x, &ensp; y₁/x₁ = y₂/x₂',
+  '<b>Trojčlenka (přímá):</b> x → y₁; 1 → y₁/x; n → n · (y₁/x)',
+  '<b>Nepřímá úměrnost:</b> x · y = k, &ensp; x₁·y₁ = x₂·y₂',
+ ],
+ examples: [
+  { q: 'Za 3 hodiny ujede vlak 210 km. Kolik ujede za 5 hodin?', s: ['1 hod → 210 : 3 = 70 km', '5 hod → 70 × 5 = <b>350 km</b>'] },
+  { q: '4 sešity stojí 52 Kč. Kolik stojí 7 sešitů?', s: ['1 sešit → 52 : 4 = 13 Kč', '7 sešitů → 13 × 7 = <b>91 Kč</b>'] },
+  { q: '6 dělníků postaví zeď za 4 dny. Za kolik dní to zvládnou 3 dělníci?', s: ['6 × 4 = 24 dní práce celkem', '3 dělníci → 24 : 3 = <b>8 dní</b>'] },
+  { q: 'Na 5 dní vystačí 15 kg krmení. Na kolik dní vystačí 24 kg (stejná spotřeba)?', s: ['1 den → 15 : 5 = 3 kg', '24 : 3 = <b>8 dní</b>'] },
+ ],
+ video: { id: 'Rm7OylsDDts', title: 'Trojčlenka — přímá a nepřímá úměrnost' }
+},
+
+'4-3': {
+ mistakes: [
+  {wrong:'Mapa 1:1000, plocha 2 cm² → 2 · 1000 cm²', right:'Mapa 1:1000, plocha 2 cm² → 2 · 1000² cm²', why:'U ploch se měřítko UMOCŇUJE (×M²), u délek jen ×M.'},
+  {wrong:'1 : 5 000 je hrubší než 1 : 100 000', right:'1 : 5 000 je podrobnější než 1 : 100 000', why:'Menší jmenovatel = podrobnější mapa. 1:5 000 ukáže víc detailu než 1:100 000.'},
+ ],
+ intro: '🗺️ Kartograf chrámu kreslí mapu pouště. „Kolik je to ve skutečnosti a kolik na papíře?“ Bez měřítka se ztratíš!',
+ sections: [
   { h: 'Měřítko mapy',
     p: ['Měřítko <b>1 : m</b> říká: 1 jednotka na mapě = m jednotek ve skutečnosti.',
         '1 : 50 000 → 1 cm = 50 000 cm = <b>500 m</b> ve skutečnosti.',
         '1 : 5 000 je <i>podrobnější</i> (větší měřítko) než 1 : 100 000.'] },
   { h: 'Přepočet vzdáleností a ploch',
-    p: ['<b>Délka:</b> d<sub>skut</sub> = d<sub>mapa</sub> × M.',
+    p: ['<b>Z mapy do skutečnosti:</b> d<sub>skut</sub> = d<sub>mapa</sub> × M.',
+        '<b>Ze skutečnosti na mapu:</b> d<sub>mapa</sub> = d<sub>skut</sub> : M. Obě délky měj ve stejné jednotce, nejlíp v cm.',
         '<b>Plocha:</b> S<sub>skut</sub> = S<sub>mapa</sub> × M². <span style="color:#ff5555">Koeficient se umocňuje!</span>',
         'Příklad (1 : 1 000): 3 cm na plánu → 3 × 1 000 = 3 000 cm = <b>30 m</b>; 2 cm² → 2 × 1 000² = 2 000 000 cm² = <b>200 m²</b>.'] },
  ],
  formulas: [
-  '<b>Nepřímá úměrnost:</b> x · y = k, &ensp; x₁·y₁ = x₂·y₂',
   '<b>d<sub>skut</sub> = d<sub>mapa</sub> × M</b>  (M = číslo za 1:)',
   '<b>S<sub>skut</sub> = S<sub>mapa</sub> × M²</b>  (pro plochy)',
  ],
  examples: [
   { q: 'Na mapě 1 : 20 000 měříme 6,5 cm. Jak dlouhá je cesta?', s: ['d = 6,5 × 20 000 = 130 000 cm = <b>1,3 km</b>'] },
-  { q: '6 dělníků postaví zeď za 4 dny. Za kolik dní to zvládnou 3 dělníci?', s: ['6 × 4 = 24 dní práce celkem', '3 dělníci → 24 : 3 = <b>8 dní</b>'] },
+  { q: 'Cesta měří 3 km. Kolik cm má na mapě 1 : 50 000?', s: ['3 km = 3 000 m = 300 000 cm', '300 000 : 50 000 = <b>6 cm</b>'] },
   { q: 'Na plánu 1 : 1 000 má pozemek plochu 5 cm². Jaká je skutečná plocha?', s: ['Plocha: ×M² → 5 × 1 000² = 5 000 000 cm²', '5 000 000 cm² = <b>500 m²</b>'] },
  ],
- video: { id: 'xGATRuT_yGA', title: 'Nepřímá úměrnost' }
+ video: { id: 'GdHK8b__Xrs', title: 'Měřítko mapy' }
 },
 
 /* ─── Oblast 5: ZLATÁ POKLADNICE ──────────────────────────────── */
 
 '5-1': {
  mistakes: [
-  {wrong:'15 % z 240 = 240 × 15 = 3 600', right:'240 × 0,15 = 36', why:'Procento se nejdřív převede na setiny: 15 % = 0,15. Násobení rovnou patnácti dá 100× víc.'},
+  {wrong:'15 % z 240 = 240 × 15 = 3 600', right:'15 % z 240 = 240 × 0,15 = 36', why:'Procento se nejdřív převede na setiny: 15 % = 0,15. Násobení rovnou patnácti dá 100× víc.'},
   {wrong:'35 % = 3,5', right:'35 % = 0,35', why:'Procento se dělí stem, ne deseti. 35 % = 35/100 = 0,35.'},
   {wrong:'1 % z 400 = 40', right:'1 % z 400 = 4', why:'1 % je setina — děl základ stem, ne deseti. 400 : 100 = 4.'},
  ],
- intro: '🪙 Hlídač zlatých mincí střeží pokladnici. Bez pochopení procentové části tě sem nepustí — a bez kódu se trezor neotevře!',
+ intro: '🪙 Hlídač zlatých mincí střeží pokladnici. Bez pochopení procentové části ti trezor neotevře!',
  sections: [
   { h: 'Co je procento?',
     p: ['Procento (%) je <b>setina celku</b>. 1 % = 1/100 = 0,01.',
@@ -470,7 +474,8 @@ window.RPG_LEARN_7 = {
   { h: 'Výpočet procentové části',
     p: ['<b>Vzorec:</b> z = C × p / 100 = C × (p/100).',
         'Převeď procento na desetinné číslo: 35 % = 0,35; 7 % = 0,07; 125 % = 1,25.',
-        'Příklad: 15 % z 240 = 240 × 0,15 = <b>36</b>.'] },
+        'Příklad: 15 % z 240 = 240 × 0,15 = <b>36</b>.',
+        'Stejně se počítá sleva i zdražení: sleva 25 % z 500 Kč je 500 × 0,25 = <b>125 Kč</b>, o tolik se cena sníží.'] },
   { h: 'Praktické tipy',
     p: ['Nejdřív spočítej <b>1 %</b> (vydělíš základ 100), pak přenásob.',
         '1 % z 400 = 4. &ensp; 5 % = 5 × 4 = 20. &ensp; 15 % = 15 × 4 = 60.',
@@ -494,22 +499,23 @@ window.RPG_LEARN_7 = {
 
 '5-2': {
  mistakes: [
-  {wrong:'Cena vzrostla ze 400 na 500, základ je 500', right:'základ je 400 (původní hodnota)', why:'Procentní změna se počítá vždy z PŮVODNÍ hodnoty. p = 100/400 × 100 = 25 %.'},
-  {wrong:'28 ze 40 = 28/40 = 0,7 %', right:'28/40 × 100 = 70 %', why:'Podíl je potřeba ještě vynásobit stem, aby vyšla procenta. 0,7 = 70 %.'},
-  {wrong:'36 Kč je 12 %, základ = 36 × 12', right:'C = 36 × 100 : 12 = 300 Kč', why:'Ze známé části a procent se základ počítá jako z × 100 : p, ne prostým násobením.'},
+  {wrong:'Cena vzrostla ze 400 na 500 → základ je 500', right:'Cena vzrostla ze 400 na 500 → základ je 400', why:'Procentní změna se počítá vždy z PŮVODNÍ hodnoty. p = 100/400 × 100 = 25 %.'},
+  {wrong:'28 ze 40 = 0,7 %', right:'28 ze 40 = 70 %', why:'Podíl je potřeba ještě vynásobit stem, aby vyšla procenta. 0,7 = 70 %.'},
+  {wrong:'36 Kč je 12 % → základ = 36 × 12', right:'36 Kč je 12 % → základ = 36 : 12 × 100', why:'Ze známé části a procent se základ počítá jako z × 100 : p, ne prostým násobením.'},
  ],
  intro: '⚱️ Strážce urny tě vyzkouší na obrácené úlohy: dokážeš najít základ nebo počet procent?',
  sections: [
   { h: 'Počet procent p',
     p: ['Máme základ C a část z. Kolik procent?',
         '<b>p = z / C × 100</b>.',
-        'Příklad: Ze 40 žáků udělalo test 28. Kolik procent? p = 28/40 × 100 = <b>70 %</b>.'] },
+        'Příklad: Ze 40 žáků udělalo test 28. Kolik procent? p = 28/40 × 100 = <b>70 %</b>.',
+        'Nevyjde-li celé číslo a zadání chce celá procenta, zaokrouhli až výsledek: 20 ze 150 → 20/150 × 100 = 13,33… → <b>13 %</b>.'] },
   { h: 'Základ C',
     p: ['Víme část z a počet procent p, hledáme základ.',
         '<b>C = z × 100 / p</b>.',
         'Příklad: 36 Kč je 12 % z čeho? C = 36 × 100 / 12 = <b>300 Kč</b>.',
         '<span style="color:#ff5555">⚠️ Základ je PŮVODNÍ hodnota — ne hodnota po změně!</span> Pokud cena vzrostla ze 400 na 500 Kč, základ je 400, ne 500.'] },
-  { h: 'Procentové zvýšení a snížení',
+  { h: 'Procentové zvýšení a snížení (zdražení a sleva)',
     p: ['<b>Zvýšení o p %:</b> nová = C × (1 + p/100). &ensp; Příklad: 500 × 1,10 = <b>550 Kč</b>.',
         '<b>Snížení o p %:</b> nová = C × (1 − p/100). &ensp; Příklad: 500 × 0,80 = <b>400 Kč</b>.'] },
  ],
@@ -529,9 +535,9 @@ window.RPG_LEARN_7 = {
 
 '5-3': {
  mistakes: [
-  {wrong:'Zdražení o 20 % a pak sleva 20 % → původní cena', right:'1000 × 1,2 × 0,8 = 960 Kč (méně!)', why:'Druhé procento se počítá z JINÉHO (většího) základu, takže se zdražení a sleva nevyruší.'},
-  {wrong:'Po slevě 20 % je 320 Kč, původní = 320 : 0,20', right:'C = 320 : 0,80 = 400 Kč', why:'320 Kč odpovídá 80 % ceny (100 − 20). Dělí se 0,80, ne procentem slevy.'},
-  {wrong:'Sleva 30 % z 600: 600 − 30 = 570 Kč', right:'600 × 0,70 = 420 Kč', why:'30 % je podíl z ceny (0,30 × 600 = 180 Kč), ne 30 korun. Odečti procentní část, ne číslo 30.'},
+  {wrong:'Zdražení o 20 % a pak sleva 20 % → stejná cena jako předtím', right:'Zdražení o 20 % a pak sleva 20 % → nižší cena než předtím', why:'Druhé procento se počítá z JINÉHO (většího) základu, takže se zdražení a sleva nevyruší.'},
+  {wrong:'Po slevě 20 % stojí 320 Kč → původně 320 : 0,20', right:'Po slevě 20 % stojí 320 Kč → původně 320 : 0,80', why:'320 Kč odpovídá 80 % ceny (100 − 20). Dělí se 0,80, ne procentem slevy.'},
+  {wrong:'Sleva 30 % z 600 Kč → 600 − 30 = 570 Kč', right:'Sleva 30 % z 600 Kč → 600 × 0,70 = 420 Kč', why:'30 % je podíl z ceny (0,30 × 600 = 180 Kč), ne 30 korun. Odečti procentní část, ne číslo 30.'},
  ],
  intro: '👑 Pokladník faraona ti zadá záludné slovní úlohy. Sleva, zdražení, DPH, zpětný výpočet — a brána do pokladnice se otevře!',
  sections: [
@@ -547,7 +553,7 @@ window.RPG_LEARN_7 = {
     p: ['Po slevě 20 % vyjde 320 Kč. Jaká byla původní cena?',
         '320 Kč = 80 % původní ceny. → C = 320 / 0,80 = <b>400 Kč</b>.',
         '<span style="color:#ff5555">⚠️ Nedělíme procentem (20 %), ale (1 − p/100) = 0,80!</span>',
-        'Obecně: <b>C = hodnota_po_slevě / (1 − p/100)</b>.'] },
+        'Obecně: <b>C = hodnota po slevě : (1 − p/100)</b>.'] },
  ],
  formulas: [
   '<b>Cena po slevě p %:</b> C × (1 − p/100)',
@@ -566,9 +572,9 @@ window.RPG_LEARN_7 = {
 
 '6-1': {
  mistakes: [
-  {wrong:'Přes osu y: (3, 2) → (3, −2)', right:'(−3, 2)', why:'Osa y je svislá, zrcadlí doleva/doprava → mění se x. Znaménko y se mění až přes osu x.'},
-  {wrong:'Obraz posunu na druhou stranu osy, jak vyjde', right:'stejná vzdálenost od osy jako vzor, na kolmici', why:'Osová souměrnost zachovává vzdálenost bodu od osy a spojnice bod–obraz je kolmá na osu.'},
-  {wrong:'Obdélník má 4 osy souměrnosti', right:'obdélník má jen 2 osy', why:'Úhlopříčky obdélníku nejsou osy (nepřekryjí ho). Osami jsou jen dvě středové přímky.'},
+  {wrong:'Přes osu y: (3, 2) → (3, −2)', right:'Přes osu y: (3, 2) → (−3, 2)', why:'Osa y je svislá, zrcadlí doleva/doprava → mění se x. Znaménko y se mění až přes osu x.'},
+  {wrong:'Obraz leží za osou libovolně daleko', right:'Obraz leží za osou stejně daleko jako vzor', why:'Osová souměrnost zachovává vzdálenost bodu od osy a spojnice bod–obraz je kolmá na osu.'},
+  {wrong:'Obdélník má 4 osy souměrnosti', right:'Obdélník má 2 osy souměrnosti', why:'Úhlopříčky obdélníku nejsou osy (nepřekryjí ho). Osami jsou jen dvě středové přímky.'},
  ],
  intro: '🪞 Strážce zrcadel tě vyzve: „Najdi obraz každého bodu přes osu.“ Kdo neovládá osovou souměrnost, v té místnosti zabloudí!',
  sections: [
@@ -585,7 +591,7 @@ window.RPG_LEARN_7 = {
         'Přes osu <b>x = k</b> (svislá přímka): vzdálenost od x = k zůstane, ale strana se prohodí.'] },
   { h: 'Vlastnosti a příklady ze života',
     p: ['Souměrnost zachovává vzdálenosti a úhly (jde o shodné zobrazení).',
-        'Příklady os souměrnosti: čtverec (4 osy), obdélník (2 osy), rovnoramenný trojúhelník (1 osa), kružnice (∞ os), písmena A, M, T, V.'] },
+        'Příklady os souměrnosti: čtverec (4 osy), obdélník (2 osy), kosočtverec (2 osy, jsou to úhlopříčky), rovnoramenný trojúhelník (1 osa), kružnice (∞ os), písmena A, M, T, V.'] },
  ],
  formulas: [
   '<b>Přes osu y:</b> (x, y) → (−x, y)',
@@ -602,9 +608,9 @@ window.RPG_LEARN_7 = {
 
 '6-2': {
  mistakes: [
-  {wrong:'Přes střed O mění jen jednu souřadnici', right:'(x, y) → (−x, −y) — mění se OBĚ', why:'Středová souměrnost = otočení o 180°, obě souřadnice změní znaménko. Jen jednu mění osová souměrnost.'},
-  {wrong:'Přes S[3,4]: B[1,2] → (3−1, 4−2) = (2, 2)', right:'obraz = 2S − X → (2·3−1, 2·4−2) = (5, 6)', why:'Vzorec je 2S − X, ne S − X. Střed leží uprostřed úsečky bod–obraz, ne v koncovém bodě.'},
-  {wrong:'Osová a středová souměrnost dají stejný obraz', right:'osová zrcadlí, středová otočí o 180°', why:'Osový obraz je zrcadlový (zamění levou/pravou stranu), středový je otočený a nezrcadlí.'},
+  {wrong:'Přes střed O se mění jedna souřadnice', right:'Přes střed O se mění obě souřadnice', why:'Středová souměrnost = otočení o 180°, obě souřadnice změní znaménko. Jen jednu mění osová souměrnost.'},
+  {wrong:'Přes střed S[3, 4]: B[1, 2] → [2, 2]', right:'Přes střed S[3, 4]: B[1, 2] → [5, 6]', why:'Vzorec je 2S − X, ne S − X. Střed leží uprostřed úsečky bod–obraz, ne v koncovém bodě.'},
+  {wrong:'Osová a středová souměrnost dají stejný obraz', right:'Osová a středová souměrnost dají různý obraz', why:'Osový obraz je zrcadlový (zamění levou/pravou stranu), středový je otočený a nezrcadlí.'},
  ],
  intro: '🌗 Duch středu říká: „Každý bod má svůj pár přes střed souměrnosti.“ Pochop středovou souměrnost a projdi dalším portálem!',
  sections: [
@@ -623,7 +629,7 @@ window.RPG_LEARN_7 = {
   { h: 'Porovnání: osová vs. středová',
     p: ['<b>Osová:</b> obraz je zrcadlový (levá a pravá ruka se zamění).',
         '<b>Středová:</b> obraz je otočen o 180°, není zrcadlový.',
-        'Středově souměrné obrazce: kružnice, čtverec, obdélník, rovnoběžník, písmena S, Z, N.'] },
+        'Středově souměrné obrazce: kružnice, čtverec, obdélník, kosočtverec, rovnoběžník, písmena S, Z, N. U čtyřúhelníků je střed souměrnosti tam, kde se protínají úhlopříčky.'] },
  ],
  formulas: [
   '<b>Obraz X přes S:</b> X\' = 2S − X',
@@ -639,9 +645,9 @@ window.RPG_LEARN_7 = {
 
 '6-3': {
  mistakes: [
-  {wrong:'Shoda všech tří úhlů (uuu) stačí ke shodnosti', right:'uuu dává jen podobnost, ne shodnost', why:'Stejné úhly mají i zvětšené/zmenšené trojúhelníky. Ke shodnosti je nutná i délka aspoň jedné strany.'},
-  {wrong:'Dvě strany a nepřilehlý úhel (SSU) vždy určí shodnost', right:'obecně ne — existují dva různé trojúhelníky', why:'Věta SSU obecně neplatí; funguje jen výjimka Ssu u pravoúhlých trojúhelníků (přepona + odvěsna).'},
-  {wrong:'V zápisu ABC ≅ DEF nezáleží na pořadí vrcholů', right:'pořadí musí sedět: A↔D, B↔E, C↔F', why:'Zápis říká, které vrcholy si odpovídají. Přeházené pořadí označuje jiné dvojice stran a úhlů.'},
+  {wrong:'Stejné tři úhly stačí ke shodnosti', right:'Stejné tři úhly stačí jen k podobnosti', why:'Stejné úhly mají i zvětšené/zmenšené trojúhelníky. Ke shodnosti je nutná i délka aspoň jedné strany.'},
+  {wrong:'Dvě strany a nepřilehlý úhel určí shodnost vždy', right:'Dvě strany a nepřilehlý úhel neurčí shodnost vždy', why:'Věta SSU obecně neplatí; funguje jen výjimka Ssu u pravoúhlých trojúhelníků (přepona + odvěsna).'},
+  {wrong:'V zápisu ABC ≅ DEF nezáleží na pořadí vrcholů', right:'V zápisu ABC ≅ DEF záleží na pořadí vrcholů', why:'Zápis říká, které vrcholy si odpovídají. Přeházené pořadí označuje jiné dvojice stran a úhlů.'},
  ],
  intro: '🔺 Kněz shodnosti tě prověří na věty o shodnosti trojúhelníků. Zvládneš je všechny a otevřeš posvátnou schránu?',
  sections: [
@@ -678,9 +684,9 @@ window.RPG_LEARN_7 = {
 
 '7-1': {
  mistakes: [
-  {wrong:'Obsah rovnoběžníku = a × (délka boční strany)', right:'S = a · v, kde v je KOLMÁ výška', why:'Do vzorce patří kolmá vzdálenost základen, ne délka šikmého ramene (to je delší).'},
-  {wrong:'Obsah lichoběžníku = (a + c) · v', right:'S = (a + c)/2 · v', why:'Chybí dělení dvěma — bereš PRŮMĚR obou základen, ne jejich součet.'},
-  {wrong:'Obsah trojúhelníku = a · v_a', right:'S = a · v_a / 2', why:'Trojúhelník je půlka rovnoběžníku, proto se dělí dvěma.'},
+  {wrong:'Obsah rovnoběžníku = strana · sousední strana', right:'Obsah rovnoběžníku = strana · výška na ni', why:'Do vzorce patří kolmá vzdálenost základen, ne délka šikmého ramene (to je delší).'},
+  {wrong:'Obsah lichoběžníku = (a + c) · v', right:'Obsah lichoběžníku = (a + c) · v / 2', why:'Chybí dělení dvěma — bereš PRŮMĚR obou základen, ne jejich součet.'},
+  {wrong:'Obsah trojúhelníku = strana · výška na ni', right:'Obsah trojúhelníku = strana · výška na ni : 2', why:'Trojúhelník je půlka rovnoběžníku, proto se dělí dvěma.'},
  ],
  intro: '🟫 Dlaždič velké pyramidy pokládá různé čtyřúhelníkové dlaždice. Musíš spočítat jejich obsahy — každá má jiný vzorec!',
  sections: [
@@ -714,8 +720,8 @@ window.RPG_LEARN_7 = {
 '7-2': {
  mistakes: [
   {wrong:'1 m³ = 1 000 cm³', right:'1 m³ = 1 000 000 cm³', why:'Objemové jednotky mají krok 1000, ale mezi m a cm jsou DVA kroky (m → dm → cm): 1000 × 1000.'},
-  {wrong:'Povrch kvádru = a·b + b·c + a·c', right:'S = 2·(a·b + b·c + a·c)', why:'Každá ze tří stěn je na tělese dvakrát (protilehlé páry), proto krát 2.'},
-  {wrong:'Objem a povrch mají stejnou jednotku', right:'objem cm³, povrch cm²', why:'Objem plní vnitřek (třetí mocnina jednotky), povrch je obal (druhá mocnina). Hlídej jednotku v otázce.'},
+  {wrong:'Povrch kvádru = a·b + b·c + a·c', right:'Povrch kvádru = 2 · (a·b + b·c + a·c)', why:'Každá ze tří stěn je na tělese dvakrát (protilehlé páry), proto krát 2.'},
+  {wrong:'Objem i povrch píšeme v cm³', right:'Objem píšeme v cm³, povrch v cm²', why:'Objem plní vnitřek (třetí mocnina jednotky), povrch je obal (druhá mocnina). Hlídej jednotku v otázce.'},
  ],
  intro: '📦 Strážce hrobky ohlídá kvádr plný pokladů. Musíš spočítat povrch i objem — jinak tě zamkne uvnitř navždy!',
  sections: [
@@ -749,9 +755,9 @@ window.RPG_LEARN_7 = {
 
 '7-3': {
  mistakes: [
-  {wrong:'1/2 + 1/3 = 2/5', right:'3/6 + 2/6 = 5/6', why:'Jmenovatele se nesčítají — nejdřív sjednoť na NSN, pak sečti čitatele.'},
-  {wrong:'Po zdražení o 20 % je 360 Kč, původní = 360 : 0,20', right:'C = 360 : 1,20 = 300 Kč', why:'360 Kč odpovídá 120 % původní ceny. Dělí se 1,20, ne procentem změny.'},
-  {wrong:'−3² = 9', right:'−3² = −9; jen (−3)² = 9', why:'Bez závorky se umocňuje jen trojka, minus zůstává vepředu.'},
+  {wrong:'1/2 + 1/3 = 2/5', right:'1/2 + 1/3 = 5/6', why:'Jmenovatele se nesčítají — nejdřív sjednoť na NSN, pak sečti čitatele.'},
+  {wrong:'Po zdražení o 20 % stojí 360 Kč → původně 360 : 0,20', right:'Po zdražení o 20 % stojí 360 Kč → původně 360 : 1,20', why:'360 Kč odpovídá 120 % původní ceny. Dělí se 1,20, ne procentem změny.'},
+  {wrong:'−3² = 9', right:'−3² = −9', why:'Bez závorky se umocňuje jen trojka, minus zůstává vepředu.'},
  ],
  intro: '🗿 Strážce pyramidy — finální boss! Prověří tě ze všech témat Ztraceného chrámu. Připrav se a osvěž si klíčové vzorce!',
  sections: [

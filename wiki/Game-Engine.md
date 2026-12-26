@@ -23,6 +23,10 @@ Kde přesně co je, najdeš ve zdrojáku podle názvu funkce. Proč je to tak, j
 | `rpg-sprite-core.js` | kreslení postav a arén pro všech sedm ročníků |
 | `rpg-hero-portraits.js` | portréty na kartách hubu (kopie arénových mřížek, hlídá test) |
 | `rpg-icons.js` | pixelové ikony rozhraní |
+| `rpg-emoji.js` | emoji v textech nahradí pixelovou kresbou (znak v textu zůstává, píše se normálně) |
+| `rpg-ikony.js`, `rpg-artefakty.js`, `rpg-odznaky.js` | obrázky oblastí, artefaktů a odznaků (mřížky 32 × 32) |
+| `rpg-bossove.js`, `rpg-bossove-N.js` | protivník každé mise podle jména (21 na ročník) |
+| `rpg-kosmetika.js`, `rpg-temata.js`, `rpg-mazlicci.js`, `rpg-vitezstvi.js` | rámečky, pozadí, mazlíčci a efekty z obchodu |
 | `rpg-learn-svg.js` | obrázky do teorie 1. stupně (`window.RPGDia`) |
 | `rpg-teorie.js` | teorie mimo herní postup: odkaz `?teorie=<mise>`, projektor `&projektor=1`, návrat z tréninku |
 | `rpg-teorie-rejstrik.js` | generovaný seznam všech témat teorie (`tools/teorie-rejstrik.cjs`) |
