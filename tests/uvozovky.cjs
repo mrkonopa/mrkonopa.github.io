@@ -1,6 +1,6 @@
 /* České uvozovky v textech, které vidí žák nebo učitel: po „ musí přijít “, ne rovná " (ani ”).
    Jedno místo pro všechny testy i pro ruční hledání:  node tests/uvozovky.cjs [soubor …]
-   (bez argumentu projde všechny RPG hry, konzoli, teorii a přijímačky)
+   (bez argumentu projde všechny stránky a skripty webu)
    Čte ZDROJÁK (JS i HTML se skripty) a dívá se jen na to, co se může zobrazit: obsah řetězců a šablon v kódu,
    text mezi značkami a textové atributy. Komentáře, regulární výrazy, styly a uvozovky kolem hodnot atributů
    přeskakuje. Kousky jednoho řetězu ('„' + jm + '"') bere za sebou, takže najde i uvozovku zavřenou jinde.
@@ -111,13 +111,19 @@ function najdi(src, html) {
 }
 const soubor = f => najdi(fs.readFileSync(f, 'utf8'), /\.html$/.test(f));
 
-/* Soubory, na které se pravidlo vztahuje: všechny RPG hry s konzolí a teorií + přijímačky (bez ručního seznamu). */
+/* Soubory, na které se pravidlo vztahuje: všechny stránky a skripty webu. Prochází se složky (žádný ruční seznam), takže nová
+   stránka nebo skript se kontroluje sám; vynechá se jen to, co se na webu nezobrazuje, a cizí knihovna. */
+const MIMO = new Set(['node_modules', 'vendor', 'tests', 'tools', 'docs']);
 function soubory(ROOT = path.join(__dirname, '..')) {
-  const P = path.join(ROOT, 'projects'), PZ = path.join(P, 'prijimacky-matematika');
-  return [
-    ...fs.readdirSync(P).filter(f => /^(?:rpg-.*\.(?:js|html)|teorie\.html)$/.test(f)).map(f => path.join(P, f)),
-    ...fs.readdirSync(PZ).filter(f => /\.(?:js|html)$/.test(f)).map(f => path.join(PZ, f)),
-  ].sort();
+  const out = [];
+  (function projdi(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('.')) continue;
+      if (e.isDirectory()) { if (!MIMO.has(e.name)) projdi(path.join(d, e.name)); }
+      else if (/\.(?:js|html)$/.test(e.name)) out.push(path.join(d, e.name));
+    }
+  })(ROOT);
+  return out.sort();
 }
 module.exports = { najdi, soubor, soubory, kouskyJS, kouskyHTML };
 

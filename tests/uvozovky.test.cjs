@@ -1,5 +1,5 @@
-/* uvozovky.test.cjs — česká přímá řeč a citace v textech RPG her, teorie, konzole a přijímaček končí “, ne rovnou "
-   (25. 12. 2026: 281 míst ve 21 souborech začínalo „ a končilo "). Měřidlo je v uvozovky.cjs, tady se pustí na všechny
+/* uvozovky.test.cjs — česká přímá řeč a citace v textech celého webu končí “, ne rovnou " (25. 12. 2026: 281 míst ve 21 souborech
+   her, teorie, konzole a přijímaček začínalo „ a končilo "; 26. 12. 2026 dalších 9 v únikovkách, podmínkách, soukromí a zápisku z cest). Měřidlo je v uvozovky.cjs, tady se pustí na všechny
    soubory (seznam se bere ze složky) a ověří se, že vadu opravdu vidí: na malých případech a na KAŽDÉ správné uvozovce,
    která v souborech je — rozbijí se v paměti všechny a počet nálezů musí přesně sedět. Čistý Node.
    © Vojtěch Konopa */
@@ -41,7 +41,7 @@ const PRIPADY = [
 for (const [jm, src, ceka, html] of PRIPADY) { const d = D(src, html); ok(jm + ': ' + (ceka || 'v pořádku'), d === ceka, 'vyšlo „' + d + '“'); }
 
 console.log('\n── Všechny soubory ──\n');
-const S = soubory(), jm = f => path.relative(path.join(__dirname, '..', 'projects'), f);
+const S = soubory(), jm = f => path.relative(path.join(__dirname, '..'), f).split(path.sep).join('/');
 let otevreno = 0, kousku = 0, rozbito = 0; const vady = [], nechycene = [];
 for (const f of S) {
   const src = fs.readFileSync(f, 'utf8'), html = /\.html$/.test(f), r = najdi(src, html);
@@ -57,13 +57,18 @@ ok(`citace a přímá řeč končí “ (${S.length} souborů, ${otevreno} otev�
 vady.slice(0, 20).forEach(v => console.log('        • ' + v));
 ok(`každá z ${rozbito} správných uvozovek, změněná na rovnou, se ohlásí`, nechycene.length === 0, nechycene.join(' | '));
 
-/* Pojistky proti planému běhu. Naměřeno 25. 12. 2026: 96 982 kousků textu a 543 otevřených uvozovek v 90 souborech; počty jsou přesné, nic se nelosuje. */
+/* Pojistky proti planému běhu. Naměřeno 26. 12. 2026: 115 175 kousků textu a 552 otevřených uvozovek ve 131 souborech; počty jsou přesné, nic se nelosuje. */
 const maSoubor = re => S.filter(f => re.test(path.basename(f))).length;
+/* Zápisky z cest jsou anglicky: tam „ nepatří vůbec, ani zavřená česky (správně je “war port”). */
+const EN = S.filter(f => /^travels\/.*\.html$/.test(jm(f)) && /<html[^>]*\blang="en"/.test(fs.readFileSync(f, 'utf8'))), ceske = EN.filter(f => soubor(f).otevreno > 0);
+ok(`anglické zápisky z cest nemají česky otevřenou uvozovku „ (${EN.length} stránek)`, EN.length >= 9 && ceske.length === 0, EN.length + ' stránek; ' + ceske.map(jm).join(', '));
+const { STRANKY } = require('./stranky.cjs'), chybi = STRANKY.filter(x => !S.some(f => '/' + jm(f) === x.url.split(/[?#]/)[0]));
+ok(`kontroluje se každá stránka ze společného seznamu auditů (${STRANKY.length})`, STRANKY.length >= 40 && chybi.length === 0, chybi.map(x => x.url).join(', '));
 ok('v seznamu je všech 7 her, teorií, bank úloh a bank souboje, konzole, hub a stránky přijímaček',
   [/^rpg-mat-[3-9]\.html$/, /^rpg-learn-[3-9]\.js$/, /^rpg-tasks-[3-9]\.js$/, /^rpg-battle-[3-9]\.js$/].every(re => maSoubor(re) === 7)
   && ['rpg-ucitel.html', 'rpg-matematika.html', 'teorie.html', 'rpg-cermat-9.js', 'test.html', 'prijimacky-core.js', 'prijimacky-gen.js'].every(n => S.some(f => path.basename(f) === n)));
 ok('teorie každého ročníku má v textech uvozovky (čte se obsah, ne prázdno)', [3, 4, 5, 6, 7, 8, 9].every(g => soubor(S.find(f => f.endsWith(`rpg-learn-${g}.js`))).otevreno > 0));
-ok(`přečetlo se dost textu (${kousku} kousků, ${otevreno} uvozovek)`, kousku >= 90000 && otevreno >= 500, 'čekáno ≥ 90 000 a ≥ 500');
+ok(`přečetlo se dost textu (${kousku} kousků, ${otevreno} uvozovek)`, kousku >= 108000 && otevreno >= 520, 'čekáno ≥ 108 000 a ≥ 520');
 
 console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌`);
 process.exitCode = fail ? 1 : 0;
