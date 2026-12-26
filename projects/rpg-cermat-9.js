@@ -93,7 +93,7 @@
           prompt: `Vypočítejte, kolikrát je součet čísel ${a} a ${b} větší než druhá odmocnina ze součinu čísel ${a} a ${b}.`,
           ans: String(q),
           sol: [
-            `„Kolikrát větší" znamená DĚLENÍ. Spočítej zvlášť součet a odmocninu ze součinu a teprve pak je vyděl.`,
+            `„Kolikrát větší“ znamená DĚLENÍ. Spočítej zvlášť součet a odmocninu ze součinu a teprve pak je vyděl.`,
             `Součet: ${a} + ${b} = ${a + b}.`,
             `Součin: ${a} · ${b} = ${a * b} a √${a * b} = ${r}, protože ${r} · ${r} = ${a * b}.`,
             `${a + b} : ${r} = ${cz(q)}, součet je tedy ${cz(q)}krát větší.`
@@ -388,7 +388,7 @@
             `Kratší strany mají ${q - 1}/${q} nejdelší strany x, obvod je tedy x + 3 · ${q - 1}/${q} · x = ${4 * q - 3}/${q} · x. Nejdelší strana: x = ${m(obvodCm)} · ${q} : ${4 * q - 3} = ${m(delsi)} m, protější (kratší) ${m(kratsi)} m.`,
             `Na nejdelší straně je ${delsi} : ${dCm} = ${q * u} mezer, na protější ${kratsi} : ${dCm} = ${(q - 1) * u} mezer. Rozdíl: ${q * u} − ${(q - 1) * u} = ${u}.`] },
         { key: '8.3', points: 1, prompt: `Po obvodu záhonu se pravidelně střídají stejně početné skupinky červeně kvetoucích rostlin s dvojicemi bíle kvetoucích rostlin. Určete nejmenší možný počet červeně kvetoucích rostlin po obvodu záhonu.`, ans: String(cervenych),
-          sol: [`Obvod se skládá ze stejných úseků „skupinka červených + dvojice bílých". Počet úseků proto musí dělit počet všech rostlin ${N}. Červených je nejméně, když je úseků co nejvíc — každý úsek má ale aspoň 1 červenou, tedy aspoň 3 rostliny.`,
+          sol: [`Obvod se skládá ze stejných úseků „skupinka červených + dvojice bílých“. Počet úseků proto musí dělit počet všech rostlin ${N}. Červených je nejméně, když je úseků co nejvíc — každý úsek má ale aspoň 1 červenou, tedy aspoň 3 rostliny.`,
             `Největší dělitel čísla ${N}, pro který vyjdou aspoň 3 rostliny na úsek, je ${k}: ${N} : ${k} = ${N / k} ${skl(N / k, 'rostlina', 'rostliny', 'rostlin')} na úsek.`,
             `Bílých je ${k} · 2 = ${2 * k}, červených ${N} − ${2 * k} = ${cervenych}.`] }
       ]
@@ -504,7 +504,7 @@
         prompt: `Vypočítejte, o kolik je součin čísel ${a} a ${b} větší než jejich součet.`,
         ans: String(ans),
         sol: [
-          `„O kolik větší" znamená ROZDÍL. Spočítej proto obě čísla zvlášť a teprve pak je odečti.`,
+          `„O kolik větší“ znamená ROZDÍL. Spočítej proto obě čísla zvlášť a teprve pak je odečti.`,
           `Součin: ${a} · ${b} = ${a * b}. Součet: ${a} + ${b} = ${a + b}.`,
           `Rozdíl = ${a * b} − ${a + b} = ${ans}.`
         ] }]
@@ -780,7 +780,7 @@
             `Delší strana: ${b * 100} : ${dCm} = ${naB} mezer, kratší: ${a * 100} : ${dCm} = ${naA} mezer.`,
             `Rozdíl: ${naB} − ${naA} = ${rozdil}.`] },
         { key: '8.3', points: 1, prompt: `Sloupky se natírají po skupinkách po ${skup}. Kolik skupinek je celkem (${pocet} sloupků)?`, ans: String(pocet / skup),
-          sol: [`Skupinky mají po ${skup} sloupcích, takže celkový počet sloupků se touto velikostí dělí — kolikrát se skupinka „vejde" do všech sloupků.`,
+          sol: [`Skupinky mají po ${skup} sloupcích, takže celkový počet sloupků se touto velikostí dělí — kolikrát se skupinka „vejde“ do všech sloupků.`,
             `Sloupků je celkem ${pocet}.`,
             `Počet skupinek = ${pocet} : ${skup} = ${pocet / skup}.`] }
       ]
@@ -938,7 +938,7 @@
         prompt: `Určete, kolikrát více je ${kg} kg než ${cz(setinG / 100)} g.`,
         ans: String(ans),
         sol: [
-          `„Kolikrát více" znamená DĚLENÍ. Dělit ale jde jen stejné jednotky, takže nejdřív převeď.`,
+          `„Kolikrát více“ znamená DĚLENÍ. Dělit ale jde jen stejné jednotky, takže nejdřív převeď.`,
           `1 kg = 1000 g, takže ${kg} kg = ${gramu} g.`,
           `Dělit desetinným číslem se nemusíš: rozšiř obě čísla stem, podíl se tím nezmění — ${gramu * 100} : ${setinG}.`,
           `${gramu * 100} : ${setinG} = ${ans}, tedy ${ans}krát více.`
@@ -1915,7 +1915,7 @@
     return {
       no: 14, points: 2, title: 'Kroužky', kind: 'mc', okruh: 'data',
       svg: svgSloupce(jm, hod, neznamy),
-      prompt: `Žáci 9. tříd chodí do tří kroužků: ${jm.join(', ')}. Každý žák je právě v jednom z nich a celkem jich je ${celkem}. V grafu chybí počet žáků u kroužku „${jm[neznamy]}". Kolik žáků chodí do tohoto kroužku?`,
+      prompt: `Žáci 9. tříd chodí do tří kroužků: ${jm.join(', ')}. Každý žák je právě v jednom z nich a celkem jich je ${celkem}. V grafu chybí počet žáků u kroužku „${jm[neznamy]}“. Kolik žáků chodí do tohoto kroužku?`,
       options: sh.labels, ans: sh.correctLetter,
       sol: [`Každý žák je právě v jednom kroužku, takže se počty ve všech třech sloupcích sečtou na celkový počet.`,
         `Z grafu přečti známé sloupce: ${zn[0]} a ${zn[1]}, dohromady ${zn[0]} + ${zn[1]} = ${zn[0] + zn[1]}.`,
@@ -2069,7 +2069,7 @@
       prompt: `Ondřej i Klára jezdili o prázdninách na kole. Ondřej ujel ${R} km, což bylo o ${ZL_AK[k]} více, než ujela Klára. Kolik km ujela Klára?`,
       value: J, chyby: [R - R / k],
       sol: [
-        `„O ${ZL_AK[k]} více, než ujela Klára" bere za celek KLÁŘINU vzdálenost. Kdo odečte ${ZL_AK[k]} z Ondřejových ${R} km, bere ji z jiného, většího celku.`,
+        `„O ${ZL_AK[k]} více, než ujela Klára“ bere za celek KLÁŘINU vzdálenost. Kdo odečte ${ZL_AK[k]} z Ondřejových ${R} km, bere ji z jiného, většího celku.`,
         `Klára ujela ${dily(k)}, Ondřej o jeden víc, tedy ${dily(k + 1)} — a to je ${R} km.`,
         `Jeden díl: ${R} : ${k + 1} = ${dil} km.`,
         `Klára: ${dil} · ${k} = ${J} km.`
@@ -2127,7 +2127,7 @@
       prompt: `Letos má ${co} ${A} členů, což je o ${D} členů více než loni. O kolik procent má letos ${co} více členů než loni?`,
       value: q, chyby: [Math.round(100 * D / A), D],
       sol: [
-        `„O kolik procent víc než loni" bere za základ (100 %) LOŇSKÝ počet — přírůstek se porovnává s tím, co bylo, ne s tím, co je letos.`,
+        `„O kolik procent víc než loni“ bere za základ (100 %) LOŇSKÝ počet — přírůstek se porovnává s tím, co bylo, ne s tím, co je letos.`,
         `Loni: ${A} − ${D} = ${L} členů.`,
         `Přírůstek ${D} z loňských ${L}: ${D} : ${L} = ${pr(q)}.`,
         `${pr(q)} = ${q} %, letos je členů o ${q} % více.`
@@ -2145,7 +2145,7 @@
       prompt: `Ema utratila na výletě ${f[2]} svých úspor. ${velke(g[2])} z utracené částky zaplatila za ubytování. Kolik procent svých úspor dala Ema za ubytování?`,
       value: pct, chyby: [100 * f[0] / f[1], 100 * g[0] / g[1]],
       sol: [
-        `„${velke(g[2])} z utracené částky" se počítá z UTRACENÝCH peněz, ne ze všech úspor — zlomek ze zlomku se proto NÁSOBÍ.`,
+        `„${velke(g[2])} z utracené částky“ se počítá z UTRACENÝCH peněz, ne ze všech úspor — zlomek ze zlomku se proto NÁSOBÍ.`,
         `Ze všech úspor: ${f[0]}/${f[1]} · ${g[0]}/${g[1]} = ${f[0] * g[0]}/${f[1] * g[1]}.`,
         `${f[0] * g[0]}/${f[1] * g[1]} = ${pct}/100, tedy ${pct} %.`
       ]
@@ -2182,7 +2182,7 @@
       prompt: `V knihovně je naučných knih o ${ZL_AK[k]} méně než románů. O kolik procent je v knihovně románů více než naučných knih?`,
       value: pct, chyby: [Math.round(100 / k)],
       sol: [
-        `Pozor na základ: „o ${ZL_AK[k]} méně než románů" bere za celek ROMÁNY, ale otázka „o kolik procent víc než naučných" bere za celek NAUČNÉ knihy. Proto nevyjde znovu ${ZL_NOM[k]}.`,
+        `Pozor na základ: „o ${ZL_AK[k]} méně než románů“ bere za celek ROMÁNY, ale otázka „o kolik procent víc než naučných“ bere za celek NAUČNÉ knihy. Proto nevyjde znovu ${ZL_NOM[k]}.`,
         `Zvol románů ${dily(k)}, naučných knih je pak ${k} − 1 = ${dily(k - 1)}.`,
         `Románů je o 1 díl víc a ten se porovná s naučnými: 1 : ${k - 1} = ${pr(pct)}, tedy ${pct} %.`
       ]
@@ -2307,7 +2307,7 @@
       prompt: `Kamenný most stojí už ${roku(Z)}, tedy o ${p} % déle než rozhledna. Stáří altánu a rozhledny je v poměru ${u} : ${v}. Kolik let stojí altán?`,
       value: L, chyby: [G, Z * (100 - p) / 100, Z * u / v],
       sol: [
-        `„O ${p} % déle než rozhledna" bere za základ (100 %) stáří ROZHLEDNY — most tedy stojí ${100 + p} % jejího stáří. Odečíst ${p} % od ${Z} by znamenalo počítat z jiného celku.`,
+        `„O ${p} % déle než rozhledna“ bere za základ (100 %) stáří ROZHLEDNY — most tedy stojí ${100 + p} % jejího stáří. Odečíst ${p} % od ${Z} by znamenalo počítat z jiného celku.`,
         `Rozhledna: ${Z} : ${pr(100 + p)} = ${roku(G)}.`,
         `Poměr altán : rozhledna je ${u} : ${v}, rozhledna má tedy ${dily(v)}. Jeden díl: ${G} : ${v} = ${roku(G / v)}.`,
         `Altán: ${G / v} · ${u} = ${roku(L)}.`
@@ -3190,7 +3190,7 @@
             `${m}. obrazec má 6 · ${m} · ${m} = ${6 * m * m} trojúhelníků.`,
             `Šedých: ${6 * m * m} : 2 = ${3 * m * m}.`] },
         { key: '16.3', points: 2, prompt: `Určete, kolikátý obrazec má v posledním přidaném pásu ${G} šedých trojúhelníků.`, ans: String(n),
-          sol: [`Poslední pás n-tého obrazce má 6n² − 6(n − 1)² = 6 · (2n − 1) trojúhelníků a polovina z nich je šedá, tedy 3 · (2n − 1). Pozor: i 1. obrazec je takový „pás" (3 šedé), počítá se od něj.`,
+          sol: [`Poslední pás n-tého obrazce má 6n² − 6(n − 1)² = 6 · (2n − 1) trojúhelníků a polovina z nich je šedá, tedy 3 · (2n − 1). Pozor: i 1. obrazec je takový „pás“ (3 šedé), počítá se od něj.`,
             `3 · (2n − 1) = ${G}, tedy 2n − 1 = ${G} : 3 = ${2 * n - 1}.`,
             `n = (${2 * n - 1} + 1) : 2 = ${n}.`] }
       ]
@@ -3248,7 +3248,7 @@
             `Ta dvojice je ${a - 1} a ${a}.`,
             `Zuzka řekne ${a - 1} + ${a} = ${2 * a - 1}.`] },
         { key: '16.2', points: 1, prompt: `Jako ${P}. v pořadí bylo vysloveno číslo C, které později zaznělo ještě jednou. Určete číslo, které bylo vysloveno bezprostředně předtím, než podruhé zaznělo číslo C.`, ans: String(2 * C - 3),
-          sol: [`Každá trojice je „Mirek liché, Mirek sudé, Zuzka součet". ${P}. číslo je tedy poslední v ${b}. trojici — Zuzčin součet.`,
+          sol: [`Každá trojice je „Mirek liché, Mirek sudé, Zuzka součet“. ${P}. číslo je tedy poslední v ${b}. trojici — Zuzčin součet.`,
             `${b}. trojice obsahuje Mirkova čísla ${2 * b - 1} a ${2 * b}, takže C = ${2 * b - 1} + ${2 * b} = ${C}. Podruhé ho řekne Mirek, a protože je liché, začíná jím novou trojici.`,
             `Bezprostředně před ním zazní Zuzčin součet předchozí dvojice: ${C - 2} + ${C - 1} = ${2 * C - 3}.`] },
         { key: '16.3', points: 2, prompt: `Určete největší číslo, které mezi prvními ${L} vyslovenými čísly zaznělo dvakrát.`, ans: String(nej),
@@ -4460,7 +4460,7 @@
       intro: `Na výrobu dortu byly použity dvě různé formy tvaru pravidelného čtyřbokého hranolu. Podstavná hrana první formy je ${a1} cm a podstavná hrana druhé formy je o čtvrtinu menší. Výška obou forem je stejná, a to ${h} cm. Dvoupatrový dort je složen z většího a menšího korpusu. Každý korpus má stejný objem jako forma, v níž byl upečen.`,
       prompt: `Jaký je celkový objem obou korpusů dvoupatrového dortu?`,
       options: sh.labels, ans: sh.correctLetter,
-      sol: [`Objem hranolu se čtvercovou podstavou je hrana krát hrana krát výška. „O čtvrtinu menší" znamená, že se z hrany čtvrtina ODEČTE — zbudou tři čtvrtiny, ne jedna.`,
+      sol: [`Objem hranolu se čtvercovou podstavou je hrana krát hrana krát výška. „O čtvrtinu menší“ znamená, že se z hrany čtvrtina ODEČTE — zbudou tři čtvrtiny, ne jedna.`,
         `Menší hrana: ${a1} − ${a1} : 4 = ${a2} cm. Korpusy: ${a1} · ${a1} · ${h} = ${tis(h * a1 * a1)} cm³ a ${a2} · ${a2} · ${h} = ${tis(h * a2 * a2)} cm³.`,
         `Celkem: ${tis(h * a1 * a1)} + ${tis(h * a2 * a2)} = ${tis(V)}, objem je ${tis(V)} cm³${odpovedMC(sh)}`]
     };
@@ -4635,7 +4635,7 @@
       intro: `Jonáš a Beáta se zapojili do programu Ptačí hodinka. Každý v okolí svého krmítka sledoval výskyt ptáků (${JM.join(', ')}) v průběhu jedné vybrané hodiny. U každého ptačího druhu zaznamenali do grafu vždy nejvyšší počet jedinců spatřených najednou. Jonáš spatřil pět druhů ptáků, zatímco Beáta pouze čtyři z nich. Oba dohromady zaznamenali pěnkav o ${d} méně než sýkor. Jonáš zaznamenal celkem o pětinu více ptačích jedinců než Beáta.`,
       prompt: `Kolik jedinců brhlíka lesního zaznamenala Beáta?`,
       options: sh.labels, ans: sh.correctLetter,
-      sol: [`V grafu chybějí dvě hodnoty: Jonášovy pěnkavy a Beátiny brhlíky. Pěnkavy dopočítáš z porovnání se sýkorami, brhlíky z celkových počtů — „o pětinu více" znamená, že Jonášův součet je 1,2násobek Beátina.`,
+      sol: [`V grafu chybějí dvě hodnoty: Jonášovy pěnkavy a Beátiny brhlíky. Pěnkavy dopočítáš z porovnání se sýkorami, brhlíky z celkových počtů — „o pětinu více“ znamená, že Jonášův součet je 1,2násobek Beátina.`,
         `Sýkor dohromady ${J[2]} + ${B[2]} = ${J[2] + B[2]}, pěnkav o ${d} méně, tedy ${J[2] + B[2] - d}; Jonášových pěnkav ${J[2] + B[2] - d} − ${B[4]} = ${J[4]}. Jonáš celkem ${J.join(' + ')} = ${sJ}.`,
         `Beáta celkem ${sJ} : 1,2 = ${sB}; bez brhlíků má ${ostatni.join(' + ')} = ${sB - x}, brhlíků tedy ${sB} − ${sB - x} = ${x}${odpovedMC(sh)}`]
     };
@@ -4651,12 +4651,12 @@
       intro: `Větší sud má ${slovy} větší objem než menší sud. Objem většího sudu je ${V} litrů.`,
       parts: [
         { key: '6.1', points: 1, prompt: `Vypočítejte v litrech objem menšího sudu.`, ans: String(men),
-          sol: [`„${slovy.charAt(0).toUpperCase() + slovy.slice(1)} větší" se počítá z MENŠÍHO sudu: větší sud je menší sud a k tomu ještě ${n === 3 ? 'jeho třetina' : n === 4 ? 'jeho čtvrtina' : 'jeho pětina'}. Proto menší sud NEdostaneš tak, že od většího odečteš ${slovy.slice(2)} většího.`,
+          sol: [`„${slovy.charAt(0).toUpperCase() + slovy.slice(1)} větší“ se počítá z MENŠÍHO sudu: větší sud je menší sud a k tomu ještě ${n === 3 ? 'jeho třetina' : n === 4 ? 'jeho čtvrtina' : 'jeho pětina'}. Proto menší sud NEdostaneš tak, že od většího odečteš ${slovy.slice(2)} většího.`,
             `Menší sud má ${n} ${skl(n, 'díl', 'díly', 'dílů')}, větší ${n} + 1 = ${n + 1} ${skl(n + 1, 'díl', 'díly', 'dílů')}: 1 díl = ${V} : ${n + 1} = ${d} l.`,
             `Menší sud = ${n} · ${d} = ${men} l.`] },
         { key: '6.2', points: 1, prompt: `O kolik procent je objem menšího sudu menší než objem většího sudu?${presne ? '' : ' Výsledek zaokrouhlete na desetiny procenta.'}`,
           ans: String(presne ? pct : r1(pct)),
-          sol: [`Procenta se počítají z toho, s ČÍM srovnáváš. Ptáme se, o kolik je menší sud menší než VĚTŠÍ, takže základem (100 %) je větší sud — proto nevyjde totéž číslo jako „${slovy}".`,
+          sol: [`Procenta se počítají z toho, s ČÍM srovnáváš. Ptáme se, o kolik je menší sud menší než VĚTŠÍ, takže základem (100 %) je větší sud — proto nevyjde totéž číslo jako „${slovy}“.`,
             `Rozdíl objemů: ${V} − ${men} = ${d} l.`,
             `${d} l z ${V} l je ${d} : ${V} · 100 ${presne ? '=' : '≈'} ${cz(presne ? pct : r1(pct))} %.`] }
       ]
@@ -4700,7 +4700,7 @@
           prompt: `Vyjádřete výrazem s proměnnou p počet stromů vysázených v sobotu.`,
           ans: `${zSo[0]}/${zSo[1]} p`,
           sol: [
-            `„O ${slovo} více" znamená celý páteční počet p a k tomu ještě ${slovo} z něj, tedy 1/${k} p.`,
+            `„O ${slovo} více“ znamená celý páteční počet p a k tomu ještě ${slovo} z něj, tedy 1/${k} p.`,
             `p + 1/${k} p = ${k}/${k} p + 1/${k} p = ${zSo[0]}/${zSo[1]} p`,
             `V sobotu bylo vysázeno ${zSo[0]}/${zSo[1]} p stromů.`
           ] },
@@ -4708,7 +4708,7 @@
           prompt: `Vyjádřete výrazem s proměnnou p počet stromů vysázených v neděli.`,
           ans: `${zNe[0]}/${zNe[1]} p`,
           sol: [
-            `„O ${q} % více" znamená 100 % pátečního počtu a k tomu dalších ${q} %, dohromady ${100 + q} % z p.`,
+            `„O ${q} % více“ znamená 100 % pátečního počtu a k tomu dalších ${q} %, dohromady ${100 + q} % z p.`,
             `${100 + q} % = ${100 + q}/100 = ${zNe[0]}/${zNe[1]}`,
             `V neděli bylo vysázeno ${zNe[0]}/${zNe[1]} p stromů.`
           ] },
@@ -4836,7 +4836,7 @@
           prompt: `Vypočítejte v korunách cenu jednoho punče.`,
           ans: String(pu),
           sol: [
-            `„O ${p} % vyšší" znamená celou cenu čaje a k tomu ještě ${p} % z ní, dohromady ${100 + p} % ceny čaje.`,
+            `„O ${p} % vyšší“ znamená celou cenu čaje a k tomu ještě ${p} % z ní, dohromady ${100 + p} % ceny čaje.`,
             `${p} % z ${c} korun: ${c} · ${cz(p / 100)} = ${pr} korun.`,
             `Punč stojí ${c} + ${pr} = ${pu} korun.`
           ] },
@@ -5111,7 +5111,7 @@
       intro: `Celou halu uklidí ${S} strojů za ${H} hodin. V sobotu ${s <= 4 ? 'pracovaly' : 'pracovalo'} ${s} ${skl(s, 'stroj', 'stroje', 'strojů')} ${h} hodin, zbytek haly uklidily stroje v neděli. Všechny stroje pracují stejně rychle.`,
       prompt: `Kolik procent plochy haly se uklidilo v neděli?`,
       options: sh.labels, ans: sh.correctLetter,
-      sol: [`Počítej práci ve „strojohodinách": jeden stroj za jednu hodinu uklidí vždy stejný kus haly. Celou práci pak porovnáš se sobotní.`,
+      sol: [`Počítej práci ve „strojohodinách“: jeden stroj za jednu hodinu uklidí vždy stejný kus haly. Celou práci pak porovnáš se sobotní.`,
         `Celá hala: ${S} · ${H} = ${S * H} strojohodin — jeden stroj by ji uklidil za ${S * H} hodin.`,
         `Sobota: ${s} · ${h} = ${s * h} strojohodin, to je ${s * h} : ${S * H} = ${cz(s * h / (S * H))}, tedy ${sob} % haly.`,
         `V neděli zbývalo 100 − ${sob} = ${c} %${odpovedMC(sh)}`]
@@ -5188,7 +5188,7 @@
           `${s - z} : ${s} = ${cz((s - z) / s)}, škola uhradila ${p1} % ceny sady.`] },
       { prompt: `Ceny temper a pastelek v balíčku byly v poměru ${A} : ${B}. O kolik procent byly tempery dražší než pastelky?`,
         value: p2, chyby: [100 * (A - B) / A, 100 * B / (A + B), 100 * A / B],
-        sol: [`„Dražší než pastelky" — základem (100 %) je cena PASTELEK. Poměr říká, že tempery stojí ${A} a pastelky ${B} stejných dílů.`,
+        sol: [`„Dražší než pastelky“ — základem (100 %) je cena PASTELEK. Poměr říká, že tempery stojí ${A} a pastelky ${B} stejných dílů.`,
           `Rozdíl: ${A} − ${B} = ${A - B} ${skl(A - B, 'díl', 'díly', 'dílů')}, vůči ${B} dílům pastelek je to ${A - B} : ${B} = ${cz((A - B) / B)}.`,
           `Tempery byly dražší o ${p2} %.`] },
       { prompt: `Slabikář byl o ${d} korun dražší než balíček na malování. O kolik procent byl slabikář dražší než balíček?`,
@@ -5216,7 +5216,7 @@
     const ulohy = [
       { prompt: `Za kolik dní by dům ${z1 <= 4 ? 'postavili' : 'postavilo'} ${z1} ${skl(z1, 'zedník', 'zedníci', 'zedníků')}?`,
         value: x1, chyby: [D * z1 / Z, D + Z - z1],
-        sol: [`Méně zedníků staví déle: počet zedníků a počet dní jsou nepřímo úměrné. Stálá je celková práce v „zedníkodnech".`,
+        sol: [`Méně zedníků staví déle: počet zedníků a počet dní jsou nepřímo úměrné. Stálá je celková práce v „zedníkodnech“.`,
           `Celá stavba: ${Z} · ${D} = ${T} zedníkodnů.`,
           `${z1} ${skl(z1, 'zedník', 'zedníci', 'zedníků')}: ${T} : ${z1} = ${dnu(x1)}.`] },
       { prompt: `Stavět začalo všech ${Z} zedníků a po ${t} dnech se k nim ${k === 1 ? 'přidal 1 další' : k <= 4 ? `přidali ${k} další` : `přidalo ${k} dalších`}. Za kolik dní od začátku bude dům postaven?`,

@@ -244,7 +244,7 @@ function gen_3_3(){
     ()=>{const j=ri(2,6),k=ri(3,9);return{text:`(−${j*k}) : (−${j}) = ?`,ans:k,h1:'Záporné děleno záporným dává kladné.',h2:`= ${k}`};},
     ()=>{const n=ri(3,8),m=ri(1,n-1),o=ri(1,n-1);const num=o-m;return{text:`Odečti záporný zlomek: −${m}/${n} − (−${o}/${n}) = ?`,ans:asFrac(num,n),h1:'Odečíst záporné = přičíst kladné: −m/n + o/n.',h2:`(${o} − ${m})/${n} = ${asFrac(num,n)}`};},
     ()=>{const a=ri(2,5),b=ri(3,9),c=ri(2,5);return{text:`Vynásob záporný zlomek celým číslem: (−${a}/${b}) × ${c} = ?`,ans:asFrac(-a*c,b),h1:'Záporný zlomek krát kladné číslo = záporné; násob jen čitatel.',h2:`−${a*c}/${b}, pak zkrať`};},
-    ()=>{const a=ri(3,8),b=ri(3,8);const gt=(-a/b)<(-b/a);return{text:`Je −${a}/${b} menší než −${b}/${a}? (menší = více vlevo na číselné ose)`,ans:gt?'ANO':'NE',h1:'U záporných čísel je menší to, které je „zápornější".',h2:gt?'ANO':'NE'};},
+    ()=>{const a=ri(3,8),b=ri(3,8);const gt=(-a/b)<(-b/a);return{text:`Je −${a}/${b} menší než −${b}/${a}? (menší = více vlevo na číselné ose)`,ans:gt?'ANO':'NE',h1:'U záporných čísel je menší to, které je „zápornější“.',h2:gt?'ANO':'NE'};},
     ()=>{const cel=ri(-5,-1);return{text:`Které racionální číslo leží přesně uprostřed mezi ${cel} a ${cel+1}? (desetinné)`,ans:r1(cel+0.5),h1:'Střed = průměr obou čísel.',h2:`= ${cz(cel+0.5)}`};},
     ()=>{const a=ri(2,6)/10;const b=ri(2,6)/10;const bigger=Math.max(a,b);return{text:`Které číslo je větší: −${cz(a)}, nebo −${cz(b)}?${a===b?' (jsou stejná — napiš −'+cz(a)+')':''}`,ans:-Math.min(a,b),mc_opts:[-a,-b],h1:'Ze dvou záporných je větší to blíž nule (menší velikost).',h2:`= ${cz(-Math.min(a,b))}`};},
     ()=>{const a=ri(2,5),b=ri(3,8);return{text:`Jaké číslo je opačné k −${a}/${b}? (zapiš jako zlomek)`,ans:`${a}/${b}`,h1:'Opačné číslo má opačné znaménko.',h2:`${a}/${b}`};},
@@ -458,7 +458,7 @@ function gen_6_1(){
   tasks.push({text:'Má kružnice osovou souměrnost?',ans:'ANO',hints:['Kružnice má nekonečně mnoho os (každý průměr).','ANO.'],skill:'geo'});
   tasks.push({text:'Kolik os souměrnosti má čtverec?',ans:4,hints:['2 osy přes strany + 2 osy přes rohy.','4 osy.'],skill:'geo'});
   tasks.push({text:'Má kosočtverec (rhombus) osovou souměrnost?',ans:'ANO',hints:['Dvě osy: obě úhlopříčky.','ANO — 2 osy.'],skill:'geo'});
-  tasks.push({text:'Má písmeno „A" osovou souměrnost?',ans:'ANO',hints:['Svislá osa souměrnosti rozdělí A na dvě zrcadlové části.','ANO.'],skill:'geo'});
+  tasks.push({text:'Má písmeno „A“ osovou souměrnost?',ans:'ANO',hints:['Svislá osa souměrnosti rozdělí A na dvě zrcadlové části.','ANO.'],skill:'geo'});
   tasks.push({text:'Kolik os souměrnosti má pravidelný šestiúhelník?',ans:6,hints:['3 osy přes vrcholy + 3 osy přes středy stran.','6 os.'],skill:'geo'});
   // thematické (MC-safe — ANO/NE nebo číslo)
   { const shapes=[['rovnostranný trojúhelníkový štít','ANO'],['obdélníkový vlys (ne čtverec)','ANO'],['obecný trojúhelníkový úlomek','NE']]; const s=pick(shapes); tasks.push({text:`Má ${s[0]} nad branou chrámu osovou souměrnost?`,ans:s[1],hints:['Zkus jej v duchu překlopit přes osu.',s[1]],skill:'geo'}); }

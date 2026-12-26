@@ -730,7 +730,7 @@ function render(){
 }
 function resetOne(key){
  const S=load(key);
- if(confirm(`Opravdu vymazat postavu „${(S&&S.name)||''}" z této hry? Tohle nejde vrátit.`)){
+ if(confirm(`Opravdu vymazat postavu „${(S&&S.name)||''}“ z této hry? Tohle nejde vrátit.`)){
   localStorage.removeItem(key); render();
  }
 }

@@ -15,7 +15,7 @@ window.RPG_LEARN_7 = {
   {wrong:'8 × 7 = 8 × 5 + 2 = 42', right:'8 × 5 + 8 × 2 = 40 + 16 = 56', why:'Při rozkladu se OBĚ části násobí osmi (distributivnost), druhá se jen nepřičte.'},
   {wrong:'360 : 8 přes 360 : 4 : 2 = 40', right:'360 : 4 = 90, pak 90 : 2 = 45', why:'Rozklad 360 : 4 : 2 je správná metoda, jen pozor na aritmetiku: 360 : 4 = 90 (ne 20), potom 90 : 2 = 45.'},
  ],
- intro: '⛏️ Strážce karavany tě testuje u brány chrámu: „Kdo neumí počítat zpaměti, dovnitř nevejde." Zopakuj si mentální triky a projdi branou!',
+ intro: '⛏️ Strážce karavany tě testuje u brány chrámu: „Kdo neumí počítat zpaměti, dovnitř nevejde.“ Zopakuj si mentální triky a projdi branou!',
  sections: [
   { h: 'Proč počítat zpaměti?',
     p: ['Výpočty zpaměti šetří čas u testů a v reálném životě. Ale hlavně: <b>odhad ti odhalí hrubé chyby</b> dřív, než je odevzdáš.',
@@ -23,14 +23,14 @@ window.RPG_LEARN_7 = {
         'Klíče: znát násobilku do 10 × 10, využívat vlastnosti operací (komutativnost, asociativnost, distributivnost).'] },
   { h: 'Sčítání a odčítání zpaměti',
     p: ['<b>Rozklad na desítky:</b> 47 + 38 = 40 + 30 + 7 + 8 = 70 + 15 = <b>85</b>.',
-        '<b>Trik „přidej a odečti":</b> 93 − 47 → odečti 50, přidej 3 → 43 + 3 = 46.',
+        '<b>Trik „přidej a odečti“:</b> 93 − 47 → odečti 50, přidej 3 → 43 + 3 = 46.',
         '<b>Doplňování do 100:</b> 63 + ? = 100. Postup: 63 → 70 (+7) → 100 (+30) → dohromady 37.'] },
   { h: 'Násobení a dělení zpaměti',
     p: ['<b>Rozklad násobence:</b> 8 × 7 = 8 × 5 + 8 × 2 = 40 + 16 = <b>56</b>.',
         '<b>Násobení číslem 25:</b> 36 × 25 = 36 × 100 : 4 = 3 600 : 4 = <b>900</b>.',
         '<b>Rozklad dělení:</b> 360 : 8 = 360 : 4 : 2 = 90 : 2 = <b>45</b>.'] },
   { h: 'Odhadování — záchranná síť',
-    p: ['Před každým výpočtem si polož otázku: <i>„Jaký řád by měl mít výsledek?"</i>',
+    p: ['Před každým výpočtem si polož otázku: <i>„Jaký řád by měl mít výsledek?“</i>',
         '47 × 98 ≈ 50 × 100 = 5 000. Přesný výsledek je 4 606 — odhad potvrdil, že jsme ve správném řádu.',
         '<b>Pravidlo:</b> pokud se výsledek liší od odhadu o více než 2×, hledej chybu.'] },
  ],
@@ -203,7 +203,7 @@ window.RPG_LEARN_7 = {
 '2-3': {
  mistakes: [
   {wrong:'3/5 : 2/7 = 6/35', right:'3/5 × 7/2 = 21/10', why:'Dělení zlomkem = násobení PŘEVRÁCENÝM zlomkem. Nesmí se rovnou násobit původní zlomky.'},
-  {wrong:'4 : 1/2 = 2', right:'4 × 2/1 = 8', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolik půlek je ve 4?" → 8.'},
+  {wrong:'4 : 1/2 = 2', right:'4 × 2/1 = 8', why:'Dělení číslem menším než 1 dává větší výsledek. „Kolik půlek je ve 4?“ → 8.'},
   {wrong:'Násobení 3/5 × 2/7 prý nejde bez společného jmenovatele', right:'čitatel×čitatel, jmenovatel×jmenovatel = 6/35', why:'Společný jmenovatel je potřeba jen u sčítání a odčítání, u násobení ne.'},
  ],
  intro: '🐍 Had hieroglyfů se plazí chodbou — zlomky musíš násobit a dělit. Jedovatý zub má, ale pravidla tě ochrání!',
@@ -212,7 +212,7 @@ window.RPG_LEARN_7 = {
     p: ['Čitatel × čitatel, jmenovatel × jmenovatel. <b>Společný jmenovatel nepotřebuješ!</b>',
         '3/5 × 2/7 = (3×2)/(5×7) = <b>6/35</b>.',
         '<b>Tip — krácení křížem před násobením:</b> 3/10 × 5/6 → zkrátíme 5:5 a 10:5, pak 3:3 a 6:3 → 1/2 × 1/2 = <b>1/4</b>. Čísla zůstanou malá.',
-        '<b>Slovní spojení:</b> „polovina ze tří čtvrtin" = 1/2 × 3/4 = 3/8.'] },
+        '<b>Slovní spojení:</b> „polovina ze tří čtvrtin“ = 1/2 × 3/4 = 3/8.'] },
   { h: 'Převrácené číslo (reciproká hodnota)',
     p: ['Převrácené číslo k a/b je b/a. Platí: a/b × b/a = 1.',
         'Příklady: k 3/4 je 4/3; k 5 (= 5/1) je 1/5; k 2/3 je 3/2.'] },
@@ -243,7 +243,7 @@ window.RPG_LEARN_7 = {
   {wrong:'5 − (−3) = 2', right:'5 − (−3) = 5 + 3 = 8', why:'Odečíst záporné = přičíst kladné. Dvě minus za sebou dají plus.'},
   {wrong:'(−7) + (+3) = −10', right:'−4', why:'Různá znaménka: od většího |7| odečti menší |3| = 4, znaménko převezme větší (−). Sčítá se jen při stejných znaménkách.'},
  ],
- intro: '❄️ Ledový strážce chrámových sklepů křičí: „Záporná čísla tě zmrazí, pokud je neovládáš!" Nauč se pohybovat na číselné ose!',
+ intro: '❄️ Ledový strážce chrámových sklepů křičí: „Záporná čísla tě zmrazí, pokud je neovládáš!“ Nauč se pohybovat na číselné ose!',
  sections: [
   { h: 'Celá čísla a číselná osa',
     p: ['Celá čísla ℤ = {…, −3, −2, −1, 0, 1, 2, 3, …}. Záporná jsou <b>vlevo od nuly</b>, kladná vpravo.',
@@ -257,7 +257,7 @@ window.RPG_LEARN_7 = {
     p: ['<b>Odečíst číslo = přičíst číslo opačné:</b> a − b = a + (−b).',
         '5 − (−3) = 5 + 3 = <b>8</b>. &ensp; Dvě minusová znaménka za sebou → <b>plus</b>.',
         '−4 − (−6) = −4 + 6 = <b>2</b>.',
-        'Pravidlo: „− (−) = +" a „− (+) = −".'] },
+        'Pravidlo: „− (−) = +“ a „− (+) = −“.'] },
  ],
  formulas: [
   '<b>a − (−b) = a + b</b>',
@@ -309,7 +309,7 @@ window.RPG_LEARN_7 = {
 '3-3': {
  mistakes: [
   {wrong:'−3/4 > −1/2 (protože 3 > 1)', right:'−3/4 < −1/2', why:'U záporných čísel je to opačně: čím větší číslo za minusem, tím menší hodnota. −6/10 < −5/10.'},
-  {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí".'},
+  {wrong:'|−5| = −5', right:'|−5| = 5', why:'Absolutní hodnota je vzdálenost od nuly, vždy nezáporná. Minus se „ztratí“.'},
   {wrong:'√2 je racionální', right:'√2 je iracionální (nejde zapsat jako zlomek)', why:'Racionální je jen to, co lze zapsat jako p/q celých čísel. √2 = 1,4142… bez periody, nelze.'},
  ],
  intro: '🌀 Vír mrazu tě pohlcuje! Zachrání tě racionální čísla — ta, která jdou zapsat jako zlomek. Všechno ostatní je iracionální!',
@@ -354,7 +354,7 @@ window.RPG_LEARN_7 = {
  intro: '⚖️ Strážce zlatých vah potřebuje znát poměr. Bez znalosti poměrů z vážnice nevyjdeš — a bez kódu se brána neotevře!',
  sections: [
   { h: 'Co je poměr?',
-    p: ['Poměr <b>a : b</b> (čti „a ku b") vyjadřuje vzájemnou relaci dvou čísel. Na každé <i>a</i> dílů jednoho připadá <i>b</i> dílů druhého.',
+    p: ['Poměr <b>a : b</b> (čti „a ku b“) vyjadřuje vzájemnou relaci dvou čísel. Na každé <i>a</i> dílů jednoho připadá <i>b</i> dílů druhého.',
         'Poměr 3 : 5 → celkem 8 dílů; první dostane 3/8, druhý 5/8.',
         'Úzce souvisí se zlomkem: 3 : 5 odpovídá zlomku 3/5 (ale není to totéž!).'] },
   { h: 'Zjednodušování poměru',
@@ -384,7 +384,7 @@ window.RPG_LEARN_7 = {
 
 '4-2': {
  mistakes: [
-  {wrong:'Víc dělníků → víc dní (počítám jako přímou)', right:'víc dělníků → MÉNĚ dní (nepřímá úměrnost)', why:'Vždy si rozmysli směr: „čím víc, tím víc" = přímá, „čím víc, tím míň" = nepřímá.'},
+  {wrong:'Víc dělníků → víc dní (počítám jako přímou)', right:'víc dělníků → MÉNĚ dní (nepřímá úměrnost)', why:'Vždy si rozmysli směr: „čím víc, tím víc“ = přímá, „čím víc, tím míň“ = nepřímá.'},
   {wrong:'4 sešity 52 Kč, 1 sešit = 52 × 4', right:'1 sešit = 52 : 4 = 13 Kč', why:'Na jeden kus se dělí (méně kusů → nižší cena), ne násobí.'},
   {wrong:'3 kg = 90 Kč, tak 5 kg = 90 + 2 = 92 Kč', right:'1 kg = 30 Kč, 5 kg = 150 Kč', why:'Úměra není přičítání kilogramů ke koruně. Spočítej cenu za jednotku a přenásob.'},
  ],
@@ -399,8 +399,8 @@ window.RPG_LEARN_7 = {
         '<svg width="260" height="50" style="display:block;margin:8px auto 0" viewBox="0 0 260 50"><rect x="0" y="0" width="260" height="50" rx="4" fill="#161b22" stroke="#4a9eff" stroke-width="1.5"/><text x="10" y="18" fill="#ffcc00" font-size="12" font-family="monospace">položky</text><text x="90" y="18" fill="#c9d1d9" font-size="12" font-family="monospace">3</text><text x="130" y="18" fill="#c9d1d9" font-size="12" font-family="monospace">→</text><text x="150" y="18" fill="#c9d1d9" font-size="12" font-family="monospace">5</text><text x="10" y="38" fill="#ffcc00" font-size="12" font-family="monospace">cena (Kč)</text><text x="90" y="38" fill="#00ff88" font-size="12" font-family="monospace">45</text><text x="130" y="38" fill="#c9d1d9" font-size="12" font-family="monospace">→</text><text x="150" y="38" fill="#4a9eff" font-size="12" font-family="monospace">?</text></svg>',
         '1 položka = 45 : 3 = 15 Kč. &ensp; 5 položek = 15 × 5 = <b>75 Kč</b>.'] },
   { h: 'Jak poznat přímou vs. nepřímou úměrnost',
-    p: ['<b>Přímá:</b> víc kusů → vyšší cena. „Čím víc, tím víc."',
-        '<b>Nepřímá:</b> víc pracovníků → kratší čas. „Čím víc, tím méně."',
+    p: ['<b>Přímá:</b> víc kusů → vyšší cena. „Čím víc, tím víc.“',
+        '<b>Nepřímá:</b> víc pracovníků → kratší čas. „Čím víc, tím méně.“',
         '<span style="color:#ff5555">⚠️ Před každou trojčlenkou si ověř: je to přímá nebo nepřímá úměrnost?</span>'] },
  ],
  formulas: [
@@ -570,7 +570,7 @@ window.RPG_LEARN_7 = {
   {wrong:'Obraz posunu na druhou stranu osy, jak vyjde', right:'stejná vzdálenost od osy jako vzor, na kolmici', why:'Osová souměrnost zachovává vzdálenost bodu od osy a spojnice bod–obraz je kolmá na osu.'},
   {wrong:'Obdélník má 4 osy souměrnosti', right:'obdélník má jen 2 osy', why:'Úhlopříčky obdélníku nejsou osy (nepřekryjí ho). Osami jsou jen dvě středové přímky.'},
  ],
- intro: '🪞 Strážce zrcadel tě vyzve: „Najdi obraz každého bodu přes osu." Kdo neovládá osovou souměrnost, v té místnosti zabloudí!',
+ intro: '🪞 Strážce zrcadel tě vyzve: „Najdi obraz každého bodu přes osu.“ Kdo neovládá osovou souměrnost, v té místnosti zabloudí!',
  sections: [
   { h: 'Osová souměrnost — co to je?',
     p: ['Osová souměrnost je zobrazení: každý bod X zobrazíme na bod X\' tak, aby osa <i>o</i> byla <b>osou úsečky XX\'</b> — prochází středem XX\' a je na ni kolmá.',
@@ -606,7 +606,7 @@ window.RPG_LEARN_7 = {
   {wrong:'Přes S[3,4]: B[1,2] → (3−1, 4−2) = (2, 2)', right:'obraz = 2S − X → (2·3−1, 2·4−2) = (5, 6)', why:'Vzorec je 2S − X, ne S − X. Střed leží uprostřed úsečky bod–obraz, ne v koncovém bodě.'},
   {wrong:'Osová a středová souměrnost dají stejný obraz', right:'osová zrcadlí, středová otočí o 180°', why:'Osový obraz je zrcadlový (zamění levou/pravou stranu), středový je otočený a nezrcadlí.'},
  ],
- intro: '🌗 Duch středu říká: „Každý bod má svůj pár přes střed souměrnosti." Pochop středovou souměrnost a projdi dalším portálem!',
+ intro: '🌗 Duch středu říká: „Každý bod má svůj pár přes střed souměrnosti.“ Pochop středovou souměrnost a projdi dalším portálem!',
  sections: [
   { h: 'Středová souměrnost',
     p: ['Zobrazení, při němž <b>střed souměrnosti S</b> je středem úsečky spojující bod X a jeho obraz X\'.',
@@ -694,7 +694,7 @@ window.RPG_LEARN_7 = {
   { h: 'Lichoběžník',
     p: ['Lichoběžník: jedna dvojice rovnoběžných stran — základny <i>a</i> a <i>c</i>, ostatní jsou ramena.',
         '<b>S = ((a + c) / 2) · v</b> — průměr základen × výška.',
-        'Logika: lichoběžník je „průměr" obdélníku s jednou základnou <i>a</i> a druhou <i>c</i>.'] },
+        'Logika: lichoběžník je „průměr“ obdélníku s jednou základnou <i>a</i> a druhou <i>c</i>.'] },
  ],
  formulas: [
   '<b>Čtverec:</b> S = a²',

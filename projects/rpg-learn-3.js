@@ -14,14 +14,14 @@ var DIA = window.RPGDia || new Proxy({}, { get: () => () => '' });
 
 window.RPG_LEARN_3 = {
   '1-1': {
-    intro: '🐌 Hlemýžď Počtář si na krunýř pomalu zapisuje čísla. „Než projdeš, pověz mi, co který řád znamená," šeptá. Nauč se číst stovky, desítky a jednotky.',
+    intro: '🐌 Hlemýžď Počtář si na krunýř pomalu zapisuje čísla. „Než projdeš, pověz mi, co který řád znamená,“ šeptá. Nauč se číst stovky, desítky a jednotky.',
     sections: [
       { title: 'Trojciferná čísla', p: [
         'Čísla od 100 do 999 mají tři číslice. Zleva: stovky, desítky, jednotky. Např. 472 = 4 stovky + 7 desítek + 2 jednotky.',
         DIA.rady(472, 'Číslo 472 rozložené na 4 stovky, 7 desítek a 2 jednotky')
       ] },
       { title: 'Rozklad čísla', body: 'Každé číslo umíme rozložit na řády. 305 = 3 stovky + 0 desítek + 5 jednotek = 300 + 0 + 5.' },
-      { title: 'Pomůcka: rozděl si číslo zprava', body: 'Řády se počítají odzadu: první číslice zprava jsou jednotky, druhá desítky, třetí stovky. U čísla 472 zakryj prstem poslední dvě číslice — zbyde 4, a to jsou stovky. Pozor na nulu uprostřed: v čísle 305 nula neznamená „nic tam není", ale „žádné desítky".' }
+      { title: 'Pomůcka: rozděl si číslo zprava', body: 'Řády se počítají odzadu: první číslice zprava jsou jednotky, druhá desítky, třetí stovky. U čísla 472 zakryj prstem poslední dvě číslice — zbyde 4, a to jsou stovky. Pozor na nulu uprostřed: v čísle 305 nula neznamená „nic tam není“, ale „žádné desítky“.' }
     ],
     formulas: ['472 = 400 + 70 + 2'],
     examples: [
@@ -35,13 +35,13 @@ window.RPG_LEARN_3 = {
     video: { id: 'oiXGedrkdaY', title: 'Vyvození číselného oboru · 8. díl, s. 2' }
   },
   '1-2': {
-    intro: '🐞 Beruška Soudkyně drží v tlapkách dvě čísla. „Které je větší?" ptá se přísně. Nauč se porovnávat čísla do 1000 pomocí znaků < a >.',
+    intro: '🐞 Beruška Soudkyně drží v tlapkách dvě čísla. „Které je větší?“ ptá se přísně. Nauč se porovnávat čísla do 1000 pomocí znaků < a >.',
     sections: [
       { title: 'Jak porovnat dvě čísla', p: [
         'Porovnáváme od nejvyššího řádu. Nejdřív stovky — kdo má víc stovek, má větší číslo. Jsou-li stovky stejné, porovnáme desítky a pak jednotky.',
         DIA.osaPorovnani(345, 412)
       ] },
-      { title: 'Když se první číslice shodují', body: 'Nejčastější chyba je porovnat čísla podle toho, které „vypadá delší". Řiď se řády zleva: 6 789 a 6 798 mají stejné tisíce i stovky, takže rozhodnou až desítky — 8 je méně než 9. Šipka u znaku vždycky ukazuje na menší číslo: 6 789 &lt; 6 798.' }
+      { title: 'Když se první číslice shodují', body: 'Nejčastější chyba je porovnat čísla podle toho, které „vypadá delší“. Řiď se řády zleva: 6 789 a 6 798 mají stejné tisíce i stovky, takže rozhodnou až desítky — 8 je méně než 9. Šipka u znaku vždycky ukazuje na menší číslo: 6 789 &lt; 6 798.' }
     ],
     formulas: ['345 < 412 (3 stovky < 4 stovky)', '560 > 540 (desítky: 6 > 4)'],
     examples: [
@@ -50,12 +50,12 @@ window.RPG_LEARN_3 = {
     ],
     mistakes: [
       { wrong: '480 > 500 (protože 8 je velké)', right: '480 < 500', why: 'Nesmíš porovnávat podle jedné cifry. Rozhoduje nejvyšší řád — nejdřív stovky (4 < 5).' },
-      { wrong: 'Znak < čte jako „větší než"', right: 'Špička (užší konec) ukazuje na menší číslo: 3 < 8', why: 'Žáci si pletou směr znaku. Otevřená strana míří k většímu číslu.' },
+      { wrong: 'Znak < čte jako „větší než“', right: 'Špička (užší konec) ukazuje na menší číslo: 3 < 8', why: 'Žáci si pletou směr znaku. Otevřená strana míří k většímu číslu.' },
     ],
     video: { id: 'JsoOpJzqWqk', title: 'Porovnávání čísel · 8. díl, s. 5' }
   },
   '1-3': {
-    intro: '🦗 Cvrček Skokan skáče po číselné ose a nikdy nedopadne přesně. „Zaokrouhli mě!" volá. Nauč se zaokrouhlovat na desítky a stovky.',
+    intro: '🦗 Cvrček Skokan skáče po číselné ose a nikdy nedopadne přesně. „Zaokrouhli mě!“ volá. Nauč se zaokrouhlovat na desítky a stovky.',
     sections: [
       { title: 'Pravidlo zaokrouhlování', p: [
         'Podíváme se na číslici vpravo od místa, na které zaokrouhlujeme. Je-li 0–4, zaokrouhlíme dolů. Je-li 5–9, zaokrouhlíme nahoru.',
@@ -76,7 +76,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'oOY7moK6keA', title: 'Zaokrouhlování na stovky · 8. díl, s. 36' }
   },
   '2-1': {
-    intro: '🍄 Muchomůrka roste a roste a rozsypala houby po celé mýtině. „Spočítej je všechny dohromady," směje se. Procvič sčítání do 1000.',
+    intro: '🍄 Muchomůrka roste a roste a rozsypala houby po celé mýtině. „Spočítej je všechny dohromady,“ směje se. Procvič sčítání do 1000.',
     sections: [
       { title: 'Sčítání po řádech', body: 'Sčítáme stejné řády: stovky ke stovkám, desítky k desítkám, jednotky k jednotkám. Přesáhne-li součet 9, přeneseme jednotku do vyššího řádu.' },
       { title: 'Jak sčítat pod sebou', body: 'Napiš čísla pod sebe tak, aby jednotky byly pod jednotkami a desítky pod desítkami. Sčítej zprava. Když ti vyjde víc než 9, napiš poslední číslici a jedničku si přenes do dalšího sloupce. Přenos si piš malinko nad další sloupec, ať na něj nezapomeneš.' }
@@ -93,7 +93,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'Fng0eQ2RHx8', title: 'Sčítání a odčítání bez přechodu přes základ… · 8. díl, s. 30' }
   },
   '2-2': {
-    intro: '🐛 Hladová housenka ukusuje z listů. „Kolik ti zbyde, když ti ujím?" mlaská. Nauč se odčítat čísla do 1000.',
+    intro: '🐛 Hladová housenka ukusuje z listů. „Kolik ti zbyde, když ti ujím?“ mlaská. Nauč se odčítat čísla do 1000.',
     sections: [
       { title: 'Odčítání po řádech', body: 'Odčítáme zprava. Je-li číslice nahoře menší než dole, půjčíme si jednu z vyššího řádu (desítku, stovku).' },
       { title: 'Jak si půjčit z vyššího řádu', body: 'Když nahoře stojí menší číslice než dole, půjč si jednu desítku ze sloupce vlevo. Ze 4 se tak stane 14 a sousedovi vlevo o jednu ubude. U čísla jako 8 000 se půjčuje přes několik sloupců najednou — vyplatí se počítat pomalu a nahlas.' }
@@ -104,30 +104,30 @@ window.RPG_LEARN_3 = {
       { q: '583 − 247 = ?', s: ['Jednotky: 3 − 7 nejde → půjčím desítku: 13 − 7 = 6.', 'Desítky: 7 (po půjčce) − 4 = 3. Stovky: 5 − 2 = 3.', 'Výsledek: 336.'] },
     ],
     mistakes: [
-      { wrong: '583 − 247 = 344 (počítá 7 − 3 místo 3 − 7)', right: '583 − 247 = 336', why: 'Žák odečte menší od většího „aby to šlo". Správně si musíš půjčit z vyššího řádu.' },
+      { wrong: '583 − 247 = 344 (počítá 7 − 3 místo 3 − 7)', right: '583 − 247 = 336', why: 'Žák odečte menší od většího „aby to šlo“. Správně si musíš půjčit z vyššího řádu.' },
       { wrong: '600 − 254 = 454', right: '600 − 254 = 346', why: 'Půjčování přes nuly dělá potíže. Z 600 si musíš půjčit postupně přes desítky i stovky.' },
     ],
     video: { id: 'CkxYPe_vbCg', title: 'Sčítání a odčítání s přechodem přes základ 100 · 8. díl, s. 33' }
   },
   '2-3': {
-    intro: '🦋 Motýlí duch mluví jen v příbězích. „Rozluštíš, jestli mám přidat, nebo ubrat?" Nauč se poznat, kdy se ve slovní úloze sčítá a kdy odčítá.',
+    intro: '🦋 Motýlí duch mluví jen v příbězích. „Rozluštíš, jestli mám přidat, nebo ubrat?“ Nauč se poznat, kdy se ve slovní úloze sčítá a kdy odčítá.',
     sections: [
       { title: 'Postup řešení', body: '1. Přečtu úlohu a vím, co hledám.\n2. Rozhodnu: sčítám, nebo odčítám?\n3. Vypočítám.\n4. Odpovím větou.' },
-      { title: 'Jak poznat, co se má počítat', body: 'Slova v úloze napovídají: „přibylo", „celkem", „dohromady" znamenají sčítání. „Ubylo", „zbylo", „utratil", „o kolik víc" znamenají odčítání. Než začneš počítat, řekni si nahlas, co vlastně hledáš — ušetří ti to většinu chyb.' }
+      { title: 'Jak poznat, co se má počítat', body: 'Slova v úloze napovídají: „přibylo“, „celkem“, „dohromady“ znamenají sčítání. „Ubylo“, „zbylo“, „utratil“, „o kolik víc“ znamenají odčítání. Než začneš počítat, řekni si nahlas, co vlastně hledáš — ušetří ti to většinu chyb.' }
     ],
     formulas: [],
     examples: [
-      { q: 'Skřítek měl 240 žaludů a našel dalších 130. Kolik má celkem?', s: ['„Našel dalších" → přibývá, budu sčítat.', 'Vypočítám: 240 + 130 = 370.', 'Odpověď: Skřítek má celkem 370 žaludů.'] },
-      { q: 'Veverka měla 350 oříšků, 120 snědla. Kolik jí zbylo?', s: ['„Snědla" → ubývá, budu odčítat.', 'Vypočítám: 350 − 120 = 230.', 'Odpověď: Zbylo jí 230 oříšků.'] },
+      { q: 'Skřítek měl 240 žaludů a našel dalších 130. Kolik má celkem?', s: ['„Našel dalších“ → přibývá, budu sčítat.', 'Vypočítám: 240 + 130 = 370.', 'Odpověď: Skřítek má celkem 370 žaludů.'] },
+      { q: 'Veverka měla 350 oříšků, 120 snědla. Kolik jí zbylo?', s: ['„Snědla“ → ubývá, budu odčítat.', 'Vypočítám: 350 − 120 = 230.', 'Odpověď: Zbylo jí 230 oříšků.'] },
     ],
     mistakes: [
-      { wrong: 'U „snědla 120" žák sečte 350 + 120 = 470', right: '350 − 120 = 230', why: 'Žák počítá bez přemýšlení. Když něco ubývá (snědl, ztratil, utratil), musíš odčítat.' },
+      { wrong: 'U „snědla 120“ žák sečte 350 + 120 = 470', right: '350 − 120 = 230', why: 'Žák počítá bez přemýšlení. Když něco ubývá (snědl, ztratil, utratil), musíš odčítat.' },
       { wrong: 'Napíše jen výsledek 370 bez odpovědi', right: 'Skřítek má celkem 370 žaludů.', why: 'Ke slovní úloze patří odpověď celou větou, ne jen číslo.' },
     ],
     video: { id: 'ZDyGnc4EgW4', title: 'Zápis a řešení slovních úloh · 7. díl, s. 4' }
   },
   '3-1': {
-    intro: '🦊 Lstivá liška si připravila past ze stejně velkých hromádek. „Kolik je jich dohromady, když je nebudeš počítat po jedné?" Nauč se malou násobilku.',
+    intro: '🦊 Lstivá liška si připravila past ze stejně velkých hromádek. „Kolik je jich dohromady, když je nebudeš počítat po jedné?“ Nauč se malou násobilku.',
     sections: [
       { title: 'Co je násobení', p: [
         'Násobení je opakované sčítání. 4 × 3 znamená 3 + 3 + 3 + 3 = 12. Musíme znát malou násobilku zpaměti!',
@@ -148,7 +148,7 @@ window.RPG_LEARN_3 = {
     video: { id: '7YDz1zd2v5Q', title: 'Násobení a dělení čísly 2, 3 · 7. díl, s. 12' }
   },
   '3-2': {
-    intro: '🐺 Vlčí mládě vyje na měsíc a přidává za čísla nuly. „Kolik bude desetkrát tolik?" Nauč se násobit deseti, stem a desítkami.',
+    intro: '🐺 Vlčí mládě vyje na měsíc a přidává za čísla nuly. „Kolik bude desetkrát tolik?“ Nauč se násobit deseti, stem a desítkami.',
     sections: [
       { title: 'Násobení 10 a 100', body: 'Násobíme-li 10, připíšeme na konec jednu nulu. Násobíme-li 100, připíšeme dvě nuly.' },
       { title: 'Násobení desítkami', body: '6 × 40 = 6 × 4 × 10 = 24 × 10 = 240.' },
@@ -166,10 +166,10 @@ window.RPG_LEARN_3 = {
     video: { id: 'moBiS4YHdbg', title: 'Násobení a dělení čísly 10, 100 · 8. díl, s. 46' }
   },
   '3-3': {
-    intro: '🦝 Mýval Škodíš schoval slovní úlohu do bahna. „Poznáš, kolikrát se to má vzít?" Nauč se řešit slovní úlohy s násobením.',
+    intro: '🦝 Mýval Škodíš schoval slovní úlohu do bahna. „Poznáš, kolikrát se to má vzít?“ Nauč se řešit slovní úlohy s násobením.',
     sections: [
       { title: 'Kdy násobíme?', body: 'Násobíme, když máme několik stejných skupin a chceme zjistit celkový počet. Např. 5 košíků po 6 hubách = 5 × 6 = 30 hub.' },
-      { title: 'Kolik skupin a kolik v jedné', body: 'V úloze si vždy najdi dvě čísla: kolik je skupin a kolik je v jedné skupině. „5 košíků po 6 houbách" — 5 skupin, 6 v každé, tedy 5 × 6 = 30. Odpověz celou větou: „V košících je dohromady 30 hub." Samotné číslo není odpověď.' }
+      { title: 'Kolik skupin a kolik v jedné', body: 'V úloze si vždy najdi dvě čísla: kolik je skupin a kolik je v jedné skupině. „5 košíků po 6 houbách“ — 5 skupin, 6 v každé, tedy 5 × 6 = 30. Odpověz celou větou: „V košících je dohromady 30 hub.“ Samotné číslo není odpověď.' }
     ],
     formulas: ['počet skupin × velikost skupiny = celkem'],
     examples: [
@@ -177,13 +177,13 @@ window.RPG_LEARN_3 = {
       { q: 'Skřítek nasbíral 5 košíků po 6 hubách. Kolik hub?', s: ['5 stejných skupin po 6 → násobím.', '5 × 6 = 30.', 'Odpověď: Nasbíral 30 hub.'] },
     ],
     mistakes: [
-      { wrong: 'U „4 větve po 7 ptácích" žák sečte 4 + 7 = 11', right: '4 × 7 = 28', why: 'Několik stejných skupin se počítá násobením, ne sčítáním čísel ze zadání.' },
-      { wrong: '„o 3 víc" chápe jako „3× víc"', right: '„o kolik" = přičti, „kolikrát" = násob', why: 'Slovíčka „o" a „krát" se pletou. „O 3 víc" znamená + 3, „3krát víc" znamená × 3.' },
+      { wrong: 'U „4 větve po 7 ptácích“ žák sečte 4 + 7 = 11', right: '4 × 7 = 28', why: 'Několik stejných skupin se počítá násobením, ne sčítáním čísel ze zadání.' },
+      { wrong: '„o 3 víc“ chápe jako „3× víc“', right: '„o kolik“ = přičti, „kolikrát“ = násob', why: 'Slovíčka „o“ a „krát“ se pletou. „O 3 víc“ znamená + 3, „3krát víc“ znamená × 3.' },
     ],
     video: { id: 'mvTq58-MAaY', title: 'Násobení mimo rozsah malé násobilky · 7. díl, s. 49' }
   },
   '4-1': {
-    intro: '🐿️ Lakomá veverka má hromadu oříšků a chce je rozdělit spravedlivě. „Kolik jich připadne na každého?" Nauč se dělit beze zbytku.',
+    intro: '🐿️ Lakomá veverka má hromadu oříšků a chce je rozdělit spravedlivě. „Kolik jich připadne na každého?“ Nauč se dělit beze zbytku.',
     sections: [
       { title: 'Dělení jako opak násobení', body: 'Dělení je opak násobení. 56 : 7 = ? → ptáme se: 7 × ? = 56 → 7 × 8 = 56 → výsledek je 8.' },
       { title: 'Dělení si ověříš násobením', body: 'Každé dělení jde zkontrolovat obráceně: vyjde-li 56 : 7 = 8, musí platit 7 × 8 = 56. Když ti kontrola nesedí, výsledek je špatně. Tenhle trik funguje vždycky a zabere pár vteřin.' }
@@ -200,13 +200,13 @@ window.RPG_LEARN_3 = {
     video: { id: 'WSBtUhb8BpU', title: 'Násobení a dělení čísly 6, 7 · 7. díl, s. 18' }
   },
   '4-2': {
-    intro: '🦔 Ježek Bodlináč nikdy nevyjde přesně. „A co s tím, co zbude?" bodá. Nauč se dělit se zbytkem a hlídat, aby zbytek byl menší než dělitel.',
+    intro: '🦔 Ježek Bodlináč nikdy nevyjde přesně. „A co s tím, co zbude?“ bodá. Nauč se dělit se zbytkem a hlídat, aby zbytek byl menší než dělitel.',
     sections: [
       { title: 'Zbytek po dělení', p: [
         'Ne vždy dělení vyjde přesně. Zbytek je to, co zbyde. Platí: dělenec = dělitel × podíl + zbytek. Zbytek je vždy menší než dělitel!',
         DIA.skupiny(13, 4, 'Třináct kuliček rozdělených do tří skupin po čtyřech, jedna zbývá')
       ] },
-      { title: 'Zbytek musí být menší než dělitel', body: 'Kdyby byl zbytek stejný nebo větší než dělitel, znamenalo by to, že se do něj dělitel vejde ještě jednou. U 29 : 6 nemůže vyjít „3 zbytek 11" — jedenáct šestek by pobralo ještě jednu. Správně je 4 (zbytek 5), protože 5 &lt; 6.' }
+      { title: 'Zbytek musí být menší než dělitel', body: 'Kdyby byl zbytek stejný nebo větší než dělitel, znamenalo by to, že se do něj dělitel vejde ještě jednou. U 29 : 6 nemůže vyjít „3 zbytek 11“ — jedenáct šestek by pobralo ještě jednu. Správně je 4 (zbytek 5), protože 5 &lt; 6.' }
     ],
     formulas: ['a = b × q + zbytek  (zbytek < b)', '23 : 4 = 5 zbytek 3  (4×5=20, 23−20=3)'],
     examples: [
@@ -220,10 +220,10 @@ window.RPG_LEARN_3 = {
     video: { id: 'iz2YZKRainE', title: 'Dělení se zbytkem · 8. díl, s. 37' }
   },
   '4-3': {
-    intro: '🦡 Jezevec Hrabal rozhrabal mraveniště na stejné díly. „Kolik do každého?" Nauč se řešit slovní úlohy s dělením.',
+    intro: '🦡 Jezevec Hrabal rozhrabal mraveniště na stejné díly. „Kolik do každého?“ Nauč se řešit slovní úlohy s dělením.',
     sections: [
       { title: 'Kdy dělíme?', body: 'Dělíme, když rozdělujeme stejnoměrně (kolik každému?) nebo zjišťujeme, kolikrát se menší číslo vejde do většího.' },
-      { title: 'Někdy se ptáme na počet, jindy na velikost', body: 'Dvě různé otázky vedou na totéž dělení. „Kolik dostane každý z 6 dětí?" i „Pro kolik dětí to vystačí po 6?" — obojí je 42 : 6. Když v úloze zbyde zbytek, přečti si ji znovu: ptá se na plné díly, nebo na to, co zbylo?' }
+      { title: 'Někdy se ptáme na počet, jindy na velikost', body: 'Dvě různé otázky vedou na totéž dělení. „Kolik dostane každý z 6 dětí?“ i „Pro kolik dětí to vystačí po 6?“ — obojí je 42 : 6. Když v úloze zbyde zbytek, přečti si ji znovu: ptá se na plné díly, nebo na to, co zbylo?' }
     ],
     formulas: [],
     examples: [
@@ -231,13 +231,13 @@ window.RPG_LEARN_3 = {
       { q: 'Kolikrát se vejde 5 do 35 hub v košíku?', s: ['Ptám se, kolikrát se 5 vejde do 35 → dělím.', '35 : 5 = 7.', 'Odpověď: Vejde se sedmkrát.'] },
     ],
     mistakes: [
-      { wrong: 'U „rozděl 24 mezi 4" žák počítá 24 × 4', right: '24 : 4 = 6', why: 'Rovné rozdělování je dělení, ne násobení. Každý dostane méně, než je celek.' },
+      { wrong: 'U „rozděl 24 mezi 4“ žák počítá 24 × 4', right: '24 : 4 = 6', why: 'Rovné rozdělování je dělení, ne násobení. Každý dostane méně, než je celek.' },
       { wrong: 'Výsledek 6 oříšků napíše bez odpovědi', right: 'Každá veverka dostane 6 oříšků.', why: 'Ke slovní úloze patří odpověď větou, aby bylo jasné, co číslo znamená.' },
     ],
     video: { id: '5ZhtJIOzAt0', title: 'Dělení mimo rozsah malé násobilky · 8. díl, s. 61' }
   },
   '5-1': {
-    intro: '🌳 Starý dub natáhl tři kořeny do trojúhelníku. „Kolik je to dokola?" duní. Nauč se počítat obvod trojúhelníku.',
+    intro: '🌳 Starý dub natáhl tři kořeny do trojúhelníku. „Kolik je to dokola?“ duní. Nauč se počítat obvod trojúhelníku.',
     sections: [
       { title: 'Obvod = obrys tvaru', p: [
         'Obvod je délka celé hranice tvaru. U trojúhelníku sečteme délky všech tří stran.',
@@ -258,7 +258,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'HuWO3pPc4lQ', title: 'Trojúhelníky · Geometrie 3, s. 36' }
   },
   '5-2': {
-    intro: '🪵 Dřevěný golem má tělo z rovných prken. „Změř mě po obvodu," vrže. Nauč se obvod čtverce a obdélníku.',
+    intro: '🪵 Dřevěný golem má tělo z rovných prken. „Změř mě po obvodu,“ vrže. Nauč se obvod čtverce a obdélníku.',
     sections: [
       { title: 'Čtverec', p: [
         'Čtverec má 4 stejné strany. Obvod spočítáš tak, že sečteš všechny 4 strany (strana + strana + strana + strana).',
@@ -279,7 +279,7 @@ window.RPG_LEARN_3 = {
     video: { id: '8IWTzsswN7c', title: 'Čtyřúhelníky · Geometrie 3, s. 39' }
   },
   '5-3': {
-    intro: '🍂 Listový přízrak se skládá z čar a tvarů. „Poznáš, co jsem?" šustí. Nauč se rozlišit úsečku, lomenou čáru a rovinné obrazce.',
+    intro: '🍂 Listový přízrak se skládá z čar a tvarů. „Poznáš, co jsem?“ šustí. Nauč se rozlišit úsečku, lomenou čáru a rovinné obrazce.',
     sections: [
       { title: 'Úsečka', body: 'Úsečka je rovná čára mezi dvěma body. Označujeme ji dvěma písmeny, např. úsečka AB. Měříme ji pravítkem v cm a mm.' },
       { title: 'Lomená čára', body: 'Lomená čára je několik úseček spojených za sebou. Její délku spočítáš součtem délek všech úseků.' },
@@ -298,7 +298,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'h4XkTyUjxVE', title: 'Opakování – úsečka · Geometrie 3, s. 6' }
   },
   '6-1': {
-    intro: '🦉 Moudrá sova měří větve od milimetrů po metry. „Kolik je to v jiné jednotce?" houká. Nauč se převádět jednotky délky.',
+    intro: '🦉 Moudrá sova měří větve od milimetrů po metry. „Kolik je to v jiné jednotce?“ houká. Nauč se převádět jednotky délky.',
     sections: [
       { title: 'Přehled jednotek', p: [
         '1 m = 10 dm\n1 dm = 10 cm\n1 cm = 10 mm',
@@ -319,7 +319,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'o0zTo51cq4g', title: 'Jednotky délky, hmotnosti, objemu, času… · 7. díl, s. 56' }
   },
   '6-2': {
-    intro: '⏳ Hodinový skřítek přesýpá čas a váží houby. „Kolik minut a kolik gramů?" chichotá se. Nauč se jednotky hmotnosti a času.',
+    intro: '⏳ Hodinový skřítek přesýpá čas a váží houby. „Kolik minut a kolik gramů?“ chichotá se. Nauč se jednotky hmotnosti a času.',
     sections: [
       { title: 'Hmotnost', p: [
         '1 kg = 1000 g. Hmotnost měříme na váze. Jednotky: g (gram), kg (kilogram).',
@@ -341,7 +341,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'ekcOF7kMlYw', title: 'Hodiny a určování času · 7. díl, s. 24' }
   },
   '6-3': {
-    intro: '🐦 Straka zlodějka sbírá mince do hnízda. „Kolik ti zbyde a kolik ti vrátím?" Nauč se počítat s korunami.',
+    intro: '🐦 Straka zlodějka sbírá mince do hnízda. „Kolik ti zbyde a kolik ti vrátím?“ Nauč se počítat s korunami.',
     sections: [
       { title: 'České peníze', p: [
         'Mince: 1, 2, 5, 10, 20, 50 Kč. Bankovky: 100, 200, 500, 1000 Kč. Při nákupu sčítáme ceny, při placení počítáme, kolik nám vrátí.',
@@ -361,7 +361,7 @@ window.RPG_LEARN_3 = {
     video: { id: 's1CL2kZiJLc', title: 'Finanční gramotnost (Kč, €) · 7. díl, s. 11' }
   },
   '7-1': {
-    intro: '🐺 Šedý vlk zkouší všechno, co už umíš. „Projdeš, jen když nic nezapomeneš." Velké opakování počítání do 1000.',
+    intro: '🐺 Šedý vlk zkouší všechno, co už umíš. „Projdeš, jen když nic nezapomeneš.“ Velké opakování počítání do 1000.',
     sections: [
       { title: 'Co umíme', body: 'Sčítáme a odčítáme do 1000, násobíme a dělíme z malé násobilky. V této oblasti si vše procvičíme dohromady.' },
       { title: 'Nejdřív odhad, potom výpočet', body: 'Než začneš počítat, odhadni výsledek zaokrouhlením: 387 + 245 je zhruba 400 + 250 = 650. Když ti pak vyjde 632, sedí to. Kdyby vyšlo 1 632, hned víš, že je někde chyba. Odhad zabere pár vteřin a ušetří opravování.' }
@@ -378,7 +378,7 @@ window.RPG_LEARN_3 = {
     video: { id: '3Hx2NcSZMBc', title: 'Sloučené početní operace bez závorek a se… · 8. díl, s. 55' }
   },
   '7-2': {
-    intro: '🌑 Stín lesa mizí a objevuje se s nulami navíc. „Desetkrát? Stokrát?" Opakování násobení a dělení deseti a stem.',
+    intro: '🌑 Stín lesa mizí a objevuje se s nulami navíc. „Desetkrát? Stokrát?“ Opakování násobení a dělení deseti a stem.',
     sections: [
       { title: 'Rychlé počítání s nulami', body: 'Násobíš 10 → přidáš nulu. Násobíš 100 → přidáš dvě nuly. Dělíš 10 → ubereš nulu. Dělíš 100 → ubereš dvě nuly.' },
       { title: 'Přidávám nulu, nebo ubírám?', body: 'Násobení číslo zvětšuje, takže se nula přidává. Dělení zmenšuje, takže se ubírá. 250 × 10 = 2 500, ale 250 : 10 = 25. Když si nejsi jistý, řekni si, jestli má výsledek vyjít větší, nebo menší.' }
@@ -395,7 +395,7 @@ window.RPG_LEARN_3 = {
     video: { id: 'MeZZZcAlJqc', title: 'Násobení číslem končícím na jednu nebo dvě… · 8. díl, s. 47' }
   },
   '7-3': {
-    intro: '👑 Král lesa čeká na mýtině. „Ukaž mi všechno, co ses naučil." Finální duel ze všeho, co třetí ročník přinesl.',
+    intro: '👑 Král lesa čeká na mýtině. „Ukaž mi všechno, co ses naučil.“ Finální duel ze všeho, co třetí ročník přinesl.',
     sections: [
       { title: 'Přehled 3. ročníku', body: 'Naučili jsme se: čísla do 1000, sčítání a odčítání, malou násobilku a dělení (i se zbytkem), obvody, jednotky a peníze.' },
       { title: 'Na co si dát pozor v závěrečném duelu', body: 'Nejčastější chyby celého ročníku: zapomenutý přenos při sčítání, zbytek větší než dělitel, smíchané jednotky v jednom příkladu a rovnítko místo ≈ u zaokrouhlení. Když si na tyhle čtyři věci dáš pozor, projdeš.' }
