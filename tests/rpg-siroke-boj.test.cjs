@@ -1,26 +1,26 @@
 /* ══════════════════════════════════════════════════════════════════════
    Boj a obchod na velké obrazovce (`projects/rpg-siroke.css` + zvětšení arény v `rpg-sprite-core.js`, 7 her).
 
-   Dřív byl boj na monitoru a dataprojektoru úzký sloupec (680 px = 35 % šířky na 1920, 27 % na 2560) s arénou 638 × 200 px
-   a obchod měl dvě karty vedle sebe. Teď:
-     - boj od 1400 px šířky a výšky NAD 860 px (na šířku): dva sloupce jako na tabletu, aréna přesně dvakrát větší
-       (`--bt-zoom: 2` čte jádro; logická šířka zůstává stejná a s HD, výchozím od 22. 12. 2026, má bitmapa bod na bod displeje),
+   Aréna je hlavní obraz souboje, ne náhled v rohu (26. 12. 2026, Vojtova volba „všechno postupně“). Do té doby měl iPad na šířku plátno
+   389 × 200 px a přes polovinu okna prázdnou tmu; velkou arénu měl jen monitor od 1400 × 861 px. Teď:
+     - iPad na šířku (od 1010 px, výška od 640 px, dva body displeje na px): postavy 1,5× větší, tedy přesně tři body displeje na bod,
+     - od 1240 px šířky a 640 px výšky (notebook, monitor, dataprojektor): 2× větší,
+     - scéna je na vyšším okně vyšší (`--bt-vyska`, logické px), přibývá obloha; životy a předměty stojí vedle sebe pod arénou,
      - obchod od 900 px na šířku: karty vedle sebe (`auto-fill`, min. 240 px).
-   Tablet na šířku (výška ≤ 860 px), telefon a tablet na výšku zůstávají beze změny.
+   Telefon, tablet na výšku a okna pod těmito mezemi zůstávají beze změny.
 
-   Ověřuje se:
-     1. ZVĚTŠENÍ (1440×900, 1536×864, 1920×1080, 2560×1440 × 7 her): `--bt-zoom` = 2, plátno je přesně 2× logická šířka (ne 1,5×, ne protažené),
-        výška 400 = 2 × 200, logická šířka 340–700 px (rozmístění hrdiny a bosse je navržené pro tuto šířku)
-     2. DVA SLOUPCE: aréna vlevo, úloha vpravo (aspoň 420 px), mezi nimi mezera ≥ 16 px, začínají u sebe
-     3. nic nepřetéká do šířky ani do výšky (stránka se v boji nerolují), ÚTĚK / ÚTOK / NÁPOVĚDA jsou v okně a nic je nezakrývá (`elementFromPoint`)
+   Ověřuje se (rozměry a očekávané zvětšení i výška jsou v PLAN_VELKE):
+     1. ZVĚTŠENÍ: plátno je přesně zvětšení × logická šířka a zvětšení × očekávaná výška, bitmapa vychází na CELÉ body displeje,
+        logická šířka 340–700 px (rozmístění hrdiny a bosse je navržené pro tuto šířku)
+     2. DVA SLOUPCE: aréna vlevo, úloha vpravo (aspoň 390 px; telefon na výšku má 360), mezi nimi mezera ≥ 16 px, začínají u sebe
+     3. nic nepřetéká do šířky ani do výšky (stránka se v boji neroluje), ÚTĚK / ÚTOK / NÁPOVĚDA jsou v okně a nic je nezakrývá
+        (`elementFromPoint`); životy a předměty jsou celé v okně a nepřekrývají se
      4. SKUTEČNÁ HRA: správná odpověď → ÚTOK (skutečný klik myší) → DÁLE je vidět, jde stisknout a posune úlohu
-     5. výkon: bitmapa plátna se nepřepisuje každý snímek (počítá se zápis do `canvas.width`; při zvětšení musí jádro srovnávat
-        s `clientWidth / zoom`, jinak se plátno maže 60× za sekundu)
-     6. BEZE ZMĚNY: tablet na šířku (1180×820, 1400×860 — hranice výšky), 1399×900 (hranice šířky), 1024×1366 a telefon 390×844 mají rozměry
-        boje i obchodu stejné jako se styly BEZ nových pravidel a plátno beze zvětšení (css = bitmapa, 200 px)
+     5. výkon: bitmapa plátna se nepřepisuje každý snímek (počítá se zápis do `canvas.width`)
+     6. BEZE ZMĚNY: okna těsně pod mezemi, 1024×1366 a telefon 390×844 mají rozměry boje i obchodu stejné jako se styly BEZ nových pravidel
+        a plátno beze zvětšení (200 px)
      7. OBCHOD: od 900 px na šířku aspoň 3 sloupce karet (od 1366 px aspoň 4), karty se nepřekrývají a nepřetékají
-   Sabotáže (8): hranice výšky, zlomkové zvětšení, bez zvětšení, jeden sloupec, jádro bez zvětšení, jádro přepisuje bitmapu každý snímek,
-   obchod dva sloupce, obchod bez orientace.
+   Sabotáže jsou na konci (server mění soubor až při podání).
    Spusť: node tests/rpg-siroke-boj.test.cjs
    ══════════════════════════════════════════════════════════════════════ */
 'use strict';
@@ -32,16 +32,17 @@ let pass = 0, fail = 0;
 const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log('  ❌ ' + m + (d ? ' — ' + d : '')); } };
 
 const LAUNCH = { executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' };
-/* Velká okna: 1920×1080 (plný průchod hrou) a 1536×864 (nejnižší okno, kam zvětšení ještě sahá — nesmí se rolovat) ve všech 7 hrách,
-   hranice šířky 1440 a velký monitor 2560 jen ve hrách 3 a 9 (po jedné z každého stupně; styl je sdílený). */
-const PLAN_VELKE = [[HRY_VSE(), [[1920, 1080, true], [1536, 864, false]]], [[3, 9], [[1440, 900, false], [2560, 1440, false]]]];
-/* Beze změny: [hry, rozměry, porovnat i obchod]. Obchod se od 900 px NA ŠÍŘKU mění záměrně, takže se porovnává jen na výšku a na telefonu. */
-const PLAN_BEZ_ZMENY = [[HRY_VSE(), [[1180, 820]], false], [[3, 9], [[1400, 860], [1399, 900]], false], [[3, 9], [[1024, 1366], [390, 844]], true]];
+/* [šířka, výška, body displeje na px, zvětšení, výška scény, plný průchod hrou]. Všech 7 her: monitor, iPad 10,2" a Air; hranice a ostatní
+   rozměry jen ve hrách 3 a 9 (po jedné z každého stupně; styl je sdílený). */
+const PLAN_VELKE = [[HRY_VSE(), [[1920, 1080, 1, 2, 330, true], [1080, 730, 2, 1.5, 280, true], [1180, 820, 2, 1.5, 310, false]]],
+  [[3, 9], [[1440, 900, 1, 2, 290, false], [2560, 1440, 1, 2, 330, false], [1536, 730, 1.25, 2, 240, false], [1366, 650, 1, 2, 200, false], [1366, 940, 2, 2, 290, false], [1024, 690, 2, 1.5, 240, false], [1010, 640, 2, 1.5, 240, false], [1240, 640, 1, 2, 200, false]]]];
+/* Beze změny (těsně pod mezemi): [hry, rozměry, porovnat i obchod]. Obchod se od 900 px NA ŠÍŘKU mění záměrně, takže se porovnává jen na výšku a na telefonu. */
+const PLAN_BEZ_ZMENY = [[HRY_VSE(), [[1180, 820, 1]], false], [[3, 9], [[1239, 900, 1], [1400, 639, 1], [1009, 800, 2]], false], [[3, 9], [[1024, 1366, 2], [390, 844, 2]], true]];
 function HRY_VSE() { return [3, 4, 5, 6, 7, 8, 9]; }
 const CSS = 'rpg-siroke.css', JADRO = 'rpg-sprite-core.js';
 const { zaklad } = require('./siroke-zaklad.cjs');
-const PODLAHA_VELKE = 208, PODLAHA_BEZ = 34;                               // naměřeno (jedno měření plánu je deterministické, plán je pevný)
-const ZNACKA = '/* BOJ na velké obrazovce';                                  // od ní dál jsou nová pravidla (boj + obchod)
+const PODLAHA_VELKE = 463, PODLAHA_BEZ = 38;                               // naměřeno (jedno měření plánu je deterministické, plán je pevný)
+const ZNACKA = '/* BOJ na šířku';                                  // od ní dál jsou nová pravidla (boj + obchod)
 
 function server(prepis) {
   const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -60,8 +61,8 @@ function server(prepis) {
 const baseOf = srv => 'http://127.0.0.1:' + srv.address().port;
 
 /* Hra v daném okně: pevné losování (stejné úlohy při každém načtení), čisté textové kolo bez minihry, počítadlo zápisů do plátna arény */
-async function otevri(br, base, g, w, h) {
-  const ctx = await br.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+async function otevri(br, base, g, w, h, dsf) {
+  const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf || 1, reducedMotion: 'reduce' });
   await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
   await ctx.addInitScript(() => {
     let a = 1234567;
@@ -96,8 +97,8 @@ const MER_BOJ = () => {
   const cv = document.getElementById('bt-arena');
   return {
     zoom: getComputedStyle(document.getElementById('s-battle')).getPropertyValue('--bt-zoom').trim(),
-    cv: R('#bt-arena'), bmp: cv ? [cv.width, cv.height] : null, ...(() => { const k = Object.keys(window).find(x => /^RPGSprites\d$/.test(x)), i = k && window[k].hdInfo(); return i ? { lw: i.lw, k: i.k } : {}; })(), top: R('#bt-top'), ca: R('#s-battle .bt-col-arena'), ct: R('#s-battle .bt-col-task'),
-    prob: R('#bt-prob'), atk: R('#attack-btn'), hint: R('#hint-btn'), esc: R('#s-battle .topnav .btn'),
+    cv: R('#bt-arena'), bmp: cv ? [cv.width, cv.height] : null, ...(() => { const k = Object.keys(window).find(x => /^RPGSprites\d$/.test(x)), i = k && window[k].hdInfo(); return i ? { lw: i.lw, k: i.k, vh: i.vh } : {}; })(), top: R('#bt-top'), ca: R('#s-battle .bt-col-arena'), ct: R('#s-battle .bt-col-task'),
+    hp: R('#player-hp'), veci: R('#items-bar'), prob: R('#bt-prob'), atk: R('#attack-btn'), hint: R('#hint-btn'), esc: R('#s-battle .topnav .btn'),
     sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight,
     aktivni: document.querySelectorAll('.screen.active').length,
     trefy: { atk: trefa('#attack-btn'), hint: trefa('#hint-btn'), esc: trefa('#s-battle .topnav .btn') },
@@ -116,18 +117,23 @@ const MER_OBCHOD = () => {
 const sloupcu = karty => new Set(karty.map(k => Math.round(k[0]))).size;
 const prekryv = karty => { for (let i = 0; i < karty.length; i++) for (let j = i + 1; j < karty.length; j++) { const a = karty[i], b = karty[j]; if (a[0] < b[0] + b[2] - 1 && b[0] < a[0] + a[2] - 1 && a[1] < b[1] + b[3] - 1 && b[1] < a[1] + a[3] - 1) return true; } return false; };
 
+/* tři okna naráz: každé měření má vlastní kontext, na pořadí nezáleží (sekvenčně 4 minuty) */
+async function soubezne(ukoly) { await Promise.all([0, 1, 2].map(async () => { while (ukoly.length) await ukoly.shift()(); })); }
+
 /* ── velké obrazovky: zvětšení, dva sloupce, ovladače, obchod ── */
 async function velke(br, base, plan, f, smyckaBitmapy) {
-  let kontrol = 0;
-  for (const [hry, vel] of plan) for (const g of hry) for (const [w, h, hra] of vel) {
-    const { ctx, p, chyby } = await otevri(br, base, g, w, h);
+  let kontrol = 0; const ukoly = [];
+  for (const [hry, vel] of plan) for (const g of hry) for (const [w, h, dsf, zv, vys, hra] of vel) ukoly.push(async () => {
+    const { ctx, p, chyby } = await otevri(br, base, g, w, h, dsf);
     await spustBoj(p);
-    const m = await p.evaluate(MER_BOJ), jm = 'g' + g + ' ' + w + '×' + h;
-    f(m.zoom === '2', jm + ': --bt-zoom je 2', 'je „' + m.zoom + '“'); kontrol++;
-    f(!!m.cv && !!m.bmp && Math.abs(m.cv[2] - 2 * m.lw) <= 2 && m.cv[3] === 400, jm + ': plátno je přesně 2× logická šířka (výška 400 = 2 × 200)', 'css ' + (m.cv || []).slice(2) + ', logická šířka ' + m.lw); kontrol++;
-    f(!!m.bmp && m.k === 2 && m.bmp[0] === 2 * m.lw && m.bmp[1] === 400, jm + ': bitmapa v HD má bod na bod displeje (2 × logická šířka)', 'bitmapa ' + m.bmp + ', k ' + m.k); kontrol++;
+    const m = await p.evaluate(MER_BOJ), jm = 'g' + g + ' ' + w + '×' + h + '@' + dsf;
+    f(m.zoom === String(zv), jm + ': --bt-zoom je ' + zv, 'je „' + m.zoom + '“'); kontrol++;
+    f(!!m.cv && Math.abs(m.cv[2] - zv * m.lw) <= 2 && m.cv[3] === zv * vys && m.vh === vys, jm + ': plátno je přesně zvětšení × logická šířka a výška (' + zv + ' × ' + vys + ')', 'css ' + (m.cv || []).slice(2) + ', logická šířka ' + m.lw + ', výška scény ' + m.vh); kontrol++;
+    const nas = m.bmp && m.cv ? m.cv[2] * dsf / m.bmp[0] : 0, n = Math.round(nas);
+    f(n >= 1 && (zv !== 1.5 || n === 2) && Math.abs(m.cv[2] * dsf - n * m.bmp[0]) <= 1 && Math.abs(m.cv[3] * dsf - n * m.bmp[1]) <= 1, jm + ': bod bitmapy vychází na celý počet bodů displeje (iPad: poloviční bitmapa, jinak klesne počet snímků)', 'bitmapa ' + m.bmp + ', na displeji ' + nas.toFixed(3) + '×'); kontrol++;
+    f(!!m.hp && !!m.veci && m.hp[1] + m.hp[3] <= m.ih && m.veci[1] + m.veci[3] <= m.ih && (m.hp[0] + m.hp[2] <= m.veci[0] + 0.5 || m.hp[1] + m.hp[3] <= m.veci[1] + 0.5), jm + ': životy a předměty jsou celé v okně a nepřekrývají se', 'životy ' + m.hp + ', předměty ' + m.veci); kontrol++;
     f(m.lw >= 340 && m.lw <= 700, jm + ': logická šířka arény je 340–700 px (pro tuto šířku je navržené rozmístění)', 'je ' + m.lw); kontrol++;
-    f(!!m.ca && !!m.ct && m.ca[0] + m.ca[2] + 16 <= m.ct[0] + 0.5 && m.ct[2] >= 420 && Math.abs(m.ca[1] - m.ct[1]) <= 30, jm + ': aréna vlevo, úloha vpravo (≥ 420 px), mezera ≥ 16 px, začínají u sebe', 'aréna ' + m.ca + ', úloha ' + m.ct); kontrol++;
+    f(!!m.ca && !!m.ct && m.ca[0] + m.ca[2] + 16 <= m.ct[0] + 0.5 && m.ct[2] >= 390 && Math.abs(m.ca[1] - m.ct[1]) <= 30, jm + ': aréna vlevo, úloha vpravo (≥ 390 px), mezera ≥ 16 px, začínají u sebe', 'aréna ' + m.ca + ', úloha ' + m.ct); kontrol++;
     f(m.sw <= m.iw && m.sh <= m.ih + 1, jm + ': boj nepřetéká a nerolují (' + m.sw + '×' + m.sh + ' v ' + m.iw + '×' + m.ih + ')'); kontrol++;
     f(m.aktivni === 1, jm + ': právě jedna aktivní obrazovka', String(m.aktivni)); kontrol++;
     f(m.trefy.atk && m.trefy.hint && m.trefy.esc && m.vOkne.atk && m.vOkne.hint && m.vOkne.esc, jm + ': ÚTĚK, ÚTOK a NÁPOVĚDA jsou v okně a nic je nezakrývá', JSON.stringify(m.trefy) + JSON.stringify(m.vOkne)); kontrol++;
@@ -164,26 +170,28 @@ async function velke(br, base, plan, f, smyckaBitmapy) {
     const sl = sloupcu(o.karty), minSl = w >= 1366 ? 4 : 3;
     f(o.karty.length >= 6 && sl >= minSl && !prekryv(o.karty) && o.sw <= o.iw && Math.min(...o.karty.map(k => k[2])) >= 200, jm + ': obchod má ≥ ' + minSl + ' sloupce karet, karty se nepřekrývají a nepřetékají', sl + ' sloupců, ' + o.karty.length + ' karet, přetečení ' + (o.sw - o.iw)); kontrol++;
     await ctx.close();
-  }
+  });
+  await soubezne(ukoly);
   return kontrol;
 }
 
 /* ── beze změny: rozměry boje a obchodu a plátno bez zvětšení jako bez nových pravidel ── */
-async function snimek(br, base, g, w, h, sObchodem) {
-  const { ctx, p } = await otevri(br, base, g, w, h);
+async function snimek(br, base, g, w, h, sObchodem, dsf) {
+  const { ctx, p } = await otevri(br, base, g, w, h, dsf);
   await spustBoj(p, 1100);
   const boj = await p.evaluate(MER_BOJ), obchod = sObchodem ? await p.evaluate(MER_OBCHOD) : null;
   await ctx.close();
   return { boj, obchod };
 }
 async function bezZmeny(br, srvS, srvPrazdny, plan, f) {
-  let kontrol = 0;
-  for (const [hry, vel, sObchodem] of plan) for (const g of hry) for (const [w, h] of vel) {
-    const a = await snimek(br, baseOf(srvS), g, w, h, sObchodem), b = await snimek(br, baseOf(srvPrazdny), g, w, h, sObchodem), jm = 'g' + g + ' ' + w + '×' + h;
+  let kontrol = 0; const ukoly = [];
+  for (const [hry, vel, sObchodem] of plan) for (const g of hry) for (const [w, h, dsf] of vel) ukoly.push(async () => {
+    const [a, b] = await Promise.all([snimek(br, baseOf(srvS), g, w, h, sObchodem, dsf), snimek(br, baseOf(srvPrazdny), g, w, h, sObchodem, dsf)]), jm = 'g' + g + ' ' + w + '×' + h + '@' + dsf;
     f(JSON.stringify(a.boj) === JSON.stringify(b.boj), jm + ': rozměry boje jsou stejné jako bez nových pravidel', JSON.stringify(a.boj.ca) + ' / ' + JSON.stringify(b.boj.ca) + ' | ' + JSON.stringify(a.boj.cv) + ' / ' + JSON.stringify(b.boj.cv)); kontrol++;
     if (sObchodem) { f(JSON.stringify(a.obchod) === JSON.stringify(b.obchod), jm + ': rozměry obchodu jsou stejné jako bez nových pravidel', sloupcu(a.obchod.karty) + ' vs ' + sloupcu(b.obchod.karty) + ' sloupců'); kontrol++; }
-    f(a.boj.zoom === '' && a.boj.cv && Math.abs(a.boj.cv[2] - a.boj.bmp[0]) <= 1 && a.boj.cv[3] === 200, jm + ': plátno bez zvětšení (css = bitmapa, výška 200)', 'zoom „' + a.boj.zoom + '“, css ' + (a.boj.cv || []).slice(2) + ', bitmapa ' + a.boj.bmp); kontrol++;
-  }
+    f(a.boj.zoom === '' && a.boj.cv && Math.abs(a.boj.cv[2] * dsf - a.boj.bmp[0]) <= 1 && a.boj.cv[3] === 200, jm + ': plátno bez zvětšení (css = bitmapa, výška 200)', 'zoom „' + a.boj.zoom + '“, css ' + (a.boj.cv || []).slice(2) + ', bitmapa ' + a.boj.bmp); kontrol++;
+  });
+  await soubezne(ukoly);
   return kontrol;
 }
 
@@ -215,19 +223,27 @@ async function hlavni() {
     if (!zmeneno) return;
     const sS = await server({ [soubor]: zmena }), sP = await server({ [CSS]: bezNovych });
     const n = [], ff = (c, m, d) => { if (!c) n.push(m + (d ? ' — ' + d : '')); };
-    if (co === 'bez zmeny') await bezZmeny(br, sS, sP, [[[9], [[1400, 860]], false], [[9], [[1024, 1366]], true]], ff);
-    else await velke(br, baseOf(sS), [[[9], [[1920, 1080, true]]]], ff, co === 'vykon');
+    if (co === 'bez zmeny') await bezZmeny(br, sS, sP, [[[9], [[1400, 639, 1], [1009, 800, 2]], false], [[9], [[1024, 1366, 2]], true]], ff);
+    else await velke(br, baseOf(sS), [[[9], co === 'ipad' ? [[1080, 730, 2, 1.5, 280, false]] : co === 'hd' ? [[1366, 940, 2, 2, 290, false]] : [[1920, 1080, 1, 2, 330, true]]]], ff, co === 'vykon');
     ok(n.length > 0 && n.some(t => rx.test(t)), 'sabotáž „' + jm + '“ je chycena', n.length ? n[0] : 'prošla bez nálezu');
     sS.close(); sP.close();
   }
-  await sabotaz('hranice výšky 861 px pryč', CSS, s => s.replace('(min-width:1400px) and (min-height:861px) and (orientation:landscape)', '(min-width:1400px) and (orientation:landscape)'), /rozměry boje jsou stejné/, 'bez zmeny');
-  await sabotaz('zlomkové zvětšení 1,5', CSS, s => s.replace('--bt-zoom:2', '--bt-zoom:1.5'), /--bt-zoom je 2|přesně 2×/);
-  await sabotaz('bez zvětšení', CSS, s => s.replace('#s-battle{--bt-zoom:2}', ''), /--bt-zoom je 2|přesně 2×/);
-  await sabotaz('jeden sloupec', CSS, s => s.replace('#s-battle .bt-cols{display:grid;', '#s-battle .bt-cols{'), /aréna vlevo, úloha vpravo/);
-  await sabotaz('jádro bez zvětšení', JADRO, s => s.replace('return z >= 2 ? 2 : 1;', 'return 1;'), /přesně 2×/);
-  await sabotaz('jádro přepisuje bitmapu každý snímek', JADRO, s => s.replace('LW !== Math.round(cv.clientWidth / zoom())', 'LW !== cv.clientWidth'), /bitmapa arény se za sekundu/, 'vykon');
-  await sabotaz('obchod dva sloupce', CSS, s => s.replace('repeat(auto-fill,minmax(240px,1fr))', 'repeat(2,1fr)'), /obchod má/);
-  await sabotaz('obchod bez orientace', CSS, s => s.replace('@media (min-width:900px) and (orientation:landscape){\n  #s-shop', '@media (min-width:900px){\n  #s-shop'), /rozměry obchodu jsou stejné/, 'bez zmeny');
+  const sab = [];
+  sab.push(() => sabotaz('hranice výšky 640 px pryč', CSS, s => s.replace(/and \(min-height:640px\) and \(orientation:landscape\)/g, 'and (orientation:landscape)'), /rozměry boje jsou stejné/, 'bez zmeny'));
+  sab.push(() => sabotaz('hranice šířky 1010 px pryč', CSS, s => s.replace(/min-width:1010px/g, 'min-width:900px'), /rozměry boje jsou stejné/, 'bez zmeny'));
+  sab.push(() => sabotaz('zlomkové zvětšení na monitoru', CSS, s => s.replace('--bt-zoom:2;', '--bt-zoom:1.5;'), /--bt-zoom je 2/));
+  sab.push(() => sabotaz('monitor bez zvětšení', CSS, s => s.replace('#s-battle{--bt-zoom:2;--bt-vyska:200}', ''), /--bt-zoom je 2/));
+  sab.push(() => sabotaz('jeden sloupec', CSS, s => s.replace('#s-battle .bt-cols{display:grid;', '#s-battle .bt-cols{'), /aréna vlevo, úloha vpravo/));
+  sab.push(() => sabotaz('jádro bez zvětšení', JADRO, s => s.replace('z: z >= 2 ? 2 :', 'z: z >= 2 ? 1 :'), /zvětšení × logická šířka/));
+  sab.push(() => sabotaz('jádro nezná 1,5', JADRO, s => s.replace('(d * 1.5) % 1 === 0', 'false'), /zvětšení × logická šířka/, 'ipad'));
+  sab.push(() => sabotaz('jádro nečte výšku scény', JADRO, s => s.replace('h: h > AR.h ?', 'h: h > 9999 ?'), /zvětšení × logická šířka/, 'ipad'));
+  sab.push(() => sabotaz('strop tří bodů i pro čtyři (nerovné body)', JADRO, s => s.replace('if (k > 3 && k % 2 === 0)', 'if (false)'), /celý počet bodů displeje/, 'hd'));
+  sab.push(() => sabotaz('životy a předměty mimo okno', CSS, s => s.replace('--bt-vyska:280', '--bt-vyska:380'), /výška scény|životy a předměty/, 'ipad'));
+  sab.push(() => sabotaz('jádro přepisuje bitmapu každý snímek', JADRO, s => s.replace('HD ? LW !== w ||', 'HD ? LW !== cv.clientWidth ||'), /bitmapa arény se za sekundu/, 'vykon'));
+  sab.push(() => sabotaz('obchod dva sloupce', CSS, s => s.replace('repeat(auto-fill,minmax(240px,1fr))', 'repeat(2,1fr)'), /obchod má/));
+  sab.push(() => sabotaz('obchod bez orientace', CSS, s => s.replace('@media (min-width:900px) and (orientation:landscape){\n  #s-shop', '@media (min-width:900px){\n  #s-shop'), /rozměry obchodu jsou stejné/, 'bez zmeny'));
+  sab.push(() => sabotaz('iPad s plnou bitmapou', JADRO, s => s.replace('if (z === 1.5 && k === 3 &&', 'if (false &&'), /celý počet bodů displeje/, 'ipad'));
+  await soubezne(sab);
 
   await br.close();
   console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);

@@ -609,3 +609,6 @@ Plné znění odrážek, které byly do 15. 12. 2026 přímo v `CLAUDE.md` (tam 
 
 <a id="P-194"></a>
 - **Pravopis hlídá jen `node tools/pravopis.cjs` a jen ručně (26. 12. 2026).** Potřebuje `apt-get install hunspell hunspell-cs` (v cloudu jde). Po větší změně textů ho pusť; nové správné slovo přidej přes `--zapsat` až po přečtení výpisu. Nevidí překlep, který je jiné platné slovo, ani kousek slova slepený s dosazenou hodnotou. Převod `text-transform:uppercase` na prvku s matematikou je vada téhož druhu: z „s = v · t“ udělal „S = V · T“ (nadpisy teorie 6.–9. ročníku, volby karet).
+
+<a id="P-195"></a>
+- **🔴 Kontrast textu proti PLÁTNU pod stránkou žádný stávající audit nevidí (26. 12. 2026).** `kontrast.audit` bere barvu pozadí z CSS; text přímo na krajině `#svet-pozadi` měřil proti jednobarevné stránce a vyšel dobře, i když na denním nebi 3. ročníku měl podtitulek úvodu skutečný kontrast 2,04 : 1 a zlatý název 1,35 : 1 (změřeno bez ztmavení). **Pravidlo:** jakmile pod text přijde obrázek nebo plátno, čti jeho body pod řádkem textu (90. percentil jasu), jako `rpg-pozadi-sveta` a `rpg-temata-hry`.

@@ -928,6 +928,46 @@ function pzRada(n,ikona,popisHtml,obrazky){
 }
 /* Úvod teorie vypráví protivník mise („Hlemýžď Počtář si na krunýř zapisuje čísla…“), takže vedle textu stojí on sám, ne emoji, které
    ho do 25. 12. 2026 zastupovalo. Kresba se vloží, až je HTML na stránce; bez ní (starší jádro, výpadek souboru) zůstane emoji. */
+/* Protivník u každé mise v oblasti (26. 12. 2026): nakreslených bossů je 147, ale dítě je do té doby vidělo až v boji. Zamčená mise = jen
+   obrys, dostupná = barevně, splněná = zešedlý a na něm zelené ✓. Číslo mise jde na kresbu jako štítek. Bez kresby (výpadek souboru)
+   zůstane řádek, jak ho hra vypsala. Volá se z openArea() všech 7 her po naplnění #mission-list; vzhled je v rpg-siroke.css. */
+function misePortrety(ar){
+ const ml=document.getElementById('mission-list');if(!ml||!ar)return;
+ let sp=null;for(let n=3;n<=9&&!sp;n++)sp=window['RPGSprites'+n];
+ if(!sp||!sp.bossObraz)return;
+ const cil=innerWidth>=600?108:45;
+ [...ml.children].forEach((it,i)=>{
+  const m=ar.missions[i],cislo=it.querySelector('.ms-num');if(!m||!cislo)return;
+  let cv=null;try{cv=sp.bossObraz(m.id,cil);}catch(e){}
+  if(!cv)return;
+  cv.setAttribute('aria-hidden','true');
+  const b=document.createElement('div');b.className='ms-boss';it.insertBefore(b,cislo);b.append(cv,cislo);
+  const jmeno=it.querySelector('.ms-name');
+  if(jmeno&&m.mname){
+   const p=document.createElement('div');p.className='ms-proti';
+   p.textContent=it.classList.contains('locked')?'Protivník: ???':(it.classList.contains('done')?'Poražený protivník: ':'Protivník: ')+m.mname;
+   jmeno.parentNode.appendChild(p);
+  }
+ });
+}
+/* Kresba bosse se skládá z částí až při prvním použití a na slabším tabletu trvá desítky ms; tři najednou zdržely vstup do oblasti (změřeno
+   312–587 ms při čtyřnásobně zpomaleném procesoru). Na mapě se proto předem složí protivníci odemčených oblastí, jeden po druhém. */
+const PREDKRESLENO=new Set();
+function predkresliBosse(){
+ let sp=null;for(let n=3;n<=9&&!sp;n++)sp=window['RPGSprites'+n];
+ if(!sp||!sp.bossObraz||typeof AREAS==='undefined'||predkresliBosse.bezi)return;
+ const uzly=[...document.querySelectorAll('#map-grid .map-node')],f=[];
+ AREAS.forEach((ar,i)=>{const u=uzly[i];if(!u||u.classList.contains('locked'))return;const id=ar.missions.map(m=>m.id).filter(x=>!PREDKRESLENO.has(x));if(u.classList.contains('active'))f.unshift(...id);else f.push(...id);});
+ if(!f.length)return;
+ predkresliBosse.bezi=true;
+ const krok=()=>{
+  const m=document.getElementById('s-map');
+  if(!f.length||!m||!m.classList.contains('active')){predkresliBosse.bezi=false;return;}      // jinde než na mapě nezdržuje; při návratu pokračuje
+  const id=f.shift();PREDKRESLENO.add(id);try{sp.bossObraz(id,45);}catch(e){}
+  setTimeout(krok,120);
+ };
+ setTimeout(krok,400);
+}
 /* Záhlaví tréninku: obrázek oblasti a název tématu — stejné ve všech 7 hrách. */
 function trNadpis(ar,nazev){
  const t=document.getElementById('tr-title');if(!t)return;
@@ -1045,6 +1085,65 @@ function profilZhust(){
   },325);
  }
  if(document.readyState==='complete')introHrdina();else if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('load',introHrdina);
+})();
+
+/* Pozadí světa na úvodu, mapě a v oblasti (26. 12. 2026): do té doby byla kolem karet jednobarevná tma (na tabletu na šířku přes polovinu
+   okna). Kreslí ho malíř arény (`krajina` v rpg-sprite-core.js), takže svět vypadá stejně jako v boji: v oblasti je to její krajina, na mapě
+   krajina nejdál odemčené oblasti. Plátno leží pod stránkou a stojí (žádná smyčka). Ztmaví se barvou stránky PŘESNĚ TOLIK, kolik potřebují
+   texty přímo na pozadí: denní nebe 3. a 4. ročníku hodně, jeskyně a vesmír málo (hlídá rpg-pozadi-sveta). Téma z obchodu má přednost.
+   Bez jádra nebo bez HD zůstane stránka jako dřív. */
+(function(){
+ if(typeof document==='undefined'||typeof MutationObserver==='undefined'||typeof window.addEventListener!=='function')return;
+ const KDE={intro:1,map:1,area:1};
+ let cv=null,klic='',vyska=0;
+ const jadro=()=>{for(let n=3;n<=9;n++){const s=window['RPGSprites'+n];if(s)return s;}return null;};
+ function oblastPro(scr){
+  if(typeof AREAS==='undefined')return 1;
+  if(scr==='area'&&typeof curArea!=='undefined'&&curArea)return curArea.id;
+  if(scr==='map'){let k=0;document.querySelectorAll('#map-grid .map-node').forEach((e,i)=>{if(!e.classList.contains('locked'))k=i;});return AREAS[k]?AREAS[k].id:1;}
+  return 1;
+ }
+ const hex=v=>{const m=/^#([0-9a-f]{6})$/i.exec(String(v).trim());return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)):null;};
+ const lin=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+ const jas=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+ /* nejmenší ztmavení, po kterém má 97 % pozadí jas pod mezí, z níž vyjde textu barvy `text` kontrast `pomer` */
+ function ztmav(g,w,h,bg,text,pomer){
+  const mez=(jas(...text)+.05)/pomer-.05,d=g.getImageData(0,0,w,h).data,vz=[];
+  for(let i=0,k=4*Math.max(7,Math.round(w*h/2500)|1);i<d.length;i+=k)vz.push([d[i],d[i+1],d[i+2]]);      // ~2 500 vzorků stačí; celé plátno stálo na tabletu desetiny sekundy
+  const svetlych=a=>vz.reduce((k,p)=>k+(jas(p[0]*(1-a)+bg[0]*a,p[1]*(1-a)+bg[1]*a,p[2]*(1-a)+bg[2]*a)>mez?1:0),0)>vz.length*.03;
+  let a=.3;
+  if(svetlych(a)){let b=.94;for(let i=0;i<5;i++){const s=(a+b)/2;if(svetlych(s))a=s;else b=s;}a=b;}      // půlení intervalu
+  g.globalAlpha=a;g.fillStyle='rgb('+bg+')';g.fillRect(0,0,w,h);g.globalAlpha=1;
+ }
+ const ukaz=()=>{cv.style.display='block';document.documentElement.classList.add('svet');};
+ const schovej=()=>{if(cv)cv.style.display='none';document.documentElement.classList.remove('svet');};
+ function kresli(){
+  const a=document.querySelector('.screen.active'),scr=a?a.id.slice(2):'',sp=jadro();
+  if(scr==='map')predkresliBosse();
+  if(!(scr in KDE)||!sp||typeof sp.krajina!=='function'||document.querySelector('canvas[data-tema]')){schovej();return;}
+  const st=getComputedStyle(document.documentElement),barva=n=>hex(st.getPropertyValue(n)),bg=barva('--bg'),text=barva(scr==='intro'?'--gold':'--muted');
+  if(!bg||!text){schovej();return;}
+  const d=window.devicePixelRatio||1,bod=Math.max(1,Math.round((innerWidth<600?3:4)*d))/d,w=innerWidth,h=innerHeight,ob=oblastPro(scr);
+  const k=[scr==='intro'?'u':'m',ob,w,bod].join('|');
+  if(cv&&k===klic&&h<=vyska+60&&h>vyska-90){ukaz();return;}   // lišta prohlížeče na telefonu se schovává: kvůli pár desítkám px se nekreslí znovu
+  if(!cv){cv=document.createElement('canvas');cv.id='svet-pozadi';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);}
+  const hh=innerWidth<600?h+60:h;
+  if(!sp.krajina(cv,w,hh,ob,bod,Math.max(2,hh/290))){schovej();klic='';return;}
+  ztmav(cv.getContext('2d'),cv.width,cv.height,bg,text,scr==='intro'?3.1:3.4);      // přímo na krajině leží jen velký zlatý název úvodu; lišta, poznámka a podtitulek mají vlastní podklad
+  cv.style.cssText='position:fixed;left:0;bottom:0;width:'+cv.width*bod+'px;height:'+cv.height*bod+'px;z-index:-1;pointer-events:none;image-rendering:pixelated;display:block';
+  klic=k;vyska=h;ukaz();
+ }
+ let ceka=0;const naplanuj=()=>{if(!ceka)ceka=requestAnimationFrame(()=>{ceka=0;try{kresli();}catch(e){schovej();}});};
+ function start(){
+  naplanuj();
+  const mo=new MutationObserver(naplanuj);
+  document.querySelectorAll('.screen').forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['class']}));
+  const mg=document.getElementById('map-grid');if(mg)mo.observe(mg,{childList:true});
+  const at=document.getElementById('area-title-sm');if(at)mo.observe(at,{childList:true,characterData:true,subtree:true});
+  mo.observe(document.body,{childList:true});          // téma z obchodu si přidá nebo odebere vlastní plátno
+  window.addEventListener('resize',naplanuj);
+ }
+ if(document.readyState==='complete')start();else window.addEventListener('load',start);
 })();
 
 /* Obrázek oblasti (21. 12. 2026): barevný z `rpg-ikony.js` podle ročníku hry a čísla oblasti; bez modulu stará pixelová ikona.

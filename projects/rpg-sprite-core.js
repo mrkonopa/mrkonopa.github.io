@@ -110,11 +110,15 @@ window.RPGSpriteCore = (function () {
       } catch (e) { return null; }
     })();
     let HD = HD0 !== null ? HD0 : AR.hd !== false;
-    let KX = 1, LW = 0;
+    let KX = 1, LW = 0, VH = AR.h, ZM = 1;      // ZM = zvětšení plátna, VH = výška scény v logických px (AR.h, na tabletu na šířku a na počítači víc: --bt-vyska)
     const lw = () => (HD ? LW : cv.width);
     function hdK(z) {
-      const d = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
-      return Math.min(3, Math.max(1, d * z));
+      const d = (typeof window !== 'undefined' && window.devicePixelRatio) || 1, k = d * z;
+      if (k > 3 && k % 2 === 0) return k / 2 <= 3 ? k / 2 : 3;      // 4 body displeje: bitmapa 2×, prohlížeč ji zvětší přesně dvakrát (strop 3 by dal nerovné body)
+      /* iPad (2 × 1,5 = 3 body): bod kresby má 8 bodů displeje, takže stačí poloviční bitmapa s bodem 4 a přesně dvojnásobné zvětšení prohlížečem.
+         Vypadá stejně a kreslí čtvrtinu plochy (velká aréna jinak na zpomaleném procesoru spadla z 53–61 na 35–40 snímků za sekundu). */
+      if (z === 1.5 && k === 3 && Math.round(HS.scale * 1.5) === 2 * Math.round(HS.scale * 0.75)) return 1.5;
+      return Math.min(3, Math.max(1, k));
     }
 
     const ST = {
@@ -188,22 +192,25 @@ window.RPGSpriteCore = (function () {
        nastaví --bt-zoom: 2, bitmapa zůstane stejně velká jako dřív (CSS šířka / 2) a
        prohlížeč ji zvětší přesně dvakrát (image-rendering: pixelated), takže se rozložení
        aréna → hrdina / boss nezmění a pixely jsou stále celé. Bez vlastnosti = 1. */
-    function zoom() {
-      if (!cv || typeof getComputedStyle !== 'function') return 1;      // napodobené DOM v Node testech funkci nemá
-      const z = parseFloat(getComputedStyle(cv).getPropertyValue('--bt-zoom'));
-      return z >= 2 ? 2 : 1;
+    /* Zvětšení 1,5 smí jen tam, kde z něj vyjde celý počet bodů displeje (iPad: poměr 2 × 1,5 = 3), jinak se zaokrouhlí na 1.
+       Výšku scény (--bt-vyska, logické px) čtou stejná místa: vyšší scéna = víc oblohy, postavy stojí dál na zemi. */
+    function miry() {
+      if (!cv || typeof getComputedStyle !== 'function') return { z: 1, h: AR.h };      // napodobené DOM v Node testech funkci nemá
+      const s = getComputedStyle(cv), z = parseFloat(s.getPropertyValue('--bt-zoom')), h = parseFloat(s.getPropertyValue('--bt-vyska'));
+      const d = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
+      return { z: z >= 2 ? 2 : (z === 1.5 && HD && (d * 1.5) % 1 === 0) ? 1.5 : 1, h: h > AR.h ? Math.min(400, Math.round(h)) : AR.h };
     }
     function resize() {
       if (!cv) return;
-      const z = zoom();
-      cv.style.height = (AR.h * z) + 'px';
+      const m = miry(), z = m.z; VH = m.h; ZM = z;
+      cv.style.height = (VH * z) + 'px';
       const w = Math.round((cv.clientWidth || 600 * z) / z);
       if (HD) {
         LW = w; KX = hdK(z);
-        cv.width = Math.round(w * KX); cv.height = Math.round(AR.h * KX);
+        cv.width = Math.round((cv.clientWidth || w * z) * KX / z); cv.height = Math.round(VH * KX);   // bod na bod displeje i u šířky nedělitelné zvětšením
         cv.style.imageRendering = 'pixelated';   // vždy ostře: při měřítku Windows 125/150 % (KX 1,25/1,5) 'auto' plátno rozmazalo (17. 12. 2026)
       } else {
-        cv.width = w; cv.height = AR.h;
+        cv.width = w; cv.height = VH;
       }
       bgKey = '';                       // vynutí překreslení statického pozadí
     }
@@ -376,9 +383,9 @@ window.RPGSpriteCore = (function () {
     function bgEnv(now) {
       const neon = areaNeon(curArea), t = rgbTriple(neon);
       return {
-        w: lw(), h: AR.h, area: curArea, neon: neon, hd: HD, k: KX,
-        horizon: Math.round(AR.h * (world.backdrop && world.backdrop.horizon || 0.46)),
-        ground: AR.h - AR.groundPad,
+        w: lw(), h: VH, area: curArea, neon: neon, hd: HD, k: KX,
+        horizon: Math.round(VH * (world.backdrop && world.backdrop.horizon || 0.46)),
+        ground: VH - AR.groundPad,
         rgba: a => 'rgba(' + t + ',' + a + ')',
         /* Seed si určuje SVĚT. Dřív tu bylo natvrdo `curArea * 173 + 11`,
            což je seed devítky — pro kterou se jádro psalo. Ostatní ročníky
@@ -413,18 +420,18 @@ window.RPGSpriteCore = (function () {
          s rozptylem (viz `odstupnuj`), takže z přechodů jsou vzorky bodů. Měřítko se dorovná, aby malé plátno bylo plné až do kraje (jinak zbyde
          vpravo poloprůhledný sloupec). Snímek je levnější než dřív: vyplňuje se P²krát míň bodů. */
       if (hdB) {
-        const P = fxP(), w = Math.ceil(cv.width / P), h = Math.ceil(cv.height / P), key = 'p' + lw() + 'x' + AR.h + '@' + curArea + 'k' + KX + '/' + P;
+        const P = fxP(), w = Math.ceil(cv.width / P), h = Math.ceil(cv.height / P), key = 'p' + lw() + 'x' + VH + '@' + curArea + 'k' + KX + '/' + P;
         if (key !== bgKey) {
           if (!bgc) bgc = document.createElement('canvas'); if (!bgf) bgf = document.createElement('canvas');
           bgc.width = bgf.width = w; bgc.height = bgf.height = h; bgx = bgc.getContext('2d', { willReadFrequently: true });
-          bgx.setTransform(w / lw(), 0, 0, h / AR.h, 0, 0); BD.paintStaticHD(bgx, bgEnv(0)); odstupnuj(bgx, w, h); bgKey = key;
+          bgx.setTransform(w / lw(), 0, 0, h / VH, 0, 0); BD.paintStaticHD(bgx, bgEnv(0)); odstupnuj(bgx, w, h); bgKey = key;
         }
         const f = bgf.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.clearRect(0, 0, w, h); f.drawImage(bgc, 0, 0);
-        if (!rm() && BD.paintAnimHD) { f.save(); f.setTransform(w / lw(), 0, 0, h / AR.h, 0, 0); BD.paintAnimHD(f, bgEnv(now)); f.restore(); }
+        if (!rm() && BD.paintAnimHD) { f.save(); f.setTransform(w / lw(), 0, 0, h / VH, 0, 0); BD.paintAnimHD(f, bgEnv(now)); f.restore(); }
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(bgf, 0, 0, w * P, h * P); ctx.restore();
       } else {
       const full = !rm() && BD && BD.fullAnim;
-      const key = lw() + 'x' + AR.h + '@' + curArea + (HD ? 'k' + KX : '');
+      const key = lw() + 'x' + VH + '@' + curArea + (HD ? 'k' + KX : '');
       if (!full && key !== bgKey) {
         if (!bgc) bgc = document.createElement('canvas');
         bgc.width = cv.width; bgc.height = cv.height;
@@ -461,7 +468,7 @@ window.RPGSpriteCore = (function () {
       return { heroX: Math.round(W * AR.heroX), bossX: Math.round(W * AR.bossX) };
     }
     function heroPos() {
-      return { x: layoutX(lw(), bossGrids()[0][0].length).heroX, y: (AR.h - AR.groundPad) - HERO_ANCHOR * HS.scale };
+      return { x: layoutX(lw(), bossGrids()[0][0].length).heroX, y: (VH - AR.groundPad) - HERO_ANCHOR * HS.scale };
     }
     /* Čí kresba bosse se použije: vlastní kresba mise ('4-1', světy s `rpg-bossove-<ročník>.js`), jinak kresba oblasti ('4'),
        jinak první mise oblasti. Kresby misí se skládají až při čtení, proto se klíč hledá přes `in` a HD dvojice se zapíše
@@ -485,7 +492,7 @@ window.RPGSpriteCore = (function () {
          Starý engine devítky měl hrdinu na `h - groundPad` a bosse na
          pevných 186 px — bez tohohle by se boss posunul o 2 px. */
       const pad = (typeof AR.bossPad === 'number') ? AR.bossPad : AR.groundPad + 2;
-      return { x: layoutX(lw(), fr[0][0].length).bossX, y: (AR.h - pad) - rows * sc, sc: sc, rows: rows, cols: fr[0][0].length };
+      return { x: layoutX(lw(), fr[0][0].length).bossX, y: (VH - pad) - rows * sc, sc: sc, rows: rows, cols: fr[0][0].length };
     }
     function heroGrid() {
       const m = ST.hero.mode, G = HS.grids;
@@ -648,7 +655,7 @@ window.RPGSpriteCore = (function () {
            zvětšení hrdiny na 20 sloupců (fáze 03). Svět si ho ale může
            přepsat — fáze 02 má hrdinu ještě 18 sloupců široko a bez
            přepisu by parťák uskočil o 10 px doleva. */
-        const adx = (AL.dx != null) ? AL.dx : (HS.cols - 2) * HS.scale + 6;
+        const adx = ((AL.dx != null) ? AL.dx : (HS.cols - 2) * HS.scale + 6) + (ZM > 1 ? 10 : 0);   // ve velké aréně o kousek dál: křídlo se dotýkalo hrdinovy ruky
         /* Svisle se parťák měří od ZEMĚ (`dy`), ne od temene hrdiny.
            Kotva k temeni znamená, že každá změna výšky hrdiny parťáka
            tiše přesune — a to se už jednou stalo: devítka po fázi 03
@@ -664,7 +671,7 @@ window.RPGSpriteCore = (function () {
            (sprite se propadne k zemi), kdežto kotva ke spodku drží 34
            a sprite roste nahoru. Je to táž vada, jakou tenhle kód
            opravuje u hrdiny, jen o patro níž. */
-        const alBottom = (AR.h - AR.groundPad) - AL.dy;
+        const alBottom = (VH - AR.groundPad) - AL.dy;
         const ay = (AL.dy != null)
           ? alBottom - paintedRows(AL.grids[0]) * AL.scale + bob
           : hp.y + 6 * HS.scale + bob;
@@ -690,7 +697,7 @@ window.RPGSpriteCore = (function () {
       }
 
       /* ── efekty ── */
-      const gy = AR.h - 12;
+      const gy = VH - 12;
       for (let i = ST.fx.length - 1; i >= 0; i--) {
         const f = ST.fx[i];
         f.t += 16;
@@ -803,12 +810,12 @@ window.RPGSpriteCore = (function () {
           const p = Math.min(1, f.t / 480);
           ctx.fillStyle = 'rgba(255,190,60,' + (1 - p) + ')'; fq(f.x - 2, f.y - 2, 4, 4);
           ctx.fillStyle = 'rgba(255,255,180,' + (0.6 - p * 0.6) + ')'; fq(f.x - 1, f.y - 1, 2, 2);
-          if (p >= 1 || f.y > AR.h + 10) ST.fx.splice(i, 1);
+          if (p >= 1 || f.y > VH + 10) ST.fx.splice(i, 1);
         } else if (k === 'sweat') {
           f.x += f.vx; f.y += f.vy; f.vy += 0.15;
           const p = Math.min(1, f.t / 420);
           ctx.fillStyle = 'rgba(120,200,255,' + (1 - p) + ')'; fq(f.x - 2, f.y - 2, 4, 4);
-          if (p >= 1 || f.y > AR.h + 10) ST.fx.splice(i, 1);
+          if (p >= 1 || f.y > VH + 10) ST.fx.splice(i, 1);
         } else if (k === 'smoke') {
           f.x += f.vx; f.y += f.vy;
           const p = Math.min(1, f.t / 700), s = 3 + p * 5;
@@ -825,7 +832,7 @@ window.RPGSpriteCore = (function () {
           const p = Math.min(1, f.t / 380), s = f.s || 4;
           ctx.fillStyle = 'rgba(' + f.rgb + ',' + (1 - p) + ')';
           fq(f.x - s / 2, f.y - s / 2, s, s);
-          if (p >= 1 || f.y > AR.h + 12) ST.fx.splice(i, 1);
+          if (p >= 1 || f.y > VH + 12) ST.fx.splice(i, 1);
         } else { ST.fx.splice(i, 1); }
       }
       void gy;
@@ -838,8 +845,10 @@ window.RPGSpriteCore = (function () {
       // Bitmapa plátna musí mít stejnou šířku jako jeho CSS box, jinak
       // prohlížeč obraz roztáhne a sprity vypadají protáhle. Při attach()
       // ještě není hotový layout (clientWidth = 0), dorovná se to tady.
-      if (HD) { if (cv.clientWidth && (LW !== Math.round(cv.clientWidth / zoom()) || KX !== hdK(zoom()))) resize(); }
-      else if (cv.clientWidth && cv.width !== Math.round(cv.clientWidth / zoom())) resize();   // mimo HD přesně jako dřív (hlídá rpg-siroke-boj)
+      if (cv.clientWidth) {
+        const m = miry(), w = Math.round(cv.clientWidth / m.z);
+        if (VH !== m.h || (HD ? LW !== w || KX !== hdK(m.z) : cv.width !== w)) resize();
+      }
       // zámraz úderu: 2 snímky se scéna vůbec neposune
       if (hold > 0 && !rm()) { hold--; render(lastNow); return; }
       const dt = Math.min(64, now - lastT); lastT = now; lastNow = now;
@@ -900,7 +909,7 @@ window.RPGSpriteCore = (function () {
       } else if (kind === 'lightning' || kind === 'ice' || kind === 'poison') {
         setTimeout(() => push({ kind: kind, x1: bcx, y1: bcy, t: 0 }), 200);
       } else if (kind === 'swamp') {
-        setTimeout(() => push({ kind: 'swamp', x1: bcx, y1: bcy, gy: AR.h - 12, t: 0 }), 200);
+        setTimeout(() => push({ kind: 'swamp', x1: bcx, y1: bcy, gy: VH - 12, t: 0 }), 200);
       }
       const dur = kind === 'slash' ? T.SLASH : kind === 'shoot' ? T.SHOOT : T.CAST;
       setTimeout(() => { if (ST.hero.mode !== 'hit') { ST.hero.mode = 'idle'; ST.hero.t = 0; } }, dur);
@@ -1012,23 +1021,39 @@ window.RPGSpriteCore = (function () {
     let SC = null;
     function scena(kam, w, mid, now) {
       if (cv || !kam || !(w > 0)) return 0;
-      const z = [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx];
+      const z = [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx, VH, ZM];
       try {
-        cv = kam; ctx = kam.getContext('2d'); LW = Math.round(w); KX = HD ? hdK(1) : 1; const W = Math.round(LW * KX), H = Math.round(AR.h * KX);
+        cv = kam; ctx = kam.getContext('2d'); LW = Math.round(w); VH = AR.h; ZM = 1; KX = HD ? hdK(1) : 1; const W = Math.round(LW * KX), H = Math.round(VH * KX);
         if (kam.width !== W) kam.width = W; if (kam.height !== H) kam.height = H;
         [bgc, bgf, bgx, bgKey] = SC || [null, null, null, ''];
         curArea = parseInt(mid, 10) || 1; curBoss = bossKey(mid); tick = Math.floor((now || 0) / FRAME_MS);
         ST.boss = Object.assign({}, z[9], { mode: 'idle', t: 0, flash: 0, kb: 0, progress: 0 }); ST.hero = Object.assign({}, z[10], { mode: 'idle', t: 0, hpFrac: 1 }); ST.fx = [];
-        render(now || 0); SC = [bgc, bgf, bgx, bgKey]; return AR.h;
+        render(now || 0); SC = [bgc, bgf, bgx, bgKey]; return VH;
       } catch (e) { return 0; }
-      finally { [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx] = z; cv = null; ctx = null; }
+      finally { [bgc, bgf, bgx, bgKey, curArea, curBoss, LW, KX, tick, ST.boss, ST.hero, ST.fx, VH, ZM] = z; cv = null; ctx = null; }
+    }
+
+    /* Krajina světa na CIZÍ plátno (pozadí stránky na úvodu, mapě a v oblasti; `pozadiSveta()` v rpg-shared.js): jen HD malíř, bez postav a bez
+       pohybu, `w × h` = velikost v CSS px, `bod` = strana jednoho bodu kresby v CSS px, `mer` = kolik CSS px má logický px malíře (aréna je
+       navržená na výšku ~200, stránka je čtyřikrát vyšší). Stav boje se půjčí a vrátí. Bez HD malíře vrátí false a stránka zůstane jednobarevná. */
+    function krajina(kam, w, h, area, bod, mer) {
+      const BD = world.backdrop;
+      if (cv || !kam || !HD || !BD || typeof BD.paintStaticHD !== 'function' || !(w > 0 && h > 0)) return false;
+      const z = [curArea, LW, VH, KX], bw = Math.ceil(w / bod), bh = Math.ceil(h / bod);
+      try {
+        curArea = AREAS[area] ? area : 1; LW = Math.round(w / mer); VH = Math.round(h / mer); KX = 1;
+        kam.width = bw; kam.height = bh; const g = kam.getContext('2d', { willReadFrequently: true });
+        g.setTransform(bw / LW, 0, 0, bh / VH, 0, 0); BD.paintStaticHD(g, bgEnv(0)); odstupnuj(g, bw, bh); g.setTransform(1, 0, 0, 1, 0, 0);
+        return true;
+      } catch (e) { return false; }
+      finally { [curArea, LW, VH, KX] = z; }
     }
 
     window.addEventListener('resize', resize);
 
     return {
       attach, detach, active, spawn, heroAttack, bossAttack, defeat,
-      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, drawHeroPx, setSkin, setAura, setThemeFx, setPet, bossObraz, scena,
+      setProgress, setHeroHp, drawHeroOn, drawHeroSkin, drawHeroPx, setSkin, setAura, setThemeFx, setPet, bossObraz, scena, krajina,
       /* bodů bitmapy na logický px pro plátna MIMO arénu (úvod, mapa, podium, Věž): v HD poměr pixelů displeje × zvětšení `z`
          (strop 3), mimo HD 1 = plátno se nemění */
       hdKX: z => (HD ? hdK(z || 1) : 1),
@@ -1037,7 +1062,7 @@ window.RPGSpriteCore = (function () {
       setHd: on => { HD = !!on; if (cv) { if (!HD) cv.style.imageRendering = 'pixelated'; resize(); } },
       isHd: () => HD,
       pos: () => ({ hero: heroPos(), boss: bossPos() }),    // logické souřadnice; v HD i mimo HD stejné (test)
-      hdInfo: () => ({ hd: HD, k: KX, lw: HD ? LW : (cv ? cv.width : 0), bitmap: cv ? [cv.width, cv.height] : null, art: HDART.size }),
+      hdInfo: () => ({ hd: HD, k: KX, lw: HD ? LW : (cv ? cv.width : 0), bitmap: cv ? [cv.width, cv.height] : null, art: HDART.size, zm: ZM, vh: VH }),
       /* nové, jen ke čtení — testy a Věž legend */
       heroSize: () => ({ cols: HS.cols, rows: HS.rows, painted: HERO_PAINT, scale: HS.scale, legacyRows: HS.legacyRows || HS.rows }),
       fxCount: () => ST.fx.length,
