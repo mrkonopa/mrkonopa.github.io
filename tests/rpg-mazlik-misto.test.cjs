@@ -63,6 +63,12 @@ async function hra(b, base, g, [jr, w, h], f, st) {
     await ustal(pg); const m = await pg.evaluate(() => window.__mazlik()); st.mereni++; if (m.vidi) st.videt++;
     if (NIKDY.test(jm)) { f(`${kde} / ${jm}: mazlíček není vidět`, !m.vidi, m.pres.slice(0, 2).join(', ')); continue; }
     f(`${kde} / ${jm}: mazlíček nic nepřekrývá`, m.pres.length === 0, m.pres.slice(0, 3).join(', '));
+    /* Mapa roluje pod přišpendleným mazlíčkem, takže co je pod ním, záleží na posunu: měří se ve všech polohách, kam se dá prstem dojet. */
+    if (jm === 'mapa' && w < h) {
+      const kam = await pg.evaluate(() => { const m = document.scrollingElement.scrollHeight - innerHeight; return m > 4 ? [1, 2, 3, 4, 5, 6].map(i => Math.round(m * i / 6)) : []; }); st.posunu = (st.posunu || 0) + kam.length;
+      for (const y of kam) { await pg.evaluate(v => scrollTo(0, v), y); await ustal(pg); const q = await pg.evaluate(() => window.__mazlik()); f(`${kde} / mapa posunutá o ${y} px: mazlíček nic nepřekrývá`, q.pres.length === 0, q.pres.slice(0, 3).join(', ')); }
+      await pg.evaluate(() => scrollTo(0, 0)); await ustal(pg);
+    }
     if (/^mapa/.test(jm) && w > h) f(`${kde} / ${jm}: stojí v kartě hrdiny`, m.vidi && m.karta, JSON.stringify(m));
     if (/^mapa/.test(jm) && jr === 'iPad na výšku') f(`${kde} / ${jm}: je vidět ve volném rohu`, m.vidi && !m.karta, JSON.stringify(m));
     if (jm === 'trénink') f(`${kde} / ${jm}: je vidět na volném místě`, m.vidi && !m.karta, JSON.stringify(m));
@@ -96,6 +102,7 @@ async function rezimTeorie(b, base, g, f) {
   nalezy.slice(0, 20).forEach(n => console.log('  ⚠ ' + n));
   ok(`${kontrol} kontrol bez nálezu (${Math.round((Date.now() - t0) / 1000)} s)`, nalezy.length === 0, nalezy.length + ' nálezů');
   ok(`změřeno ${st.mereni} obrazovek (4 rozměry × (3 × 10 + 4 × 11) = 296), z toho mazlíček vidět na ${st.videt}`, st.mereni === 296 && st.videt >= 70, JSON.stringify(st));
+  ok(`mapa změřena i po posunutí: ${st.posunu} poloh`, st.posunu >= 42, 'na telefonu roluje mapa všech 7 her, to je nejméně 7 × 6 poloh');
 
   console.log('\n── Sabotáže ──'); const ZDROJ = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-wallet.js'), 'utf8');
   for (const [jm, zm, g, r, rx] of [
