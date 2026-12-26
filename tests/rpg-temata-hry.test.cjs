@@ -144,6 +144,13 @@ async function proverArenu(br, base, g, o) {
   const ARENA = async (k, jmeno) => {
     await page.evaluate(() => go('map'));
     await page.evaluate(NASTAV, k);
+    /* Snímek musí být opravdu pevný: snížený pohyb kreslí scénu jednou, ale ve fázi podle hodin a s náhodou. V 9. ročníku se tak dva
+       snímky TÉHOŽ lišily o 23–31 % pixelů a „space“ (jemná mlhovina) nad tím vyšla jednou 19,4 % a CI spadlo. Se stejným semínkem
+       a zastaveným časem je rozdíl přesně 0 (naměřeno 26. 12. 2026, 7 ročníků × 6 opakování). */
+    await page.evaluate(() => {
+      let x = 20261226; Math.random = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+      if (!window.__raf) { window.__raf = window.requestAnimationFrame.bind(window); performance.now = () => 1e5; window.requestAnimationFrame = f => window.__raf(() => f(1e5)); }
+    });
     await page.evaluate(OTEVRI.battle);
     await page.waitForFunction(() => { const cv = document.querySelector('#bt-top canvas'); if (!cv || !cv.width) return false; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 20) if (d[i] > 0) n++; return n > d.length / 80 * 0.2; }, null, { timeout: 6000 }).catch(() => {});
     await page.waitForTimeout(250);
@@ -168,7 +175,8 @@ async function proverArenu(br, base, g, o) {
   const ma = await ARENA('', 'z'), mb = await ARENA('', 'z2');
   c(ma && mb, 'plátno arény nenalezeno');
   if (ma && mb) {
-    const sum = await rozdil('z', 'z2');       // šum samotné scény (dýchání postav): nános se měří NAD ním
+    const sum = await rozdil('z', 'z2');       // šum samotné scény: nános se měří NAD ním
+    c(sum.zmen < 0.01, 'dva snímky téže arény se liší (' + (sum.zmen * 100).toFixed(1) + ' % pixelů) — měření nánosu by záviselo na okamžiku');
     for (const k of o.temata) {
       const okk = await ARENA(k);
       const r = okk && await rozdil(k, 'z');

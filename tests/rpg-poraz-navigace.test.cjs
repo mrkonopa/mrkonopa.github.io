@@ -71,6 +71,7 @@ async function prohra(pg, primo) {
 }
 
 /* Polohy dětí obrazovky PORAŽEN (zaokrouhlené) — pro porovnání s verzí bez nového stylu. */
+const kryje = [];
 async function polohy(base, br, g, w, h) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
@@ -84,6 +85,8 @@ async function polohy(base, br, g, w, h) {
   await pg.evaluate(() => { BT.hp = 0; missionFailed(); });
   await pg.waitForFunction(() => document.getElementById('fail-overlay').classList.contains('show'), null, { timeout: 4000 });
   await sleep(120);
+  /* od 26. 12. 2026 kryje celé okno i v 6.–9. ročníku (dřív jen sloupec hry, rudá záře končila hranou) */
+  kryje.push([g + ' ' + w + '×' + h, await pg.evaluate(() => { const r = document.getElementById('fail-overlay').getBoundingClientRect(); return r.left <= 0 && r.top <= 0 && r.right >= document.documentElement.clientWidth && r.bottom >= innerHeight; })]);
   const v = await pg.evaluate(() => [...document.getElementById('fail-overlay').children].filter(c => getComputedStyle(c).display !== 'none').map(c => { const r = c.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(r.left), Math.round(r.right)]; }));
   await ctx.close(); return v;
 }
@@ -145,14 +148,15 @@ async function spust(base, br, hry, rozmery, kde) {
   const srv = await server(); const base = 'http://127.0.0.1:' + srv.address().port;
   const chyby = await spust(base, br, [3, 4, 5], ROZMERY, '');
   /* 5) hry 6–9 a první prohra v 3–5: polohy shodné s verzí bez nového stylu (jinak by sdílené pravidlo zasáhlo cizí hry) */
-  const SHARED = "'.fail-overlay{overflow-y:auto;justify-content:flex-start}' +\n    '.fail-overlay>:first-child{margin-top:auto}.fail-overlay>:last-child{margin-bottom:auto}';";
+  const ROL = "overflow-y:auto;justify-content:flex-start;", OKRAJE = "'.fail-overlay>:first-child{margin-top:auto}.fail-overlay>:last-child{margin-bottom:auto}';";
   const bez = fs.readFileSync(path.join(ROOT, 'projects', 'rpg-shared.js'), 'utf8');
-  ok('v rpg-shared.js je očekávaný zápis stylu obrazovky PORAŽEN (jinak by porovnání nic neměřilo)', bez.includes(SHARED));
-  const s0 = await server({ 'rpg-shared.js': t => t.replace(SHARED, "'';") }); const base0 = 'http://127.0.0.1:' + s0.address().port;
+  ok('v rpg-shared.js je očekávaný zápis stylu obrazovky PORAŽEN (jinak by porovnání nic neměřilo)', bez.includes("'.fail-overlay{" + ROL) && bez.includes(OKRAJE));
+  const s0 = await server({ 'rpg-shared.js': t => t.replace(ROL, '').replace(OKRAJE, "'';") }); const base0 = 'http://127.0.0.1:' + s0.address().port;
   for (const g of [6, 7, 8, 9]) for (const [jm, w, h] of [ROZMERY[0], ROZMERY[2], ROZMERY[3]]) {
     const nove = await polohy(base, br, g, w, h), puvodni = await polohy(base0, br, g, w, h);
     ok(`g${g} ${jm}: obrazovka PORAŽEN leží přesně tam, kde ležela bez nového stylu`, JSON.stringify(nove) === JSON.stringify(puvodni) && nove.length >= 4, JSON.stringify(nove) + ' ≠ ' + JSON.stringify(puvodni));
   }
+  ok('obrazovka PORAŽEN kryje celé okno (6.–9. ročník)', kryje.length >= 12 && kryje.every(x => x[1]), kryje.filter(x => !x[1]).map(x => x[0]).join(', '));
   s0.close();
   ok('bez výjimek na stránkách', chyby.length === 0, chyby.slice(0, 3).join(' | '));
   srv.close();
@@ -178,7 +182,7 @@ async function spust(base, br, hry, rozmery, kde) {
   await sabotaz('„Zkusit znovu“ se nezmenší', 'rpg-shared.js', s => s.replace("retry.classList.toggle('sm',dvakrat);", ''), [5], [ROZMERY[2]]);
   await sabotaz('trénink se po „Procvičit“ neotevře', 'rpg-shared.js', s => s.replace("goPractice(m);};", "};"), [5], [ROZMERY[2]]);
   await sabotaz('Teorie se nikdy neukáže', 'rpg-shared.js', s => s.replace("te.style.display=(dvakrat&&maUcivo)?'':'none';", "te.style.display='none';"), [5], [ROZMERY[2]]);
-  await sabotaz('obrazovka neroluje (uříznutá na nízkém telefonu)', 'rpg-shared.js', s => s.replace("'.fail-overlay{overflow-y:auto;justify-content:flex-start}' +", "''+"), [5], [ROZMERY[1]]);
+  await sabotaz('obrazovka neroluje (uříznutá na nízkém telefonu)', 'rpg-shared.js', s => s.replace("'.fail-overlay{overflow-y:auto;justify-content:flex-start;", "'.fail-overlay{"), [5], [ROZMERY[1]]);
 
   await br.close();
   console.log(`\n  VÝSLEDEK: ${pass} ✅ / ${fail} ❌\n`);

@@ -124,7 +124,7 @@ async function run() {
     ok('vykresleno všech 7 oblastí', (txt.match(/Oblast \d/g)||[]).length===7);
 
     // trend z errsSnap: 1-1 má snímky [1,3,4] → recent +1, prev +2 → zlepšení 🔽
-    ok('trend mise 1-1: nově +1 (minule +2)', /nově \+1 chyb \(minule \+2\)/.test(txt), txt.match(/nově[^<]{0,40}/)?.[0]||'(nic)');
+    ok('trend mise 1-1: nově +1 (minule +2)', /nově \+1 chyba \(minule \+2\)/.test(txt), txt.match(/nově[^<]{0,40}/)?.[0]||'(nic)');
     const hasDown = await page.evaluate(()=>/🔽/.test(document.getElementById('diag-wrap').innerHTML));
     ok('trend zlepšení má zelenou šipku 🔽', hasDown);
 
