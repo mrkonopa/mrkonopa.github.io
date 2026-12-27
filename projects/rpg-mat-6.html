@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <script defer src="./rpg-emoji.js?v=20270101"></script>
-<link rel="stylesheet" href="./rpg-siroke.css?v=20261231">
+<link rel="stylesheet" href="./rpg-siroke.css?v=20270102">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -1975,6 +1975,7 @@ function openArea(aid){
  if(avail)it.onclick=()=>launchBattle(ar.id,m.id);
  ml.appendChild(it);
  });
+ if(typeof misePortrety==='function')misePortrety(ar);
  go('area');
 }
 
@@ -3429,7 +3430,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-ikony.js?v=20261231"></script>
 <script defer src="./rpg-artefakty.js?v=20261231"></script>
 <script defer src="./rpg-odznaky.js?v=20261231"></script>
-<script defer src="./rpg-sprite-core.js?v=20261231"></script>
+<script defer src="./rpg-sprite-core.js?v=20270102"></script>
 <script defer src="./rpg-bossove.js?v=20261226"></script>
 <script defer src="./rpg-bossove-6.js?v=20261225"></script>
 <script defer src="./rpg-sprites-6.js?v=20261225"></script>
@@ -3445,7 +3446,7 @@ window.addEventListener('load',()=>{
 <script defer src="./rpg-cloud.js?v=20261221"></script>
 <script defer src="./rpg-battle-6.js"></script>
 <script defer src="./rpg-badwords.js"></script>
-<script defer src="./rpg-shared.js?v=20270101"></script>
+<script defer src="./rpg-shared.js?v=20270102"></script>
 <script defer src="./rpg-2stupen.js?v=20261231"></script>
 <script defer src="./rpg-tasktypes.js?v=20270101"></script>
 <script defer src="./rpg-battle-ui.js?v=20261214"></script>

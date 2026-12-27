@@ -62,7 +62,8 @@ async function hra(b, base, g, [jr, w, h, dpr], f, st, barevne = HOTOVE.includes
   const mam = q.m.filter(x => x.mam), nemam = q.m.filter(x => !x.mam); st.slotu += mam.length;
   f(`${kde}: v profilu mají získané artefakty obrázek 48 px uvnitř políčka`, mam.length >= 4 && mam.every(x => sedi(x.vel, 48) && x.uvnitr && x.nova === barevne && x.filtr === 'none'), JSON.stringify(mam.find(x => !sedi(x.vel, 48) || !x.uvnitr || x.nova !== barevne || x.filtr !== 'none') || mam.length));
   if (g < 6 && barevne) f(`${kde}: artefakty, které dítě ještě nemá, jsou zešedlé`, nemam.length >= 2 && nemam.every(x => x.nova && /grayscale/.test(x.filtr)), JSON.stringify(nemam.map(x => x.filtr)));
-  f(`${kde}: hlavička oblasti má artefakt 48 px`, !!q.hl && q.hl[0] === barevne && sedi(q.hl[1], 48), JSON.stringify(q.hl));
+  const cilHl = barevne && w > h && w >= 900 ? 96 : 48;                    // na šířku je karta oblasti plakát (26. 12. 2026)
+  f(`${kde}: hlavička oblasti má artefakt ${cilHl} px`, !!q.hl && q.hl[0] === barevne && sedi(q.hl[1], cilHl), JSON.stringify(q.hl));
   f(kde + ': bez chyb na stránce', chyby.length === 0, chyby.slice(0, 2).join(' | ')); await c.close();
 }
 /* ── C) řádky misí ── */

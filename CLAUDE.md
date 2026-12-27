@@ -146,6 +146,9 @@
 - **Odznaky jsou medailony (mřížky 32 × 32) v `projects/rpg-odznaky.js`, ve hře jen přes `obrazOdznaku(a, mám, px)`; tvar a barva = druh (boj, postup, trénink, souboj), znak nesmí ležet na rámu. Nový odznak = `ACH` 7 her + hub + `rpg-infocentrum.js` + kresba.** (T-062)
 - **Emoji v RPG kreslí pixelově `projects/rpg-emoji.js` (25. 12. 2026): do textů je piš dál normálně (znak v textu zůstává), nové jen nakresli do KRESBY — zapomenuté nahlásí `rpg-emoji`. Nesahá do `<option>`, `placeholder`, SVG ani `content:`. `round()` s `var()` v CSS jen v `@supports`.** (T-063)
 - **Pozadí arény je v mřížce hrdiny (jádro kreslí malíře světů do malého plátna a zvětší ho) a úvod her má na výšku živou scénu `scena()`; mimo HD beze změny (25. 12. 2026).** (T-064)
+- **Aréna na šířku je hlavní obraz (26. 12. 2026): `--bt-zoom` 1 / 1,5 / 2 a `--bt-vyska` na `#s-battle` v `rpg-siroke.css`, čte je `miry()` v jádře; styly boje ve hrách jsou až ZA tím souborem, nové pravidlo potřebuje `#s-battle .wrap …`.** (T-065)
+- **Protivník u každé mise v oblasti: `misePortrety()` v `rpg-shared.js` (zamčený obrys, poražený s ✓ mimo obličej).** (T-066)
+- **Krajina světa pod úvodem, mapou a oblastí: `#svet-pozadi` kreslí malíř arény, ztmavení se počítá z barev textu; co stojí přímo na ní, má pod `html.svet` podklad.** (T-067)
 
 ## Recurring technical pitfalls (avoid these)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/pasti.md` (kotva P-001 … v závorce na konci odrážky).*
@@ -343,6 +346,7 @@
 - **🔴 Kusy jsou v pořádku, jen k sobě nepatří: výklad mise × její úlohy × portrét × název v konzoli (26. 12. 2026).** **Pravidlo: pojem z úloh musí být ve výkladu TÉŽE mise i ve vzorci nebo příkladu (`rpg-teorie-mise`, `rpg-nazvy-vsude`); nový test vždy pusť i nad starou verzí souborů.** (P-192)
 - **🔴 Výjimka v testu může pojistit vadu: „5 - 10 minut“ v `rpg-zapis` chránilo 5 800 spojovníků místo minusu (26. 12. 2026).** **Pravidlo: než napíšeš výjimku, změř, jestli se v datech vyskytuje.** (P-193)
 - **Překlepy hledá jen ruční `node tools/pravopis.cjs` (hunspell); na matematiku nikdy `text-transform:uppercase` (26. 12. 2026).** (P-194)
+- **🔴 Kontrast textu proti plátnu pod stránkou `kontrast.audit` nevidí (bere barvu z CSS) — měř body plátna pod řádkem (26. 12. 2026).** (P-195)
 
 ## RPG Matematika série (3.–9. ročník)
 *Zkráceno 15. 12. 2026: odrážky jsou níže jen titulkem a začátkem, plné znění je beze změny v `docs/pamet/rpg-serie.md` (kotva R-001 … v závorce na konci odrážky).*
@@ -467,6 +471,7 @@ git push
 - **🔴 Scraper CERMATu padal pět týdnů na HTML ENTITÁCH, ne na 404.** Log hlásil u `prijimacky.cermat.cz` **HTTP 200 a „No date found in page"**, takže vina nebyla v adresách (jak tenhle soubor tvrdil), ale v parseru… (S-017)
 - **⚠️ Pozor na měření ze sandboxu: node `https.get` NEJDE přes proxy, curl ano.** Při ladění scraperu jsem lokálně dostal 403 na všech adresách a málem z toho udělal závěr — jenže `curl` respektuje `$HTTPS_PROXY`, kdežto… (S-018)
 - **✅ Diagramy i videa v teorii 1. stupně HOTOVO — tenhle zápis dvakrát tvrdil opak, tak si to přeměř, než z něj budeš vycházet.** Stálo tu „0 diagramů v 63 misích" a „`video: null` u všech 63 misí". Změřeno 18. 9. 2026: diagramy jsou v **35 misích z 63** (g3 10 · g4 13 · g5 12… (S-019)
+- **Krátký test nanečisto: Vojta 26. 12. 2026 zamítl („Stop, to ne“), sám ho nenavrhuj.** (S-020)
 
 ## Cesta peněz — finished structure (reference)
 - 8 chapters (Akty), narrative: brigáda → plat → inflace → půjčka → hypotéka → lichva → kyberpodvody → certifikát

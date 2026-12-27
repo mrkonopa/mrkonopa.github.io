@@ -35,13 +35,47 @@
   #s-area #mission-list{grid-column:2}
 }
 
-/* BOJ na velké obrazovce (monitor, dataprojektor; šířka ≥ 1400, výška > 860 — tablet na šířku má vlastní rozvržení v hrách):
-   dva sloupce jako na tabletu, aréna dvakrát větší (--bt-zoom čte rpg-sprite-core.js), úloha vedle ní. */
-@media (min-width:1400px) and (min-height:861px) and (orientation:landscape){
-  #s-battle{--bt-zoom:2}
+/* BOJ na šířku (iPad, notebook, monitor, dataprojektor): aréna je hlavní obraz, ne náhled v rohu (26. 12. 2026; do té doby 389 × 200 px
+   a pod ní i pod úlohou přes polovinu okna prázdno). Postavy jsou 1,5× větší (iPad: poměr 2 → tři body displeje na bod) nebo 2× (od 1240 px),
+   scéna sahá až k okraji panelu a na vyšším okně je vyšší (--bt-vyska = logické px, přidá se obloha). Obojí čte rpg-sprite-core.js (miry()).
+   Úloha má vedle vždy aspoň 390 px (telefon na výšku má 360). Sloupce a ukotvení do výšky 860 px jsou v hrách, nad ní tady. */
+@media (min-width:1240px) and (min-height:861px) and (orientation:landscape){
   #s-battle .wrap{max-width:1560px}
   #s-battle .bt-cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(420px,1fr);column-gap:24px;align-items:start}
   #s-battle .bt-col-arena,#s-battle .bt-col-task{display:block;min-width:0}
+}
+@media (min-width:1010px) and (min-height:640px) and (orientation:landscape) and (min-resolution:2dppx){
+  #s-battle{--bt-zoom:1.5;--bt-vyska:240}
+}
+@media (min-width:1010px) and (min-height:700px) and (orientation:landscape) and (min-resolution:2dppx){#s-battle{--bt-vyska:280}}
+@media (min-width:1010px) and (min-height:800px) and (orientation:landscape) and (min-resolution:2dppx){#s-battle{--bt-vyska:310}}
+@media (min-width:1010px) and (min-height:640px) and (max-height:860px) and (orientation:landscape) and (min-resolution:2dppx){
+  #s-battle .wrap .bt-cols{grid-template-columns:minmax(546px,50%) 1fr}
+}
+@media (min-width:1240px) and (min-height:640px) and (orientation:landscape){
+  #s-battle{--bt-zoom:2;--bt-vyska:200}
+}
+@media (min-width:1240px) and (min-height:640px) and (max-height:860px) and (orientation:landscape){
+  #s-battle.screen .wrap{max-width:1400px}
+  #s-battle .wrap .bt-cols{grid-template-columns:minmax(724px,54%) 1fr}
+}
+@media (min-width:1240px) and (min-height:720px) and (orientation:landscape){#s-battle{--bt-vyska:240}}
+@media (min-width:1240px) and (min-height:861px) and (orientation:landscape){#s-battle{--bt-vyska:290}}
+@media (min-width:1240px) and (min-height:1000px) and (orientation:landscape){#s-battle{--bt-vyska:330}}
+/* společné pro obě velikosti: scéna bez okraje, životy a předměty vedle sebe, odpovědi pro prst */
+@media (min-width:1010px) and (min-height:640px) and (orientation:landscape) and (min-resolution:2dppx),(min-width:1240px) and (min-height:640px) and (orientation:landscape){
+  #s-battle .bt-top{padding:0 0 34px;min-height:0}
+  #s-battle #bt-arena{margin-bottom:4px}
+  #s-battle .wrap .bt-col-arena{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:center}
+  #s-battle .bt-top{grid-column:1/-1}
+  #s-battle .player-hp{grid-column:1;grid-row:2;justify-content:flex-start;text-align:left;margin:4px 0}
+  #s-battle .player-hp .heart svg{width:36px;height:36px}
+  #s-battle .items-bar{grid-column:2;grid-row:2;justify-content:flex-end;margin:4px 0;min-height:44px}
+  #s-battle .bt-powerups{grid-column:1;grid-row:3;justify-content:flex-start;text-align:left}
+  #s-battle .item-pickup{grid-column:2;grid-row:3;text-align:right}
+  #s-battle .mc-btn{min-height:92px;font-size:26px}
+  #s-battle #yn-row .btn{min-height:76px;font-size:20px}
+  #s-battle .bt-col-task:has(#mc-grid:not([style*="none"])) .bt-problem,#s-battle .bt-col-task:has(#yn-row[style*="flex"]) .bt-problem{font-size:28px;padding:30px 18px}
 }
 
 /* OBCHOD na tabletu na šířku a na počítači: karty vedle sebe (3–4 místo dvou), stránka až 1240 px.
@@ -136,11 +170,58 @@
   @supports (width:round(1px,1px)){#s-map .map-node .ik-obl{width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))}}
 }
 
+/* PROTIVNÍK U MISE (26. 12. 2026; misePortrety() v rpg-shared.js): kresba bosse vlevo na kartě. Zamčená mise = jen obrys, splněná = zešedlý
+   boss se zeleným ✓ v rohu (doprostřed ne, zakryl by obličej). Číslo mise je štítek vedle kresby; na telefonu není (zakrylo by ji, pořadí je
+   vidět i bez něj). Od 600 px jsou karty velké, na šířku navíc karta oblasti jako plakát. */
+.ms-boss{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:52px}
+.ms-boss canvas{display:block}
+.ms-boss .ms-num{position:absolute;min-width:0;line-height:1;background:var(--bg);border:2px solid currentColor}
+.ms-item:not(.done) .ms-boss .ms-num{display:none}
+.ms-item.done .ms-boss .ms-num{right:-8px;bottom:-6px;font-size:16px;padding:2px 4px}
+.ms-item.locked .ms-boss canvas{filter:brightness(0) invert(1);opacity:.16}
+.ms-item.done .ms-boss canvas{filter:grayscale(1) brightness(.75)}
+.ms-proti{font-family:var(--px);font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.5px}
+@media (min-width:600px){
+  #mission-list .ms-item{gap:22px;padding:14px 20px 14px 18px;min-height:150px;margin-bottom:12px}
+  #mission-list .ms-boss{width:146px;padding-left:38px}
+  #mission-list .ms-item:not(.done) .ms-boss .ms-num{display:block;left:0;top:0;font-size:18px;padding:4px 6px}
+  #mission-list .ms-item.done .ms-boss .ms-num{right:-8px;bottom:-4px;font-size:28px;padding:3px 7px}
+  #mission-list .ms-name{font-size:21px;line-height:1.25}
+  #mission-list .ms-sub{font-size:18px;margin-top:6px;line-height:1.3}
+  #mission-list .ms-proti{font-size:14px;margin-top:10px}
+}
+@media (min-width:900px) and (orientation:landscape){
+  /* karta oblasti jako plakát: velký obrázek, pod ním název a popis, dole artefakt */
+  #area-head{padding:26px 22px}
+  #area-head>div:first-child{flex-direction:column;text-align:center;gap:18px!important}
+  #area-head .ni .ik-obl{width:192px;height:192px}
+  #area-head>div:first-child>div:last-child>div:first-child{font-size:26px!important}
+  #area-head>div:last-child{margin-top:22px!important;padding-top:20px!important;gap:18px!important}
+  #area-head>div:last-child .ik-obl{width:96px;height:96px}
+  @supports (width:round(1px,1px)){
+    #area-head .ni .ik-obl{width:round(192px,var(--bod,32px));height:round(192px,var(--bod,32px))}
+    #area-head>div:last-child .ik-obl{width:round(96px,var(--bod,32px));height:round(96px,var(--bod,32px))}
+  }
+  #area-head>div:last-child>div:nth-child(2){font-size:16px!important;line-height:1.5!important}
+}
+
+/* KRAJINA SVĚTA POD STRÁNKOU (26. 12. 2026; pozadiSveta v rpg-shared.js): zamčené karty nesmí prosvítat (průhlednost karty nahradila
+   průhlednost obsahu) a malé texty úvodu, které stály přímo na pozadí, mají vlastní štítek. */
+/* `html.svet` = krajina je právě vidět (s tématem z obchodu ne): horní lišta a poznámka stojí přímo na ní, proto mají podklad */
+html.svet #s-map .topnav,html.svet #s-area .topnav{background:var(--bg);box-shadow:0 0 0 8px var(--bg),0 -14px 0 8px var(--bg)}
+html.svet #s-map .map-actions-note{background:var(--bg);padding:8px 10px}
+#s-map .map-node.locked{opacity:1;--ik-jas:.7}
+#s-map .map-node.locked .nn{opacity:.7}
+#mission-list .ms-item.locked{opacity:1}
+#mission-list .ms-item.locked .ms-name{color:var(--muted)}
+html.svet #s-intro .intro-title+div,html.svet #s-intro .wrap>div:last-of-type:not(.panel){display:block;width:fit-content;margin:10px auto 0;padding:4px 14px 5px;background:var(--bg);border:2px solid var(--panel2)}
+@media (max-width:480px){html.svet #s-intro .intro-title+div{font-size:20px!important;padding:3px 8px 4px}}
+
 /* ŘÁDEK MISE NA TELEFONU (24. 12. 2026): název, tlačítko Teorie i hvězdičky byly v jedné řadě, takže u delších názvů hvězdičky vyjely
    z karty (změřeno na splněných misích všech 7 her: 360 px 15 řádků ze 147, 320 px 110 ze 147). Teorie a hvězdičky jsou teď pod názvem. */
 @media (max-width:480px){
 #mission-list .ms-item{flex-wrap:wrap;row-gap:10px}
-#mission-list .ms-item>div:nth-child(2){flex:1 1 calc(100% - 60px)!important;min-width:0}
-#mission-list .ms-item>.learn-btn{margin-left:44px}
+#mission-list .ms-item>div:nth-child(2){flex:1 1 calc(100% - 78px)!important;min-width:0}
+#mission-list .ms-item>.learn-btn{margin-left:62px}
 #mission-list .ms-item>div:last-child{margin-left:auto}
 }

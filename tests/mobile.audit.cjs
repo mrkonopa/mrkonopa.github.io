@@ -87,6 +87,9 @@ const ZNAME_MALE_PLOCHY = {
     }
     return false;
    };
+   /* Průhlednost předka se nedědí do getComputedStyle potomka: kroužek nové úrovně (#levelup má opacity 0) se při načtení nafukuje
+      z 66 na 484 px a audit ho zastihl jen občas uprostřed (26. 12. 2026, 4. ročník: „right=367“, další běh nic). */
+   const pruhledny=el=>{for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement)if(parseFloat(getComputedStyle(p).opacity)===0)return true;return false;};
    const all=[...document.querySelectorAll('body *')];
    const seen=new Set();
    for(const el of all){
@@ -95,7 +98,7 @@ const ZNAME_MALE_PLOCHY = {
     const r=el.getBoundingClientRect();
     if(r.width===0||r.height===0)continue;
     if(vRolovaci(el))continue;
-    if(r.right>VW+4&&r.width<=VW+40){ // ignoruj plnošířkové wrappery, hlas konkrétní vyčuhující prvky
+    if(r.right>VW+4&&r.width<=VW+40&&!pruhledny(el)){ // ignoruj plnošířkové wrappery, hlas konkrétní vyčuhující prvky
      const sel=el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/).slice(0,2).join('.'):'');
      if(!seen.has(sel)){seen.add(sel);out.offRight.push({sel,right:Math.round(r.right),w:Math.round(r.width)});}
     }

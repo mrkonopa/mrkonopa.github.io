@@ -190,8 +190,9 @@ function server(prepis) {
   });
   s.zmeneno = 0; return s;
 }
+/* Okno 1000 px = základní aréna (200 px, bez zvětšení). Větší aréna na šířku od 1010 px má vlastní test rpg-siroke-boj. */
 async function otevri(b, base, o) {
-  const ctx = await b.newContext({ viewport: { width: o.w || 1080, height: 810 }, deviceScaleFactor: o.dsf || 1 }), pg = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: o.w || 1000, height: 810 }, deviceScaleFactor: o.dsf || 1 }), pg = await ctx.newPage();
   pg.chyby = []; pg.on('pageerror', e => pg.chyby.push(e.message));
   await pg.route(/supabase|googleapis|gstatic/, r => r.abort());
   await pg.goto(`${base}/projects/rpg-mat-${o.g}.html${o.q || ''}`, { waitUntil: 'load' });
@@ -202,7 +203,7 @@ async function otevri(b, base, o) {
   await pg.waitForFunction(g => {
     const c = document.getElementById('bt-arena'), A = window['RPGSprites' + g];
     if (!c || !A || !c.clientWidth) return false;
-    const z = parseFloat(getComputedStyle(c).getPropertyValue('--bt-zoom')) >= 2 ? 2 : 1;
+    const z = A.hdInfo().zm;                // skutečné zvětšení plátna (1 / 1,5 / 2; hlídá rpg-siroke-boj)
     return A.hdInfo().lw === Math.round(c.clientWidth / z);
   }, o.g, { timeout: 10000 });
   if (o.rm) await klid(pg);
