@@ -13,12 +13,12 @@
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:url" content="https://mrkonopa.github.io/projects/">
 <meta property="og:title" content="Projekty — Vojtěch Konopa">
-<meta property="og:description" content="Interaktivní hry a nástroje pro výuku matematiky: RPG, únikovky, procenta, finanční gramotnost, přijímačky.">
+<meta property="og:description" content="Interaktivní hry a nástroje pro výuku matematiky a fyziky: RPG, únikovky, procenta, finanční gramotnost, přijímačky.">
 <meta property="og:image" content="https://mrkonopa.github.io/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-  <meta name="description" content="Hry a nástroje pro výuku matematiky od Vojtěcha Konopy: RPG, únikovky, procenta, finanční gramotnost, přijímačky." />
+  <meta name="description" content="Hry a nástroje pro výuku matematiky a fyziky od Vojtěcha Konopy: RPG, únikovky, procenta, finanční gramotnost, přijímačky." />
   <link rel="stylesheet" href="../fonts/fonts.css">
   <style>
     :root {
@@ -160,7 +160,7 @@
       .grid > .card > .project { grid-row: 1; }
       .grid > .card > .en { grid-row: 2; align-self: start; }
     }
-    .grid-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-compact { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
     .grid-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .card {
@@ -244,7 +244,6 @@
     .filter-tag.active { background: var(--accent); border-color: var(--accent); color: var(--bg); border-style: solid; }
 
     @media (max-width: 900px) {
-      .grid-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
@@ -281,8 +280,8 @@
       <div class="screen">
         <div class="block">
           <div class="line pl"><span class="prompt"><span class="user">vojta</span><span class="at">@</span><span class="host">konopa</span><span class="path">:~/projects</span><span class="sym">$</span></span> <span class="cmd">cat README</span></div>
-          <p class="out">Hry a nástroje pro výuku matematiky, které jsem postavil. Klikni na kteroukoli kartu a otevře se.</p>
-          <p class="out dim" lang="en">Math games and tools I've built for teaching. Click any card to open it.</p>
+          <p class="out">Hry a nástroje pro výuku matematiky a fyziky, které jsem postavil. Klikni na kteroukoli kartu a otevře se.</p>
+          <p class="out dim" lang="en">Math and physics games and tools I've built for teaching. Click any card to open it.</p>
         </div>
 
         <div class="block">
@@ -329,6 +328,18 @@
                 <span class="pmeta"><span class="chip">3.–9. třída</span><span class="chip">výklad</span><span class="go" aria-hidden="true">otevřít →</span></span>
               </a>
               <details class="en"><summary>English</summary><p lang="en">Explanations, videos and animations for every math topic in grades 3–9. No login, no game, fully searchable.</p></details>
+            </div>
+
+            <!-- Samostatný repozitář mrkonopa/fyzika, na webu ale běží pod stejnou adresou. -->
+            <div class="card hero" data-rocnik="9" data-typ="vizualizace">
+              <a class="project" href="/fyzika/">
+                <span class="perm" aria-hidden="true">drwxr-xr-x</span>
+                <span class="ptitle">Fyzika 9</span>
+                <span class="pfile">fyzika/</span>
+                <span class="pdesc">Modely, animace a výklad k hodinám fyziky. Začíná se elektromagnetickou indukcí a transformátorem, další hodiny přibývají.</span>
+                <span class="pmeta"><span class="chip">9. třída</span><span class="chip">výklad</span><span class="go" aria-hidden="true">otevřít →</span></span>
+              </a>
+              <details class="en"><summary>English</summary><p lang="en">Models, animations and explanations for 9th-grade physics lessons. Starts with electromagnetic induction and the transformer, more lessons are on the way.</p></details>
             </div>
 
           </div>
