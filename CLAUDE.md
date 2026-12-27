@@ -55,6 +55,7 @@
 /                              # personal landing (terminal retro)
 /404.html                      # custom 404 (terminal)
 /projects/                     # projects index
+/fyzika/                       # SAMOSTATNÝ repozitář mrkonopa/fyzika (Fyzika 9), stejná doména i localStorage; odsud jen karta v /projects/
 /prijimacky-matematika/        # CERMAT entrance-exam PDF archive
   /pdfs/{2023,2024,2025,2026}/{1_radny,2_radny,3_nahradni,4_nahradni,5_nanecisto}/
 /unikovka_procenta.html        # escape-room about percenta (10 zámků)
